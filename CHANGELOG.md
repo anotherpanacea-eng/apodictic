@@ -5,6 +5,214 @@ All notable changes to the APODICTIC Development Editor (APDE) framework will be
 This changelog started at `v0.4.4.1` on **2026-02-13**.  
 Historical backfill entries for `v0.4.4` and `v0.4.3` were added the same day from local file history and release notes.
 
+## v2.17.0 - 2026-11-30
+
+### Evals
+
+CAM-07: a draft family contract for the FR-05 restricted-set versus universal-claim (quantifier) distinction. It covers four things:
+- the rubric and evidence sheet, with checkable and interpretive anchors and the competing reading;
+- the planted-defect and control policy, including a craft control for character hyperbole;
+- a disjoint holdout plan of two new plot families held by the owner as custodian;
+- the admission checklist, with Lane 1 licensing proposed.
+
+For owner review only. Nothing is adjudicated, frozen or admitted.
+
+### Release readiness
+
+Run the release-readiness reminder on request rather than a weekly schedule. Manual issue creation, refresh and closure remain available.
+
+### Coach — brain breaks
+
+The coach can offer a brain break: one prompt that exercises a single craft concept on material the writer invents on the spot, away from the manuscript. It has its own firewall test 1 (concept-grounded) and keeps tests 2 to 5. It is offered beside the usual intervention for avoidance blocks, execution-gap blocks and perfectionism, as one choice and never a list, and nothing the writer writes for it is stored. A state-less `/coach stuck` run may offer one, and a writer can ask for one directly (`/coach brain break`), with or without a saved project. A Learning Mode exercise no longer needs a named passage: the coach asks for a paragraph of the writer's own prose first, accepts a public-domain passage only when its exact text and public-domain basis are in the session (a pasted Project Gutenberg header counts when the passage matches the work it names), and otherwise gives a brain break on the lesson's concept. Depletion and feedback saturation remain no-prompt zones for unsolicited exercises; a writer in either state who asks for a brain break gets one (AP-LRN-3, `docs/coach-brain-breaks.md`).
+
+### Docs
+
+Coach learning: an implementation plan for AP-LRN-1 (lesson doors and a trail), AP-LRN-2 (see-also links) and AP-LRN-3 (brain breaks), built as three sequenced prose-only PRs. The three specs now record the owner's 2026-11-05 rulings.
+
+### Coach — lessons as a map
+
+`/coach learn` with no lesson named no longer defaults to the next uncleared lesson. It offers up to three doors and the writer chooses: the lesson matching the highest-leverage open finding, a See also of the last lesson taken, or the Sequence tables as a map to browse. "Next" or "just pick" still takes the Sequence order. A session plan may add one optional lesson line under a target whose finding came from a lesson's audit; the editorial letter is unchanged. `Syllabus_Progress.md` now opens with a Trail of lessons in the order taken, keeps its status table, and shows no cleared count (AP-LRN-1, `docs/coach-lessons-as-map.md`).
+
+### Coach — Learning Mode see-also links
+
+Each syllabus lesson now names two or three neighbouring lessons in a See also column, with a short reason for each link, and the Teach step closes by naming them and offering the lesson's deeper reading. The writer may take any See also lesson next. Deeper reading now lists the writer guide in `docs/writer-guides/` first where one exists, then the research brief (AP-LRN-2, `docs/coach-lesson-see-also.md`).
+
+### Revision Coach — Learning Mode follow-ups
+
+The coaching protocol's no-diagnostic rule now matches `/coach`: an argument-track project with only
+`Argument_State.md` is coached from it, and Learning Mode and an accepted state-less Stuck-Point
+run are no longer sent to `/start`. The state-less run now writes nothing at all (no session plan,
+archive, log or `README.md` row), as its changelog entry in v2.16.0 promised.
+
+### Annotated .docx: comments on a blank line open before they close
+
+A comment anchored on a blank line (a document note when the manuscript's first line is blank, or a
+line range on an empty line) used to come out as range end, reference, then range start, which Word
+may misplace or drop. A zero-length range now opens and closes at its point, between the ranges that
+close there and the ones that open there.
+
+### Docs — Drawn contract and claim-graph diagrams
+
+Two more hand-drawn, click-to-advance diagrams now live in `docs/assets/drawn/`, each with a still SVG and slide-build SVGs. The first shows how the predicted contract is set beside the one you intended, and how a mismatch becomes the diagnosis. The second shows the claim graph: what you decide in `/adjudicate`, and how `/reconstruct` drafts only from the claims you approved. The README links to both.
+
+### Docs — Drawn /start and Firewall diagram
+
+A hand-drawn, click-to-advance diagram of `/start`'s three questions, the two lanes and the Firewall now lives in `docs/assets/drawn/`. It comes with a still SVG and six slide-build SVGs, and the README and the route explorer link to it. The README's Mermaid chart stays the source of truth.
+
+### Agent workflow
+
+AGENTS.md now says each spec and build review defaults to one fresh reviewer who did
+not write the work, usually one subagent, with more reviewers only for large or risky
+changes. This replaces "Both reviews are subagent passes", which led newer models to
+start more review subagents than a change needed.
+
+### Execution — Hybrid mode is author opt-in only
+
+Hybrid now runs only when the author asks for it. Pre-flight no longer recommends it for 60–100K
+words on standard-context hosts (sequential covers everything under 100K), the intake menu no
+longer offers it, and the mid-run escalation check never proposes it. Quality-risk triggers Q1
+(consent/governance) and Q2 (argument-shaped + high stakes), whose only target was hybrid, are
+retired; Q3 now fires only at six or more POVs (swarm). The finding disconfirmation pass and the
+evidence spot-check now run in their own subagent in every mode, single-agent included, because
+both depend on the checker not being the author of the findings. The hybrid machinery stays
+available. Evidence: a hybrid Full DE on an 86K-word novel cost ~4.3M subagent tokens against a
+460K estimate.
+
+Also adds the `fable52` row (Claude Fable 5.2) to the model-tag table.
+
+### Evals — benchmark source paths
+
+The fiction and argument benchmark `run.sh` scripts now default `SRC` to the renumbered Dropbox folder
+`81 Software & tools/81.15 APODICTIC supporting material`. The argument-benchmark handoff and the
+blind-editor panel spec give the same path. Historical run records keep the path they ran with.
+
+### License
+
+Added a standing additional permission on top of CC BY-NC-SA 4.0, covering v2.16.0 and later. Authors may install and run APODICTIC on work they intend to publish or sell, and editors and book coaches may use it on clients' work and charge for their editorial services. The license imposes no conditions on reports, notes, editorial letters or revised manuscripts merely because APODICTIC helped produce them, and it does not decide who owns them. Selling or commercially redistributing the tool, or charging for access to it, stays barred. The wording sits at the top of both LICENSE copies, with a summary in the root, plugin and Codex README license sections.
+
+### Calibration honesty in the development validator runner
+
+The JSON-lines runner now supports the canonical calibration-honesty scan in advisory mode, preserving warnings and bounded diagnostic excerpts. Strict mode and filesystem discovery remain outside the protocol.
+
+### Legal-risk and scene-ethics checks in the development runner
+
+The JSON-lines runner exposes both canonical checks in default non-strict mode and refuses execution when their installed artifact/schema dependencies are unavailable. No path input, strict mode or desktop support is added.
+
+### Ground-truth and finding-lock checks in the development runner
+
+The JSON-lines runner now exposes fiction-groundtruth-check and deficit-lock using the canonical helpers and fixed report formats. Deficit-lock requires the installed finding schema; native helper exceptions remain unavailable responses.
+
+### Paired text in the development validator runner
+
+Add bounded, ordered text-pair requests for timeline-diff and softness-check, preserving native findings and the existing worker lifecycle. Single-text requests stay unchanged; desktop support remains unavailable.
+
+### Timeline checks in the development validator runner
+
+The JSON-lines runner now supports timeline arithmetic and anchor-conflict checks using the canonical helpers, preserving native diagnostics and override warnings. Two-input timeline diff and signed desktop support remain unavailable.
+
+### Native validator worker lifecycle
+
+Windows validator workers launch the interpreter image already running the coordinator, avoiding premature cancellation or timeout completion through a virtual-environment redirector. Interpreter-image resolution fails unavailable without a launcher fallback. Native protocol lifecycle checks observe actual worker exit through held Windows process handles and preserve POSIX signal/reaping coverage. The fixed leaf inventory and request protocol are unchanged; signed desktop availability and abrupt coordinator-death containment remain unqualified.
+
+### Workflows — Manuscript Index Builder (Increment 2: locators and output)
+
+`/book-index locate` turns an accepted topic map into an index. `book_index.py locate` gives
+every substantive anchor of every published heading a locator, or puts it on the unresolved list
+with a reason. Two schemes:
+
+- `paragraph`: chapter.paragraph, from the snapshot.
+- `page`: printed folios from the proof PDF, with optional `pypdf`.
+
+The page scheme takes folios from the PDF's page labels or from `--folio-start`; it never guesses.
+It searches only the body, between the author's `--body-start` and `--body-end` PDF pages; page
+labels are locator values, never page selectors.
+It strips running heads and folios, matches quotes on a folded form (markdown, entities, dashes,
+quote styles, ligatures, Unicode composition, line-break and soft hyphenation, and case), matches a
+footnote marker such as `[^12]` to the printed note number at that spot, and keeps a match only if it
+is unique and lies on every longest in-order sequence of matches.
+
+`book_index.py format` writes the index as plain text or a byte-stable .docx, or the locator-free
+topic map. Options set indented or run-in layout, word- or letter-by-letter sorting, Chicago or
+full ranges, and See also placement. A report lists unresolved anchors, dropped cross-references
+and left-out headings, and `--max-lines` adds cut candidates. `format` refuses when a heading
+changed since `locate`. The .docx reuses `annotation_export.py`'s deterministic zip and OOXML
+parts unchanged.
+
+### Workflows — Manuscript Index Builder (Increment 3: more schemes and exports)
+
+`book_index.py locate` gains two schemes. Both match on the same folded form as the page scheme and
+run the same order check; a blank or repeated label leaves its locator unresolved.
+
+- `line`: line numbers from a line-numbered edition supplied as text.
+- `ebook`: locations from a `location<TAB>text` table the author exports. Kindle locations are
+  read, never computed.
+
+`format --cindex` writes tab-delimited records for Cindex or SKY Index import: UTF-8 with a
+byte-order mark, always three fields, and ranges as full endpoints joined by an ASCII hyphen.
+
+Not built: the `embedded` scheme (LaTeX `\index` and Word XE tags), which needs a real source
+lexer and waits for its own design, and ebook locations read straight from an EPUB.
+
+### Workflows — Manuscript Index Builder (Increment 1)
+
+New `/book-index` command for nonfiction authors who have to produce an index. The model proposes a
+topic map (headings, variants, subheadings, See and See also), every heading tied to the text by
+verbatim quote anchors, and the author accepts, renames, merges or drops headings on a review list.
+`scripts/book_index.py` is the only writer of the snapshot and the `Index_Map`: `init`, `update`,
+`review`, `accept`, `drop`, `rename`, `merge` and `resnapshot`. Two new closed-key schemas,
+`apodictic.index_map.v1` and `apodictic.index_heading.v1`, and a new `book-index` validator: I1
+schema, I2 provenance (each quote occurs exactly once in the snapshot), I3 cross-references, I4
+acceptance (an accepted heading's content hash still matches), and advisory W1 chapter coverage, W2
+long locator strings and W3 subheading checks. The canonical `example-book-index/` directory fixture
+runs in `--check-all` under `--strict`. `reanchor.py`'s quote classification is now a shared
+`classify_quote` helper. Locators and the formatted index are Increment 2.
+
+### Specs — review deferrals (proposed, unbuilt)
+
+Three proposed specs record findings deferred from the 2026-10-16 framework review. None of them is built. Each waits for the owner to admit it and names its smallest change. `docs/reader-probes-locked-findings.md` lets beta-reader probes test locked findings by deleting the B5 gate. `docs/resume-draft-binding.md` makes `/start` resume the recorded run and compare the draft with that run's snapshot. `docs/argument-native-passes.md` gives the baseline passes an argument reading and puts a Dialectical Clarity kernel on the argument floor.
+
+### Validators — Finding Disconfirmation
+
+`refutation-coverage` no longer blocks the `run_spot_check` gate on an honest run where Step 6b
+weakens or refutes a HIGH Should-Fix. The §6.9 transcription lowers that finding's ledger
+confidence after lock, so the budget's `eligible` now reconciles against a count that includes
+Should-Fix findings with a `weakened` or `refuted` record. The cap-bound exemption is stricter:
+a record cannot prove a finding was HIGH at lock, so a marker is honored only when the strict set
+(Must-Fix plus HIGH now) exceeds the cap and every processed record names a finding in that set.
+Fabricated demotions can make the arithmetic add up but can never spend the budget or exempt an
+untested HIGH. One edge stays strict: an honest run with more than 15 eligible findings and any
+6b demotion cannot use the exemption marker. Three new self-test arms cover the honest demotion
+and the two fabricated-record attacks.
+
+### Changed
+
+- The development validator runner dispatches leaves from one table and no longer re-validates installed schemas before running a helper, so it follows native `validate.py` behavior. New leaves wait until the desktop shell consumes the runner.
+
+### Evals: AGD-scan host judge
+
+The standalone `codex` transport in `evals/benchmark/agd-scan/host_judge_cmd.py`
+now defaults to `gpt-6.2-sol` (medium) in place of `gpt-6.1-sol`, following the
+fleet's 2026-11-17 Sol 6.2 screen. `SETEC_HOST_MODEL` and
+`SETEC_HOST_REASONING_EFFORT` still override it, the frozen R3B driver keeps its
+historical pins, and existing manifests keep their recorded models. Sol 6.2 on a
+ChatGPT account needs Codex CLI 0.169.1 or newer.
+
+### Workflows — Voice-Aware Copyedit (Increment 1)
+
+New `/copyedit` command and core-editor module: a style sheet, a voice ledger of the author's
+deliberate departures, and a pass that raises queries only (no replacement text; nothing applied to
+the manuscript). `scripts/copyedit.py harvest` inventories competing forms (compounds,
+mid-sentence capitalization, -ise/-ize, -our/-or) with counts and paragraphs. The new `copyedit`
+validator checks `apodictic.copyedit_item.v1` queries and `apodictic.voice_ledger.v1` entries: E1
+schema and ids, E2 UTF-8 byte provenance against the snapshot, E3 the ledger guard (a form the
+author settled in an enforceable scope is never re-raised; inferred and speaker/zone entries must be
+named), and best-effort W1 never-flag reasons. Canonical fixture `example-copyedit/` runs under
+`--check-all --strict`.
+
+Review fixes preserve raw byte offsets and paragraph/chapter boundaries with CRLF, whitespace-only
+blank lines and UTF-8 BOM snapshots; keep exact capitalization counts in the harvest; reject
+replacement fields inside instances; and require possible-voice labels on marked quotations.
+
 ## v2.16.0 - 2026-10-29
 
 ### CI
