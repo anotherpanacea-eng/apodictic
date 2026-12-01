@@ -15,7 +15,7 @@ Print the reference below, then stop. This command is a **flat index, not a rout
 
 ## What APODICTIC is
 
-A developmental editor that **listens before diagnosing**: it infers the manuscript's own contract (genre, promise, controlling idea) from the text, then diagnoses the draft against that contract — structure, pacing, character, argument, voice — and routes you to revision.
+A developmental editor that **listens before diagnosing**: it infers the manuscript's own contract (genre, promise, controlling idea) from the text, then diagnoses the draft's structure, pacing, character, argument, and voice against that contract and routes you to revision.
 
 It covers two kinds of manuscript. **Fiction** gets structural passes, genre calibration, tag audits, and plot-spine work. **Argument-shaped nonfiction** (op-eds, policy briefs, testimony, academic arguments, open letters, white papers, legal briefs, regulatory comments, expert affidavits) gets the Argument Engine: it infers your claim, audience, and burden of proof, then finds missing warrants, scope drift, and unmet objections, with red-team, persuasion, evidence, adversarial-evidence, field-recon, and citation-verifier companions. `/start` detects which one you have.
 
