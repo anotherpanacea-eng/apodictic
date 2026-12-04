@@ -1,6 +1,6 @@
 # APODICTIC: anotherpanacea's Development Editor
 
-A development editor for fiction **and** argument-shaped nonfiction. Reads what you wrote, diagnoses structure, never rewrites unless you ask — stories *or* arguments.
+A development editor for fiction **and** argument-shaped nonfiction. It reads what you wrote, diagnoses the structure of a story *or* an argument, and leaves your prose alone unless you ask.
 
 ```mermaid
 flowchart TD
@@ -24,19 +24,19 @@ flowchart TD
 
 ## Why This Exists
 
-Every AI writing tool I tried wanted to rewrite my prose. I didn't need a co-writer. I needed what a good developmental editor does — read my manuscript, figure out what it's trying to be, and tell me where it's working and where it isn't. Structurally. Without touching my sentences.
+Every AI writing tool I tried wanted to rewrite my prose. What I wanted was what a good developmental editor does: read my manuscript, figure out what it's trying to be, and tell me where it's working and where it isn't. Structurally. Without touching my sentences.
 
-So I built one. Then I kept building — because the same discipline applies to arguments.
+So I built one. Then I kept building, because the same discipline applies to arguments.
 
 ## How It Works
 
-**For fiction:** APODICTIC reads a manuscript, predicts its "contract" (genre, reader promise, controlling idea) from the text alone, then measures the work against that contract. When the inferred contract doesn't match what you intended, that's the diagnostic signal — it means the text isn't communicating what you think it is. It runs 11 analytical passes: reverse outline, reader experience mapping, structural diagnosis, character architecture, reveal economy, pacing analysis, and more — all calibrated to your genre. Genre modules adjust what counts as a problem. A slow opening is a feature in literary fiction, a defect in a thriller.
+**For fiction:** APODICTIC reads a manuscript, predicts its "contract" (genre, reader promise, controlling idea) from the text alone, then measures the work against that contract. When the inferred contract doesn't match what you intended, that mismatch is the diagnostic signal: the text isn't communicating what you think it is. It runs 11 analytical passes (reverse outline, reader experience mapping, structural diagnosis, character architecture, reveal economy, pacing analysis, and more), each calibrated to your genre. Genre modules adjust what counts as a problem. A slow opening can be a feature in literary fiction and a defect in a thriller.
 
 *[Watch the contract check draw itself, step by step →](https://anotherpanacea-eng.github.io/apodictic/docs/assets/drawn/apodictic-contract-inference.html) (click or press Space to advance; a [still image](docs/assets/drawn/apodictic-contract-inference.svg) too).*
 
-**For argument-shaped nonfiction** (op-eds, policy briefs, testimony, essays): APODICTIC infers the argument contract — the claim you're making, the audience you're addressing, the burden you've accepted, the stakes you've invoked — then measures the piece against it. The engine flags missing warrants, scope drift, and unmet strongest objections via **Dialectical Clarity** and its Red-Team, Persuasion, and Evidence companions. Same Firewall. Same diagnose → letter → marked-up-piece spine. Different front end.
+**For argument-shaped nonfiction** (op-eds, policy briefs, testimony, essays): APODICTIC infers the argument contract (the claim you're making, the audience you're addressing, the burden you've accepted, the stakes you've invoked), then measures the piece against it. The engine flags missing warrants, scope drift, and unmet strongest objections via **Dialectical Clarity** and its Red-Team, Persuasion, and Evidence companions. It shares the fiction side's Firewall and its diagnose → letter → marked-up-piece spine, with its own front end.
 
-**The Firewall:** APODICTIC diagnoses problems and names *classes* of solution — including which structural elements are missing or mis-weighted. Its diagnostic workflows never draft your prose (drafting happens only when you ask for it: `/reconstruct`, from claims you approved, or a scene-level handoff, which drafts only after you confirm it), and never script the specific content that fills those needs — the events, characters, dialogue, or evidence. Naming that a climax needs a cost paid on the page is diagnosis; writing that scene is yours. You're the writer; it's the analyst.
+**The Firewall:** APODICTIC diagnoses problems and names *classes* of solution, including which structural elements are missing or mis-weighted. Its diagnostic workflows never draft your prose, and they never script the events, characters, dialogue, or evidence that would fill those needs. Drafting happens only when you ask for it: `/reconstruct`, from claims you approved, or a scene-level handoff, which drafts only after you confirm it. Naming that a climax needs a cost paid on the page is diagnosis. Writing that scene is your job.
 
 ## See It in Action
 

@@ -1,18 +1,18 @@
 # APODICTIC Development Editor
 
-A development editor for fiction **and** argument-shaped nonfiction. Reads what you wrote, diagnoses structure, never rewrites unless you ask — stories *or* arguments.
+A development editor for fiction **and** argument-shaped nonfiction. It reads what you wrote, diagnoses the structure of a story *or* an argument, and leaves your prose alone unless you ask.
 
-AI-powered developmental editing framework for fiction and persuasive/argument-shaped nonfiction (op-eds, policy briefs, testimony, essays — via the Nonfiction Argument Engine), as well as narrative nonfiction and memoir. Diagnoses structural issues through systematic passes, genre-calibrated analysis, and specialized audits. One spine — diagnose → letter → marked-up piece — two front ends.
+AI-powered developmental editing framework for fiction and persuasive/argument-shaped nonfiction (op-eds, policy briefs, testimony, and essays, via the Nonfiction Argument Engine), as well as narrative nonfiction and memoir. It diagnoses structural issues through systematic passes, genre-calibrated analysis, and specialized audits. Fiction and nonfiction share one spine (diagnose → letter → marked-up piece) with separate front ends.
 
 ## What It Does
 
-The Development Editor works like a human developmental editor: it reads a manuscript or argument-shaped piece, infers what it's trying to do, and diagnoses where it succeeds or struggles. The system listens first — inferring authorial intent from the text — before measuring the work against that intent.
+The Development Editor works like a human developmental editor: it reads a manuscript or argument-shaped piece, infers what it's trying to do, and diagnoses where it succeeds or struggles. It infers the author's intent from the text first, then measures the work against that intent.
 
-**For fiction:** The editor predicts the manuscript's contract (genre, reader promise, controlling idea) from the text alone. Misalignments between the inferred contract and the author's stated intent are diagnostically valuable — they reveal where the text doesn't communicate what the author intended.
+**For fiction:** The editor predicts the manuscript's contract (genre, reader promise, controlling idea) from the text alone. Where the inferred contract and the author's stated intent disagree, the text isn't communicating what the author intended, and that gap is worth diagnosing.
 
-**For argument-shaped nonfiction:** The engine infers the argument contract — the claim, the audience, the burden of proof, the stakes — then measures the piece against it. The Nonfiction Argument Engine flags missing warrants, scope drift, and unmet strongest objections via **Dialectical Clarity** and its Red-Team, Persuasion, and Evidence companions.
+**For argument-shaped nonfiction:** The engine infers the argument contract (the claim, the audience, the burden of proof, the stakes), then measures the piece against it. The Nonfiction Argument Engine flags missing warrants, scope drift, and unmet strongest objections via **Dialectical Clarity** and its Red-Team, Persuasion, and Evidence companions.
 
-**The Firewall:** The system diagnoses problems and identifies classes of solution. Its diagnostic workflows never invent content (new plot events, arguments, characters, dialogue, imagery). Drafting happens only when you ask: `/reconstruct`, from claims you approved, or a scene-level handoff, which drafts only after you confirm it. The author creates; the system analyzes.
+**The Firewall:** The system diagnoses problems and identifies classes of solution. Its diagnostic workflows never invent content (new plot events, arguments, characters, dialogue, imagery). Drafting happens only when you ask: `/reconstruct`, from claims you approved, or a scene-level handoff, which drafts only after you confirm it.
 
 ## What This Plugin Does and Does Not Do
 

@@ -126,7 +126,7 @@ function validateRegistry(stats) {
 
 function buildPluginDescription(stats) {
   return [
-    "APODICTIC Development Editor. A development editor for fiction and argument-shaped nonfiction — reads what you wrote, diagnoses structure, never rewrites unless you ask.",
+    "APODICTIC Development Editor. A development editor for fiction and argument-shaped nonfiction. It reads what you wrote, diagnoses structure, and never rewrites your prose unless you ask.",
     "For nonfiction, the Argument Engine infers your claim, audience, and burden, then finds missing warrants, scope drift, and unmet objections in op-eds, policy briefs, testimony, academic arguments, legal briefs, and regulatory comments, with Dialectical Clarity, Red Team, Persuasion, Evidence, Field Reconnaissance, and Citation Verifier companions.",
     "For fiction: structural diagnosis, genre calibration, tag audits, plot architecture analysis, and pre-writing.",
     "Shared: revision coaching, partial manuscript diagnostic, fragment synthesis, and intake routing",
