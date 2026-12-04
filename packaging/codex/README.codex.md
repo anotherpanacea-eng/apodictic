@@ -2,7 +2,7 @@
 
 Developmental editing that listens before diagnosing.
 
-AI-powered developmental editing framework for fiction, narrative nonfiction, and persuasive/argument-shaped nonfiction (policy briefs, op-eds, testimony — via the Nonfiction Argument Engine). Diagnoses structural issues in manuscripts through systematic passes, genre-calibrated analysis, and specialized audits.
+AI-powered developmental editing framework for fiction, narrative nonfiction, and persuasive/argument-shaped nonfiction (policy briefs, op-eds, and testimony, via the Nonfiction Argument Engine). It diagnoses structural issues in manuscripts through systematic passes, genre-calibrated analysis, and specialized audits.
 
 ## Installation
 
