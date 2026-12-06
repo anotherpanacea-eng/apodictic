@@ -6,7 +6,7 @@
 
 #### Ledger Entry Format
 
-Each pass appends a section using this structure:
+Each pass appends a section using this structure: (an audit that appends to the ledger opens its own `## Audit: <Name>` section instead; that heading ends the preceding pass entry, and `ledger-check` holds only `## Pass N` entries to the five-subsection contract):
 
 ```markdown
 ---

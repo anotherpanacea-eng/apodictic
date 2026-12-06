@@ -27,6 +27,8 @@ attempt plus exactly one `apodictic.refutation_budget.v1` block. Three arms enfo
       finding whose id carries a live declined/deferred disposition marker
       (docs/finding-dispositions.md; grammar SSoT `apodictic_artifacts.parse_disposition_markers`,
       read from the ledger or the letter) is exempt — the author already ruled (spec §5).
+      A disposition recorded after the pass processed the finding exempts nothing: the
+      record stands and the finding stays in the recomputed eligible count.
 
   refutation-evidence <refutation_record> [<manuscript_snapshot>] [--require-snapshot]
       V2 — attempts without quote-anchored counter-evidence don't count. Every record needs
@@ -298,10 +300,17 @@ def refutation_coverage(letter_text, ledger_text, record_text):
     # names a strict-set finding: fabricated demotions can make the arithmetic add up, but
     # they can never stand in for required attempts or exempt an untested HIGH.
     demoted = {fid for fid, r in by_id.items() if r.get("outcome") in ("weakened", "refuted")}
+    # A disposition exempts a finding the pass skipped (spec §5: not counted against the cap).
+    # One recorded AFTER the pass processed the finding does not un-spend that budget: the
+    # record stands (see the per-finding note below), so the finding stays in the eligible
+    # count the budget block and refutation-evidence's processed == min(eligible, cap)
+    # arithmetic both reconcile against. Excluding it made the two arms jointly
+    # unsatisfiable for a processed finding the author later declined (AP-HYB-1b).
+    dispo_skipped = dispo - set(by_id)
     def _eligible_ids(count_demoted):
         return {
             art.fid_key(f.get("id")) for f in locked
-            if art.fid_key(f.get("id")) not in dispo
+            if art.fid_key(f.get("id")) not in dispo_skipped
             and (f.get("severity") == "Must-Fix"
                  or (f.get("severity") == "Should-Fix"
                      and (f.get("confidence") == "HIGH"
@@ -320,7 +329,7 @@ def refutation_coverage(letter_text, ledger_text, record_text):
                         % (budget.get("cap"), SPEC_CAP))
         if budget.get("eligible") != recomputed_eligible:
             errs.append("budget block records eligible: %r but the ledger's eligible set "
-                        "(Must-Fix ∪ HIGH Should-Fix, dispositions excluded) recomputes to "
+                        "(Must-Fix ∪ HIGH Should-Fix, minus dispositions on unprocessed findings) recomputes to "
                         "%d — eligible is derived from the lock, not asserted; reconcile "
                         "the budget with the ledger"
                         % (budget.get("eligible"), recomputed_eligible))
@@ -1015,6 +1024,19 @@ def run_self_test():
         led9 = LEDGER + "\n<!-- declined: F-P5-01 — the author already ruled -->\n"
         e, _, notes = refutation_coverage(LETTER, led9, "# R\n" + budget_block(eligible=0, processed=0) + "\n")
         check("v1_disposition_exempts", not e and any("exempt" in x for x in notes), str(e))
+        # AP-HYB-1b: a finding the pass processed (weakened) and the author declined afterwards.
+        # The record stands, so the honest budget (eligible 2, processed 2) must reconcile on
+        # BOTH arms; before the fix coverage demanded eligible 1 while evidence demanded
+        # processed == min(eligible, cap) == 2 blocks, so no record could pass both.
+        led10 = (LEDGER + finding("F-P5-02", sev="Should-Fix", conf="MEDIUM",
+                                  mech="subplot stalls without payoff")
+                 + "\n<!-- declined: F-P5-02 — the author keeps the subplot as written -->\n")
+        rec10 = ("# Refutation Record\n" + ref_block() + "\n"
+                 + ref_block(fid="F-P5-02", outcome="weakened", conf_after="MEDIUM") + "\n"
+                 + budget_block(eligible=2, processed=2) + "\n")
+        e10, _, _ = refutation_coverage(LETTER, led10, rec10)
+        e10b, _, _ = refutation_evidence(rec10, tmp, snap_file, require_snapshot=True)
+        check("v1_v2_declined_after_processing_reconciles", not e10 and not e10b, str(e10 + e10b))
     finally:
         shutil.rmtree(tmp)
 

@@ -76,6 +76,18 @@ def count_token(text, token):
     return len(re.findall(re.escape(token), text, re.IGNORECASE))
 
 
+# An override-acknowledged WARN carries the ACK_TOKEN so the run gate (run_gate.py) can tell a
+# warning the author already acknowledged with a live override marker from an unresolved one.
+# Without the token a gate whose letter legitimately carries an override could never clear.
+ACK_TOKEN = "(acknowledged)"
+
+
+def _acknowledged(msg):
+    """`msg` with the ACK_TOKEN appended before its closing period."""
+    body = msg[:-1] if msg.endswith(".") else msg
+    return "%s %s." % (body, ACK_TOKEN)
+
+
 def severity_floor(text):
     """Mechanical check of the three Severity Floor Rules.
 
@@ -92,7 +104,7 @@ def severity_floor(text):
     if _WEAK_AXIS_RE.search(text) and must < 1:
         if has_override(body, "severity-floor-weak-axis"):
             warnings.append("WARN: Rule 1 — Weak axis present at High/Medium intensity "
-                            "with no Must-Fix flag (override marker detected in letter body).")
+                            "with no Must-Fix flag (override marker detected in letter body) (acknowledged).")
         else:
             errors.append("ERROR: Rule 1 — Weak core-promise axis at High/Medium intensity "
                           "but no Must-Fix flag (no override marker in body).")
@@ -101,7 +113,7 @@ def severity_floor(text):
     if re.search(r"Systemic", text, re.IGNORECASE) and must >= 1 and _HIGH_VERDICT_RE.search(text):
         if has_override(body, "severity-floor-systemic"):
             warnings.append("WARN: Rule 2 — Systemic Must-Fix paired with high verdict band "
-                            "(override marker detected in letter body).")
+                            "(override marker detected in letter body) (acknowledged).")
         else:
             errors.append("ERROR: Rule 2 — Systemic Must-Fix flag present but verdict exceeds "
                           "Partial Fit ceiling (no override marker in body).")
@@ -113,7 +125,7 @@ def severity_floor(text):
             pass  # justification present
         elif has_override(body, "severity-floor-band-cap"):
             warnings.append("WARN: Rule 3 — ≥3 Should-Fix-or-above flags with highest verdict "
-                            "band (override marker detected in letter body).")
+                            "band (override marker detected in letter body) (acknowledged).")
         else:
             errors.append("ERROR: Rule 3 — %d Should-Fix-or-above flags with highest verdict "
                           "band and no explicit justification (no override marker in body)."
@@ -258,7 +270,7 @@ def decision_layer_check(text):
         if count < lo or count > hi:
             if has_override(body, slug):
                 warnings.append("WARN: %s — count %d outside %d-%d range "
-                                "(override marker present)." % (label, count, lo, hi))
+                                "(override marker present) (acknowledged)." % (label, count, lo, hi))
             else:
                 errors.append("ERROR: %s — count %d outside %d-%d range "
                               "(no override marker in body)." % (label, count, lo, hi))
@@ -290,7 +302,7 @@ def decision_layer_check(text):
         elif cq != 7:
             if has_override(body, "decision-layer-control-questions"):
                 warnings.append("WARN: Check 3 (control-questions) — count %d "
-                                "(expected exactly 7; override marker present)." % cq)
+                                "(expected exactly 7; override marker present) (acknowledged)." % cq)
             else:
                 errors.append("ERROR: Check 3 (control-questions) — count %d "
                               "(expected exactly 7; no override marker in body)." % cq)
@@ -303,7 +315,7 @@ def decision_layer_check(text):
             joined = ", ".join(missing)
             if has_override(body, "decision-layer-appendices"):
                 warnings.append("WARN: Check 4 (appendices) — missing: %s "
-                                "(override marker present)." % joined)
+                                "(override marker present) (acknowledged)." % joined)
             else:
                 errors.append("ERROR: Check 4 (appendices) — missing: %s "
                               "(no override marker in body)." % joined)
@@ -329,7 +341,7 @@ def decision_layer_check(text):
         if has_override(body, "decision-layer-evidence-density"):
             warnings.append("WARN: Check 5 (evidence-density) — %d Must-Fix mention(s) "
                             "with <2 references in paragraph-block window "
-                            "(override marker present)." % mf_thin)
+                            "(override marker present) (acknowledged)." % mf_thin)
         else:
             errors.append("ERROR: Check 5 (evidence-density) — %d Must-Fix mention(s) "
                           "with <2 references in paragraph-block window "
@@ -664,7 +676,7 @@ def audit_signal_propagation(text, dep_text=None):
         if class_override or per_audit_override:
             kind = ("per-audit (audit-propagation-%s)" % slug) if per_audit_override else "class"
             warnings.append("WARN: %s %s signal not propagated to synthesis body "
-                            "(override marker present in body — %s)."
+                            "(override marker present in body — %s) (acknowledged)."
                             % (audit_name, signal_class, kind))
             return 0
         errors.append("ERROR: %s %s signal in appendix did not propagate to synthesis-body "
@@ -683,7 +695,7 @@ def audit_signal_propagation(text, dep_text=None):
                 not _tier_satisfied(default_map["hard-gate"], synth_mf, synth_sf):
             if ov_hard_gate:
                 warnings.append("WARN: Audit hard gate present without synthesis-layer "
-                                "Must-Fix (override marker detected in body).")
+                                "Must-Fix (override marker detected in body) (acknowledged).")
             else:
                 errors.append("ERROR: Audit hard gate present but no synthesis-layer "
                               "Must-Fix flag (no override marker in body).")
@@ -691,7 +703,7 @@ def audit_signal_propagation(text, dep_text=None):
                 not _tier_satisfied(default_map["must-fix-floor"], synth_mf, synth_sf):
             if ov_must_fix:
                 warnings.append("WARN: Audit Must-Fix floor present without synthesis-layer "
-                                "Must-Fix (override marker detected in body).")
+                                "Must-Fix (override marker detected in body) (acknowledged).")
             else:
                 errors.append("ERROR: Audit Must-Fix floor present but no synthesis-layer "
                               "Must-Fix flag (no override marker in body).")
@@ -700,7 +712,7 @@ def audit_signal_propagation(text, dep_text=None):
                 not _tier_satisfied(default_map["high"], synth_mf, synth_sf):
             if ov_high:
                 warnings.append("WARN: Audit HIGH/Alert signal present without synthesis "
-                                "Must-Fix or Should-Fix (override marker detected in body).")
+                                "Must-Fix or Should-Fix (override marker detected in body) (acknowledged).")
             else:
                 errors.append("ERROR: Audit HIGH/Alert signal present but no synthesis "
                               "Must-Fix or Should-Fix (no override marker in body).")
@@ -793,7 +805,7 @@ def underdiagnosis_triggers(text):
 
     def fire(key, ovkey, warn_msg, err_msg):
         if ov[ovkey]:
-            warnings.append(warn_msg)
+            warnings.append(_acknowledged(warn_msg))
         else:
             errors.append(err_msg)
         fired.append(key)
@@ -888,7 +900,7 @@ def ledger_consolidation(text, raw_text=None):
 
     def gate(ov_present, warn_msg, err_msg):
         if ov_present:
-            warnings.append(warn_msg)
+            warnings.append(_acknowledged(warn_msg))
         else:
             errors.append(err_msg)
 
@@ -1173,6 +1185,11 @@ _LEDGER_REQUIRED = (
     "Cross-Pass Connections", "Unresolved Questions", "Audit Triggers",
 )
 _PASS_HEADER_RE = re.compile(r"^## Pass (\d+)", re.MULTILINE)
+# A pass entry ends at the next level-1/2 heading of ANY kind, not only the next `## Pass N`:
+# an appended `## Audit: <Name>` entry (run-synthesis.md §Audit Integration Point) is its own
+# section, so its `### ` subsections must not satisfy (or hide) the preceding pass's contract.
+_SECTION_END_RE = re.compile(r"^#{1,2}\s", re.MULTILINE)
+_AUDIT_HEADER_RE = re.compile(r"^## Audit:\s*(.*\S)\s*$", re.MULTILINE)
 _SUBSECTION_RE = re.compile(r"^#{3,}\s+(.*\S)\s*$", re.MULTILINE)
 
 
@@ -1203,7 +1220,8 @@ def ledger_check(text):
         # token verbatim (so a non-canonical `## Pass 00` stays strict + prints "Pass 00").
         pass_tok = m.group(1)
         start = m.start()
-        end = headers[idx + 1].start() if idx + 1 < len(headers) else len(text)
+        nxt = _SECTION_END_RE.search(text, m.end())
+        end = nxt.start() if nxt else len(text)
         section = text[start:end]
         lenient = pass_tok in ("0", "10")
         for req in _LEDGER_REQUIRED:
@@ -1216,6 +1234,12 @@ def ledger_check(text):
                 lines.append("ERROR: Pass %s missing required section '### %s'"
                              % (pass_tok, req))
                 errors += 1
+
+    # Audit entries are recognized as their own sections. The five-subsection contract is the
+    # per-pass entry format (findings-ledger-format.md), so an audit entry is listed, not held to it.
+    for am in _AUDIT_HEADER_RE.finditer(text):
+        lines.append("NOTE: Audit entry '%s' found (its own section; the per-pass "
+                     "subsection contract does not apply)" % am.group(1))
 
     if errors > 0:
         lines.append("")
@@ -1589,6 +1613,17 @@ def run_self_test(which=None):
                   "### Data Artifacts for Letter Reference\nx\n### Cross-Pass Connections\nx\n"
                   "### Unresolved Questions\nx\nSee the ### Audit Triggers list below.\n")
         check_rc("lc_prose_pseudo_heading_fails", ledger_check(_prose)[0], False)
+        # AP-HYB-1c: an appended `## Audit:` entry ends the preceding pass's slice, so its own
+        # `### Audit Triggers` cannot stand in for the pass's missing one.
+        _audit_tail = ("## Audit: Compression — Ledger Entry\n### Notable Findings\ny\n"
+                       "### Audit Triggers\ny\n")
+        _pass_no_triggers = ("## Pass 5 — Character\n### Notable Findings\nx\n"
+                             "### Data Artifacts for Letter Reference\nx\n"
+                             "### Cross-Pass Connections\nx\n### Unresolved Questions\nx\n")
+        check_rc("lc_audit_entry_bounds_pass",
+                 ledger_check(_pass_no_triggers + "\n" + _audit_tail)[0], False)
+        check_rc("lc_audit_entry_after_complete_pass",
+                 ledger_check("## Pass 5 — Character\n" + _sect + "\n" + _audit_tail)[0], True)
 
     # Data-driven fixtures: lc.<pass|fail>.<check>.<name>.md in tests/fixtures/validators/.
     fdir = _fixture_dir()
