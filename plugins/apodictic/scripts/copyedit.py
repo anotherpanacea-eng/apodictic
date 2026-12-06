@@ -202,9 +202,44 @@ def _words(text):
     return [t for t in _tokens(text) if t[0].isalnum()]
 
 
+_BOUNDARY_RE = re.compile(r"(?<=[.!?…])[\"'”’)\]]*\s+")
+# Abbreviation periods that do not end a sentence. Matching is exact and case-sensitive, and a
+# miss counts a boundary, so a doubtful period makes E5 stricter, never looser.
+_TITLES = frozenset("Mr Mrs Ms Mx Dr St Prof Rev Fr Mt Gen Capt Lt Col Sgt Hon Messrs".split())
+_NEVER_FINAL = frozenset("e.g i.e vs cf viz".split())
+# These can also close a sentence, so they hold only before a lowercase word or a digit.
+_MAYBE_FINAL = frozenset("etc al Jr Sr approx".split())
+_INITIAL_RE = re.compile(r"[A-Z]\.")
+_ACRONYM_RE = re.compile(r"(?:[A-Za-z]\.)+[A-Za-z]")
+
+
+def _abbreviation_at(text, m):
+    """True when boundary match `m` follows an abbreviation period rather than a sentence end."""
+    if text[m.start() - 1] != "." or not m.group()[0].isspace():
+        return False
+    token = text[:m.start()].split()[-1].lstrip("([{\"'“‘—–-")
+    word, nxt = token[:-1], text[m.end():m.end() + 1]
+    if word in _TITLES or word in _NEVER_FINAL:
+        return True
+    if len(word) == 1 and word.isupper():
+        # A run of initials ("J. R. Smith"); a lone capital ("Plan B. Then") still ends a sentence.
+        before, after = text[:m.start() - 2].split(), text[m.end():].split()
+        return bool(after and _INITIAL_RE.fullmatch(after[0])
+                    or before and _INITIAL_RE.fullmatch(before[-1].lstrip("([{\"'“‘—–-")))
+    if word in _MAYBE_FINAL or _ACRONYM_RE.fullmatch(word):
+        return nxt.islower() or nxt.isdigit()
+    return False
+
+
 def _sentences(text):
-    pieces = re.split(r"(?<=[.!?…])[\"'”’)\]]*\s+", text.strip())
-    return len([x for x in pieces if x.strip()])
+    text = text.strip()
+    count, start = 0, 0
+    for m in _BOUNDARY_RE.finditer(text):
+        if _abbreviation_at(text, m):
+            continue
+        count += bool(text[start:m.start()].strip())
+        start = m.end()
+    return count + bool(text[start:].strip())
 
 
 def _labelled(obj):
@@ -1068,6 +1103,27 @@ def run_self_test():
                      disposition="rewrite", level=3, reason="Does \u201cThe room was dark.\u201d land "
                      "harder after \u2018She stopped at the door\u2019?"), snap, "", strict=True)
     chk("reason_may_quote_snapshot_and_own_replacement", not e)
+
+    # PR #462 review: an abbreviation period is not a sentence boundary, and E5 still sees real ones.
+    snap = ("# One\n\nDr. Smith waited at the door. J. R. Hale and Mrs. Vane came in, e.g. late.\n\n"
+            "They brought apples, pears, etc. Then they left by Plan B. Then rain.\n").encode("utf-8")
+    e, _ = check(fix("P2.1", "Dr. Smith waited at the door.", "Dr. Smith paused at the door.", kind="clarity",
+                     disposition="rewrite", level=3), snap, "", strict=True)
+    chk("e5_honorific_is_one_sentence", not e)
+    e, _ = check(fix("P2.1", "J. R. Hale and Mrs. Vane came in, e.g. late.",
+                     "J. R. Hale and Mrs. Vane came in late.", kind="clarity", disposition="rewrite", level=3),
+                 snap, "", strict=True)
+    chk("e5_initials_and_eg_are_one_sentence", not e)
+    e, _ = check(fix("P2.1", "Dr. Smith waited at the door.", "Dr. Smith waited. At the door."), snap, "")
+    chk("e5_suggest_split_after_honorific_fails", any(x.startswith("E5") for x in e))
+    e, _ = check(fix("P2.1", "Dr. Smith waited at the door. J. R. Hale and Mrs. Vane came in, e.g. late.",
+                     "Dr. Smith waited. J. R. Hale and Mrs. Vane came in.", kind="clarity",
+                     disposition="rewrite", level=3), snap, "", strict=True)
+    chk("e5_two_sentences_with_abbreviations_fail", any(x.startswith("E5") for x in e))
+    for name, orig, repl in (("etc", "pears, etc. Then they", "pears, etc. So they"),
+                             ("lone_initial", "Plan B. Then rain.", "Plan B. So rain.")):
+        e, _ = check(fix("P3.1", orig, repl), snap, "")
+        chk("e5_" + name + "_before_capital_still_ends_sentence", any(x.startswith("E5") for x in e))
     snap = base_snap
 
     if fails:

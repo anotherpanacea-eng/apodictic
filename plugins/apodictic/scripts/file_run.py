@@ -15,8 +15,9 @@ folder's name when it already has the run-folder shape, else to the one runlabel
 (YYYY-MM-DD_<tag>) its artifact filenames share.
 
 Refuses, before writing anything: a destination that already exists, a README row that already
-indexes the destination, a symlink or special file in the run folder, an empty run folder, and a
-destination inside the run folder. --dry-run prints the plan and writes nothing.
+indexes the destination, a symlink or special file in the run folder, a file or subfolder of the
+run folder it cannot read, an empty run folder, and a destination inside the run folder.
+--dry-run prints the plan and writes nothing.
 
 Exit: 0 filed (or dry run planned), 1 refused or failed, 2 usage.
 """
@@ -53,16 +54,25 @@ def _sha256(path):
 
 
 def _inventory(root):
-    """Relative file paths under root, sorted. Refuses links and special files."""
+    """Relative file paths under root, sorted. Refuses links, special files and anything unreadable."""
+    def unreadable(error):
+        raise Refusal("cannot read %s: %s; filing it would archive an incomplete run"
+                      % (os.path.relpath(error.filename or root, root), error.strerror or error))
+
     files = []
-    for current, dirs, names in os.walk(root):
+    for current, dirs, names in os.walk(root, onerror=unreadable):
         for name in sorted(dirs + names):
             full = os.path.join(current, name)
-            mode = os.lstat(full).st_mode
             rel = os.path.relpath(full, root)
+            try:
+                mode = os.lstat(full).st_mode
+            except OSError as error:
+                unreadable(error)
             if stat.S_ISLNK(mode):
                 raise Refusal("run folder holds a symlink, which would not copy byte for byte: %s" % rel)
             if stat.S_ISREG(mode):
+                if not os.access(full, os.R_OK):
+                    raise Refusal("cannot read %s; filing it would archive an incomplete run" % rel)
                 files.append(rel)
             elif not stat.S_ISDIR(mode):
                 raise Refusal("run folder holds a special file: %s" % rel)
@@ -162,10 +172,13 @@ def file_run(source, project, date=None, model=None, kind=None, passes="", notes
         raise Refusal("runs/%s/ already exists; a filed run is never overwritten "
                       "(a second run of the same date, model and type takes -2, -3, ...)" % name)
     readme = os.path.join(project, "README.md")
-    old = ""
-    if os.path.exists(readme):
+    try:
         with open(readme, "r", encoding="utf-8", newline="") as handle:
             old = handle.read()
+    except FileNotFoundError:
+        old = ""
+    except OSError as error:
+        raise Refusal("cannot read README.md: %s" % (error.strerror or error))
     row = "| `runs/%s/` | %s | %s | %s | %s | %s |" % (
         name, date, model, re.sub(r"-[0-9]+$", "", kind),
         _cell(passes, "--passes"), _cell(notes, "--notes"))
@@ -174,7 +187,10 @@ def file_run(source, project, date=None, model=None, kind=None, passes="", notes
            "%s README.md row: %s" % ("would append" if dry_run else "appended", row)]
     if dry_run:
         return out
-    hashes = {rel: _sha256(os.path.join(source, rel)) for rel in files}
+    try:
+        hashes = {rel: _sha256(os.path.join(source, rel)) for rel in files}
+    except OSError as error:
+        raise Refusal("cannot read %s: %s; nothing was filed" % (error.filename, error.strerror or error))
     os.makedirs(runs, exist_ok=True)
     staging = tempfile.mkdtemp(prefix="." + name + ".partial-", dir=runs)
     try:

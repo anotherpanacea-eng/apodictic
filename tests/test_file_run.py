@@ -148,6 +148,25 @@ def test_symlink_in_run_folder_is_refused(run_folder, project):
     assert not (project / "runs").exists()
 
 
+@pytest.mark.skipif(not hasattr(os, "geteuid") or os.geteuid() == 0,
+                    reason="root ignores permission bits, so chmod 000 cannot make anything unreadable")
+@pytest.mark.parametrize("target, mode", [("audits", 0o000), ("audits", 0o600),
+                                          ("Demo_Findings_Ledger_2026-12-05_opus55.md", 0o000)])
+def test_unreadable_part_of_run_folder_is_refused_before_publishing(run_folder, project, target, mode):
+    """PR #462 review: os.walk skipped an unreadable subfolder and filed an incomplete run."""
+    before = tree(project)
+    path = run_folder / target
+    path.chmod(mode)
+    try:
+        for flags in ((), ("--dry-run",)):
+            code, out = run(run_folder, project, "--kind", "audit", *flags)
+            assert code == 1 and "cannot read" in out and target in out, out
+            assert tree(project) == before
+            assert not (project / "runs").exists()
+    finally:
+        path.chmod(0o755 if path.is_dir() else 0o644)
+
+
 def test_empty_run_folder_and_self_nesting_are_refused(tmp_path, run_folder):
     empty = tmp_path / "empty"
     (empty / "sub").mkdir(parents=True)
