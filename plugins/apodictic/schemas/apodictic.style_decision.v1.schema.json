@@ -1,0 +1,17 @@
+{
+  "$id": "apodictic.style_decision.v1",
+  "$comment": "One Voice-Aware Copyedit style decision in [Project]_Style_Sheet.md: the form the book uses (`choice`) for a set of competing `variants`. `status` is proposed until the author confirms it; accepting the single level-3 worked suggestion confirms it. copyedit.py E6 requires a consistency or style_sheet fix to name a decision in `style_ref` and to replace with its `choice`; a proposed decision may carry only one level-3 suggestion. See docs/voice-aware-copyediting.md.",
+  "title": "APODICTIC copyedit style decision (apodictic.style_decision.v1)",
+  "type": "object",
+  "required": ["schema", "id", "choice", "variants", "status", "run"],
+  "properties": {
+    "schema": {"const": "apodictic.style_decision.v1"},
+    "id": {"type": "string", "pattern": "^SD-[0-9]{2,}$"},
+    "choice": {"type": "string", "pattern": "\\S"},
+    "variants": {"type": "array", "minItems": 1, "items": {"type": "string"}},
+    "status": {"enum": ["proposed", "confirmed"]},
+    "run": {"type": "string"},
+    "note": {"type": "string"}
+  },
+  "additionalProperties": false
+}

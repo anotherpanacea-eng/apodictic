@@ -3,6 +3,9 @@
 ## Style decisions
 
 - Serial comma: yes.
+- *email*, closed, throughout (author confirmed at the style-sheet review).
+
+<!-- apodictic:style_decision {"schema": "apodictic.style_decision.v1", "id": "SD-01", "choice": "email", "variants": ["e-mail"], "status": "confirmed", "run": "ce1"} -->
 
 ## Voice ledger
 

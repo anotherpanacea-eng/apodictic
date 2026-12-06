@@ -1,0 +1,16 @@
+{
+  "$id": "apodictic.copyedit_picks.v1",
+  "$comment": "The author's picks for one Voice-Aware Copyedit run, the single block in [Project]_Copyedit_Picks_[runlabel].md. `accept` lists suggest or rewrite item ids taken one at a time. `bulk` is the opt-in bulk acceptance: each rule is exactly {kind (a fix kind or \"any\"), chapter (integer or null for the whole book), include_labelled (boolean)} and takes level-4 fixes only, leaving possible-voice (labelled) items out unless include_labelled is true. `reject` removes ids from bulk. `snapshot_sha256` binds the snapshot the picks were made against. Silence applies nothing. copyedit.py E7 checks the combined selection (no overlap, no emptied paragraph) and E8 the binding and the CriticMarkup export. See docs/voice-aware-copyediting.md.",
+  "title": "APODICTIC copyedit picks (apodictic.copyedit_picks.v1)",
+  "type": "object",
+  "required": ["schema", "run", "snapshot_sha256", "accept"],
+  "properties": {
+    "schema": {"const": "apodictic.copyedit_picks.v1"},
+    "run": {"type": "string"},
+    "snapshot_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "accept": {"type": "array", "items": {"type": "string"}},
+    "bulk": {"type": "array", "items": {"type": "object"}},
+    "reject": {"type": "array", "items": {"type": "string"}}
+  },
+  "additionalProperties": false
+}

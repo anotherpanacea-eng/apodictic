@@ -1,6 +1,6 @@
 # Voice-Aware Copyedit: a copyeditor that knows what to leave alone
 
-**Status:** **Increment 1 built (fleet card AP-CE), 2026-10-30: style sheet, voice ledger, queries only.** Increments 2 and 3 unbuilt. Owner ruled on replacement text 2026-10-29 (D2) and accepted the D1 and D3–D5 recommendations on 2026-10-30 (§Design calls). Fleet spec review 2026-10-30 (apodictic #407) found one P1, fixed here (§The voice ledger, enforceable scopes). Roadmap: Horizon Capacities Tier 2. Proposed implementation surface: `plugins/apodictic/scripts/copyedit.py`, `validate.sh copyedit`, a `core-editor/references/voice-aware-copyediting.md` module and a `/copyedit` command.
+**Status:** **Increments 1 and 2 built (fleet cards AP-CE, AP-CE-2). Increment 1, 2026-10-30: style sheet, voice ledger, queries. Increment 2, 2026-12-06: `suggest` and `rewrite` dispositions, E4-E8, opt-in bulk acceptance, CriticMarkup export, the worked example in `--check-all`.** Increment 3 unbuilt. Owner ruled on replacement text 2026-10-29 (D2) and accepted the D1 and D3–D5 recommendations on 2026-10-30 (§Design calls). Fleet spec review 2026-10-30 (apodictic #407) found one P1, fixed here (§The voice ledger, enforceable scopes). Roadmap: Horizon Capacities Tier 2. Proposed implementation surface: `plugins/apodictic/scripts/copyedit.py`, `validate.sh copyedit`, a `core-editor/references/voice-aware-copyediting.md` module and a `/copyedit` command.
 <!-- built-when: plugins/apodictic/scripts/copyedit.py -->
 
 ## Why
@@ -168,7 +168,7 @@ A core-editor workflow module (`core-editor/references/voice-aware-copyediting.m
 ## Increment plan
 
 1. **Style sheet, ledger and queries only.** `voice_ledger.v1`, the Phase 1 harvest and review, the never-flag list, and a pass that emits only queries, recorded as `copyedit_item.v1` items with `disposition: query` and checked by E1–E3. No replacement text ships in this increment, so it stands inside today's Firewall on its own and is already useful: the consistency queries are most of a copyeditor's mechanical value.
-2. **Suggestions and rewrites.** `suggest` and `rewrite` dispositions, E4–E8, W1, opt-in bulk acceptance, CriticMarkup export of picks, a canonical worked example in `--check-all`.
+2. **Suggestions and rewrites.** `suggest` and `rewrite` dispositions, E4–E8, W1, opt-in bulk acceptance, CriticMarkup export of picks, a canonical worked example in `--check-all`. Built with two small records: `apodictic.style_decision.v1` (the style-sheet choice E6 checks against) and `apodictic.copyedit_picks.v1` (the author's picks, bulk rules and the snapshot binding E7 and E8 check).
 3. **Voice post-check and exports.** The productive-roughness shim, W2, DOCX tracked-changes export, and the fixture evaluation above.
 
 ## Design calls

@@ -1,24 +1,44 @@
 #!/usr/bin/env python3
-"""copyedit — Voice-Aware Copyedit, Increment 1: style-sheet harvest and the query-only gate.
+"""copyedit — Voice-Aware Copyedit: style-sheet harvest, the item gate, picks and CriticMarkup export.
 
-`validate.py copyedit <run_folder|queries_file> [--strict]` delegates here. Increment 1 ships no
-replacement text: the pass emits only queries (`apodictic.copyedit_item.v1`, `disposition: query`),
-and the author's answers build a voice ledger (`apodictic.voice_ledger.v1` blocks in
-`[Project]_Style_Sheet.md`). See docs/voice-aware-copyediting.md.
+`validate.py copyedit <run_folder|queries_file> [--strict]` delegates here. The tool never edits the
+manuscript. The pass writes `apodictic.copyedit_item.v1` items (queries, mechanical `suggest` fixes,
+one-sentence `rewrite`s); the author's answers build a voice ledger (`apodictic.voice_ledger.v1`) and
+style decisions (`apodictic.style_decision.v1`) in `[Project]_Style_Sheet.md`; the author's picks
+(`apodictic.copyedit_picks.v1`) export to a CriticMarkup copy. See docs/voice-aware-copyediting.md.
 
   harvest     `copyedit.py harvest <snapshot> [--json]` inventories the competing forms a
               copyeditor would query: closed / hyphenated / open compounds (email, e-mail, e mail),
               mid-sentence capitalization variants (god, God), -ise/-ize and -our/-or pairs. Counts
               and paragraph loci only; it proposes nothing and changes nothing.
+  export      `copyedit.py export <run_folder|queries_file>` writes
+              `[Project]_Copyedit_Export_[runlabel].md`: the snapshot with each picked replacement
+              marked in CriticMarkup. It refuses while the gate has an ERROR.
 
-  E1 schema       a copyedit_item or voice_ledger block fails its schema; duplicate ids; an item id
-                  whose P<paragraph> is not the paragraph of its first instance.
-  E2 provenance   an instance's `original` is not the snapshot's UTF-8 bytes at its offsets, the
-                  offsets split a code point, or the instance crosses a paragraph break.
-  E3 ledger guard an item touches a form under an enforceable author entry (book, chapter,
-                  paragraph range, instance), i.e. re-asks a question the author answered; or it
-                  touches an inferred or declared (speaker/zone-scoped) entry without the possible-voice
-                  label: the entry's id in `ledger_refs`, or for a zone entry, that zone in `zone`.
+  E1 schema       a copyedit_item, voice_ledger, style_decision or copyedit_picks block fails its
+                  schema; duplicate ids; an id whose P<paragraph> is not its first span's paragraph;
+                  a disposition with the wrong shape (a query carries `instances` and no replacement
+                  text at level 1-2; a suggest or rewrite carries `span`, `original`, `replacement`
+                  at level 3-4); a query-only kind offered as a fix.
+  E2 provenance   an `original` is not the snapshot's UTF-8 bytes at its offsets, the offsets split a
+                  code point, or the span crosses a paragraph break.
+  E3 ledger guard an item re-raises or changes a form under an enforceable author entry (book,
+                  chapter, paragraph range, instance); or it touches an inferred or declared
+                  (speaker/zone-scoped) entry or a marked quotation without the possible-voice label:
+                  the entry's id in `ledger_refs`, or the zone in `zone`. A fix may keep a settled
+                  form inside its span unchanged.
+  E4 shape        a replacement equal to its original, holding a line break, or emptying its paragraph.
+  E5 size cap     a `suggest` changes more than three tokens or touches more than one sentence; a
+                  `rewrite` comes from a kind other than clarity / stepped_on_move or touches more
+                  than one sentence (two when it merges or splits them).
+  E6 style sheet  a consistency / style_sheet fix whose `style_ref` names no style decision, or whose
+                  replacement is not the decision's choice; a proposed decision may carry only one
+                  level-3 worked suggestion.
+  E7 selection    a pick names an unknown item or a query, or the picks for a paragraph overlap or
+                  empty it. Bulk rules take level-4 fixes only, and labelled (possible-voice) items
+                  only when the rule opts in.
+  E8 no mutation  the snapshot's sha256 differs from the picks binding, or the export is not the
+                  snapshot plus exactly the picked replacements in CriticMarkup.
   W1 never-flag   best-effort: an item whose reason names a never-flag rule (split infinitive,
                   sentence-final preposition, sentence-initial conjunction, singular they, fragment,
                   contraction). The real guard is the list in the pass prompt. ERROR under --strict.
@@ -28,11 +48,14 @@ Paragraphs are the snapshot's blank-line-separated blocks, numbered from 1; a bl
 
   copyedit.py copyedit <run_folder|queries_file> [--strict]
   copyedit.py harvest <snapshot> [--json]
+  copyedit.py export <run_folder|queries_file>
   copyedit.py --self-test
 
 Exit: 0 clean / WARN-only, 1 ERROR (or WARN under --strict), 2 usage.
 """
+import difflib
 import glob
+import hashlib
 import json
 import os
 import re
@@ -45,9 +68,15 @@ except ImportError:
 
 _ITEM_SCHEMA = "apodictic.copyedit_item.v1"
 _LEDGER_SCHEMA = "apodictic.voice_ledger.v1"
+_DECISION_SCHEMA = "apodictic.style_decision.v1"
+_PICKS_SCHEMA = "apodictic.copyedit_picks.v1"
 _QUERIES_GLOB = "*_Copyedit_Queries_*.md"
 _STYLE_GLOB = "*_Style_Sheet.md"
 _ENFORCEABLE = re.compile(r"^(book|chapter:\d+|paragraphs:\d+-\d+|instance:P\d+\.\d+)$")
+_MECHANICAL = {"spelling", "consistency", "punctuation_mechanics", "word_confusion", "style_sheet"}
+_REWRITE_KINDS = {"clarity", "stepped_on_move"}
+_SUGGEST_TOKENS = 3
+_CRITIC_SIGILS = ("{~~", "~>", "~~}", "{--", "--}", "{++", "++}", "{>>", "<<}", "{==", "==}")
 _NEVER_FLAG = (
     ("split infinitive", r"split(?:ting)?\s+(?:an?\s+|the\s+)?infinitive"),
     ("sentence-final preposition", r"(?:end|ends|ending)\s+(?:a\s+sentence\s+|the\s+sentence\s+)?(?:with|in|on)\s+a\s+preposition"),
@@ -90,8 +119,8 @@ def paragraph_of(paras, start, end):
     return None
 
 
-def _mentions(text, form):
-    return re.search(r"(?<!\w)%s(?!\w)" % re.escape(form), text) is not None
+def _count(text, form):
+    return len(re.findall(r"(?<!\w)%s(?!\w)" % re.escape(form), text))
 
 
 def _scope_covers(scope, para_no, chapter, item_id):
@@ -106,6 +135,24 @@ def _scope_covers(scope, para_no, chapter, item_id):
     if kind == "instance":
         return item_id == arg
     return True  # speaker / zone: declared, cannot be narrowed mechanically
+
+
+def _tokens(text):
+    return re.findall(r"\w+(?:['’-]\w+)*|[^\w\s]", text)
+
+
+def _changed_tokens(a, b):
+    ops = difflib.SequenceMatcher(a=_tokens(a), b=_tokens(b), autojunk=False).get_opcodes()
+    return sum(max(i2 - i1, j2 - j1) for op, i1, i2, j1, j2 in ops if op != "equal")
+
+
+def _sentences(text):
+    pieces = re.split(r"(?<=[.!?…])[\"'”’)\]]*\s+", text.strip())
+    return len([x for x in pieces if x.strip()])
+
+
+def _labelled(obj):
+    return bool(obj.get("ledger_refs")) or obj.get("zone") != "narration"
 
 
 # ------------------------------------------------------------------ parsing
@@ -136,12 +183,92 @@ def _read(path, mode="r"):
         return None
 
 
-def check(items_text, snapshot, ledger_text, strict=False):
-    """Return (errors, warns) for a queries file against its snapshot (bytes) and style sheet."""
+def _span_ok(iid, what, s, e, orig, snapshot, paras, errors):
+    """Prove one span against the snapshot; return its paragraph number or None."""
+    if not (isinstance(s, int) and isinstance(e, int) and isinstance(orig, str)
+            and not isinstance(s, bool) and not isinstance(e, bool) and 0 <= s < e):
+        errors.append("E1 %s: %s needs integer start_byte < end_byte and a string original" % (iid, what))
+        return None
+    if snapshot is None:
+        return None
+    if e > len(snapshot):
+        errors.append("E2 %s: %s runs past the end of the snapshot" % (iid, what))
+        return None
+    try:
+        text = snapshot[s:e].decode("utf-8")
+    except UnicodeDecodeError:
+        errors.append("E2 %s: %s splits a UTF-8 code point" % (iid, what))
+        return None
+    if text != orig:
+        errors.append("E2 %s: %s original %r is not the snapshot text %r" % (iid, what, orig, text))
+        return None
+    p = paragraph_of(paras, s, e)
+    if p is None:
+        errors.append("E2 %s: %s crosses a paragraph break" % (iid, what))
+    return p
+
+
+def _marked_zone_ok(obj, snapshot, paras, p, s, e):
+    """False when [s, e) overlaps a marked quotation the item's zone does not name."""
+    a, b, _ = paras[p - 1]
+    block = snapshot[a:b].decode("utf-8")
+    local_start = len(snapshot[a:s].decode("utf-8"))
+    local_end = len(snapshot[a:e].decode("utf-8"))
+    marked = []
+    for quote in re.finditer(r'"[^"\n]+"|“[^”\n]+”', block):
+        marked.append((quote.start(), quote.end(), {"dialogue", "quotation"}))
+    for quote in re.finditer(r"(?m)^[ \t]{0,3}>[^\n]*", block):
+        marked.append((quote.start(), quote.end(), {"quotation"}))
+    return not any(local_start < right and left < local_end and obj["zone"] not in zones
+                   for left, right, zones in marked)
+
+
+def _check_shape(obj, errors):
+    """E1/E5 disposition shape. Returns True when the spans can be read."""
+    iid, disp, kind, level = obj["id"], obj["disposition"], obj["kind"], obj["level"]
+    ok = True
+    if disp == "query":
+        if "instances" not in obj:
+            errors.append("E1 %s: a query lists its spans in `instances`" % iid)
+            ok = False
+        if obj.get("replacement") is not None:
+            errors.append("E1 %s: a query carries no replacement text" % iid)
+        if "span" in obj or "original" in obj:
+            errors.append("E1 %s: a query carries `instances`, not `span`/`original`" % iid)
+        if level not in (1, 2):
+            errors.append("E1 %s: a query is level 1 or 2 (got %r)" % (iid, level))
+        return ok
+    for key in ("span", "original", "replacement"):
+        if key not in obj:
+            errors.append("E1 %s: a %s needs `%s`" % (iid, disp, key))
+            ok = False
+    if ok and not isinstance(obj["replacement"], str):
+        errors.append("E1 %s: a %s replacement is a string" % (iid, disp))
+        ok = False
+    if ok and (not isinstance(obj["span"], dict) or set(obj["span"]) != {"start_byte", "end_byte"}):
+        errors.append("E1 %s: `span` is exactly {start_byte, end_byte}" % iid)
+        ok = False
+    if level not in (3, 4):
+        errors.append("E1 %s: a %s is level 3 or 4 (got %r)" % (iid, disp, level))
+    if "instances" in obj and level != 3:
+        errors.append("E1 %s: only a level-3 worked suggestion lists other `instances`" % iid)
+    if disp == "suggest" and kind not in _MECHANICAL:
+        errors.append("E1 %s: %s is not a mechanical kind; it cannot carry a suggest" % (iid, kind))
+    if disp == "rewrite" and kind not in _REWRITE_KINDS:
+        errors.append("E5 %s: only clarity and stepped_on_move may rewrite (got %s)" % (iid, kind))
+    return ok
+
+
+def check(items_text, snapshot, ledger_text, strict=False, picks_text=None, export=None, out=None):
+    """Return (errors, warns) for an items file against its snapshot (bytes) and style sheet.
+
+    `picks_text` and `export` (bytes) are the run's picks file and CriticMarkup export, if any;
+    when `out` is a dict, the expected export bytes land in out["export"].
+    """
     errors, warns = [], []
     paras = paragraphs(snapshot) if snapshot is not None else []
     if snapshot is None:
-        errors.append("E2: no snapshot to prove instances against")
+        errors.append("E2: no snapshot to prove spans against")
 
     ledger, seen_vl = [], set()
     for obj, errs in _blocks(ledger_text, "voice_ledger", _LEDGER_SCHEMA):
@@ -153,82 +280,211 @@ def check(items_text, snapshot, ledger_text, strict=False):
         seen_vl.add(obj["id"])
         ledger.append(obj)
 
-    seen = set()
+    decisions = {}
+    for obj, errs in _blocks(ledger_text, "style_decision", _DECISION_SCHEMA):
+        errors.extend("E1 %s" % e for e in errs)
+        if obj is None or errs:
+            continue
+        if obj["id"] in decisions:
+            errors.append("E1: duplicate style decision id %s" % obj["id"])
+        decisions[obj["id"]] = obj
+
+    items = {}  # id -> (obj, paragraph, chapter)
+    proposed_uses = {}
+    instance_schema = art.load_schema(_ITEM_SCHEMA)["properties"]["instances"]["items"] if art else None
     for obj, errs in _blocks(items_text, "copyedit_item", _ITEM_SCHEMA):
         errors.extend("E1 %s" % e for e in errs)
         if obj is None or errs:
             continue
-        iid = obj["id"]
-        if iid in seen:
+        iid, disp = obj["id"], obj["disposition"]
+        if iid in items:
             errors.append("E1: duplicate item id %s" % iid)
-        seen.add(iid)
-        if obj.get("replacement") is not None:
-            errors.append("E1 %s: a query carries no replacement text (Increment 1 is queries only)" % iid)
-        located = []
-        instance_schema = art.load_schema(_ITEM_SCHEMA)["properties"]["instances"]["items"]
-        for k, inst in enumerate(obj["instances"]):
+        if not _check_shape(obj, errors):
+            continue
+        located = []  # (original text, paragraph, chapter, start, end)
+        spans = []
+        if disp != "query":
+            spans.append(("span", obj["span"].get("start_byte"), obj["span"].get("end_byte"), obj["original"]))
+        for k, inst in enumerate(obj.get("instances") or []):
             instance_errors = art.validate_obj(inst, instance_schema, "%s instance %d" % (iid, k))
             if instance_errors:
                 errors.extend("E1 %s" % err for err in instance_errors)
                 continue
-            s, e, orig = inst.get("start_byte"), inst.get("end_byte"), inst.get("original")
-            if not (isinstance(s, int) and isinstance(e, int) and isinstance(orig, str)
-                    and not isinstance(s, bool) and not isinstance(e, bool) and 0 <= s < e):
-                errors.append("E1 %s: instance %d needs integer start_byte < end_byte and a string original" % (iid, k))
-                continue
-            if snapshot is None:
-                continue
-            if e > len(snapshot):
-                errors.append("E2 %s: instance %d runs past the end of the snapshot" % (iid, k))
-                continue
-            try:
-                text = snapshot[s:e].decode("utf-8")
-            except UnicodeDecodeError:
-                errors.append("E2 %s: instance %d splits a UTF-8 code point" % (iid, k))
-                continue
-            if text != orig:
-                errors.append("E2 %s: instance %d original %r is not the snapshot text %r" % (iid, k, orig, text))
-                continue
-            p = paragraph_of(paras, s, e)
+            spans.append(("instance %d" % k, inst.get("start_byte"), inst.get("end_byte"), inst.get("original")))
+        for what, s, e, orig in spans:
+            p = _span_ok(iid, what, s, e, orig, snapshot, paras, errors)
             if p is None:
-                errors.append("E2 %s: instance %d crosses a paragraph break" % (iid, k))
                 continue
-            # Marked quotations need a possible-voice zone even without a ledger entry.
-            a, b, _ = paras[p - 1]
-            block = snapshot[a:b].decode("utf-8")
-            local_start = len(snapshot[a:s].decode("utf-8"))
-            local_end = len(snapshot[a:e].decode("utf-8"))
-            marked = []
-            for quote in re.finditer(r'"[^"\n]+"|\u201c[^\u201d\n]+\u201d', block):
-                marked.append((quote.start(), quote.end(), {"dialogue", "quotation"}))
-            for quote in re.finditer(r"(?m)^[ \t]{0,3}>[^\n]*", block):
-                marked.append((quote.start(), quote.end(), {"quotation"}))
-            if any(local_start < right and left < local_end and obj["zone"] not in zones
-                   for left, right, zones in marked):
+            if not _marked_zone_ok(obj, snapshot, paras, p, s, e):
                 errors.append("E3 %s: marked quotation/dialogue requires a possible-voice zone label" % iid)
-            located.append((orig, p, paras[p - 1][2]))
+            located.append((orig, p, paras[p - 1][2], s, e, what))
         if located and int(iid[1:].split(".")[0]) != located[0][1]:
-            errors.append("E1 %s: id names paragraph %s but its first instance is in paragraph %d"
+            errors.append("E1 %s: id names paragraph %s but its first span is in paragraph %d"
                           % (iid, iid[1:].split(".")[0], located[0][1]))
+        fix = disp != "query" and bool(located) and located[0][5] == "span"
+        if fix:
+            items[iid] = (obj, located[0][1], located[0][2])
+        elif iid not in items:
+            items[iid] = (obj, None, None)
+
         refs = set(obj.get("ledger_refs") or [])
         for entry in ledger:
-            touched = [(o, p, ch) for o, p, ch in located if _mentions(o, entry["form"])]
-            touched = [t for t in touched if _scope_covers(entry["scope"], t[1], t[2], iid)]
+            touched = [t for t in located if _count(t[0], entry["form"])
+                       and _scope_covers(entry["scope"], t[1], t[2], iid)]
             if not touched:
                 continue
             if entry["origin"] == "author" and _ENFORCEABLE.match(entry["scope"]):
-                errors.append("E3 %s: touches %r, which the author settled in %s (%s)"
-                              % (iid, entry["form"], entry["id"], entry["scope"]))
+                # A fix may carry a settled form through unchanged; anything else re-asks it.
+                kept = (fix and len(touched) == 1 and touched[0][5] == "span"
+                        and not entry["scope"].startswith("instance:")
+                        and _count(obj["replacement"], entry["form"]) == _count(obj["original"], entry["form"]))
+                if not kept:
+                    errors.append("E3 %s: touches %r, which the author settled in %s (%s)"
+                                  % (iid, entry["form"], entry["id"], entry["scope"]))
             elif entry["id"] not in refs and entry["scope"] != "zone:%s" % obj["zone"]:
                 errors.append("E3 %s: touches %r (%s, %s %s) without naming it in ledger_refs"
                               % (iid, entry["form"], entry["id"], entry["origin"], entry["scope"]))
+
+        if fix:
+            orig, repl = obj["original"], obj["replacement"]
+            a, b, _ = paras[located[0][1] - 1]
+            s, e = located[0][3], located[0][4]
+            if repl == orig:
+                errors.append("E4 %s: the replacement is the original" % iid)
+            if "\n" in repl or "\r" in repl:
+                errors.append("E4 %s: the replacement holds a line break" % iid)
+            if not (snapshot[a:s] + repl.encode("utf-8") + snapshot[e:b]).strip():
+                errors.append("E4 %s: the replacement empties its paragraph" % iid)
+            if disp == "suggest":
+                n = _changed_tokens(orig, repl)
+                if n > _SUGGEST_TOKENS or _sentences(orig) > 1:
+                    errors.append("E5 %s: a suggest changes at most %d tokens in one sentence (%d tokens, %d sentences); "
+                                  "larger is a rewrite or a query" % (iid, _SUGGEST_TOKENS, n, _sentences(orig)))
+            else:
+                so, sr = _sentences(orig), _sentences(repl)
+                if so > 2 or sr > 2 or (so == 2 and sr == 2):
+                    errors.append("E5 %s: a rewrite touches one sentence, or two when it merges or splits them "
+                                  "(%d -> %d)" % (iid, so, sr))
+            if obj["kind"] in ("consistency", "style_sheet"):
+                ref = obj.get("style_ref")
+                dec = decisions.get(ref) if isinstance(ref, str) else None
+                if dec is None:
+                    errors.append("E6 %s: style_ref %r names no style decision in the style sheet" % (iid, ref))
+                elif repl != dec["choice"]:
+                    errors.append("E6 %s: replacement %r is not %s's choice %r" % (iid, repl, ref, dec["choice"]))
+                elif dec["status"] == "proposed":
+                    proposed_uses.setdefault(ref, []).append(iid)
+                    if obj["level"] != 3:
+                        errors.append("E6 %s: %s is still proposed; only a level-3 worked suggestion may use it" % (iid, ref))
+
         reason = obj.get("reason", "")
         for label, pat in _NEVER_FLAG:
             if re.search(pat, reason, re.I):
                 warns.append("W1 %s: reason invokes a never-flag rule (%s)" % (iid, label))
+    for ref, ids in sorted(proposed_uses.items()):
+        if len(ids) > 1:
+            errors.append("E6: %s is still proposed but %d suggestions use it (%s); confirm it first"
+                          % (ref, len(ids), ", ".join(ids)))
     if art is None:
         errors.append("E1: apodictic_artifacts unavailable; cannot check schemas")
+    elif picks_text is not None or export is not None:
+        expected = _check_picks(picks_text, export, snapshot, items, errors)
+        if out is not None:
+            out["export"] = expected
     return errors, warns
+
+
+# ------------------------------------------------------------------ picks and export
+
+def select(picks, items):
+    """(selected item ids, errors) for a picks record over {id: (obj, paragraph, chapter)}."""
+    errors, chosen = [], []
+    reject = set(picks.get("reject") or [])
+    for iid in list(picks.get("accept") or []) + sorted(reject):
+        if iid not in items:
+            errors.append("E7: pick %s names no item" % iid)
+        elif items[iid][0]["disposition"] == "query":
+            errors.append("E7: %s is a query; there is no replacement to accept or reject" % iid)
+    for iid in picks.get("accept") or []:
+        if iid in reject:
+            errors.append("E7: %s is both accepted and rejected" % iid)
+        elif iid in items and items[iid][1] is not None and iid not in chosen:
+            chosen.append(iid)
+    for k, rule in enumerate(picks.get("bulk") or []):
+        if not (isinstance(rule, dict) and set(rule) == {"kind", "chapter", "include_labelled"}
+                and (rule["kind"] == "any" or rule["kind"] in _MECHANICAL | _REWRITE_KINDS)
+                and (rule["chapter"] is None or (isinstance(rule["chapter"], int) and not isinstance(rule["chapter"], bool)))
+                and isinstance(rule["include_labelled"], bool)):
+            errors.append("E1: bulk rule %d is exactly {kind (a fix kind or \"any\"), chapter (int or null), "
+                          "include_labelled (bool)}" % k)
+            continue
+        for iid, (obj, para, chapter) in sorted(items.items(), key=lambda kv: (kv[1][1] or 0, kv[0])):
+            if (para is not None and obj["level"] == 4 and iid not in reject and iid not in chosen
+                    and rule["kind"] in ("any", obj["kind"])
+                    and rule["chapter"] in (None, chapter)
+                    and (rule["include_labelled"] or not _labelled(obj))):
+                chosen.append(iid)
+    return chosen, errors
+
+
+def render(snapshot, picked):
+    """The snapshot with each picked [(start, end, original, replacement)] marked in CriticMarkup."""
+    out, pos = [], 0
+    for s, e, orig, repl in sorted(picked):
+        out.append(snapshot[pos:s])
+        mark = "{--%s--}" % orig if repl == "" else "{~~%s~>%s~~}" % (orig, repl)
+        out.append(mark.encode("utf-8"))
+        pos = e
+    out.append(snapshot[pos:])
+    return b"".join(out)
+
+
+def _check_picks(picks_text, export, snapshot, items, errors):
+    blocks = _blocks(picks_text or "", "copyedit_picks", _PICKS_SCHEMA)
+    if picks_text is None or len(blocks) != 1:
+        errors.append("E8: an export needs exactly one copyedit_picks block in the run's Copyedit_Picks file"
+                      if picks_text is None else
+                      "E1: the Copyedit_Picks file holds %d copyedit_picks blocks (need exactly one)" % len(blocks))
+        return None
+    picks, errs = blocks[0]
+    errors.extend("E1 %s" % e for e in errs)
+    if picks is None or errs or snapshot is None:
+        return None
+    if hashlib.sha256(snapshot).hexdigest() != picks["snapshot_sha256"]:
+        errors.append("E8: the snapshot's sha256 no longer matches the picks binding; the snapshot changed")
+        return None
+    chosen, errs = select(picks, items)
+    errors.extend(errs)
+    by_para = {}
+    for iid in chosen:
+        obj, para, _ = items[iid]
+        by_para.setdefault(para, []).append((obj["span"]["start_byte"], obj["span"]["end_byte"], iid))
+    picked = []
+    for para, spans in sorted(by_para.items()):
+        spans.sort()
+        for (s1, e1, a), (s2, e2, b) in zip(spans, spans[1:]):
+            if s2 < e1:
+                errors.append("E7: picks %s and %s overlap in paragraph %d; choose one" % (a, b, para))
+        a, b, _ = paragraphs(snapshot)[para - 1]
+        text, pos = b"", a
+        for s, e, iid in spans:
+            text += snapshot[pos:s] + items[iid][0]["replacement"].encode("utf-8")
+            pos = max(pos, e)
+        if not (text + snapshot[pos:b]).strip():
+            errors.append("E7: the picks for paragraph %d leave it empty" % para)
+        picked += [(s, e, items[iid][0]["original"], items[iid][0]["replacement"]) for s, e, iid in spans]
+    if any(err.startswith("E7") for err in errors):
+        return None
+    texts = [snapshot.decode("utf-8", "replace")] + [r for _, _, _, r in picked]
+    if any(sig in t for t in texts for sig in _CRITIC_SIGILS):
+        errors.append("E8: the snapshot or a picked replacement holds a CriticMarkup sigil; the export "
+                      "would not be reversible")
+        return None
+    expected = render(snapshot, picked)
+    if export is not None and export != expected:
+        errors.append("E8: the export is not the snapshot plus exactly the picked replacements "
+                      "(regenerate it with `copyedit.py export`)")
+    return expected
 
 
 def _runlabel(path):
@@ -236,36 +492,68 @@ def _runlabel(path):
     return m.group(1) if m else None
 
 
+def _one(folder, pattern, label):
+    found = glob.glob(os.path.join(folder, pattern % glob.escape(label or ""))) if label else []
+    return found[0] if len(found) == 1 else None
+
+
 def resolve(path):
-    """(queries, snapshot, style_sheet) paths for a run folder or a queries file."""
+    """{queries, snapshot, style, picks, export} paths for a run folder or a queries file."""
     if os.path.isdir(path):
         found = glob.glob(os.path.join(path, _QUERIES_GLOB))
         queries = max(found, key=os.path.getmtime) if found else None
     else:
         queries = path if os.path.isfile(path) else None
     if not queries:
-        return None, None, None
+        return None
     folder = os.path.dirname(os.path.abspath(queries))
     label = _runlabel(queries)
-    snaps = glob.glob(os.path.join(folder, "*_Manuscript_Snapshot_%s.md" % glob.escape(label or ""))) if label else []
     styles = glob.glob(os.path.join(folder, _STYLE_GLOB)) or glob.glob(os.path.join(os.path.dirname(folder), _STYLE_GLOB))
-    return queries, (snaps[0] if len(snaps) == 1 else None), (styles[0] if len(styles) == 1 else None)
+    return {"queries": queries, "label": label,
+            "snapshot": _one(folder, "*_Manuscript_Snapshot_%s.md", label),
+            "style": styles[0] if len(styles) == 1 else None,
+            "picks": _one(folder, "*_Copyedit_Picks_%s.md", label),
+            "export": _one(folder, "*_Copyedit_Export_%s.md", label)}
+
+
+def _gate(r, strict, out=None):
+    snapshot = _read(r["snapshot"], "rb") if r["snapshot"] else None
+    picks = _read(r["picks"]) if r["picks"] else None
+    export = _read(r["export"], "rb") if r["export"] else None
+    return check(_read(r["queries"]), snapshot, _read(r["style"]) if r["style"] else "", strict,
+                 picks, export, out)
 
 
 def run(path, strict=False):
-    queries, snap, style = resolve(path)
-    if not queries:
+    r = resolve(path)
+    if not r:
         return 2, ["copyedit: no Copyedit_Queries file found (need *_Copyedit_Queries_<runlabel>.md)"]
-    errors, warns = check(_read(queries), _read(snap, "rb") if snap else None,
-                          _read(style) if style else "", strict)
-    lines = ["copyedit: %s (snapshot: %s; style sheet: %s)" % (
-        os.path.basename(queries), os.path.basename(snap) if snap else "none",
-        os.path.basename(style) if style else "none")]
+    errors, warns = _gate(r, strict)
+    name = lambda key: os.path.basename(r[key]) if r[key] else "none"
+    lines = ["copyedit: %s (snapshot: %s; style sheet: %s; picks: %s; export: %s)" % (
+        name("queries"), name("snapshot"), name("style"), name("picks"), name("export"))]
     lines += ["  ERROR: %s" % m for m in errors]
     lines += ["  %s: %s" % ("ERROR (--strict)" if strict else "WARN", m) for m in warns]
     bad = bool(errors) or (strict and bool(warns))
     lines.append("  %s" % ("FAIL" if bad else "OK"))
     return (1 if bad else 0), lines
+
+
+def export_run(path):
+    """Write the run's CriticMarkup export. Refuses while the gate has an ERROR."""
+    r = resolve(path)
+    if not r or not r["picks"] or not r["snapshot"]:
+        return 2, ["copyedit export: need the run's Copyedit_Queries, Manuscript_Snapshot and Copyedit_Picks files"]
+    out = {}
+    errors, _ = _gate(dict(r, export=None), False, out)
+    if errors or out.get("export") is None:
+        return 1, ["copyedit export: refused; fix the gate first"] + ["  ERROR: %s" % m for m in errors]
+    prefix = os.path.basename(r["queries"]).split("_Copyedit_Queries_")[0]
+    target = os.path.join(os.path.dirname(os.path.abspath(r["queries"])),
+                          "%s_Copyedit_Export_%s.md" % (prefix, r["label"]))
+    with open(target, "wb") as fh:
+        fh.write(out["export"])
+    return 0, ["copyedit export: wrote %s" % os.path.basename(target)]
 
 
 # ------------------------------------------------------------------ harvest
@@ -384,7 +672,7 @@ def run_self_test():
     chk("e1_duplicate_id", any("duplicate item id" in x for x in e))
 
     e, _ = check(item("P2.1", "e-mail", disposition="suggest"), snap, "")
-    chk("e1_increment1_query_only", any(x.startswith("E1") for x in e))
+    chk("e1_suggest_needs_span", any(x.startswith("E1") for x in e))
 
     e, _ = check(item("P2.1", "e-mail", replacement="email"), snap, "")
     chk("e1_query_has_no_replacement", any("no replacement" in x for x in e))
@@ -476,6 +764,74 @@ def run_self_test():
         chk("e3_marked_zone_label_passes", not e)
     snap = base_snap
 
+    # Increment 2: suggestions, rewrites, picks and export.
+    def fix(iid, text, repl, kind="spelling", disposition="suggest", level=4, **kw):
+        span = at(text)
+        obj = {"schema": _ITEM_SCHEMA, "id": iid, "span": {"start_byte": span["start_byte"], "end_byte": span["end_byte"]},
+               "original": text, "replacement": repl, "kind": kind, "disposition": disposition, "level": level,
+               "zone": "narration", "ledger_refs": [], "style_ref": None, "reason": "Accept?"}
+        obj.update(kw)
+        return "<!-- apodictic:copyedit_item %s -->\n" % json.dumps(obj)
+
+    def decision(did, choice, status):
+        return "<!-- apodictic:style_decision %s -->\n" % json.dumps(
+            {"schema": _DECISION_SCHEMA, "id": did, "choice": choice, "variants": ["e-mail"],
+             "status": status, "run": "t1"})
+
+    def picks(accept=(), bulk=(), reject=(), sha=None):
+        return "<!-- apodictic:copyedit_picks %s -->\n" % json.dumps(
+            {"schema": _PICKS_SCHEMA, "run": "t1", "snapshot_sha256": sha or hashlib.sha256(snap).hexdigest(),
+             "accept": list(accept), "bulk": list(bulk), "reject": list(reject)})
+
+    e, w = check(fix("P2.1", "e-mail", "email"), snap, "")
+    chk("suggest_clean_passes", not e and not w)
+    e, _ = check(fix("P2.1", "e-mail", "email", kind="voice_check"), snap, "")
+    chk("e1_query_only_kind_cannot_fix", any(x.startswith("E1") for x in e))
+    e, _ = check(fix("P2.1", "e-mail", "e-mail"), snap, "")
+    chk("e4_unchanged_replacement", any(x.startswith("E4") for x in e))
+    e, _ = check(fix("P2.1", "It was alright by him.", "It was fine with him, all told."), snap, "")
+    chk("e5_suggest_over_cap", any(x.startswith("E5") for x in e))
+    e, _ = check(fix("P2.1", "e-mail", "email", disposition="rewrite"), snap, "")
+    chk("e5_rewrite_needs_rewrite_kind", any(x.startswith("E5") for x in e))
+    e, _ = check(fix("P3.1", " The email came.", "", kind="stepped_on_move", disposition="rewrite"), snap, "")
+    chk("rewrite_cut_stepping_sentence_passes", not e)
+    e, _ = check(fix("P2.1", "It was alright by him. She sent an e-mail.", "It was fine. She wrote.",
+                     kind="clarity", disposition="rewrite"), snap, "")
+    chk("e5_rewrite_two_sentences", any(x.startswith("E5") for x in e))
+    stet = entry("VL-01", "e-mail", "book")
+    e, _ = check(fix("P2.1", "e-mail", "email"), snap, stet)
+    chk("e3_fix_cannot_change_settled_form", any(x.startswith("E3") for x in e))
+    e, _ = check(fix("P2.1", "She sent an e-mail.", "She sent the e-mail.", kind="clarity",
+                     disposition="rewrite"), snap, stet)
+    chk("e3_rewrite_may_carry_settled_form", not e)
+    ok_sd = fix("P2.1", "e-mail", "email", kind="consistency", style_ref="SD-01")
+    e, _ = check(ok_sd, snap, decision("SD-01", "email", "confirmed"))
+    chk("e6_confirmed_choice_passes", not e)
+    e, _ = check(ok_sd, snap, decision("SD-01", "e mail", "confirmed"))
+    chk("e6_replacement_must_be_choice", any(x.startswith("E6") for x in e))
+    e, _ = check(ok_sd, snap, decision("SD-01", "email", "proposed"))
+    chk("e6_proposed_only_level3", any(x.startswith("E6") for x in e))
+
+    two = fix("P2.1", "e-mail", "email") + fix("P5.1", "god", "God", ledger_refs=["VL-03"])
+    inferred = entry("VL-03", "god", "book", "inferred")
+    spell = {"kind": "spelling", "chapter": None, "include_labelled": False}
+    out = {}
+    e, _ = check(two, snap, inferred, picks_text=picks(bulk=[spell]), out=out)
+    chk("bulk_skips_labelled", not e and out["export"] == snap.replace(b"e-mail", b"{~~e-mail~>email~~}"))
+    e, _ = check(two, snap, inferred, picks_text=picks(bulk=[dict(spell, include_labelled=True)]), out=out)
+    chk("bulk_opt_in_takes_labelled", not e and b"{~~god~>God~~}" in out["export"])
+    e, _ = check(two, snap, inferred, picks_text=picks(), export=snap.replace(b"e-mail", b"email"))
+    chk("e8_export_must_mark_only_picks", any(x.startswith("E8") for x in e))
+    e, _ = check(two, snap, inferred, picks_text=picks(sha="0" * 64))
+    chk("e8_snapshot_binding", any(x.startswith("E8") for x in e))
+    e, _ = check(fix("P2.1", "e-mail", "email", level=3), snap, "", picks_text=picks(bulk=[spell]), out=out)
+    chk("bulk_takes_level4_only", not e and out["export"] == snap)
+    lap = fix("P2.1", "e-mail", "email") + fix("P2.2", "an e-mail", "a message", kind="word_confusion")
+    e, _ = check(lap, snap, "", picks_text=picks(accept=["P2.1", "P2.2"]))
+    chk("e7_overlapping_picks", any(x.startswith("E7") and "overlap" in x for x in e))
+    e, _ = check(ok, snap, "", picks_text=picks(accept=["P2.1"]))
+    chk("e7_query_cannot_be_accepted", any(x.startswith("E7") for x in e))
+
     if fails:
         print("copyedit self-test FAILED: %s" % ", ".join(fails))
         return 1
@@ -484,7 +840,8 @@ def run_self_test():
 
 
 def _usage():
-    print("Usage: copyedit.py copyedit <run_folder|queries_file> [--strict] | harvest <snapshot> [--json] | --self-test")
+    print("Usage: copyedit.py copyedit <run_folder|queries_file> [--strict] | harvest <snapshot> [--json] "
+          "| export <run_folder|queries_file> | --self-test")
     return 2
 
 
@@ -499,6 +856,8 @@ def main(argv):
     pos = [a for a in rest if not a.startswith("--")]
     if cmd == "copyedit" and len(pos) == 1 and set(flags) <= {"--strict"}:
         code, lines = run(pos[0], strict="--strict" in flags)
+    elif cmd == "export" and len(pos) == 1 and not flags:
+        code, lines = export_run(pos[0])
     elif cmd == "harvest" and len(pos) == 1 and set(flags) <= {"--json"}:
         data = _read(pos[0], "rb")
         if data is None:
