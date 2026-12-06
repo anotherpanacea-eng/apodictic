@@ -70,13 +70,15 @@ try:
 except ImportError:
     ledger_inventory = None
 
-# Reuse the retcon-plan firewall-drift DIRECTIVE heuristics (single-sourced across the two coaching
-# tracks): a ghostwrite directive ("write the line …") or a content-adding "scene where …" clause.
-# If the import is unavailable the W1 firewall scan degrades to those-two-skipped (advisory anyway).
+# Firewall-drift DIRECTIVE heuristics come from the shared replacement_prose lint (single-sourced across
+# the letter, triage, copyedit and both coaching tracks): drafted-prose / scripted-scene directives,
+# "Have <Name> <verb>" scripted events, "Give her the line", and quoted lines (quotes=True). A
+# directive whose sentence makes the author the subject ("you", "yourself") is an assignment, not
+# drift. If the import is unavailable the W1 scan degrades to the local quote heuristic (advisory).
 try:
-    from retcon_plan import (_GHOSTWRITE_RE, _INVENTED_SCENE_RE)
+    from replacement_prose import scan as _rp_scan
 except ImportError:
-    _GHOSTWRITE_RE = _INVENTED_SCENE_RE = None
+    _rp_scan = None
 
 # Invented-prose (quoted-dialogue) heuristic — a LOCAL, tightened variant of retcon-plan's
 # _INVENTED_QUOTE_RE. Retcon `intervention_class` strings are short, so its single-straight-quote
@@ -206,9 +208,7 @@ def _firewall_drift(rationale):
         return False
     if _W1_QUOTE_RE.search(rationale):
         return True
-    if _GHOSTWRITE_RE is not None and (_GHOSTWRITE_RE.search(rationale) or _INVENTED_SCENE_RE.search(rationale)):
-        return True
-    return False
+    return bool(_rp_scan is not None and _rp_scan(rationale, quotes=True))
 
 
 def plan(text, ledger_text=None, strict=False):
@@ -517,6 +517,16 @@ def run_self_test():
                      rationale="Phase 1 must close the Must-Fix root cause before Phase 2 work begins.")])
     code_w, ll_w = plan(SEQ, ledger_text=LEDGER)
     chk("w1_sequencing_passes", code_w == 0 and not any("W1 firewall drift" in x for x in ll_w))
+    # Firewall audit D3 (missed drift) and D4 (author-assigned drafting wrongly flagged).
+    for name, rat, drift in (
+            ("w1_have_x_do_y", "Have Ana confess the theft to Tomas on the ferry, then burn the ledger.", True),
+            ("w1_short_quoted_line", "Give the close a turn: \u201cI burned them all.\u201d", True),
+            ("w1_compose_dialogue", "Compose the dialogue for the ferry scene so Ana admits it.", True),
+            ("w1_author_drafts_scene", "Draft the scene where you feel least certain first.", False),
+            ("w1_author_writes_line", "Write the line that turns the scene yourself; we test it next.", False),
+            ("w1_repair_order", "Repair the midpoint first: the ending's cost depends on it.", False)):
+        code_w, ll_w = plan(arc([phase("P1", ["F-RC-01"], rationale=rat)]), ledger_text=LEDGER)
+        chk(name, any("W1 firewall drift" in x for x in ll_w) == drift)
 
     # W2 — orphan: a Must-Fix ledger finding absent from the arc => advisory, ERROR --strict
     LEDGER2 = LEDGER + finding("F-RC-04", "Must-Fix")  # F-RC-04 never placed in CLEAN

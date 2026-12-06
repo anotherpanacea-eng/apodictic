@@ -30,6 +30,10 @@ machine-checkable invariants — contract hygiene + conflict referential integri
                           under --strict) so an item validated ahead of its ledger entry, and every
                           pre-Increment-2 artifact, stays valid; --strict is the finalize/CI gate.
                           Also requires the ledger (only engaged in the two-file cross-check mode).
+  W5 replacement prose  an item's `claim` or `disposition` drafts replacement lines or scripts an
+                          event ("Rewrite the opening as: '...'", "Have Ana confess ...") — the
+                          shared replacement_prose lint (firewall audit D9). Triage records a class
+                          of response; the author writes the lines (advisory; ERROR under --strict).
 
 Conflicts are treated as an UNDIRECTED graph: A.conflicts_with B pairs {A,B} even if B omits A.
 The Findings Ledger is an OPTIONAL second file (a run folder globs *_Findings_Ledger_*.md; explicit
@@ -212,6 +216,20 @@ def triage(text, ledger_text=None, strict=False):
                 warns.append("W4 unmapped validated: %s is assessment=validated but carries no "
                              "maps_to — a validated item must point at a real ledger finding" % fid)
 
+    # W5 — replacement prose in the triage text (firewall audit D9)
+    try:
+        from replacement_prose import scan as _rp_scan, ADVICE as _RP_ADVICE
+    except ImportError:
+        _rp_scan = None
+    if _rp_scan is not None:
+        for fid, obj in sorted(by_id.items()):
+            for field in ("claim", "disposition"):
+                val = obj.get(field)
+                hits = _rp_scan(val) if isinstance(val, str) else []
+                if hits:
+                    warns.append("W5 replacement prose: %s.%s drafts lines or scripts an event (%s) — %s"
+                                 % (fid, field, ", ".join(sorted({r for r, _ in hits})), _RP_ADVICE))
+
     # Report
     lines.append("feedback-triage: %d item(s)%s%s" % (len(items),
                  "" if len(valid) == len(items) else " (%d well-formed)" % len(valid),
@@ -231,7 +249,7 @@ def triage(text, ledger_text=None, strict=False):
                      % (len(errs), ", %d strict warn(s)" % len(warns) if (strict and warns) else ""))
         return 1, lines
     if warns:
-        lines.append("WARN: feedback-triage: %d advisory coherence gap(s) — see W1/W2/W3/W4 above" % len(warns))
+        lines.append("WARN: feedback-triage: %d advisory coherence gap(s) — see W1-W5 above" % len(warns))
     else:
         lines.append("feedback-triage: PASS (contract + conflict integrity)")
     return 0, lines
@@ -390,6 +408,16 @@ def run_self_test():
     acted = item("FB-03", assessment="validated", triage_="act-now")\
         .replace('"disposition": "d"', '"disposition": "d", "evidence_refs": ["F-P5-01"]')
     check("w3_only_on_decline", not any("W3" in ln for ln in triage(acted)[1]))
+
+    # W5 replacement prose (firewall audit D9): drafted lines / scripted events warn; a class menu does not
+    drafted = item("FB-01", disp="Rewrite the prologue's opening as: \u201cThe ferry left at dawn.\u201d")
+    code_w, lines_w = triage(drafted)
+    check("w5_replacement_prose_advisory", code_w == 0 and any("W5 replacement prose" in ln for ln in lines_w))
+    check("w5_strict_fails", triage(drafted, strict=True)[0] == 1)
+    check("w5_scripted_event", any("W5" in ln for ln in triage(
+        item("FB-01", disp="Have Ana confess the theft to Tomas in the prologue."))[1]))
+    check("w5_class_menu_clean", not any("W5" in ln for ln in triage(
+        item("FB-01", disp="Options: compress the frame or fold it into Chapter 1. Author chooses."))[1]))
 
     # --- Increment 2: structured maps_to cross-checked against the Findings Ledger ---
     led = ledger("F-RR-01", "F-P1-02")

@@ -31,6 +31,7 @@ CLI:
   letter_checks.py synthesis-sections <letter_file>
   letter_checks.py tone-check <letter_file>
   letter_checks.py ledger-check <ledger_file>
+  letter_checks.py replacement-prose <letter_file> [--strict]
   letter_checks.py --self-test [<check-name>]
 """
 
@@ -1166,6 +1167,41 @@ def tone_check(text):
 
 
 # --------------------------------------------------------------------------
+# replacement-prose — the firewall's generation side in the letter (audit D1/T3).
+#
+# The letter may name a mechanism and a fix class or menu; it may not hand the author replacement
+# lines or script events ("Replace X with: '...'", "add a scene where ...", "Have Ana confess ...").
+# The shared lint lives in replacement_prose.py. Blockquotes, code spans and HTML comments are
+# skipped (quoted manuscript evidence and machine blocks). Advisory: WARN, ERROR under --strict.
+# A body marker <!-- override: replacement-prose — <reason> --> acknowledges a deliberate exception.
+# --------------------------------------------------------------------------
+
+_HTML_COMMENT_RE = re.compile(r"<!--.*?-->", re.DOTALL)
+
+
+def replacement_prose(text, strict=False):
+    """Return (errors, warnings, ok_line, failed_line) for replacement prose in the letter."""
+    ok = "OK: replacement-prose — no drafted lines or scripted events in the letter (advisory)."
+    failed = ("FAILED: replacement-prose — the letter drafts the author's lines or scripts events "
+              "(firewall.md); give the mechanism and a fix class instead.")
+    try:
+        from replacement_prose import scan, ADVICE
+    except ImportError:  # sibling absent (a trimmed install): nothing to check against
+        return [], ["WARN: replacement-prose — replacement_prose.py unavailable; check skipped."], ok, failed
+    if has_override(split_body(text), "replacement-prose"):
+        return [], [], ok, failed
+    visible = strip_code_spans(_HTML_COMMENT_RE.sub(lambda m: "\n" * m.group(0).count("\n"), text))
+    out = []
+    for i, line in enumerate(visible.split("\n"), start=1):
+        if line.lstrip().startswith(">"):
+            continue
+        for rule, ex in scan(line):
+            out.append("%s: replacement-prose — %s at line %d: %r; %s."
+                       % ("ERROR" if strict else "WARN", rule, i, ex, ADVICE))
+    return (out, [], ok, failed) if strict else ([], out, ok, failed)
+
+
+# --------------------------------------------------------------------------
 # ledger-check — the Findings Ledger's per-pass required-subsection contract.
 #
 # Each `## Pass N` entry must carry five `### ` subsections; Pass 0 and Pass 10
@@ -1663,6 +1699,17 @@ def main(argv):
             sys.stderr.write("Usage: letter_checks.py check-registry <registry_file> <pass_deps_file>\n")
             return 2
         return check_registry(argv[2], argv[3])
+    if argv[1] == "replacement-prose":
+        paths = [a for a in argv[2:] if a != "--strict"]
+        if len(paths) != 1 or not os.path.isfile(paths[0]):
+            sys.stderr.write("Usage: letter_checks.py replacement-prose <letter_file> [--strict]\n")
+            return 2
+        with open(paths[0], "r", encoding="utf-8", errors="replace") as fh:
+            errors, warnings, ok_line, failed_line = replacement_prose(fh.read(), "--strict" in argv)
+        for ln in warnings + errors:
+            print(ln)
+        print(failed_line if errors else ok_line)
+        return 1 if errors else 0
     if argv[1] in CHECKS:
         if len(argv) < 3:
             sys.stderr.write("Usage: letter_checks.py %s <file> [<ledger_file>]\n" % argv[1])

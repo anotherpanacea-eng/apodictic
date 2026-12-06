@@ -46,6 +46,9 @@ style decisions (`apodictic.style_decision.v1`) in `[Project]_Style_Sheet.md`; t
   E8 no mutation  the snapshot's or the Copyedit_Queries file's sha256 differs from the picks
                   binding, or the export is not the snapshot plus exactly the picked replacements in
                   CriticMarkup.
+  W2 drafted prose  best-effort: a `reason` that scripts an event or offers replacement lines of two
+                  or more words ("Try: '...'", "Have her ...") through the shared replacement_prose
+                  lint (firewall audit D11). Replacement text goes in `replacement`. ERROR under --strict.
   W1 never-flag   best-effort: an item whose reason names a never-flag rule (split infinitive,
                   sentence-final preposition, sentence-initial conjunction, singular they, fragment,
                   contraction). The real guard is the list in the pass prompt. ERROR under --strict.
@@ -73,6 +76,10 @@ try:
     import apodictic_artifacts as art
 except ImportError:
     art = None
+try:
+    from replacement_prose import scan as _rp_scan
+except ImportError:
+    _rp_scan = None
 
 _ITEM_SCHEMA = "apodictic.copyedit_item.v1"
 _LEDGER_SCHEMA = "apodictic.voice_ledger.v1"
@@ -600,6 +607,10 @@ def check(items_text, snapshot, ledger_text, strict=False, picks_text=None, expo
                     and quoted not in own):
                 errors.append("E5 %s: the reason quotes %d words that are not in the snapshot; replacement "
                               "text goes in `replacement` (a fix) or nowhere (a query)" % (iid, len(_words(quoted))))
+        hits = _rp_scan(reason, min_quote_words=2) if _rp_scan is not None and isinstance(reason, str) else []
+        if hits:
+            warns.append("W2 %s: reason drafts prose or scripts an event (%s); replacement text goes in "
+                         "`replacement` (a fix) or nowhere (a query)" % (iid, ", ".join(sorted({r for r, _ in hits}))))
         for label, pat in _NEVER_FLAG:
             if re.search(pat, reason, re.I):
                 warns.append("W1 %s: reason invokes a never-flag rule (%s)" % (iid, label))
@@ -1197,6 +1208,15 @@ def run_self_test():
                      disposition="rewrite", level=3, reason="Does \u201cThe room was dark.\u201d land "
                      "harder after \u2018She stopped at the door\u2019?"), snap, "", strict=True)
     chk("reason_may_quote_snapshot_and_own_replacement", not e)
+    # Firewall audit D11: a short drafted line in a query's reason warns; a one-word offer does not.
+    q = "<!-- apodictic:copyedit_item %s -->\n" % json.dumps(
+        {"schema": _ITEM_SCHEMA, "id": "P3.1", "instances": [at("She paused at the door.")], "kind": "clarity",
+         "disposition": "query", "level": 2, "zone": "narration", "ledger_refs": [], "style_ref": None,
+         "reason": "Unclear. Try: \u201cShe stopped.\u201d"})
+    e, w = check(q, snap, "")
+    chk("w2_reason_drafted_line_warns", any(x.startswith("W2") for x in w))
+    e, w = check(q.replace("Unclear. Try: \\u201cShe stopped.\\u201d", "Maybe \\u201cstopped\\u201d here?"), snap, "")
+    chk("w2_reason_one_word_offer_clean", not any(x.startswith("W2") for x in w))
 
     # PR #462 review: an abbreviation period is not a sentence boundary, and E5 still sees real ones.
     snap = ("# One\n\nDr. Smith waited at the door. J. R. Hale and Mrs. Vane came in, e.g. late.\n\n"
