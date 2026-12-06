@@ -163,7 +163,7 @@ parent.
   that are not in the snapshot or the item's own replacement.
 - **E6** a `consistency` or `style_sheet` fix matches its style decision; a proposed decision gets one
   level-3 suggestion; no fix of any kind removes a confirmed choice or brings back one of its variants.
-- **E7** the picks name existing fixes, and the picks for a paragraph neither overlap nor empty it.
+- **E7** the picks name existing fixes, and the picks for a paragraph neither overlap, empty it, nor together change an author-settled form or go against a confirmed style decision.
 - **E8** the snapshot and the Copyedit_Queries file still match the picks binding, and the export is the snapshot plus exactly the
   picked replacements.
 - **W1** best-effort never-flag reasons (ERROR under `--strict`).

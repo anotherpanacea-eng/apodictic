@@ -39,8 +39,9 @@ style decisions (`apodictic.style_decision.v1`) in `[Project]_Style_Sheet.md`; t
                   replacement is not the decision's choice; a proposed decision may carry only one
                   level-3 worked suggestion; a fix of any kind that removes a confirmed choice or
                   brings back one of its variants.
-  E7 selection    a pick names an unknown item or a query, or the picks for a paragraph overlap or
-                  empty it. Bulk rules take level-4 fixes only, and labelled (possible-voice) items
+  E7 selection    a pick names an unknown item or a query, or the picks for a paragraph overlap,
+                  empty it, or together change a form an enforceable author entry settled or go
+                  against a confirmed style decision (each pick passing E3/E6 alone). Bulk rules take level-4 fixes only, and labelled (possible-voice) items
                   only when the rule opts in.
   E8 no mutation  the snapshot's or the Copyedit_Queries file's sha256 differs from the picks
                   binding, or the export is not the snapshot plus exactly the picked replacements in
@@ -492,7 +493,7 @@ def check(items_text, snapshot, ledger_text, strict=False, picks_text=None, expo
     if art is None:
         errors.append("E1: apodictic_artifacts unavailable; cannot check schemas")
     elif picks_text is not None or export is not None:
-        expected = _check_picks(picks_text, export, snapshot, items, items_sha, errors)
+        expected = _check_picks(picks_text, export, snapshot, items, items_sha, errors, ledger, decisions)
         if out is not None:
             out["export"] = expected
     return errors, warns
@@ -544,7 +545,7 @@ def render(snapshot, picked):
     return b"".join(out)
 
 
-def _check_picks(picks_text, export, snapshot, items, items_sha, errors):
+def _check_picks(picks_text, export, snapshot, items, items_sha, errors, ledger=(), decisions=None):
     blocks = _blocks(picks_text or "", "copyedit_picks", _PICKS_SCHEMA)
     if picks_text is None or len(blocks) != 1:
         errors.append("E8: an export needs exactly one copyedit_picks block in the run's Copyedit_Picks file"
@@ -581,6 +582,25 @@ def _check_picks(picks_text, export, snapshot, items, items_sha, errors):
             pos = max(pos, e)
         if not (text + snapshot[pos:b]).strip():
             errors.append("E7: the picks for paragraph %d leave it empty" % para)
+        # Picks that each pass E3/E6 alone can still combine (two cuts in one word) into a settled form's
+        # change or a rejected variant: judge the paragraph the picks produce together.
+        before = snapshot[a:b].decode("utf-8", "replace")
+        after = (text + snapshot[pos:b]).decode("utf-8", "replace")
+        chapter = items[spans[0][2]][2]
+        for entry in ledger:
+            if (entry["origin"] == "author" and _ENFORCEABLE.match(entry["scope"])
+                    and any(_scope_covers(entry["scope"], para, chapter, iid) for _, _, iid in spans)
+                    and _count(after, entry["form"]) != _count(before, entry["form"])):
+                errors.append("E7: the picks for paragraph %d together change %r, which the author settled in "
+                              "%s (%s)" % (para, entry["form"], entry["id"], entry["scope"]))
+        for did, dec in sorted((decisions or {}).items()):
+            if dec["status"] != "confirmed":
+                continue
+            variants = [v for v in dec["variants"] if v != dec["choice"]]
+            if (_count(after, dec["choice"]) < _count(before, dec["choice"])
+                    or any(_count(after, v) > _count(before, v) for v in variants)):
+                errors.append("E7: the picks for paragraph %d together go against confirmed style decision %s "
+                              "(choice %r)" % (para, did, dec["choice"]))
         picked += [(s, e, items[iid][0]["original"], items[iid][0]["replacement"]) for s, e, iid in spans]
     if any(err.startswith("E7") for err in errors):
         return None
@@ -986,6 +1006,33 @@ def run_self_test():
     # PR #462 review: a suggest may not add sentence boundaries.
     e, _ = check(fix("P2.1", "It was alright by him.", "It. was alright. by him."), snap, "")
     chk("e5_suggest_cannot_split_sentences", any(x.startswith("E5") for x in e))
+
+    # PR #462 review: picks that each pass E6 may together restore a variant (two cuts in one word).
+    snap = base_snap.replace(b"Caf\xc3\xa9.", b"The colouur faded.")
+    first = snap.index(b"colouur") + 4
+    cuts = "".join("<!-- apodictic:copyedit_item %s -->\n" % json.dumps(
+        {"schema": _ITEM_SCHEMA, "id": "P5.%d" % (k + 1), "span": {"start_byte": i, "end_byte": i + 1},
+         "original": "u", "replacement": "", "kind": "spelling", "disposition": "suggest", "level": 4,
+         "zone": "narration", "ledger_refs": [], "style_ref": None, "reason": "Typo?"})
+        for k, i in enumerate((first, first + 1)))
+    colour = "<!-- apodictic:style_decision %s -->\n" % json.dumps(
+        {"schema": _DECISION_SCHEMA, "id": "SD-02", "choice": "colour", "variants": ["color"],
+         "status": "confirmed", "run": "t1"})
+    e, _ = check(cuts, snap, colour)
+    chk("e6_each_cut_alone_passes", not e)
+    e, _ = check(cuts, snap, colour, picks_text=picks(accept=["P5.2"], sha=hashlib.sha256(snap).hexdigest(),
+                                                       items=cuts))
+    chk("one_cut_exports", not e)
+    e, _ = check(cuts, snap, colour, picks_text=picks(accept=["P5.1", "P5.2"],
+                                                       sha=hashlib.sha256(snap).hexdigest(), items=cuts))
+    chk("e7_combined_picks_cannot_restore_variant", any(x.startswith("E7") and "SD-02" in x for x in e))
+    settled = entry("VL-04", "color", "book")
+    e, _ = check(cuts, snap, settled)
+    chk("e3_each_cut_alone_keeps_settled_form", not e)
+    e, _ = check(cuts, snap, settled, picks_text=picks(accept=["P5.1", "P5.2"],
+                                                        sha=hashlib.sha256(snap).hexdigest(), items=cuts))
+    chk("e7_combined_picks_cannot_change_settled_form", any(x.startswith("E7") and "VL-04" in x for x in e))
+    snap = base_snap
 
     hostile = {"kind": ["x"], "chapter": None, "include_labelled": False}
     try:
