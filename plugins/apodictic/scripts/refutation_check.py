@@ -662,12 +662,13 @@ def refutation_write_scope(ledger_text, record_text, record_dir):
 # ------------------------------------------------------------------ report / CLI
 
 def report(errs, warns, notes, label):
+    # Each finding prints on one line, so artifact text cannot start a line of its own.
     for nline in notes:
-        print("NOTE: %s" % nline)
+        print("NOTE: %s" % " ".join(nline.split()))
     for w in warns:
-        print("WARN: %s" % w)
+        print("WARN: %s" % " ".join(w.split()))
     for e in errs:
-        print("ERROR: %s" % e)
+        print("ERROR: %s" % " ".join(e.split()))
     if errs:
         print("%s: FAIL (%d error(s), %d warning(s))" % (label, len(errs), len(warns)))
         return 1

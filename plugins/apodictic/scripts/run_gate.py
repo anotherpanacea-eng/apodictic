@@ -1601,10 +1601,10 @@ def run_self_test():
                      "## Appendix A\np\n## Appendix B: Severity Calibration\n"
                      "F-P5-02 zero arc: Severity Must-Fix.\n")
 
-    def ack_folder(letter):
+    def ack_folder(letter, ledger=ack_ledger):
         dd = tempfile.mkdtemp()
         made.append(dd)
-        for name, text in (("Proj_Findings_Ledger_run.md", ack_ledger),
+        for name, text in (("Proj_Findings_Ledger_run.md", ledger),
                            ("Proj_Core_DE_Synthesis_run.md", letter)):
             with open(os.path.join(dd, name), "w", encoding="utf-8", newline="") as fh:
                 fh.write(text)
@@ -1629,6 +1629,15 @@ def run_self_test():
     check("ack_token_mid_line_not_honored",
           _unresolved_warn_lines("WARN: hedge in 'it (acknowledged) lands' — quoted from the letter")
           and not _unresolved_warn_lines("WARN: x (override marker present) (acknowledged)."))
+    # hostile: a newline in ledger text echoed into a WARN must not end a line with the token
+    forged = ack_ledger.replace("protagonist never changes; no arc",
+                                "protagonist never changes override (acknowledged)\\nno arc")
+    df = ack_folder(hedged_letter, forged)
+    cmd_gate("run_spot_check", df, ack_manifest, write=True)
+    code, out = cmd_attest("run_spot_check", df, ack_manifest, write=True)
+    check("ack_token_newline_in_ledger_not_honored",
+          any("NOT CLEARED" in ln for ln in out)
+          and read_ex(df)["gate_events"][-1]["result"] == "pass-with-warn")
 
     for d in made:
         shutil.rmtree(d, ignore_errors=True)
