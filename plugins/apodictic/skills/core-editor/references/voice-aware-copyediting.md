@@ -190,7 +190,9 @@ or rejects each fix and answers each query.
 - Run `python scripts/copyedit.py export <run_folder>`. It writes
   `[Project]_Copyedit_Export_[runlabel].md`: the snapshot with each picked fix marked in CriticMarkup
   (`{~~old~>new~~}`, or `{--old--}` for a cut). The snapshot stays as it was. The export refuses
-  while the gate shows an ERROR.
+  while the gate shows an ERROR. With picks in place, the E3 ledger checks and E6 judge only the
+  fixes the picks accept, so a rejected fix the author stetted does not block the rest; accepting a
+  fix against that stet still refuses.
 
 The voice post-check (W2) and DOCX tracked-changes export arrive in Increment 3 (spec §Increment
 plan).

@@ -42,7 +42,9 @@ style decisions (`apodictic.style_decision.v1`) in `[Project]_Style_Sheet.md`; t
   E7 selection    a pick names an unknown item or a query, or the picks for a paragraph overlap,
                   empty it, or together change a form an enforceable author entry settled or go
                   against a confirmed style decision (each pick passing E3/E6 alone). Bulk rules take level-4 fixes only, and labelled (possible-voice) items
-                  only when the rule opts in.
+                  only when the rule opts in. Once picks bind the items, E3's ledger checks and E6
+                  bind only the items the picks apply: a rejected or unpicked fix the author then
+                  stetted does not block the accepted ones.
   E8 no mutation  the snapshot's or the Copyedit_Queries file's sha256 differs from the picks
                   binding, or the export is not the snapshot plus exactly the picked replacements in
                   CriticMarkup.
@@ -461,6 +463,19 @@ def _check_shape(obj, errors):
     return ok
 
 
+class _ItemLedgerError(str):
+    """An error from judging one item against the style sheet (E3 ledger guard, E6 style sheet).
+
+    During export these bind only the items the picks apply: an item the author rejected, then
+    stetted in the style sheet as Phase 3 says to, must not block the fixes they accepted.
+    """
+
+    def __new__(cls, iids, msg):
+        obj = super().__new__(cls, msg)
+        obj.iids = tuple(iids)
+        return obj
+
+
 def check(items_text, snapshot, ledger_text, strict=False, picks_text=None, export=None, out=None):
     """Return (errors, warns) for an items file against its snapshot (bytes) and style sheet.
 
@@ -562,11 +577,11 @@ def check(items_text, snapshot, ledger_text, strict=False, picks_text=None, expo
                 kept = (fix and len(touched) == 1 and touched[0][5] == "span"
                         and not entry["scope"].startswith("instance:") and not changed)
                 if not kept:
-                    errors.append("E3 %s: touches %r, which the author settled in %s (%s)"
-                                  % (iid, entry["form"], entry["id"], entry["scope"]))
+                    errors.append(_ItemLedgerError([iid], "E3 %s: touches %r, which the author settled in %s (%s)"
+                                                   % (iid, entry["form"], entry["id"], entry["scope"])))
             elif entry["id"] not in refs and entry["scope"] != "zone:%s" % obj["zone"]:
-                errors.append("E3 %s: touches %r (%s, %s %s) without naming it in ledger_refs"
-                              % (iid, entry["form"], entry["id"], entry["origin"], entry["scope"]))
+                errors.append(_ItemLedgerError([iid], "E3 %s: touches %r (%s, %s %s) without naming it in ledger_refs"
+                                               % (iid, entry["form"], entry["id"], entry["origin"], entry["scope"])))
 
         if fix:
             orig, repl = obj["original"], obj["replacement"]
@@ -603,13 +618,13 @@ def check(items_text, snapshot, ledger_text, strict=False, picks_text=None, expo
                 ref = obj.get("style_ref")
                 dec = decisions.get(ref) if isinstance(ref, str) else None
                 if dec is None:
-                    errors.append("E6 %s: style_ref %r names no style decision in the style sheet" % (iid, ref))
+                    errors.append(_ItemLedgerError([iid], "E6 %s: style_ref %r names no style decision in the style sheet" % (iid, ref)))
                 elif repl != dec["choice"]:
-                    errors.append("E6 %s: replacement %r is not %s's choice %r" % (iid, repl, ref, dec["choice"]))
+                    errors.append(_ItemLedgerError([iid], "E6 %s: replacement %r is not %s's choice %r" % (iid, repl, ref, dec["choice"])))
                 elif dec["status"] == "proposed":
                     proposed_uses.setdefault(ref, []).append(iid)
                     if obj["level"] != 3:
-                        errors.append("E6 %s: %s is still proposed; only a level-3 worked suggestion may use it" % (iid, ref))
+                        errors.append(_ItemLedgerError([iid], "E6 %s: %s is still proposed; only a level-3 worked suggestion may use it" % (iid, ref)))
             # Whatever its kind, a fix may not undo a confirmed choice or bring a variant back. Judge it by
             # its paragraph too: a span that covers only part of a form (the hyphen of "e-mail") changes
             # the form without containing it.
@@ -625,8 +640,8 @@ def check(items_text, snapshot, ledger_text, strict=False, picks_text=None, expo
                         or any(_count(repl, v) > _count(orig, v) for v in variants)
                         or _count(after, choice) < _count(before, choice)
                         or any(_count(after, v) > _count(before, v) for v in variants)):
-                    errors.append("E6 %s: %r -> %r goes against confirmed style decision %s (choice %r)"
-                                  % (iid, orig, repl, did, choice))
+                    errors.append(_ItemLedgerError([iid], "E6 %s: %r -> %r goes against confirmed style decision %s "
+                                                   "(choice %r)" % (iid, orig, repl, did, choice)))
 
         reason = obj.get("reason", "")
         own = obj.get("replacement") or ""
@@ -650,16 +665,25 @@ def check(items_text, snapshot, ledger_text, strict=False, picks_text=None, expo
         for label, pat in _NEVER_FLAG:
             if re.search(pat, reason, re.I):
                 warns.append("W1 %s: reason invokes a never-flag rule (%s)" % (iid, label))
+    applied = None  # the item ids the picks apply, once the picks bind these items
+    if art is None:
+        errors.append("E1: apodictic_artifacts unavailable; cannot check schemas")
+    elif picks_text is not None or export is not None:
+        bound = {}
+        expected = _check_picks(picks_text, export, snapshot, items, items_sha, errors, ledger, decisions, bound)
+        applied = bound.get("chosen")
+        if out is not None:
+            out["export"] = expected
+    if applied is not None:
+        # The author has picked: the style sheet binds what the picks apply. A rejected or unpicked item
+        # may re-raise a form the author settled after rejecting it; that settles it, it does not block.
+        errors[:] = [err for err in errors
+                     if not isinstance(err, _ItemLedgerError) or set(err.iids) & set(applied)]
+        proposed_uses = {ref: [i for i in ids if i in applied] for ref, ids in proposed_uses.items()}
     for ref, ids in sorted(proposed_uses.items()):
         if len(ids) > 1:
             errors.append("E6: %s is still proposed but %d suggestions use it (%s); confirm it first"
                           % (ref, len(ids), ", ".join(ids)))
-    if art is None:
-        errors.append("E1: apodictic_artifacts unavailable; cannot check schemas")
-    elif picks_text is not None or export is not None:
-        expected = _check_picks(picks_text, export, snapshot, items, items_sha, errors, ledger, decisions)
-        if out is not None:
-            out["export"] = expected
     return errors, warns
 
 
@@ -709,7 +733,7 @@ def render(snapshot, picked):
     return b"".join(out)
 
 
-def _check_picks(picks_text, export, snapshot, items, items_sha, errors, ledger=(), decisions=None):
+def _check_picks(picks_text, export, snapshot, items, items_sha, errors, ledger=(), decisions=None, bound=None):
     blocks = _blocks(picks_text or "", "copyedit_picks", _PICKS_SCHEMA)
     if picks_text is None or len(blocks) != 1:
         errors.append("E8: an export needs exactly one copyedit_picks block in the run's Copyedit_Picks file"
@@ -729,6 +753,8 @@ def _check_picks(picks_text, export, snapshot, items, items_sha, errors, ledger=
         return None
     chosen, errs = select(picks, items)
     errors.extend(errs)
+    if bound is not None and not errs:
+        bound["chosen"] = list(chosen)
     by_para = {}
     for iid in chosen:
         obj, para, _ = items[iid]
@@ -1229,6 +1255,37 @@ def run_self_test():
     e, _ = check(cuts, snap, settled, picks_text=picks(accept=["P5.1", "P5.2"],
                                                         sha=hashlib.sha256(snap).hexdigest(), items=cuts))
     chk("e7_combined_picks_cannot_change_settled_form", any(x.startswith("E7") and "VL-04" in x for x in e))
+
+    # PR #462 review: Phase 3 records a rejected fix as an author stet. The export then judges only
+    # what the picks apply against the updated ledger: the rejected (or unpicked) item does not block
+    # the accepted fixes, and accepting the fix the stet now forbids still refuses.
+    snap = b"The colour faded. We wait at the dore.\n"
+    two = fix("P1.1", "colour", "color") + fix("P1.2", "dore", "door")
+    stet = entry("VL-05", "colour", "book")
+    for name, accept, reject, bulk, ok in (
+            ("rejected_stet_exports", ["P1.2"], ["P1.1"], [], True),
+            ("unpicked_stet_exports", ["P1.2"], [], [], True),
+            ("bulk_skips_rejected_stet", [], ["P1.1"], [{"kind": "any", "chapter": None,
+                                                         "include_labelled": False}], True),
+            ("e3_accepted_against_stet_refuses", ["P1.1", "P1.2"], [], [], False),
+            ("e3_bulk_against_stet_refuses", [], [], [{"kind": "spelling", "chapter": None,
+                                                       "include_labelled": False}], False)):
+        with tempfile.TemporaryDirectory(prefix="copyedit-") as td:
+            root = Path(td)
+            (root / "T_Manuscript_Snapshot_t1.md").write_bytes(snap)
+            (root / "T_Copyedit_Queries_t1.md").write_bytes(two.encode("utf-8"))
+            (root / "T_Style_Sheet.md").write_text(stet, encoding="utf-8")
+            (root / "T_Copyedit_Picks_t1.md").write_text(
+                picks(accept=accept, reject=reject, bulk=bulk, sha=hashlib.sha256(snap).hexdigest(), items=two),
+                encoding="utf-8")
+            code, lines = export_run(td)
+            exported = root / "T_Copyedit_Export_t1.md"
+            if ok:
+                chk(name, code == 0 and exported.read_bytes()
+                    == b"The colour faded. We wait at the {~~dore~>door~~}.\n" and run(td)[0] == 0)
+            else:
+                chk(name, code == 1 and not exported.exists()
+                    and any("E3 P1.1" in x for x in lines))
     snap = base_snap
 
     hostile = {"kind": ["x"], "chapter": None, "include_labelled": False}
