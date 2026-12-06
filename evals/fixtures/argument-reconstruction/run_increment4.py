@@ -37,7 +37,8 @@ def run(tool):
             tool.emit(root, draft, mapping, snap.ledger_count, snap.ledger_hash, hashlib.sha256(snap.packet_bytes).hexdigest())
             return root
 
-        def record(root, name, judgment):
+        def record(root, name, judgment, draft_sha=None):
+            judgment = dict(judgment, draft_sha256=draft_sha or hashlib.sha256((root / 'Reconstruction_Draft.md').read_bytes()).hexdigest())
             path = base / name; path.write_text(json.dumps(judgment), encoding='utf-8')
             head = e.session_snapshot(root)['head']
             return tool.record_gate(root, path, head['bundle_count'], head['terminal_hash'])
@@ -57,6 +58,13 @@ def run(tool):
         assert record(root, 'j1.json', judgment())['verdict'] == 'PASS'
         result = e.validate_project(root, 'ready')
         assert result['verdict'] == 'PASS', result
+        # A judgment written for another draft is refused.
+        try:
+            record(root, 'j1s.json', judgment(), draft_sha='0' * 64)
+        except e.ApprovalGraphError as exc:
+            assert exc.code == 'JUDGMENT-STALE', exc.code
+        else:
+            raise AssertionError('stale judgment accepted')
         tests += 1
 
         # 3. Re-judging with a weaker config needs an explicit author relaxation.

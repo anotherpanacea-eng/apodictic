@@ -55,7 +55,7 @@ Each question is one `apodictic.reader_question.v1` block (HTML-comment envelope
 1. **Harvest candidates.** Scan the Ledger for `LOW`/`UNCERTAIN` findings, the Unresolved Questions, `risk_if_fixed` tradeoffs and the locked findings worth checking before a costly revision. (Not the Control Questions — see above.)
 2. **Draft questions.** One `reader_question` per uncertainty, content-neutral and non-leading, with an `expected_signal`. A locked finding gets a `locked-finding` experiential probe worded as above. Open the instrument with the unprompted questions.
 3. **Gate.** `python scripts/validate.py reader-instrument <run_folder>` (`--strict` for CI). Resolve ERRORs (broken contract / dangling provenance); review B4 (leading / invented content) and W1 (an uncertainty left untested).
-4. **Field & collect.** The writer circulates the instrument.
+4. **Field & collect.** The writer keeps the full instrument; readers never see its blocks, `uncertainty` or `expected_signal` (a shared `.md` source shows the comment blocks). Give readers a plain handout in two rounds: the preamble and unprompted questions first, collected before anything else is shared; then the targeted questions' text alone.
 5. **Hand off to triage.** Returned answers enter [Feedback Triage](feedback-triage.md) as `feedback_item`s; each item's `evidence_refs` cite the `RQ-…` and the original `F-…` by prose convention. Crucially, `assessment` is set by **APODICTIC's own targeted re-analysis, not by reader vote**. Returned answers can reopen a locked finding: a reader who names the reason she left makes a claim about what the text conveys, and re-analysis can `validate` it. When that validated claim contradicts the finding's mechanism, triage offers the author a finding disposition ([Feedback Triage](feedback-triage.md) step 3). Nothing about the finding changes on its own.
 
 ## Output
@@ -63,6 +63,7 @@ Each question is one `apodictic.reader_question.v1` block (HTML-comment envelope
 `[Project]_Beta_Reader_Instrument_[runlabel].md`:
 - **Reader-facing preamble** — "these are questions about *your* experience; answer before discussing with others; there are no right answers," followed by the unprompted opening questions.
 - **The questions** — the prose list, each carrying its `reader_question` block, grouped by `probe_type` or by manuscript region.
+- **Reader handout** (two rounds, plain text): round 1 is the preamble and unprompted questions; round 2 is the targeted question text only, with no blocks or metadata.
 
 See `../../core-editor/references/example-beta-reader-instrument.md` for a contract-conformant worked example (a `LOW`-finding experiential probe + an Unresolved-Question probe), paired with `example-uncertainty-ledger.md`.
 

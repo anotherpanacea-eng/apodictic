@@ -58,6 +58,7 @@ Write UTF-8 JSON outside the engine-owned files:
 ```json
 {
   "judge": "<model and version>",
+  "draft_sha256": "<sha256 of the Reconstruction_Draft.md you judged>",
   "config": {"schema": "gate-config/1", "checks": ["S1-composition", "S1-span", "S2-sentence", "S2-structural", "S3-coverage", "S3-overclaim", "S4-de-minimis", "S4-novelty"], "span_window": 3},
   "relaxation": null,
   "violations": [
@@ -69,7 +70,8 @@ Write UTF-8 JSON outside the engine-owned files:
 }
 ```
 
-`checks` is the sorted list actually run; `span_window` is the largest window
+`draft_sha256` binds the judgment to the draft you read; a judgment for any other
+draft is refused (`JUDGMENT-STALE`). `checks` is the sorted list actually run; `span_window` is the largest window
 judged (1–20). Each violation names one existing record (S4-novelty findings go
 in `novel` instead). An S4-de-minimis violation names the record its passage
 introduces in the passage map, and the extra claims it carries also go in `novel`. A novel relationship between existing nodes uses an edge

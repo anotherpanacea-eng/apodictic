@@ -260,7 +260,7 @@ def emit(project, draft_file, map_file, expected_count, expected_hash, expected_
             'artifacts': ['Reconstruction_Draft.md', 'Reconstruction_Receipt.md']}
 
 
-_JUDGMENT_KEYS = {'judge', 'config', 'relaxation', 'violations', 'novel'}
+_JUDGMENT_KEYS = {'judge', 'draft_sha256', 'config', 'relaxation', 'violations', 'novel'}
 
 
 def _unique(pairs):
@@ -317,6 +317,8 @@ def record_gate(project, judgment_file, expected_count, expected_hash):
         # A moved head is allowed: after the author adjudicates quarantined records the gate re-runs on
         # the same draft (spec S4). The new receipt binds the current head; Stage C rechecks the map.
         draft = _read(draft_path)
+        if j['draft_sha256'] != hashlib.sha256(draft).hexdigest():
+            raise engine._err('JUDGMENT-STALE', 'the judgment names a draft other than the current Reconstruction_Draft.md; judge the current draft')
         records = state['records']
         violations = []
         for i, v in enumerate(j['violations']):

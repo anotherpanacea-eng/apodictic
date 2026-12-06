@@ -1426,7 +1426,7 @@ The unconditional `I5-COMPARATOR-UNAVAILABLE` finding now fires only for the
 ### Recording a judged run
 
 `reconstruction_draft.py PROJECT --record-gate --judgment FILE --expected-count N
---expected-hash H` takes the judge's JSON (`judge`, `config`, `relaxation`,
+--expected-hash H` takes the judge's JSON (`judge`, `draft_sha256`, `config`, `relaxation`,
 `violations`, `novel`). Under the project lock it requires the current ledger
 head to be H and a valid current draft/receipt pair (the receipt may predate
 later decisions, so the gate can re-run on the same draft after the author
