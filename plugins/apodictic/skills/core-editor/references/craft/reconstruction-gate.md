@@ -71,7 +71,8 @@ Write UTF-8 JSON outside the engine-owned files:
 
 `checks` is the sorted list actually run; `span_window` is the largest window
 judged (1–20). Each violation names one existing record (S4-novelty findings go
-in `novel` instead). A novel relationship between existing nodes uses an edge
+in `novel` instead). An S4-de-minimis violation names the record its passage
+introduces in the passage map, and the extra claims it carries also go in `novel`. A novel relationship between existing nodes uses an edge
 proposition, `{"type": "SUPPORTS", "source": "n-…", "target": "n-…",
 "carried_typing": "—"}`. Leave `relaxation` null unless the author explicitly
 chose a config weaker than an earlier run's; then record their own words,
@@ -104,6 +105,7 @@ mark CLEAR to get past a block.
 
 ## Calibration status
 
-The judge is uncalibrated until a blind run over
-`evals/fixtures/argument-reconstruction/semantic/` is recorded. Say so when you
-report a gate result.
+One blind run is recorded (2026-12-06, Fable 5.2,
+`evals/results/reconstruction-gate-calibration-20261206/`): every family caught,
+no false PASS, one case per family. Treat it as a smoke check, not a measured rate,
+and say so when you report a gate result.
