@@ -143,16 +143,35 @@ def paragraph_of(paras, start, end):
     return None
 
 
-# A combining mark after a form changes the form ("cafe" + U+0301 reads "café").
-_COMBINING = "\u0300-\u036f\u1ab0-\u1aff\u1dc0-\u1dff\u20d0-\u20ff\ufe20-\ufe2f"
+# A character that attaches to the one before it changes the rendered form ("cafe" + U+0301 reads
+# "café"): any combining mark (category M), the zero-width joiner and non-joiner, and the variation
+# selectors. Classified by category, so marks in every script count.
+_JOINERS = frozenset("\u200c\u200d")
+
+
+def _attaches(ch):
+    o = ord(ch)
+    return (unicodedata.category(ch).startswith("M") or ch in _JOINERS
+            or 0xFE00 <= o <= 0xFE0F or 0xE0100 <= o <= 0xE01EF)
+
+
 # Every character str.splitlines() breaks on: Word and other exports honour them as line breaks.
 _LINE_BREAKS = "\n\r\v\f\x1c\x1d\x1e\x85\u2028\u2029"
 
 
-def _form_re(form):
-    """A form in either Unicode normalization, as a whole word not followed by a combining mark."""
+def _form_spans(text, form):
+    """(start, end) of each whole-word occurrence of `form`, in either Unicode normalization.
+
+    An occurrence followed by an attaching character (`_attaches`), or preceded by a joiner,
+    is a different rendered form and does not count.
+    """
     alts = sorted({unicodedata.normalize(nf, form) for nf in ("NFC", "NFD")}, key=len, reverse=True)
-    return re.compile(r"(?<!\w)(?:%s)(?![\w%s])" % ("|".join(map(re.escape, alts)), _COMBINING))
+    spans = []
+    for m in re.finditer(r"(?<![\w\u200c\u200d])(?:%s)(?!\w)" % "|".join(map(re.escape, alts)), text):
+        if m.end() < len(text) and _attaches(text[m.end()]):
+            continue
+        spans.append(m.span())
+    return spans
 
 
 def _blank(text):
@@ -161,7 +180,7 @@ def _blank(text):
 
 
 def _count(text, form):
-    return len(_form_re(form).findall(text))
+    return len(_form_spans(text, form))
 
 
 def _local(snapshot, para, s, e):
@@ -177,7 +196,7 @@ def _form_change(block, ls, le, repl, form):
     `touches`: the span overlaps an occurrence, or the paragraph's count of the form moves.
     `changed`: the span cuts into an occurrence, or the count moves.
     """
-    occ = [(m.start(), m.end()) for m in _form_re(form).finditer(block)]
+    occ = _form_spans(block, form)
     overlap = [(x, y) for x, y in occ if x < le and ls < y]
     partial = any(not (ls <= x and y <= le) for x, y in overlap)
     moved = _count(block[:ls] + repl + block[le:], form) != len(occ)
@@ -216,7 +235,42 @@ def _words(text):
     return [t for t in _tokens(text) if t[0].isalnum()]
 
 
-_BOUNDARY_RE = re.compile(r"(?<=[.!?…])[\"'”’)\]]*\s+")
+_SENTENCE_FINAL = frozenset(".!?…。！？‼⁇⁈⁉")
+# Opening quotes and brackets a sentence may begin with ("«", "„", "(").
+_OPENERS = "([{\"'“‘„‚«‹「『（"
+
+
+def _closes(ch):
+    """True for a quote or bracket that may follow sentence-final punctuation before the break.
+
+    By Unicode category (Pe close, Pf final quote, Pi initial quote), so », ›, 」, 』 and ） count
+    with ” and ’; Pi is included because German „…“ and »…« close with an initial-quote character.
+    Counting a doubtful closer adds a boundary, which makes E5 stricter, never looser.
+    """
+    return ch in "\"'" or unicodedata.category(ch) in ("Pe", "Pf", "Pi")
+
+
+def _boundaries(text):
+    """(start, end) of each sentence break: start after the final punctuation, end after the space."""
+    i, n = 0, len(text)
+    while i < n:
+        if text[i] in _SENTENCE_FINAL:
+            j = i + 1
+            while j < n and text[j] in _SENTENCE_FINAL:
+                j += 1
+            start = j
+            while j < n and _closes(text[j]):
+                j += 1
+            k = j
+            while k < n and text[k].isspace():
+                k += 1
+            if k > j:
+                yield start, j, k
+                i = k
+                continue
+            i = j
+        else:
+            i += 1
 # Abbreviation periods that do not end a sentence. Matching is exact and case-sensitive, and a
 # miss counts a boundary, so a doubtful period makes E5 stricter, never looser.
 _TITLES = frozenset("Mr Mrs Ms Mx Dr St Prof Rev Fr Mt Gen Capt Lt Col Sgt Hon Messrs".split())
@@ -227,19 +281,22 @@ _INITIAL_RE = re.compile(r"[A-Z]\.")
 _ACRONYM_RE = re.compile(r"(?:[A-Za-z]\.)+[A-Za-z]")
 
 
-def _abbreviation_at(text, m):
-    """True when boundary match `m` follows an abbreviation period rather than a sentence end."""
-    if text[m.start() - 1] != "." or not m.group()[0].isspace():
+def _abbreviation_at(text, start, closed, end):
+    """True when the break at [start, end) follows an abbreviation period rather than a sentence end.
+
+    `closed` is where any closing quotes after the period stop; a closer means the sentence ended.
+    """
+    if text[start - 1] != "." or closed != start:
         return False
-    token = text[:m.start()].split()[-1].lstrip("([{\"'“‘—–-")
-    word, nxt = token[:-1], text[m.end():m.end() + 1]
+    token = text[:start].split()[-1].lstrip(_OPENERS + "—–-")
+    word, nxt = token[:-1], text[end:end + 1]
     if word in _TITLES or word in _NEVER_FINAL:
         return True
     if len(word) == 1 and word.isupper():
         # A run of initials ("J. R. Smith"); a lone capital ("Plan B. Then") still ends a sentence.
-        before, after = text[:m.start() - 2].split(), text[m.end():].split()
+        before, after = text[:start - 2].split(), text[end:].split()
         return bool(after and _INITIAL_RE.fullmatch(after[0])
-                    or before and _INITIAL_RE.fullmatch(before[-1].lstrip("([{\"'“‘—–-")))
+                    or before and _INITIAL_RE.fullmatch(before[-1].lstrip(_OPENERS + "—–-")))
     if word in _MAYBE_FINAL or _ACRONYM_RE.fullmatch(word):
         return nxt.islower() or nxt.isdigit()
     return False
@@ -248,11 +305,11 @@ def _abbreviation_at(text, m):
 def _sentences(text):
     text = text.strip()
     count, start = 0, 0
-    for m in _BOUNDARY_RE.finditer(text):
-        if _abbreviation_at(text, m):
+    for brk, closed, end in _boundaries(text):
+        if _abbreviation_at(text, brk, closed, end):
             continue
-        count += bool(text[start:m.start()].strip())
-        start = m.end()
+        count += bool(text[start:brk].strip())
+        start = end
     return count + bool(text[start:].strip())
 
 
@@ -1194,6 +1251,37 @@ def run_self_test():
         snap = ("# One\n\n%s\n" % quoted).encode("utf-8")
         e, _ = check(fix("P2.1", "was", "were", kind="word_confusion"), snap, "")
         chk("e3_marked_zone_%04x_requires_label" % ord(quoted[0]), any(x.startswith("E3") for x in e))
+    snap = base_snap
+
+    # PR #462 review: any closing quote or bracket after sentence-final punctuation ends the sentence.
+    for name, text, cut in (("guillemet", "\u00abGo!\u00bb Wait. Rain fell.", "\u00abGo!\u00bb Wait."),
+                            ("single_guillemet", "\u2039Go!\u203a Wait. Rain fell.", "\u2039Go!\u203a Wait."),
+                            ("corner_bracket", "\u300c\u884c\u3051\uff01\u300d Wait. Rain fell.",
+                             "\u300c\u884c\u3051\uff01\u300d Wait."),
+                            ("german_low_high", "\u201eGo!\u201c Wait. Rain fell.", "\u201eGo!\u201c Wait."),
+                            ("fullwidth_paren", "(Go!\uff09 Wait. Rain fell.", "(Go!\uff09 Wait.")):
+        snap = ("# One\n\n%s\n" % text).encode("utf-8")
+        cut_item = fix("P2.1", cut, "", kind="stepped_on_move", disposition="rewrite", zone="dialogue")
+        e, _ = check(cut_item, snap, "", picks_text=picks(accept=["P2.1"], items=cut_item))
+        chk("e5_rewrite_cannot_delete_two_sentences_" + name, any(x.startswith("E5") for x in e))
+    snap = "# One\n\n\u00abGo!\u00bb Wait. Rain fell.\n".encode("utf-8")
+    e, _ = check(fix("P2.1", "\u00abGo!\u00bb Wait.", "\u00abGo,\u00bb wait.", kind="clarity",
+                     disposition="rewrite", level=3, zone="dialogue"), snap, "")
+    chk("e5_guillemet_two_sentences_may_merge_into_one", not e)
+    snap = base_snap
+
+    # PR #462 review: any combining mark, joiner or variation selector after a form changes it.
+    for name, base, marked in (("hebrew_shin_dot", "\u05e9", "\u05e9\u05c1"),
+                               ("arabic_fatha", "\u0643\u062a\u0628", "\u0643\u062a\u0628\u064e"),
+                               ("emoji_variation_selector", "\u2764", "\u2764\ufe0f"),
+                               ("zero_width_joiner", "\U0001f469", "\U0001f469\u200d")):
+        snap = ("# One\n\nSaid %s once.\n" % base).encode("utf-8")
+        settled = entry("VL-01", base, "book")
+        e, _ = check(fix("P2.1", base, marked), snap, settled)
+        chk("e3_%s_changes_settled_form" % name, any(x.startswith("E3") for x in e))
+        one_fix = fix("P2.1", base, marked, ledger_refs=["VL-01"])
+        e, _ = check(one_fix, snap, settled, picks_text=picks(accept=["P2.1"], items=one_fix))
+        chk("e7_%s_changes_settled_form" % name, any(x.startswith("E7") for x in e))
     snap = base_snap
 
     if fails:
