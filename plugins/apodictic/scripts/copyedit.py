@@ -426,9 +426,10 @@ def check(items_text, snapshot, ledger_text, strict=False, picks_text=None, expo
                 errors.append("E4 %s: the replacement empties its paragraph" % iid)
             if disp == "suggest":
                 n = _changed_tokens(orig, repl)
-                if n > _SUGGEST_TOKENS or _sentences(orig) > 1:
+                ns = max(_sentences(orig), _sentences(repl))  # a suggest may not split a sentence either
+                if n > _SUGGEST_TOKENS or ns > 1:
                     errors.append("E5 %s: a suggest changes at most %d tokens in one sentence (%d tokens, %d sentences); "
-                                  "larger is a rewrite or a query" % (iid, _SUGGEST_TOKENS, n, _sentences(orig)))
+                                  "larger is a rewrite or a query" % (iid, _SUGGEST_TOKENS, n, ns))
             else:
                 so, sr = _sentences(orig), _sentences(repl)
                 if so > 2 or sr > 2 or (so == 2 and sr == 2):
@@ -454,7 +455,11 @@ def check(items_text, snapshot, ledger_text, strict=False, picks_text=None, expo
                     proposed_uses.setdefault(ref, []).append(iid)
                     if obj["level"] != 3:
                         errors.append("E6 %s: %s is still proposed; only a level-3 worked suggestion may use it" % (iid, ref))
-            # Whatever its kind, a fix may not undo a confirmed choice or bring a variant back.
+            # Whatever its kind, a fix may not undo a confirmed choice or bring a variant back. Judge it by
+            # its paragraph too: a span that covers only part of a form (the hyphen of "e-mail") changes
+            # the form without containing it.
+            before = span_at[0]
+            after = before[:span_at[1]] + repl + before[span_at[2]:]
             for did, dec in sorted(decisions.items()):
                 choice = dec["choice"]
                 variants = [v for v in dec["variants"] if v != choice]
@@ -462,7 +467,9 @@ def check(items_text, snapshot, ledger_text, strict=False, picks_text=None, expo
                     continue
                 if (orig == choice or orig in variants or repl in variants
                         or _count(orig, choice) > _count(repl, choice)
-                        or any(_count(repl, v) > _count(orig, v) for v in variants)):
+                        or any(_count(repl, v) > _count(orig, v) for v in variants)
+                        or _count(after, choice) < _count(before, choice)
+                        or any(_count(after, v) > _count(before, v) for v in variants)):
                     errors.append("E6 %s: %r -> %r goes against confirmed style decision %s (choice %r)"
                                   % (iid, orig, repl, did, choice))
 
@@ -970,6 +977,15 @@ def run_self_test():
     chk("e6_any_kind_cannot_restore_variant", any(x.startswith("E6") for x in e))
     e, _ = check(fix("P3.1", "email", "e-mail", kind="word_confusion"), snap, decision("SD-01", "email", "proposed"))
     chk("e6_proposed_decision_not_binding_on_other_kinds", not e)
+    # PR #462 review: a partial span (the hyphen alone) still undoes a confirmed choice.
+    hyphen_choice = "<!-- apodictic:style_decision %s -->\n" % json.dumps(
+        {"schema": _DECISION_SCHEMA, "id": "SD-01", "choice": "e-mail", "variants": ["email"],
+         "status": "confirmed", "run": "t1"})
+    e, _ = check(part, snap, hyphen_choice)
+    chk("e6_partial_span_cannot_undo_confirmed_choice", any(x.startswith("E6") for x in e))
+    # PR #462 review: a suggest may not add sentence boundaries.
+    e, _ = check(fix("P2.1", "It was alright by him.", "It. was alright. by him."), snap, "")
+    chk("e5_suggest_cannot_split_sentences", any(x.startswith("E5") for x in e))
 
     hostile = {"kind": ["x"], "chapter": None, "include_labelled": False}
     try:
