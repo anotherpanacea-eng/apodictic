@@ -17,7 +17,7 @@ Load `../skills/core-editor/SKILL.md` and follow `../skills/core-editor/referenc
 
 With no mode, run `style-sheet` when the project has no style sheet, otherwise `pass`.
 
-**Gate before finalizing:** `python scripts/validate.py copyedit <run_folder>` (add `--strict` for CI). Resolve every ERROR: E1 schema and disposition shape, E2 byte provenance against the snapshot, E3 the voice-ledger guard, E4 replacement shape, E5 size caps, E6 style-sheet agreement, E7 the combined picks, E8 no mutation (the snapshot binding and the export). Review W1, a reason that invokes a never-flag rule. See `docs/voice-aware-copyediting.md`.
+**Gate before finalizing:** `python scripts/validate.py copyedit <run_folder>` (add `--strict` for CI). Resolve every ERROR: E1 schema and disposition shape, E2 byte provenance against the snapshot, E3 the voice-ledger guard, E4 replacement shape, E5 size caps and content preservation, E6 style-sheet agreement, E7 the combined picks, E8 no mutation (the snapshot and items bindings and the export). Review W1, a reason that invokes a never-flag rule. See `docs/voice-aware-copyediting.md`.
 
 **State and output locations** (per `../skills/core-editor/references/output-structure.md` §Folder Architecture): read the manuscript from the project root and write the snapshot, style sheet, queries, picks and export files there; archive into `runs/YYYY-MM-DD_{model}_{type}/` on completion. Never write to the plugin repo.
 

@@ -26,19 +26,25 @@ style decisions (`apodictic.style_decision.v1`) in `[Project]_Style_Sheet.md`; t
                   chapter, paragraph range, instance); or it touches an inferred or declared
                   (speaker/zone-scoped) entry or a marked quotation without the possible-voice label:
                   the entry's id in `ledger_refs`, or the zone in `zone`. A fix may keep a settled
-                  form inside its span unchanged.
+                  form inside its span unchanged; a fix is judged by its paragraph, so a span that
+                  cuts into an occurrence or merges text into one changes the form.
   E4 shape        a replacement equal to its original, holding a line break, or emptying its paragraph.
   E5 size cap     a `suggest` changes more than three tokens or touches more than one sentence; a
-                  `rewrite` comes from a kind other than clarity / stepped_on_move or touches more
-                  than one sentence (two when it merges or splits them).
+                  `rewrite` comes from a kind other than clarity / stepped_on_move, touches more
+                  than one sentence (two when it merges or splits them), adds more than two content
+                  words found nowhere in its paragraph, or grows past max(1.5x, +4) words; a
+                  `reason` quotes more than three words that are not in the snapshot or the item's
+                  own replacement.
   E6 style sheet  a consistency / style_sheet fix whose `style_ref` names no style decision, or whose
                   replacement is not the decision's choice; a proposed decision may carry only one
-                  level-3 worked suggestion.
+                  level-3 worked suggestion; a fix of any kind that removes a confirmed choice or
+                  brings back one of its variants.
   E7 selection    a pick names an unknown item or a query, or the picks for a paragraph overlap or
                   empty it. Bulk rules take level-4 fixes only, and labelled (possible-voice) items
                   only when the rule opts in.
-  E8 no mutation  the snapshot's sha256 differs from the picks binding, or the export is not the
-                  snapshot plus exactly the picked replacements in CriticMarkup.
+  E8 no mutation  the snapshot's or the Copyedit_Queries file's sha256 differs from the picks
+                  binding, or the export is not the snapshot plus exactly the picked replacements in
+                  CriticMarkup.
   W1 never-flag   best-effort: an item whose reason names a never-flag rule (split infinitive,
                   sentence-final preposition, sentence-initial conjunction, singular they, fragment,
                   contraction). The real guard is the list in the pass prompt. ERROR under --strict.
@@ -76,6 +82,22 @@ _ENFORCEABLE = re.compile(r"^(book|chapter:\d+|paragraphs:\d+-\d+|instance:P\d+\
 _MECHANICAL = {"spelling", "consistency", "punctuation_mechanics", "word_confusion", "style_sheet"}
 _REWRITE_KINDS = {"clarity", "stepped_on_move"}
 _SUGGEST_TOKENS = 3
+# A rewrite reorders, tightens or disambiguates what is there; it does not add content (D2).
+_REWRITE_NEW_WORDS = 2        # content words absent from the original's paragraph
+_REWRITE_GROWTH = (1.5, 4)    # at most max(1.5 x the original's words, original + 4)
+_REASON_QUOTE_WORDS = 3       # a quoted passage longer than this must come from the snapshot
+_REASON_QUOTE = re.compile(r'"([^"\n]+)"|“([^”\n]+)”|‘([^’\n]+)’'
+                           r"|(?<!\w)'([^'\n]+?)'(?!\w)|\*([^*\n]+)\*")
+_FUNCTION_WORDS = frozenset("""
+a about above after again against all am an and any are as at be because been before being below
+between both but by can could did do does doing down during each either else ever few for from
+further had has have having he her here hers herself him himself his how i if in into is it its
+itself just let me more most my myself neither no nor not now of off on once only or other ought
+our ours ourselves out over own same shall she should so some such than that the their theirs them
+themselves then there these they this those through to too under until up upon us very was we were
+what when where which while who whom whose why will with would yet you your yours yourself
+yourselves one ones also still even rather quite though although whether
+""".split())
 _CRITIC_SIGILS = ("{~~", "~>", "~~}", "{--", "--}", "{++", "++}", "{>>", "<<}", "{==", "==}")
 _NEVER_FLAG = (
     ("split infinitive", r"split(?:ting)?\s+(?:an?\s+|the\s+)?infinitive"),
@@ -119,8 +141,32 @@ def paragraph_of(paras, start, end):
     return None
 
 
+def _form_re(form):
+    return re.compile(r"(?<!\w)%s(?!\w)" % re.escape(form))
+
+
 def _count(text, form):
-    return len(re.findall(r"(?<!\w)%s(?!\w)" % re.escape(form), text))
+    return len(_form_re(form).findall(text))
+
+
+def _local(snapshot, para, s, e):
+    """(paragraph text, start, end) for byte span [s, e) as character offsets into its paragraph."""
+    a, b, _ = para
+    return (snapshot[a:b].decode("utf-8"), len(snapshot[a:s].decode("utf-8")),
+            len(snapshot[a:e].decode("utf-8")))
+
+
+def _form_change(block, ls, le, repl, form):
+    """(touches, changed) for replacing block[ls:le] with `repl` against `form`'s occurrences.
+
+    `touches`: the span overlaps an occurrence, or the paragraph's count of the form moves.
+    `changed`: the span cuts into an occurrence, or the count moves.
+    """
+    occ = [(m.start(), m.end()) for m in _form_re(form).finditer(block)]
+    overlap = [(x, y) for x, y in occ if x < le and ls < y]
+    partial = any(not (ls <= x and y <= le) for x, y in overlap)
+    moved = _count(block[:ls] + repl + block[le:], form) != len(occ)
+    return bool(overlap) or moved, partial or moved
 
 
 def _scope_covers(scope, para_no, chapter, item_id):
@@ -144,6 +190,15 @@ def _tokens(text):
 def _changed_tokens(a, b):
     ops = difflib.SequenceMatcher(a=_tokens(a), b=_tokens(b), autojunk=False).get_opcodes()
     return sum(max(i2 - i1, j2 - j1) for op, i1, i2, j1, j2 in ops if op != "equal")
+
+
+def _content_words(text):
+    return {w for w in (t.lower().strip("'’") for t in _tokens(text))
+            if w and w[0].isalnum() and w not in _FUNCTION_WORDS}
+
+
+def _words(text):
+    return [t for t in _tokens(text) if t[0].isalnum()]
 
 
 def _sentences(text):
@@ -262,10 +317,16 @@ def _check_shape(obj, errors):
 def check(items_text, snapshot, ledger_text, strict=False, picks_text=None, export=None, out=None):
     """Return (errors, warns) for an items file against its snapshot (bytes) and style sheet.
 
+    `items_text` is the Copyedit_Queries file's bytes (or its text); the picks bind its sha256.
     `picks_text` and `export` (bytes) are the run's picks file and CriticMarkup export, if any;
     when `out` is a dict, the expected export bytes land in out["export"].
     """
     errors, warns = [], []
+    if isinstance(items_text, bytes):
+        items_sha = hashlib.sha256(items_text).hexdigest()
+        items_text = items_text.decode("utf-8", "replace").replace("\r\n", "\n").replace("\r", "\n")
+    else:
+        items_sha = hashlib.sha256((items_text or "").encode("utf-8")).hexdigest()
     paras = paragraphs(snapshot) if snapshot is not None else []
     if snapshot is None:
         errors.append("E2: no snapshot to prove spans against")
@@ -328,16 +389,24 @@ def check(items_text, snapshot, ledger_text, strict=False, picks_text=None, expo
             items[iid] = (obj, None, None)
 
         refs = set(obj.get("ledger_refs") or [])
+        if fix:
+            span_at = _local(snapshot, paras[located[0][1] - 1], located[0][3], located[0][4])
         for entry in ledger:
             touched = [t for t in located if _count(t[0], entry["form"])
                        and _scope_covers(entry["scope"], t[1], t[2], iid)]
+            changed = False
+            if fix and _scope_covers(entry["scope"], located[0][1], located[0][2], iid):
+                # Judge the fix by the paragraph it lands in: a span that cuts into an occurrence,
+                # or merges text into one, changes the form without containing it.
+                hit, changed = _form_change(*span_at, obj["replacement"], entry["form"])
+                if hit and located[0] not in touched:
+                    touched.insert(0, located[0])
             if not touched:
                 continue
             if entry["origin"] == "author" and _ENFORCEABLE.match(entry["scope"]):
                 # A fix may carry a settled form through unchanged; anything else re-asks it.
                 kept = (fix and len(touched) == 1 and touched[0][5] == "span"
-                        and not entry["scope"].startswith("instance:")
-                        and _count(obj["replacement"], entry["form"]) == _count(obj["original"], entry["form"]))
+                        and not entry["scope"].startswith("instance:") and not changed)
                 if not kept:
                     errors.append("E3 %s: touches %r, which the author settled in %s (%s)"
                                   % (iid, entry["form"], entry["id"], entry["scope"]))
@@ -365,6 +434,15 @@ def check(items_text, snapshot, ledger_text, strict=False, picks_text=None, expo
                 if so > 2 or sr > 2 or (so == 2 and sr == 2):
                     errors.append("E5 %s: a rewrite touches one sentence, or two when it merges or splits them "
                                   "(%d -> %d)" % (iid, so, sr))
+                # Content preservation: a rewrite may reorder, tighten or disambiguate, never add.
+                new = sorted(_content_words(repl) - _content_words(span_at[0]))
+                if len(new) > _REWRITE_NEW_WORDS:
+                    errors.append("E5 %s: a rewrite adds %d content words found nowhere in its paragraph (%s); "
+                                  "at most %d" % (iid, len(new), ", ".join(new[:8]), _REWRITE_NEW_WORDS))
+                wo, wr = len(_words(orig)), len(_words(repl))
+                cap = max(int(_REWRITE_GROWTH[0] * wo), wo + _REWRITE_GROWTH[1])
+                if wr > cap:
+                    errors.append("E5 %s: a rewrite grows %d words to %d (at most %d)" % (iid, wo, wr, cap))
             if obj["kind"] in ("consistency", "style_sheet"):
                 ref = obj.get("style_ref")
                 dec = decisions.get(ref) if isinstance(ref, str) else None
@@ -376,8 +454,27 @@ def check(items_text, snapshot, ledger_text, strict=False, picks_text=None, expo
                     proposed_uses.setdefault(ref, []).append(iid)
                     if obj["level"] != 3:
                         errors.append("E6 %s: %s is still proposed; only a level-3 worked suggestion may use it" % (iid, ref))
+            # Whatever its kind, a fix may not undo a confirmed choice or bring a variant back.
+            for did, dec in sorted(decisions.items()):
+                choice = dec["choice"]
+                variants = [v for v in dec["variants"] if v != choice]
+                if dec["status"] != "confirmed" or repl == choice:
+                    continue
+                if (orig == choice or orig in variants or repl in variants
+                        or _count(orig, choice) > _count(repl, choice)
+                        or any(_count(repl, v) > _count(orig, v) for v in variants)):
+                    errors.append("E6 %s: %r -> %r goes against confirmed style decision %s (choice %r)"
+                                  % (iid, orig, repl, did, choice))
 
         reason = obj.get("reason", "")
+        own = obj.get("replacement") or ""
+        snap_text = snapshot.decode("utf-8", "replace") if snapshot is not None else ""
+        for m in _REASON_QUOTE.finditer(reason):
+            quoted = next(g for g in m.groups() if g is not None).strip()
+            if (len(_words(quoted)) > _REASON_QUOTE_WORDS and quoted not in snap_text
+                    and quoted not in own):
+                errors.append("E5 %s: the reason quotes %d words that are not in the snapshot; replacement "
+                              "text goes in `replacement` (a fix) or nowhere (a query)" % (iid, len(_words(quoted))))
         for label, pat in _NEVER_FLAG:
             if re.search(pat, reason, re.I):
                 warns.append("W1 %s: reason invokes a never-flag rule (%s)" % (iid, label))
@@ -388,7 +485,7 @@ def check(items_text, snapshot, ledger_text, strict=False, picks_text=None, expo
     if art is None:
         errors.append("E1: apodictic_artifacts unavailable; cannot check schemas")
     elif picks_text is not None or export is not None:
-        expected = _check_picks(picks_text, export, snapshot, items, errors)
+        expected = _check_picks(picks_text, export, snapshot, items, items_sha, errors)
         if out is not None:
             out["export"] = expected
     return errors, warns
@@ -412,6 +509,7 @@ def select(picks, items):
             chosen.append(iid)
     for k, rule in enumerate(picks.get("bulk") or []):
         if not (isinstance(rule, dict) and set(rule) == {"kind", "chapter", "include_labelled"}
+                and isinstance(rule["kind"], str)
                 and (rule["kind"] == "any" or rule["kind"] in _MECHANICAL | _REWRITE_KINDS)
                 and (rule["chapter"] is None or (isinstance(rule["chapter"], int) and not isinstance(rule["chapter"], bool)))
                 and isinstance(rule["include_labelled"], bool)):
@@ -439,7 +537,7 @@ def render(snapshot, picked):
     return b"".join(out)
 
 
-def _check_picks(picks_text, export, snapshot, items, errors):
+def _check_picks(picks_text, export, snapshot, items, items_sha, errors):
     blocks = _blocks(picks_text or "", "copyedit_picks", _PICKS_SCHEMA)
     if picks_text is None or len(blocks) != 1:
         errors.append("E8: an export needs exactly one copyedit_picks block in the run's Copyedit_Picks file"
@@ -452,6 +550,10 @@ def _check_picks(picks_text, export, snapshot, items, errors):
         return None
     if hashlib.sha256(snapshot).hexdigest() != picks["snapshot_sha256"]:
         errors.append("E8: the snapshot's sha256 no longer matches the picks binding; the snapshot changed")
+        return None
+    if items_sha != picks["items_sha256"]:
+        errors.append("E8: the Copyedit_Queries file's sha256 no longer matches the picks binding; the items "
+                      "changed after the author picked, so the picks may name fixes the author never saw")
         return None
     chosen, errs = select(picks, items)
     errors.extend(errs)
@@ -520,7 +622,7 @@ def _gate(r, strict, out=None):
     snapshot = _read(r["snapshot"], "rb") if r["snapshot"] else None
     picks = _read(r["picks"]) if r["picks"] else None
     export = _read(r["export"], "rb") if r["export"] else None
-    return check(_read(r["queries"]), snapshot, _read(r["style"]) if r["style"] else "", strict,
+    return check(_read(r["queries"], "rb"), snapshot, _read(r["style"]) if r["style"] else "", strict,
                  picks, export, out)
 
 
@@ -778,9 +880,10 @@ def run_self_test():
             {"schema": _DECISION_SCHEMA, "id": did, "choice": choice, "variants": ["e-mail"],
              "status": status, "run": "t1"})
 
-    def picks(accept=(), bulk=(), reject=(), sha=None):
+    def picks(accept=(), bulk=(), reject=(), sha=None, items=""):
         return "<!-- apodictic:copyedit_picks %s -->\n" % json.dumps(
             {"schema": _PICKS_SCHEMA, "run": "t1", "snapshot_sha256": sha or hashlib.sha256(snap).hexdigest(),
+             "items_sha256": hashlib.sha256(items.encode("utf-8")).hexdigest(),
              "accept": list(accept), "bulk": list(bulk), "reject": list(reject)})
 
     e, w = check(fix("P2.1", "e-mail", "email"), snap, "")
@@ -816,21 +919,93 @@ def run_self_test():
     inferred = entry("VL-03", "god", "book", "inferred")
     spell = {"kind": "spelling", "chapter": None, "include_labelled": False}
     out = {}
-    e, _ = check(two, snap, inferred, picks_text=picks(bulk=[spell]), out=out)
+    e, _ = check(two, snap, inferred, picks_text=picks(bulk=[spell], items=two), out=out)
     chk("bulk_skips_labelled", not e and out["export"] == snap.replace(b"e-mail", b"{~~e-mail~>email~~}"))
-    e, _ = check(two, snap, inferred, picks_text=picks(bulk=[dict(spell, include_labelled=True)]), out=out)
+    e, _ = check(two, snap, inferred, picks_text=picks(bulk=[dict(spell, include_labelled=True)], items=two), out=out)
     chk("bulk_opt_in_takes_labelled", not e and b"{~~god~>God~~}" in out["export"])
-    e, _ = check(two, snap, inferred, picks_text=picks(), export=snap.replace(b"e-mail", b"email"))
+    e, _ = check(two, snap, inferred, picks_text=picks(items=two), export=snap.replace(b"e-mail", b"email"))
     chk("e8_export_must_mark_only_picks", any(x.startswith("E8") for x in e))
-    e, _ = check(two, snap, inferred, picks_text=picks(sha="0" * 64))
+    e, _ = check(two, snap, inferred, picks_text=picks(sha="0" * 64, items=two))
     chk("e8_snapshot_binding", any(x.startswith("E8") for x in e))
-    e, _ = check(fix("P2.1", "e-mail", "email", level=3), snap, "", picks_text=picks(bulk=[spell]), out=out)
+    l3 = fix("P2.1", "e-mail", "email", level=3)
+    e, _ = check(l3, snap, "", picks_text=picks(bulk=[spell], items=l3), out=out)
     chk("bulk_takes_level4_only", not e and out["export"] == snap)
     lap = fix("P2.1", "e-mail", "email") + fix("P2.2", "an e-mail", "a message", kind="word_confusion")
-    e, _ = check(lap, snap, "", picks_text=picks(accept=["P2.1", "P2.2"]))
+    e, _ = check(lap, snap, "", picks_text=picks(accept=["P2.1", "P2.2"], items=lap))
     chk("e7_overlapping_picks", any(x.startswith("E7") and "overlap" in x for x in e))
-    e, _ = check(ok, snap, "", picks_text=picks(accept=["P2.1"]))
+    e, _ = check(ok, snap, "", picks_text=picks(accept=["P2.1"], items=ok))
     chk("e7_query_cannot_be_accepted", any(x.startswith("E7") for x in e))
+
+    # Review 6208358898 and firewall audit D12/D13 regressions.
+    one = fix("P2.1", "e-mail", "email")
+    e, _ = check(one, snap, "", picks_text=picks(accept=["P2.1"], items=one), out=out)
+    chk("picks_bound_to_items_pass", not e and b"{~~e-mail~>email~~}" in out["export"])
+    edited = fix("P2.1", "an e-mail", "a letter", kind="word_confusion")
+    e, _ = check(edited, snap, "", picks_text=picks(accept=["P2.1"], items=one))
+    chk("e8_items_edited_after_picking", any(x.startswith("E8") and "Copyedit_Queries" in x for x in e))
+    e, _ = check(one, snap, "", picks_text=picks(bulk=[spell], items=one + "\n"))
+    chk("e8_bulk_bound_to_items", any(x.startswith("E8") for x in e))
+
+    dash = at("e-mail")["start_byte"] + 1
+    part = "<!-- apodictic:copyedit_item %s -->\n" % json.dumps(
+        {"schema": _ITEM_SCHEMA, "id": "P2.1", "span": {"start_byte": dash, "end_byte": dash + 1},
+         "original": "-", "replacement": "", "kind": "spelling", "disposition": "suggest", "level": 4,
+         "zone": "narration", "ledger_refs": [], "style_ref": None, "reason": "Close it up?"})
+    e, _ = check(part, snap, stet)
+    chk("e3_partial_span_cannot_change_settled_form", any(x.startswith("E3") for x in e))
+    stop = snap.index(b"e-mail.") + len(b"e-mail")
+    merge = "<!-- apodictic:copyedit_item %s -->\n" % json.dumps(
+        {"schema": _ITEM_SCHEMA, "id": "P2.1", "span": {"start_byte": stop, "end_byte": stop + 1},
+         "original": ".", "replacement": "s.", "kind": "spelling", "disposition": "suggest", "level": 4,
+         "zone": "narration", "ledger_refs": [], "style_ref": None, "reason": "Plural?"})
+    e, _ = check(merge, snap, stet)
+    chk("e3_fix_cannot_merge_into_settled_form", any(x.startswith("E3") for x in e))
+    e, _ = check(part, snap, entry("VL-03", "e-mail", "book", "inferred"))
+    chk("e3_partial_span_needs_label", any("without naming" in x for x in e))
+
+    confirmed = decision("SD-01", "e-mail", "confirmed")
+    e, _ = check(fix("P2.1", "e-mail", "email"), snap, confirmed)
+    chk("e6_spelling_cannot_undo_confirmed_choice", any(x.startswith("E6") for x in e))
+    e, _ = check(fix("P3.1", "email", "e-mail", kind="word_confusion"), snap, decision("SD-01", "email", "confirmed"))
+    chk("e6_any_kind_cannot_restore_variant", any(x.startswith("E6") for x in e))
+    e, _ = check(fix("P3.1", "email", "e-mail", kind="word_confusion"), snap, decision("SD-01", "email", "proposed"))
+    chk("e6_proposed_decision_not_binding_on_other_kinds", not e)
+
+    hostile = {"kind": ["x"], "chapter": None, "include_labelled": False}
+    try:
+        e, _ = check(one, snap, "", picks_text=picks(bulk=[hostile], items=one))
+        chk("e1_hostile_bulk_kind", any(x.startswith("E1") for x in e))
+    except TypeError:
+        chk("e1_hostile_bulk_kind", False)
+
+    para = ("# One\n\nIt was alright by him. She sent an e-mail.\n\n"
+            "She paused at the door. The room was dark.\n\nHe sat.\n")
+    snap = para.encode("utf-8")
+    e, _ = check(fix("P3.1", "She paused at the door.", "She stopped at the door.", kind="clarity",
+                     disposition="rewrite", level=3), snap, "", strict=True)
+    chk("rewrite_word_swap_passes", not e)
+    e, _ = check(fix("P3.1", "She paused at the door.", "At the door, she paused; the room was dark.",
+                     kind="clarity", disposition="rewrite", level=3), snap, "", strict=True)
+    chk("rewrite_may_use_paragraph_words", not e)
+    for name, orig, repl in (
+            ("invented_event", "She paused at the door.", "She paused at the door, remembering the night her "
+             "brother burned the ledger and fled to the coast with the money."),
+            ("semicolon_chain", "She paused at the door.", "She paused at the door; the stranger behind her "
+             "had a knife; she knew his name."),
+            ("growth", "He sat.", "He sat down there, and he sat, and then he sat again.")):
+        e, _ = check(fix("P%d.1" % (4 if orig == "He sat." else 3), orig, repl, kind="clarity",
+                         disposition="rewrite", level=3), snap, "", strict=True)
+        chk("e5_rewrite_content_" + name, any(x.startswith("E5") for x in e))
+    smuggled = fix("P3.1", "She paused at the door.", "She stopped at the door.", kind="clarity",
+                   disposition="rewrite", level=3, reason="Clearer? Also consider for the next line: "
+                   "\u201cThe room was dark and smelled of the sea where her father drowned.\u201d")
+    e, _ = check(smuggled, snap, "", strict=True)
+    chk("e5_reason_cannot_carry_prose", any(x.startswith("E5") and "reason" in x for x in e))
+    e, _ = check(fix("P3.1", "She paused at the door.", "She stopped at the door.", kind="clarity",
+                     disposition="rewrite", level=3, reason="Does \u201cThe room was dark.\u201d land "
+                     "harder after \u2018She stopped at the door\u2019?"), snap, "", strict=True)
+    chk("reason_may_quote_snapshot_and_own_replacement", not e)
+    snap = base_snap
 
     if fails:
         print("copyedit self-test FAILED: %s" % ", ".join(fails))

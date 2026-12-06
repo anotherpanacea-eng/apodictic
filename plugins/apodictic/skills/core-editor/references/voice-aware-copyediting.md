@@ -125,11 +125,15 @@ the block:
   - `suggest` (a mechanical kind, level 3 or 4): `span` `{start_byte, end_byte}`, `original` and
     `replacement`. Typo scale: at most three tokens changed, inside one sentence.
   - `rewrite` (`clarity` or `stepped_on_move` only, level 3 or 4): the same fields; the replacement
-    rewrites one sentence, or two when it merges or splits them. Cutting the sentence that steps on
+    rewrites one sentence, or two when it merges or splits them. A rewrite reorders, tightens or
+    disambiguates what the paragraph already says: at most two content words that appear nowhere in
+    the paragraph, and no longer than 1.5 times the original or four words more, whichever is larger.
+    Cutting the sentence that steps on
     the move is a rewrite with `replacement: ""`, as long as the paragraph keeps some text. Name the
     move in `reason` and phrase `reason` as the question to the author.
   - A level-3 item may list the class's other spans in `instances`.
-- A replacement never holds a line break.
+- A replacement never holds a line break, and replacement text lives only in `replacement`: a
+  `reason` may quote the snapshot or the item's own replacement, never new prose.
 - `consistency` and `style_sheet` fixes name a style decision in `style_ref` and replace with its
   `choice`. While the decision is `proposed`, only one level-3 worked suggestion may use it; the
   author's acceptance confirms the decision, and level-4 suggestions for the rest follow at the next
@@ -146,18 +150,21 @@ parent.
   and level, and no query-only kind carries a fix.
 - **E2** every `original` is the snapshot's bytes at its offsets, on code-point boundaries, inside
   one paragraph.
-- **E3** no item re-raises or changes a form the author settled in an enforceable scope; an item
+- **E3** no item re-raises or changes a form the author settled in an enforceable scope (a fix is
+  judged by its paragraph, so a span that cuts into the form or merges text into it counts); an item
   touching an inferred or declared entry carries the label. Markdown block quotes require
   `quotation`; paired double or curly double quotes within a line require `dialogue` or `quotation`.
   Other zones, including verse and unmarked dialogue, rely on the pass or declared ledger entries.
 - **E4** a replacement differs from its original, holds no line break, and leaves its paragraph
   non-empty.
 - **E5** a `suggest` changes at most three tokens in one sentence; only `clarity` and
-  `stepped_on_move` rewrite, within the sentence limit.
+  `stepped_on_move` rewrite, within the sentence limit, adding at most two content words absent from
+  the paragraph and growing to at most max(1.5x, +4) words; no `reason` quotes more than three words
+  that are not in the snapshot or the item's own replacement.
 - **E6** a `consistency` or `style_sheet` fix matches its style decision; a proposed decision gets one
-  level-3 suggestion.
+  level-3 suggestion; no fix of any kind removes a confirmed choice or brings back one of its variants.
 - **E7** the picks name existing fixes, and the picks for a paragraph neither overlap nor empty it.
-- **E8** the snapshot still matches the picks binding, and the export is the snapshot plus exactly the
+- **E8** the snapshot and the Copyedit_Queries file still match the picks binding, and the export is the snapshot plus exactly the
   picked replacements.
 - **W1** best-effort never-flag reasons (ERROR under `--strict`).
 
@@ -170,7 +177,8 @@ or rejects each fix and answers each query.
   chapter, this speaker, the whole book). A chosen form becomes a style decision with `status:
   confirmed`.
 - Record the picks as one `apodictic.copyedit_picks.v1` block in
-  `[Project]_Copyedit_Picks_[runlabel].md`: `run`, `snapshot_sha256` (the snapshot's sha256), `accept`
+  `[Project]_Copyedit_Picks_[runlabel].md`: `run`, `snapshot_sha256` (the snapshot's sha256),
+  `items_sha256` (the sha256 of the Copyedit_Queries file the author picked from), `accept`
   (ids taken one at a time), and optionally `bulk` and `reject`.
 - **Bulk acceptance is opt-in, at the author's own responsibility.** Add a `bulk` rule only when the
   author asks for one ("accept every spelling suggestion", "everything in chapter 3"). Each rule is
