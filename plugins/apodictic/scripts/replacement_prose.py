@@ -12,12 +12,14 @@ retcon_plan.py W2, coaching_history.py H3).
 Rules (pattern-based and advisory; callers report WARN, ERROR under --strict):
   quoted-replacement  "Replace / rewrite / change X with|to|as: '...'"
   quoted-opening      "Open / close / end instead with: '...'"
-  suggested-line      "Try: '...'", "something like '...'", "how about '...'"
+  suggested-line      "Try: '...'", "something like '...'", "how about '...'", "perhaps: '...'"; with
+                      a colon only: "consider instead / for the next line:", "e.g.:", "for example:",
+                      "as in:"
   given-line          "Give her / him / <Name> the line"
   drafted-prose       "Compose / script / write / draft the dialogue|line|scene|..."
   scripted-scene      "Add / insert / write a scene where ..."
   scripted-event      an imperative "Have <Name> | her | him <verb> ..."
-  quoted-line         (quotes=True) a quoted span of 25+ characters, or a quoted sentence of two or
+  quoted-line         (quotes=True) a quotation of 25+ characters, or a quoted sentence of two or
                       more words ending in . ! ? or an ellipsis. Coaching text only: a letter quotes
                       the manuscript as evidence.
   character-directive (character_modal=True) "<Name> should / must / needs to <verb>".
@@ -31,23 +33,67 @@ cut/remove verbs never match.
   replacement_prose.py <file> [--quotes] [--character-modal] [--strict]
   replacement_prose.py --self-test
 
+Quotations: every quote-introduced rule, quoted-line and copyedit.py's E5 read quotations through
+one finder, find_quotes(): straight and curly double, balanced straight or curly single (an
+apostrophe does not open or close one), guillemets, corner brackets and the low-high pair. A
+quotation hard-wrapped across a soft line break is one quotation.
+
 Exit: 0 clean / WARN-only, 1 a hit under --strict, 2 usage.
 """
 import re
 import sys
+import unicodedata
 
-_OPEN_Q = "\"\u201c\u2018"
-_ANY_Q = "\"\u201c\u201d\u2018\u2019"
+# Every opening quotation mark a quote-introduced rule accepts: straight and curly double, curly
+# single, guillemets (both directions of nesting), CJK corner brackets and the low-high „“ pair.
+_OPEN_Q = "\"\u201c\u2018\u00ab\u2039\u300c\u300e\u201e"
 # A straight single quote opens a quotation only when it starts a balanced span: not after a word
 # character or another quote (don't, Ana's, Tomas'), not before a space or digit ('90s), and closed
 # by a ' that no word character follows. An apostrophe inside the span (Ana's) does not close it.
 _SQ_BODY = r"(?:[^'\n]|(?<=\w)'(?=\w))"
 _SQ_OPEN = r"(?<![\w'])'(?=[^\s\d']%s*?'(?!\w))" % _SQ_BODY
 _OPENER = r"(?:[%s]|%s)" % (_OPEN_Q, _SQ_OPEN)
-_SQ_REST = re.compile(r"(%s*?)'(?!\w)" % _SQ_BODY)
 # A soft line break (Markdown renders it as a space) is one that neither ends the paragraph nor
 # starts a block: a blank line, list item, blockquote or heading.
 _SOFT_BREAK = re.compile(r"\n(?![ \t]*(?:\n|$|[-*+][ \t]|\d+[.)][ \t]|>|#))")
+
+# One balanced quotation of any style; group 1..n holds its inside. No alternative crosses a hard
+# line break, so a quotation never spans paragraphs; find_quotes() reads soft breaks as spaces first.
+# A curly or straight single quote follows the apostrophe rule above (’ between word characters is
+# an apostrophe, not a close).
+_QUOTE_RE = re.compile(
+    r'"([^"\n]+)"'
+    "|\u201c([^\u201d\n]+)\u201d"
+    "|\u201e([^\u201c\u201d\n]+)[\u201c\u201d]"
+    "|\u2018((?:[^\u2019\n]|(?<=\\w)\u2019(?=\\w))+?)\u2019(?!\\w)"
+    r"|(?<![\w'])'(?=[^\s\d'])(%s+?)'(?!\w)" % _SQ_BODY
+    + "|\u00ab([^\u00bb\n]+)\u00bb|\u2039([^\u203a\n]+)\u203a"
+    "|\u300c([^\u300d\n]+)\u300d|\u300e([^\u300f\n]+)\u300f")
+_QUOTE_FOLD = str.maketrans("\u2018\u2019\u201c\u201d\u201e\u00ab\u00bb\u2039\u203a",
+                            "''\"\"\"\"\"''")
+
+
+def soft_flat(text):
+    """`text` with each soft line break read as a space; offsets are unchanged."""
+    return _SOFT_BREAK.sub(" ", text or "")
+
+
+def quote_norm(text):
+    """`text` compared as a quotation: NFC, curly quotes and guillemets straightened, whitespace
+    collapsed. Compare both sides through this, so wrapping and quote style never decide a match."""
+    return " ".join(unicodedata.normalize("NFC", text or "").translate(_QUOTE_FOLD).split())
+
+
+def find_quotes(text, flat=None):
+    """[(start, end, inside)] for every balanced quotation in `text`, outermost first and in order.
+
+    Every style counts (see _QUOTE_RE). A quotation hard-wrapped across a soft line break is one
+    quotation; a paragraph break or block start ends it. `inside` has its whitespace collapsed, so
+    word counts and comparisons do not depend on where the line was wrapped."""
+    flat = soft_flat(text) if flat is None else flat
+    return [(m.start(), m.end(), " ".join(next(g for g in m.groups() if g is not None).split()))
+            for m in _QUOTE_RE.finditer(flat)]
+
 
 # A line that starts a new Markdown block, so it cannot be a lazy continuation of a blockquote:
 # a heading, list item, code fence or thematic break.
@@ -92,6 +138,11 @@ RULES = (
         r"\s*(?::|%s)" % _OPENER)),
     ("suggested-line", re.compile(
         r"(?i:\b(?:try|something\s+like|how\s+about|maybe|perhaps)\b)\s*[:,]?\s*%s" % _OPENER)),
+    # Cues that also introduce evidence ("as in the prologue", "e.g. 'the cold sea'") count only with
+    # a colon before the quote.
+    ("suggested-line", re.compile(
+        r"(?i:\b(?:consider\s+(?:instead|for\s+(?:the\s+)?(?:next|last|first|opening|closing|final|new)\s+"
+        r"(?:line|sentence|beat|close))|e\.g\.|for\s+(?:example|instance)|as\s+in))\s*:\s*%s" % _OPENER)),
     ("given-line", re.compile(
         r"(?i:\bgive\s+)(?:(?i:her|him|them)|%s)\s+(?i:the|a|this|that|one|a\s+new)\s+"
         r"(?i:line|lines|speech|words|retort|comeback|reply)\b" % _NAME)),
@@ -110,11 +161,15 @@ RULES = (
 )
 _EXEMPT_IF_AUTHOR = frozenset({"drafted-prose", "scripted-scene"})
 
-_QUOTED_LINE_RE = re.compile(
-    r"[\"\u201c][^\"\u201d\n]{25,}[\"\u201d]|\u2018[^\u2019\n]{25,}\u2019"
-    r"|[\"\u201c][^\"\u201d\n]*\w\s+\w[^\"\u201d\n]*[.!?\u2026][\"\u201d]"
-    r"|\u2018[^\u2019\n]*\w\s+\w[^\u2019\n]*[.!?\u2026]\u2019"
-    r"|(?<![\w'])'(?=[^\s\d'])(?:%s{25,}?|%s*?\w\s+\w%s*?[.!?\u2026])'(?!\w)" % (_SQ_BODY, _SQ_BODY, _SQ_BODY))
+# A quoted line: a quotation of 25+ characters, or a sentence of two or more words ending in
+# . ! ? or an ellipsis.
+_QUOTED_SENTENCE = re.compile(r"\w\s+\w.*[.!?\u2026]$")
+
+
+def _is_quoted_line(inside):
+    return len(inside) >= 25 or bool(_QUOTED_SENTENCE.search(inside))
+
+
 _CHARACTER_MODAL_RE = re.compile(
     r"\b%s\s+(?:should|must|(?:needs|has|ought)\s+to|had\s+better)\s+(?!be\b|have\s+been\b)[a-z]+"
     % _NAME)
@@ -127,24 +182,20 @@ def _sentence_at(text, pos):
     return text[start:min(ends) if ends else len(text)]
 
 
-def _excerpt(text, m, width=70):
-    s = " ".join(text[max(0, m.start() - 10):m.end() + 30].split())
+def _excerpt(text, start, end, width=70):
+    s = " ".join(text[max(0, start - 10):end + 30].split())
     return s if len(s) <= width else s[:width] + "\u2026"
 
 
 _QUOTE_RULES = frozenset({"quoted-replacement", "quoted-opening", "suggested-line"})
-_CLOSE_Q = {"\"": "\"", "\u201c": "\u201d", "\u2018": "\u2019"}
 
 
-def _quoted_text(text, end):
-    """The quoted span whose opening mark ends a quote-rule match at `end`."""
-    if end and text[end - 1] == "'":
-        m = _SQ_REST.match(text, end)
-        return m.group(1) if m else text[end:].split("\n", 1)[0]
-    if end and text[end - 1] in _CLOSE_Q:
-        close = text.find(_CLOSE_Q[text[end - 1]], end)
-        return text[end:close if close != -1 else len(text)]
-    return text[end:].split("\n", 1)[0]  # a colon form ("Open instead with:"): the rest of the line
+def _quoted_text(flat, end):
+    """The quotation whose opening mark ends a quote-rule match at `end` (whitespace collapsed)."""
+    m = _QUOTE_RE.match(flat, end - 1) if end else None
+    if m:
+        return " ".join(next(g for g in m.groups() if g is not None).split())
+    return flat[end:].split("\n", 1)[0]  # a colon form ("Open instead with:") or an unclosed quote
 
 
 def scan_spans(text, quotes=False, character_modal=False, min_quote_words=1):
@@ -161,7 +212,7 @@ def scan_quoted(text, quotes=False, character_modal=False, min_quote_words=1):
     (quoted-replacement, quoted-opening, suggested-line), the text it quotes; None for other rules.
     A caller that knows where a quote came from (copyedit's own replacement) can exempt it."""
     text = text or ""
-    flat = _SOFT_BREAK.sub(" ", text)
+    flat = soft_flat(text)
     hits, seen = [], set()
     for rule, rx in RULES:
         found = {m.start(): m for m in rx.finditer(text)}
@@ -176,11 +227,12 @@ def scan_quoted(text, quotes=False, character_modal=False, min_quote_words=1):
             if start in seen:
                 continue
             seen.add(start)
-            hits.append((rule, start, _excerpt(flat, m), quoted))
+            hits.append((rule, start, _excerpt(flat, m.start(), m.end()), quoted))
     if quotes:
-        hits.extend(("quoted-line", m.start(), _excerpt(flat, m), None) for m in _QUOTED_LINE_RE.finditer(flat))
+        hits.extend(("quoted-line", a, _excerpt(flat, a, b), None)
+                    for a, b, inside in find_quotes(text, flat) if _is_quoted_line(inside))
     if character_modal:
-        hits.extend(("character-directive", m.start(), _excerpt(flat, m), None)
+        hits.extend(("character-directive", m.start(), _excerpt(flat, m.start(), m.end()), None)
                     for m in _CHARACTER_MODAL_RE.finditer(flat))
     return hits
 
@@ -221,6 +273,14 @@ def run_self_test():
         "Replace the last line\nwith: \u201cThe tide took the letters.\u201d",
         # A list item is its own sentence: the next item's "yourself" does not exempt it.
         "- Draft the scene where Ana waits\n- Ask yourself what it costs",
+        # PR #462 review: more quote-introduction cues, and quotes wrapped across a soft break.
+        "Clearer? Also consider for the next line: \u201cThe room was dark\nand smelled of the sea.\u201d",
+        "Something like: \u201cShe stopped.\u201d",
+        "Perhaps: 'She ran home.'",
+        "Tighter, e.g.: \u201cShe ran home.\u201d",
+        "As in: \u00abShe ran home.\u00bb",
+        "How about \u300cShe ran home.\u300d",
+        "Consider instead: \u201eShe ran home.\u201c",
     ]
     controls = [
         "Intervention classes: compress the frame, fold it into Chapter 1, or cut it.",
@@ -236,6 +296,9 @@ def run_self_test():
         "Ana's frame doesn't land; try the '90s setting, or cut it.",
         "Maybe Tomas' doubt can come earlier; don't resolve it in Chapter 2.",
         "Draft the scene\nwhere you feel least certain first.",
+        "Consider the line \u201cshe felt the cold\u201d in Chapter 2: it tells what the image shows.",
+        "The image recurs (e.g. \u201cthe cold sea\u201d in Chapter 2), as in the prologue.",
+        "Ana's pause isn't clear; don't cut it.\nShe's sure the room's dark, and the '90s frame holds.",
     ]
     fails = [t for t in breaches if not scan(t)] + [t for t in controls if scan(t)]
     if scan("Maybe \u201cits\u201d here?", min_quote_words=2) or not scan("Try: \u201cShe stopped.\u201d",

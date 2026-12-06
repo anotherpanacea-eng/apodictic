@@ -34,7 +34,8 @@ style decisions (`apodictic.style_decision.v1`) in `[Project]_Style_Sheet.md`; t
                   than one sentence (two only when it merges them into one), adds more than two content
                   words found nowhere in its paragraph, or grows past max(1.5x, +4) words; a
                   `reason` quotes more than three words that are not in the snapshot or the item's
-                  own replacement.
+                  own replacement or original. Quotations of every style, hard-wrapped ones too,
+                  come from replacement_prose's shared finder and compare with whitespace collapsed.
   E6 style sheet  a consistency / style_sheet fix whose `style_ref` names no style decision, or whose
                   replacement is not the decision's choice; a proposed decision may carry only one
                   level-3 worked suggestion; a fix of any kind that removes a confirmed choice or
@@ -83,7 +84,7 @@ try:
     from replacement_prose import scan_quoted as _rp_scan
 except ImportError:
     _rp_scan = None
-from replacement_prose import blockquote_lines
+from replacement_prose import blockquote_lines, find_quotes, quote_norm as _quote_norm, soft_flat
 
 _ITEM_SCHEMA = "apodictic.copyedit_item.v1"
 _LEDGER_SCHEMA = "apodictic.voice_ledger.v1"
@@ -99,8 +100,7 @@ _SUGGEST_TOKENS = 3
 _REWRITE_NEW_WORDS = 2        # content words absent from the original's paragraph
 _REWRITE_GROWTH = (1.5, 4)    # at most max(1.5 x the original's words, original + 4)
 _REASON_QUOTE_WORDS = 3       # a quoted passage longer than this must come from the snapshot
-_REASON_QUOTE = re.compile(r'"([^"\n]+)"|“([^”\n]+)”|‘([^’\n]+)’'
-                           r"|(?<![\w'])'((?:[^'\n]|(?<=\w)'(?=\w))+?)'(?!\w)|\*([^*\n]+)\*")
+_REASON_EMPHASIS = re.compile(r"\*([^*\n]+)\*")  # an emphasized passage; quotations: find_quotes()
 _FUNCTION_WORDS = frozenset("""
 a about above after again against all am an and any are as at be because been before being below
 between both but by can could did do does doing down during each either else ever few for from
@@ -339,14 +339,6 @@ def _sentences(text):
     return count + bool(text[start:].strip())
 
 
-_QUOTE_FOLD = str.maketrans("\u2018\u2019\u201c\u201d", "''\"\"")
-
-
-def _quote_norm(text):
-    """`text` compared as a quotation: NFC, curly quotes straightened, whitespace collapsed."""
-    return " ".join(unicodedata.normalize("NFC", text).translate(_QUOTE_FOLD).split())
-
-
 def _labelled(obj):
     return bool(obj.get("ledger_refs")) or obj.get("zone") != "narration"
 
@@ -490,6 +482,7 @@ def check(items_text, snapshot, ledger_text, strict=False, picks_text=None, expo
     else:
         items_sha = hashlib.sha256((items_text or "").encode("utf-8")).hexdigest()
     paras = paragraphs(snapshot) if snapshot is not None else []
+    snap_norm = None  # the snapshot as quote_norm() reads it, built on first use
     if snapshot is None:
         errors.append("E2: no snapshot to prove spans against")
 
@@ -644,19 +637,25 @@ def check(items_text, snapshot, ledger_text, strict=False, picks_text=None, expo
                                                    "(choice %r)" % (iid, orig, repl, did, choice)))
 
         reason = obj.get("reason", "")
-        own = obj.get("replacement") or ""
-        snap_text = snapshot.decode("utf-8", "replace") if snapshot is not None else ""
-        for m in _REASON_QUOTE.finditer(reason):
-            quoted = next(g for g in m.groups() if g is not None).strip()
-            if (len(_words(quoted)) > _REASON_QUOTE_WORDS and quoted not in snap_text
-                    and quoted not in own):
+        reason = reason if isinstance(reason, str) else ""
+        # A quotation in the reason is the snapshot's text, the item's own text, or smuggled prose.
+        # Quotations come from replacement_prose's shared finder (every quote style, soft line breaks
+        # crossed) and compare with whitespace and quote style normalized, as W2's exemption does.
+        mine = [_quote_norm(t) for t in [obj.get("replacement"), obj.get("original")] + [
+            i.get("original") for i in obj.get("instances") or [] if isinstance(i, dict)] if isinstance(t, str)]
+        if snap_norm is None:
+            snap_norm = _quote_norm(snapshot.decode("utf-8", "replace") if snapshot is not None else "")
+        flat = soft_flat(reason)
+        quoted = [q for _, _, q in find_quotes(reason, flat)]
+        quoted += [" ".join(m.group(1).split()) for m in _REASON_EMPHASIS.finditer(flat)]
+        for q in quoted:
+            qn = _quote_norm(q)
+            if len(_words(q)) > _REASON_QUOTE_WORDS and qn not in snap_norm and not any(qn in t for t in mine):
                 errors.append("E5 %s: the reason quotes %d words that are not in the snapshot; replacement "
-                              "text goes in `replacement` (a fix) or nowhere (a query)" % (iid, len(_words(quoted))))
-        hits = _rp_scan(reason, min_quote_words=2) if _rp_scan is not None and isinstance(reason, str) else []
+                              "text goes in `replacement` (a fix) or nowhere (a query)" % (iid, len(_words(q))))
+        hits = _rp_scan(reason, min_quote_words=2) if _rp_scan is not None else []
         # Like E5, a suggestion phrase may quote the item's own text ("Try: '<its replacement>'"): exempt
         # a quote-introduced hit whose quote lies inside this item's replacement or original.
-        mine = [_quote_norm(t) for t in [own, obj.get("original")] + [
-            i.get("original") for i in obj.get("instances") or [] if isinstance(i, dict)] if isinstance(t, str)]
         hits = [h for h in hits if not (h[3] is not None and _quote_norm(h[3])
                                         and any(_quote_norm(h[3]) in t for t in mine))]
         if hits:
@@ -1318,6 +1317,36 @@ def run_self_test():
                    "\u201cThe room was dark and smelled of the sea where her father drowned.\u201d")
     e, _ = check(smuggled, snap, "", strict=True)
     chk("e5_reason_cannot_carry_prose", any(x.startswith("E5") and "reason" in x for x in e))
+    # PR #462 review (Codex 4816540977): a hard-wrapped quotation is one quotation. The same smuggled
+    # line wrapped across a soft break fails E5 and warns W2, as it does on one line; a wrapped quote
+    # of the item's own replacement stays exempt, and a reason of apostrophes alone stays clean.
+    for name, sep in (("one_line", " "), ("wrapped", "\n")):
+        e, w = check(fix("P3.1", "She paused at the door.", "She stopped at the door.", kind="clarity",
+                         disposition="rewrite", level=3, reason="Clearer? Also consider for the next line: "
+                         "“The room was dark%sand smelled of the sea where her father drowned.”" % sep),
+                     snap, "", strict=True)
+        chk("e5_reason_quote_" + name, any(x.startswith("E5") and "reason" in x for x in e))
+        chk("w2_reason_quote_" + name, any(x.startswith("W2") for x in w))
+    for name, reason in (("wrapped_own_replacement", "Perhaps: “She stopped\nat the door.”"),
+                         ("wrapped_own_replacement_guillemets", "Clearer as « She stopped\nat the door »?"),
+                         ("apostrophes_only", "Ana's pause isn't clear; don't cut it.\nShe's sure the room's "
+                          "dark, and the '90s frame holds.")):
+        e, w = check(fix("P3.1", "She paused at the door.", "She stopped at the door.", kind="clarity",
+                         disposition="rewrite", level=3, reason=reason), snap, "", strict=True)
+        chk("reason_clean_" + name, not e and not any(x.startswith("W2") for x in w))
+    # Every quote style carries a smuggled line: a wrapped one still fails E5.
+    for name, (o, c) in (("straight", ('"', '"')), ("single", ("'", "'")), ("curly_single", ("‘", "’")),
+                         ("guillemets", ("«", "»")), ("corner", ("「", "」")),
+                         ("low_high", ("„", "“"))):
+        e, _ = check(fix("P3.1", "She paused at the door.", "She stopped at the door.", kind="clarity",
+                         disposition="rewrite", level=3, reason="Clearer? %sAna's room was dark\nand smelled "
+                         "of the sea.%s" % (o, c)), snap, "", strict=True)
+        chk("e5_reason_wrapped_" + name, any(x.startswith("E5") and "reason" in x for x in e))
+    # A quote of the snapshot hard-wrapped differently from the snapshot is still the snapshot's text.
+    e, _ = check(fix("P3.1", "She paused at the door.", "She stopped at the door.", kind="clarity",
+                     disposition="rewrite", level=3, reason="Does “She paused at\nthe door. The room "
+                     "was dark.” need the change?"), snap, "", strict=True)
+    chk("e5_reason_wrapped_snapshot_quote_clean", not e)
     e, _ = check(fix("P3.1", "She paused at the door.", "She stopped at the door.", kind="clarity",
                      disposition="rewrite", level=3, reason="Does \u201cThe room was dark.\u201d land "
                      "harder after \u2018She stopped at the door\u2019?"), snap, "", strict=True)
