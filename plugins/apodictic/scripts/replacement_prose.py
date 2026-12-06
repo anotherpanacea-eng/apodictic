@@ -113,17 +113,15 @@ _QUOTE_RULES = frozenset({"quoted-replacement", "quoted-opening", "suggested-lin
 _CLOSE_Q = {"\"": "\"", "\u201c": "\u201d", "\u2018": "\u2019"}
 
 
-def _quoted_words(text, end):
-    """Word count of the quoted span whose opening mark ends a quote-rule match at `end`."""
+def _quoted_text(text, end):
+    """The quoted span whose opening mark ends a quote-rule match at `end`."""
     if end and text[end - 1] == "'":
         m = _SQ_REST.match(text, end)
-        rest = m.group(1) if m else text[end:].split("\n", 1)[0]
-    elif end and text[end - 1] in _CLOSE_Q:
+        return m.group(1) if m else text[end:].split("\n", 1)[0]
+    if end and text[end - 1] in _CLOSE_Q:
         close = text.find(_CLOSE_Q[text[end - 1]], end)
-        rest = text[end:close if close != -1 else len(text)]
-    else:  # a colon form ("Open instead with:"): count the rest of the line
-        rest = text[end:].split("\n", 1)[0]
-    return len(re.findall(r"\w+", rest))
+        return text[end:close if close != -1 else len(text)]
+    return text[end:].split("\n", 1)[0]  # a colon form ("Open instead with:"): the rest of the line
 
 
 def scan_spans(text, quotes=False, character_modal=False, min_quote_words=1):
@@ -132,6 +130,13 @@ def scan_spans(text, quotes=False, character_modal=False, min_quote_words=1):
     A hard-wrapped sentence is one sentence: each rule runs on the text with soft line breaks read
     as spaces (offsets unchanged) and on the text as written, so a rule anchored at a line start
     still sees it, and the author exemption reads the whole wrapped sentence."""
+    return [h[:3] for h in scan_quoted(text, quotes, character_modal, min_quote_words)]
+
+
+def scan_quoted(text, quotes=False, character_modal=False, min_quote_words=1):
+    """[(rule, offset, excerpt, quoted)]: scan_spans() plus, for a quote-introduced hit
+    (quoted-replacement, quoted-opening, suggested-line), the text it quotes; None for other rules.
+    A caller that knows where a quote came from (copyedit's own replacement) can exempt it."""
     text = text or ""
     flat = _SOFT_BREAK.sub(" ", text)
     hits, seen = [], set()
@@ -140,18 +145,19 @@ def scan_spans(text, quotes=False, character_modal=False, min_quote_words=1):
         found.update((m.start(), m) for m in rx.finditer(flat))
         for start in sorted(found):
             m = found[start]
-            if rule in _QUOTE_RULES and min_quote_words > 1 and _quoted_words(flat, m.end()) < min_quote_words:
+            quoted = _quoted_text(flat, m.end()) if rule in _QUOTE_RULES else None
+            if quoted is not None and min_quote_words > 1 and len(re.findall(r"\w+", quoted)) < min_quote_words:
                 continue
             if rule in _EXEMPT_IF_AUTHOR and _AUTHOR_RE.search(_sentence_at(flat, start)):
                 continue
             if start in seen:
                 continue
             seen.add(start)
-            hits.append((rule, start, _excerpt(flat, m)))
+            hits.append((rule, start, _excerpt(flat, m), quoted))
     if quotes:
-        hits.extend(("quoted-line", m.start(), _excerpt(flat, m)) for m in _QUOTED_LINE_RE.finditer(flat))
+        hits.extend(("quoted-line", m.start(), _excerpt(flat, m), None) for m in _QUOTED_LINE_RE.finditer(flat))
     if character_modal:
-        hits.extend(("character-directive", m.start(), _excerpt(flat, m))
+        hits.extend(("character-directive", m.start(), _excerpt(flat, m), None)
                     for m in _CHARACTER_MODAL_RE.finditer(flat))
     return hits
 

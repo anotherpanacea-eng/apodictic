@@ -48,7 +48,8 @@ style decisions (`apodictic.style_decision.v1`) in `[Project]_Style_Sheet.md`; t
                   CriticMarkup.
   W2 drafted prose  best-effort: a `reason` that scripts an event or offers replacement lines of two
                   or more words ("Try: '...'", "Have her ...") through the shared replacement_prose
-                  lint (firewall audit D11). Replacement text goes in `replacement`. ERROR under --strict.
+                  lint (firewall audit D11). Replacement text goes in `replacement`; a phrase that
+                  quotes the item's own replacement or original is exempt. ERROR under --strict.
   W1 never-flag   best-effort: an item whose reason names a never-flag rule (split infinitive,
                   sentence-final preposition, sentence-initial conjunction, singular they, fragment,
                   contraction). The real guard is the list in the pass prompt. ERROR under --strict.
@@ -77,7 +78,7 @@ try:
 except ImportError:
     art = None
 try:
-    from replacement_prose import scan as _rp_scan
+    from replacement_prose import scan_quoted as _rp_scan
 except ImportError:
     _rp_scan = None
 
@@ -242,7 +243,18 @@ def _words(text):
     return [t for t in _tokens(text) if t[0].isalnum()]
 
 
-_SENTENCE_FINAL = frozenset(".!?…。！？‼⁇⁈⁉")
+_SENTENCE_FINAL = frozenset(".!?…。！？‼⁇⁈⁉．｡")
+# Chinese and Japanese end a sentence with no space after it: these always break, and ‼⁇⁈⁉ break
+# unspaced when CJK text precedes them.
+_IDEOGRAPHIC_FINAL = frozenset("。！？．｡")
+_CJK_FINAL = frozenset("‼⁇⁈⁉")
+
+
+def _is_cjk(ch):
+    o = ord(ch)
+    return (0x3040 <= o <= 0x30FF or 0x3400 <= o <= 0x4DBF or 0x4E00 <= o <= 0x9FFF
+            or 0xAC00 <= o <= 0xD7AF or 0xF900 <= o <= 0xFAFF or 0xFF66 <= o <= 0xFF9F
+            or 0x20000 <= o <= 0x3FFFF)
 # Opening quotes and brackets a sentence may begin with ("«", "„", "(").
 _OPENERS = "([{\"'“‘„‚«‹「『（"
 
@@ -258,7 +270,8 @@ def _closes(ch):
 
 
 def _boundaries(text):
-    """(start, end) of each sentence break: start after the final punctuation, end after the space."""
+    """(start, closed, end) of each sentence break: start after the final punctuation, closed after any
+    closing quotes or brackets, end after the space. An ideographic stop (。！？．) needs no space."""
     i, n = 0, len(text)
     while i < n:
         if text[i] in _SENTENCE_FINAL:
@@ -271,7 +284,10 @@ def _boundaries(text):
             k = j
             while k < n and text[k].isspace():
                 k += 1
-            if k > j:
+            run = text[i:start]
+            unspaced = (any(c in _IDEOGRAPHIC_FINAL for c in run)
+                        or (i > 0 and _is_cjk(text[i - 1]) and any(c in _CJK_FINAL for c in run)))
+            if k > j or (unspaced and j < n):
                 yield start, j, k
                 i = k
                 continue
@@ -318,6 +334,14 @@ def _sentences(text):
         count += bool(text[start:brk].strip())
         start = end
     return count + bool(text[start:].strip())
+
+
+_QUOTE_FOLD = str.maketrans("\u2018\u2019\u201c\u201d", "''\"\"")
+
+
+def _quote_norm(text):
+    """`text` compared as a quotation: NFC, curly quotes straightened, whitespace collapsed."""
+    return " ".join(unicodedata.normalize("NFC", text).translate(_QUOTE_FOLD).split())
 
 
 def _labelled(obj):
@@ -608,9 +632,15 @@ def check(items_text, snapshot, ledger_text, strict=False, picks_text=None, expo
                 errors.append("E5 %s: the reason quotes %d words that are not in the snapshot; replacement "
                               "text goes in `replacement` (a fix) or nowhere (a query)" % (iid, len(_words(quoted))))
         hits = _rp_scan(reason, min_quote_words=2) if _rp_scan is not None and isinstance(reason, str) else []
+        # Like E5, a suggestion phrase may quote the item's own text ("Try: '<its replacement>'"): exempt
+        # a quote-introduced hit whose quote lies inside this item's replacement or original.
+        mine = [_quote_norm(t) for t in [own, obj.get("original")] + [
+            i.get("original") for i in obj.get("instances") or [] if isinstance(i, dict)] if isinstance(t, str)]
+        hits = [h for h in hits if not (h[3] is not None and _quote_norm(h[3])
+                                        and any(_quote_norm(h[3]) in t for t in mine))]
         if hits:
             warns.append("W2 %s: reason drafts prose or scripts an event (%s); replacement text goes in "
-                         "`replacement` (a fix) or nowhere (a query)" % (iid, ", ".join(sorted({r for r, _ in hits}))))
+                         "`replacement` (a fix) or nowhere (a query)" % (iid, ", ".join(sorted({h[0] for h in hits}))))
         for label, pat in _NEVER_FLAG:
             if re.search(pat, reason, re.I):
                 warns.append("W1 %s: reason invokes a never-flag rule (%s)" % (iid, label))
@@ -1228,6 +1258,16 @@ def run_self_test():
                      disposition="rewrite", level=3, reason="Clearer? Also: 'Ana's room was dark and smelled "
                      "of the sea.'"), snap, "", strict=True)
     chk("e5_reason_ascii_quote_with_apostrophe", any(x.startswith("E5") and "reason" in x for x in e))
+    # PR #462 review: a suggestion phrase that quotes the item's own replacement is not drafted prose;
+    # a quote of anything else still is.
+    for name, quote, warned in (("own_replacement", "She stopped at the door.", False),
+                                ("own_replacement_part", "\u2018stopped at the door\u2019", False),
+                                ("other_text", "She stopped and wept.", True)):
+        quote = quote if quote.startswith("\u2018") else "\u201c%s\u201d" % quote
+        e, w = check(fix("P3.1", "She paused at the door.", "She stopped at the door.", kind="clarity",
+                         disposition="rewrite", level=3, reason="Try: %s" % quote), snap, "", strict=True)
+        chk("w2_quote_of_" + name + ("_warns" if warned else "_clean"),
+            any(x.startswith("W2") for x in w) == warned)
 
     # PR #462 review: an abbreviation period is not a sentence boundary, and E5 still sees real ones.
     snap = ("# One\n\nDr. Smith waited at the door. J. R. Hale and Mrs. Vane came in, e.g. late.\n\n"
@@ -1295,6 +1335,27 @@ def run_self_test():
         cut_item = fix("P2.1", cut, "", kind="stepped_on_move", disposition="rewrite", zone="dialogue")
         e, _ = check(cut_item, snap, "", picks_text=picks(accept=["P2.1"], items=cut_item))
         chk("e5_rewrite_cannot_delete_two_sentences_" + name, any(x.startswith("E5") for x in e))
+    # PR #462 review: ideographic sentence enders need no following space.
+    for name, text, cut in (("chinese", "\u4ed6\u8d70\u4e86\u3002\u5979\u7761\u4e86\u3002\u96e8\u843d\u4e86\u3002",
+                             "\u4ed6\u8d70\u4e86\u3002\u5979\u7761\u4e86\u3002"),
+                            ("japanese", "\u5f7c\u306f\u884c\u3063\u305f\u3002\u5f7c\u5973\u306f\u5bdd\u305f\u3002"
+                             "\u96e8\u304c\u964d\u3063\u305f\u3002",
+                             "\u5f7c\u306f\u884c\u3063\u305f\u3002\u5f7c\u5973\u306f\u5bdd\u305f\u3002"),
+                            ("japanese_bracket", "\u300c\u884c\u3051\uff01\u300d\u5f7c\u306f\u8d70\u3063\u305f\u3002"
+                             "\u96e8\u304c\u964d\u3063\u305f\u3002",
+                             "\u300c\u884c\u3051\uff01\u300d\u5f7c\u306f\u8d70\u3063\u305f\u3002"),
+                            ("fullwidth_stop", "\u4ed6\u8d70\u4e86\uff0e\u5979\u7761\u4e86\uff0e\u96e8\u843d\u4e86\uff0e",
+                             "\u4ed6\u8d70\u4e86\uff0e\u5979\u7761\u4e86\uff0e"),
+                            ("double_bang_after_cjk", "\u4ed6\u8d70\u4e86\u203c\u5979\u7761\u4e86\u3002\u96e8\u843d\u4e86\u3002",
+                             "\u4ed6\u8d70\u4e86\u203c\u5979\u7761\u4e86\u3002")):
+        snap = ("# One\n\n%s\n" % text).encode("utf-8")
+        cut_item = fix("P2.1", cut, "", kind="stepped_on_move", disposition="rewrite")
+        e, _ = check(cut_item, snap, "", picks_text=picks(accept=["P2.1"], items=cut_item))
+        chk("e5_rewrite_cannot_delete_two_sentences_" + name, any(x.startswith("E5") for x in e))
+    snap = "# One\n\n\u4ed6\u8d70\u4e86\u3002\u5979\u7761\u4e86\u3002\u96e8\u843d\u4e86\u3002\n".encode("utf-8")
+    one_cut = fix("P2.1", "\u4ed6\u8d70\u4e86\u3002", "", kind="stepped_on_move", disposition="rewrite")
+    e, _ = check(one_cut, snap, "")
+    chk("e5_rewrite_may_delete_one_chinese_sentence", not e)
     snap = "# One\n\n\u00abGo!\u00bb Wait. Rain fell.\n".encode("utf-8")
     e, _ = check(fix("P2.1", "\u00abGo!\u00bb Wait.", "\u00abGo,\u00bb wait.", kind="clarity",
                      disposition="rewrite", level=3, zone="dialogue"), snap, "")
