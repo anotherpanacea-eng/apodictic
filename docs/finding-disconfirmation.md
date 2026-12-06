@@ -274,8 +274,8 @@ diagnosis survived a deliberate attempt to refute it against the text."
   `<!-- override: softness-downgrade F-… — refuted: <one-clause reason> -->` + Appendix B line
   (never this pass's write) and moves the finding to a **Withdrawn on counter-evidence** list: the
   diagnosis, the counter-evidence quote, and what new evidence would reopen it. It leaves the root
-  causes and the revision plan; its locked severity still counts in the triage tally and verdict
-  caps. It stays at its locked tier only when the synthesis names why the counter-evidence does not
+  causes and the revision plan; its locked severity still counts in the triage tally; `/ready` reads it as withdrawn, not open
+  (`docs/refuted-findings-in-ready.md`). It stays at its locked tier only when the synthesis names why the counter-evidence does not
   settle it — then LOW/UNCERTAIN with an author-verification ask, per `output-policy.md:59`.
   Author objection or compensating strengths never refute (`run-synthesis.md §Step 6b`).
 - **Appendix B (Severity Calibration)** gains a compact **Refutation Summary**: per processed
