@@ -1172,7 +1172,8 @@ def tone_check(text):
 # The letter may name a mechanism and a fix class or menu; it may not hand the author replacement
 # lines or script events ("Replace X with: '...'", "add a scene where ...", "Have Ana confess ...").
 # The shared lint lives in replacement_prose.py. Blockquotes, code spans and HTML comments are
-# skipped (quoted manuscript evidence and machine blocks). Advisory: WARN, ERROR under --strict.
+# masked (quoted manuscript evidence and machine blocks), then each paragraph is scanned whole.
+# Advisory: WARN, ERROR under --strict.
 # A body marker <!-- override: replacement-prose — <reason> --> acknowledges a deliberate exception.
 # --------------------------------------------------------------------------
 
@@ -1185,20 +1186,49 @@ def replacement_prose(text, strict=False):
     failed = ("FAILED: replacement-prose — the letter drafts the author's lines or scripts events "
               "(firewall.md); give the mechanism and a fix class instead.")
     try:
-        from replacement_prose import scan, ADVICE
+        from replacement_prose import scan_spans as scan, ADVICE
     except ImportError:  # sibling absent (a trimmed install): nothing to check against
         return [], ["WARN: replacement-prose — replacement_prose.py unavailable; check skipped."], ok, failed
     if has_override(split_body(text), "replacement-prose"):
         return [], [], ok, failed
-    visible = strip_code_spans(_HTML_COMMENT_RE.sub(lambda m: "\n" * m.group(0).count("\n"), text))
     out = []
-    for i, line in enumerate(visible.split("\n"), start=1):
-        if line.lstrip().startswith(">"):
-            continue
-        for rule, ex in scan(line):
+    for first, para in _letter_paragraphs(text):
+        for rule, at, ex in scan(para):
             out.append("%s: replacement-prose — %s at line %d: %r; %s."
-                       % ("ERROR" if strict else "WARN", rule, i, ex, ADVICE))
+                       % ("ERROR" if strict else "WARN", rule, first + para.count("\n", 0, at), ex, ADVICE))
     return (out, [], ok, failed) if strict else ([], out, ok, failed)
+
+
+_BLOCK_START_RE = re.compile(r"[ \t]{0,3}(?:#|>|[-*+][ \t]|\d+[.)][ \t])")
+
+
+def _letter_paragraphs(text):
+    """[(first_line, paragraph)] of the letter's own prose, blank-line separated.
+
+    HTML comments, code and blockquotes (with their lazy continuation lines, which Markdown renders
+    inside the quote) are masked first, keeping line numbers; a heading is a paragraph of its own. A
+    paragraph keeps its soft line breaks, which the shared scan reads as spaces, so a hard-wrapped
+    directive is scanned whole (PR #462 review)."""
+    visible = strip_code_spans(_HTML_COMMENT_RE.sub(lambda m: "\n" * m.group(0).count("\n"), text))
+    lines, quoted = visible.split("\n"), False
+    for i, line in enumerate(lines):
+        if not line.strip():
+            quoted = False
+        elif line.lstrip().startswith(">") or (quoted and not _BLOCK_START_RE.match(line)):
+            quoted, lines[i] = True, ""
+        else:
+            quoted = False
+    paras, start = [], None
+    for i, line in enumerate(lines + [""]):
+        heading = line.lstrip().startswith("#")
+        if start is not None and (not line.strip() or heading):
+            paras.append((start + 1, "\n".join(lines[start:i])))
+            start = None
+        if heading:
+            paras.append((i + 1, line))
+        elif line.strip() and start is None:
+            start = i
+    return paras
 
 
 # --------------------------------------------------------------------------
@@ -1660,6 +1690,22 @@ def run_self_test(which=None):
                  ledger_check(_pass_no_triggers + "\n" + _audit_tail)[0], False)
         check_rc("lc_audit_entry_after_complete_pass",
                  ledger_check("## Pass 5 — Character\n" + _sect + "\n" + _audit_tail)[0], True)
+
+    if which in (None, "replacement-prose"):
+        # PR #462 review: a hard-wrapped directive is one paragraph, reported at its first line.
+        for name, body, line in (
+                ("rp_wrapped_have", "# Letter\n\nHave Ana\nconfess the theft to Tomas on the ferry.\n", 3),
+                ("rp_wrapped_add_scene", "# Letter\n\nThen add a scene\nwhere Ana confronts Tomas at the ferry.\n", 3),
+                ("rp_ascii_quote", "# Letter\n\nUnclear. Try: 'She ran.'\n", 3)):
+            errs = replacement_prose(body, strict=True)[0]
+            check(name, errs, False)
+            check(name + "_line", [] if errs and "at line %d:" % line in errs[0] else ["line"], True)
+        check("rp_wrapped_author_task_and_quoted_evidence",
+              replacement_prose("# Letter\n\nDraft the scene\nwhere you feel least certain first.\n\n"
+                                "> Have Ana confess the theft,\nshe wrote.\n\n<!-- Have Ana\nconfess it -->\n"
+                                "`Have Ana confess it`\n", strict=True)[0], True)
+        check("rp_fix_class_menu", replacement_prose("Options: compress the frame,\nfold it into Chapter 1,"
+                                                     " or cut it. Ana's call isn't yours.\n", strict=True)[0], True)
 
     # Data-driven fixtures: lc.<pass|fail>.<check>.<name>.md in tests/fixtures/validators/.
     fdir = _fixture_dir()

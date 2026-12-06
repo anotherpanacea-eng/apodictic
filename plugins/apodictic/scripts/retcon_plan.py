@@ -246,7 +246,8 @@ def plan(text, strict=False):
             warns.append("W1 blast unaccounted: %s is %s but names no blast_radius — what does this "
                          "retcon endanger?" % (rid, obj.get("mutability")))
         # W2 — firewall drift (invented prose where a class belongs)
-        blob = "%s\n%s" % (obj.get("intervention_class") or "", obj.get("disposition") or "")
+        # A blank line keeps the two fields separate paragraphs for the shared scan.
+        blob = "%s\n\n%s" % (obj.get("intervention_class") or "", obj.get("disposition") or "")
         if ((_INVENTED_QUOTE_RE.search(blob) or (_rp_scan is not None and _rp_scan(blob, quotes=True)))
                 and rid not in fw_overrides):
             warns.append("W2 firewall drift: %s reads like invented prose, not an intervention "

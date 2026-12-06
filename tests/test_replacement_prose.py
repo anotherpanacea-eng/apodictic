@@ -71,3 +71,48 @@ def test_fix_class_lint(tmp_path, fix_class, drafted):
     assert advisory.returncode == 0
     assert ("fix_class drafts replacement prose" in advisory.stdout) == drafted
     assert run("structured_findings.py", path, "--strict").returncode == (1 if drafted else 0)
+
+
+# PR #462 review (Codex P2): Markdown renders a soft line break as a space, so hard-wrapping a
+# directive must not hide it from the letter check.
+@pytest.mark.parametrize("wrapped, rule", [
+    ("Have Ana\nconfess the theft to Tomas on the ferry.\n", "scripted-event"),
+    ("Then add a scene\nwhere Ana confronts Tomas at the ferry.\n", "scripted-scene"),
+    ("Replace the prologue's last line\nwith: “The tide took the letters, and Ana never told her sister.”\n",
+     "quoted-replacement"),
+])
+def test_letter_hard_wrapped_directive_fails_strict(tmp_path, wrapped, rule):
+    path = letter_with(tmp_path, wrapped)
+    strict = run("letter_checks.py", "replacement-prose", path, "--strict")
+    assert strict.returncode == 1 and rule in strict.stdout
+    first = path.read_text(encoding="utf-8").split("\n").index(wrapped.split("\n")[0]) + 1
+    assert "at line %d:" % first in strict.stdout
+
+
+def test_letter_wrapped_author_task_and_quoted_evidence_pass_strict(tmp_path):
+    text = ("Draft the scene\nwhere you feel least certain first, before the midpoint repair.\n\n"
+            "> Have Ana confess the theft to Tomas,\nshe wrote, and the line stands as evidence.\n")
+    assert run("letter_checks.py", "replacement-prose", letter_with(tmp_path, text), "--strict").returncode == 0
+
+
+# PR #462 review (Codex P2): a balanced straight single quote introduces a suggested line like a
+# curly one; an apostrophe (don't, Ana's, '90s) does not.
+@pytest.mark.parametrize("fix_class, drafted", [
+    ("Try: 'She ran.'", True),
+    ("Rewrite the opening as: 'Ana's ferry left at dawn.'", True),
+    ("Ana's frame doesn't land; try the '90s setting, or cut it", False),
+    ("Maybe Tomas' doubt can come earlier; don't resolve it in Chapter 2.", False),
+])
+def test_fix_class_ascii_single_quotes(tmp_path, fix_class, drafted):
+    advisory = run("structured_findings.py", finding_doc(tmp_path, fix_class))
+    assert ("fix_class drafts replacement prose" in advisory.stdout) == drafted
+
+
+@pytest.mark.parametrize("script, args", [
+    ("replacement_prose.py", ["--self-test"]),
+    ("letter_checks.py", ["--self-test", "replacement-prose"]),
+])
+def test_in_script_self_tests_pass(script, args):
+    # Neither section is in validate.sh's --self-test-all aggregate; this keeps them gated.
+    result = run(script, *args)
+    assert result.returncode == 0, result.stdout

@@ -38,6 +38,16 @@ import sys
 
 _OPEN_Q = "\"\u201c\u2018"
 _ANY_Q = "\"\u201c\u201d\u2018\u2019"
+# A straight single quote opens a quotation only when it starts a balanced span: not after a word
+# character or another quote (don't, Ana's, Tomas'), not before a space or digit ('90s), and closed
+# by a ' that no word character follows. An apostrophe inside the span (Ana's) does not close it.
+_SQ_BODY = r"(?:[^'\n]|(?<=\w)'(?=\w))"
+_SQ_OPEN = r"(?<![\w'])'(?=[^\s\d']%s*?'(?!\w))" % _SQ_BODY
+_OPENER = r"(?:[%s]|%s)" % (_OPEN_Q, _SQ_OPEN)
+_SQ_REST = re.compile(r"(%s*?)'(?!\w)" % _SQ_BODY)
+# A soft line break (Markdown renders it as a space) is one that neither ends the paragraph nor
+# starts a block: a blank line, list item, blockquote or heading.
+_SOFT_BREAK = re.compile(r"\n(?![ \t]*(?:\n|$|[-*+][ \t]|\d+[.)][ \t]|>|#))")
 
 # Capitalized words that open a sentence without naming a character.
 _NOT_A_NAME = (
@@ -50,15 +60,15 @@ _NAME = r"(?!(?:%s)\b)[A-Z][a-z]+(?:\s+[A-Z][a-z]+)?" % _NOT_A_NAME
 RULES = (
     ("quoted-replacement", re.compile(
         r"(?i:\b(?:replace|swap|change|rewrite|revise|recast|reword|rephrase)\b)[^\n.;!?]{0,80}?"
-        r"(?i:\b(?:with|to|as|into|for|by)\b)\s*[:\u2014\u2013-]?\s*[%s]" % _OPEN_Q)),
+        r"(?i:\b(?:with|to|as|into|for|by)\b)\s*[:\u2014\u2013-]?\s*%s" % _OPENER)),
     ("quoted-opening", re.compile(
         r"(?i:\b(?:open|close|end|start|begin|finish)\s+(?:the\s+\w+\s+)?(?:instead\s+)?(?:with|on))"
-        r"\s*:\s*[%s]" % _OPEN_Q)),
+        r"\s*:\s*%s" % _OPENER)),
     ("quoted-opening", re.compile(
         r"(?i:\b(?:open|close|end|start|begin|finish)\s+(?:the\s+\w+\s+)?instead\s+(?:with|on))"
-        r"\s*[:%s]" % _OPEN_Q)),
+        r"\s*(?::|%s)" % _OPENER)),
     ("suggested-line", re.compile(
-        r"(?i:\b(?:try|something\s+like|how\s+about|maybe|perhaps)\b)\s*[:,]?\s*[%s]" % _OPEN_Q)),
+        r"(?i:\b(?:try|something\s+like|how\s+about|maybe|perhaps)\b)\s*[:,]?\s*%s" % _OPENER)),
     ("given-line", re.compile(
         r"(?i:\bgive\s+)(?:(?i:her|him|them)|%s)\s+(?i:the|a|this|that|one|a\s+new)\s+"
         r"(?i:line|lines|speech|words|retort|comeback|reply)\b" % _NAME)),
@@ -80,7 +90,8 @@ _EXEMPT_IF_AUTHOR = frozenset({"drafted-prose", "scripted-scene"})
 _QUOTED_LINE_RE = re.compile(
     r"[\"\u201c][^\"\u201d\n]{25,}[\"\u201d]|\u2018[^\u2019\n]{25,}\u2019"
     r"|[\"\u201c][^\"\u201d\n]*\w\s+\w[^\"\u201d\n]*[.!?\u2026][\"\u201d]"
-    r"|\u2018[^\u2019\n]*\w\s+\w[^\u2019\n]*[.!?\u2026]\u2019")
+    r"|\u2018[^\u2019\n]*\w\s+\w[^\u2019\n]*[.!?\u2026]\u2019"
+    r"|(?<![\w'])'(?=[^\s\d'])(?:%s{25,}?|%s*?\w\s+\w%s*?[.!?\u2026])'(?!\w)" % (_SQ_BODY, _SQ_BODY, _SQ_BODY))
 _CHARACTER_MODAL_RE = re.compile(
     r"\b%s\s+(?:should|must|(?:needs|has|ought)\s+to|had\s+better)\s+(?!be\b|have\s+been\b)[a-z]+"
     % _NAME)
@@ -104,7 +115,10 @@ _CLOSE_Q = {"\"": "\"", "\u201c": "\u201d", "\u2018": "\u2019"}
 
 def _quoted_words(text, end):
     """Word count of the quoted span whose opening mark ends a quote-rule match at `end`."""
-    if end and text[end - 1] in _CLOSE_Q:
+    if end and text[end - 1] == "'":
+        m = _SQ_REST.match(text, end)
+        rest = m.group(1) if m else text[end:].split("\n", 1)[0]
+    elif end and text[end - 1] in _CLOSE_Q:
         close = text.find(_CLOSE_Q[text[end - 1]], end)
         rest = text[end:close if close != -1 else len(text)]
     else:  # a colon form ("Open instead with:"): count the rest of the line
@@ -112,28 +126,42 @@ def _quoted_words(text, end):
     return len(re.findall(r"\w+", rest))
 
 
+def scan_spans(text, quotes=False, character_modal=False, min_quote_words=1):
+    """[(rule, offset, excerpt)] for every replacement-prose hit in `text`; see scan().
+
+    A hard-wrapped sentence is one sentence: each rule runs on the text with soft line breaks read
+    as spaces (offsets unchanged) and on the text as written, so a rule anchored at a line start
+    still sees it, and the author exemption reads the whole wrapped sentence."""
+    text = text or ""
+    flat = _SOFT_BREAK.sub(" ", text)
+    hits, seen = [], set()
+    for rule, rx in RULES:
+        found = {m.start(): m for m in rx.finditer(text)}
+        found.update((m.start(), m) for m in rx.finditer(flat))
+        for start in sorted(found):
+            m = found[start]
+            if rule in _QUOTE_RULES and min_quote_words > 1 and _quoted_words(flat, m.end()) < min_quote_words:
+                continue
+            if rule in _EXEMPT_IF_AUTHOR and _AUTHOR_RE.search(_sentence_at(flat, start)):
+                continue
+            if start in seen:
+                continue
+            seen.add(start)
+            hits.append((rule, start, _excerpt(flat, m)))
+    if quotes:
+        hits.extend(("quoted-line", m.start(), _excerpt(flat, m)) for m in _QUOTED_LINE_RE.finditer(flat))
+    if character_modal:
+        hits.extend(("character-directive", m.start(), _excerpt(flat, m))
+                    for m in _CHARACTER_MODAL_RE.finditer(flat))
+    return hits
+
+
 def scan(text, quotes=False, character_modal=False, min_quote_words=1):
     """[(rule, excerpt)] for every replacement-prose hit in `text` (a string; None scans as empty).
 
     `min_quote_words` skips a quote-introduced suggestion shorter than that many words, so a
     copyedit query may still offer a single word ("Maybe \u201cits\u201d here?")."""
-    text = text or ""
-    hits, seen = [], set()
-    for rule, rx in RULES:
-        for m in rx.finditer(text):
-            if rule in _QUOTE_RULES and min_quote_words > 1 and _quoted_words(text, m.end()) < min_quote_words:
-                continue
-            if rule in _EXEMPT_IF_AUTHOR and _AUTHOR_RE.search(_sentence_at(text, m.start())):
-                continue
-            if m.start() in seen:
-                continue
-            seen.add(m.start())
-            hits.append((rule, _excerpt(text, m)))
-    if quotes:
-        hits.extend(("quoted-line", _excerpt(text, m)) for m in _QUOTED_LINE_RE.finditer(text))
-    if character_modal:
-        hits.extend(("character-directive", _excerpt(text, m)) for m in _CHARACTER_MODAL_RE.finditer(text))
-    return hits
+    return [(rule, ex) for rule, _, ex in scan_spans(text, quotes, character_modal, min_quote_words)]
 
 
 def describe(hits):
@@ -156,6 +184,14 @@ def run_self_test():
         "Compose the dialogue for the ferry scene so Ana admits it.",
         "Write the scene where Ana confesses on the ferry.",
         "Unclear. Try: \u201cShe stopped.\u201d",
+        # PR #462 review: straight single quotes, and directives hard-wrapped across a soft break.
+        "Unclear. Try: 'She ran.'",
+        "Rewrite the opening as: 'Ana's ferry left at dawn.'",
+        "Have Ana\nconfess the theft to Tomas on the ferry.",
+        "Then add a scene\nwhere Ana confronts Tomas at the ferry.",
+        "Replace the last line\nwith: \u201cThe tide took the letters.\u201d",
+        # A list item is its own sentence: the next item's "yourself" does not exempt it.
+        "- Draft the scene where Ana waits\n- Ask yourself what it costs",
     ]
     controls = [
         "Intervention classes: compress the frame, fold it into Chapter 1, or cut it.",
@@ -168,6 +204,9 @@ def run_self_test():
         "You have Ana confess in Chapter 3, which spends the reveal early.",
         "The line \u201cshe felt the cold\u201d in Chapter 2 tells what the image already shows.",
         "Which do you want to try first?",
+        "Ana's frame doesn't land; try the '90s setting, or cut it.",
+        "Maybe Tomas' doubt can come earlier; don't resolve it in Chapter 2.",
+        "Draft the scene\nwhere you feel least certain first.",
     ]
     fails = [t for t in breaches if not scan(t)] + [t for t in controls if scan(t)]
     if scan("Maybe \u201cits\u201d here?", min_quote_words=2) or not scan("Try: \u201cShe stopped.\u201d",
@@ -179,6 +218,12 @@ def run_self_test():
         fails.append("character-directive control")
     if not scan("Give it a quoted close: \u201cI burned them all.\u201d", quotes=True):
         fails.append("quoted-line")
+    if scan("Maybe 'its' here?", min_quote_words=2) or not scan("Try: 'She ran.'", min_quote_words=2):
+        fails.append("min_quote_words ascii")
+    if not scan("Give it a quoted close: 'I burned them all.'", quotes=True):
+        fails.append("quoted-line ascii")
+    if scan("Ana's plan doesn't hold; the '90s frame isn't earned.", quotes=True):
+        fails.append("quoted-line ascii apostrophes")
     for f in fails:
         print("  FAIL: %r" % f)
     print("replacement-prose self-test: %s" % ("FAIL" if fails else "PASS"))

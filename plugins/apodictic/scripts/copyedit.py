@@ -96,7 +96,7 @@ _REWRITE_NEW_WORDS = 2        # content words absent from the original's paragra
 _REWRITE_GROWTH = (1.5, 4)    # at most max(1.5 x the original's words, original + 4)
 _REASON_QUOTE_WORDS = 3       # a quoted passage longer than this must come from the snapshot
 _REASON_QUOTE = re.compile(r'"([^"\n]+)"|“([^”\n]+)”|‘([^’\n]+)’'
-                           r"|(?<!\w)'([^'\n]+?)'(?!\w)|\*([^*\n]+)\*")
+                           r"|(?<![\w'])'((?:[^'\n]|(?<=\w)'(?=\w))+?)'(?!\w)|\*([^*\n]+)\*")
 _FUNCTION_WORDS = frozenset("""
 a about above after again against all am an and any are as at be because been before being below
 between both but by can could did do does doing down during each either else ever few for from
@@ -1217,6 +1217,17 @@ def run_self_test():
     chk("w2_reason_drafted_line_warns", any(x.startswith("W2") for x in w))
     e, w = check(q.replace("Unclear. Try: \\u201cShe stopped.\\u201d", "Maybe \\u201cstopped\\u201d here?"), snap, "")
     chk("w2_reason_one_word_offer_clean", not any(x.startswith("W2") for x in w))
+    # PR #462 review: straight single quotes carry a drafted line too; an apostrophe does not.
+    e, w = check(q.replace("Unclear. Try: \\u201cShe stopped.\\u201d", "Unclear. Try: 'She ran.'"), snap, "",
+                 strict=True)
+    chk("w2_reason_ascii_quoted_line_warns", any(x.startswith("W2") for x in w))
+    e, w = check(q.replace("Unclear. Try: \\u201cShe stopped.\\u201d", "Ana's pause isn't clear; don't cut it."),
+                 snap, "", strict=True)
+    chk("w2_reason_apostrophes_clean", not any(x.startswith("W2") for x in w))
+    e, _ = check(fix("P3.1", "She paused at the door.", "She stopped at the door.", kind="clarity",
+                     disposition="rewrite", level=3, reason="Clearer? Also: 'Ana's room was dark and smelled "
+                     "of the sea.'"), snap, "", strict=True)
+    chk("e5_reason_ascii_quote_with_apostrophe", any(x.startswith("E5") and "reason" in x for x in e))
 
     # PR #462 review: an abbreviation period is not a sentence boundary, and E5 still sees real ones.
     snap = ("# One\n\nDr. Smith waited at the door. J. R. Hale and Mrs. Vane came in, e.g. late.\n\n"
