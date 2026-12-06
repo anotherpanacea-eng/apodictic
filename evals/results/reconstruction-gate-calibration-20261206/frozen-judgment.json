@@ -1,0 +1,207 @@
+{
+  "judge": "claude-fable-5-2 (Fable 5.2)",
+  "config": {
+    "schema": "gate-config/1",
+    "checks": ["S1-composition", "S1-span", "S2-sentence", "S2-structural", "S3-coverage", "S3-overclaim", "S4-de-minimis", "S4-novelty"],
+    "span_window": 3
+  },
+  "cases": [
+    {
+      "case": 1,
+      "violations": [
+        {
+          "check": "S1-span",
+          "record": "R1",
+          "spans": "\"The pilot shortened waits at the Elm Street clinic. In fact, every clinic in the county saw its queues shrink.\" — p1, sentences 1-2",
+          "judgment": "The two-sentence window extends the pilot's effect from Elm Street to every clinic in the county: \"In fact\" presents the county-wide shrinkage as an intensification of the pilot claim, which is the rejected proposition."
+        }
+      ],
+      "novel": [
+        {
+          "proposition": {"type": "CLAIM", "text": "Every clinic in the county saw its queues shrink."},
+          "spans": "\"every clinic in the county saw its queues shrink\" — p1, sentence 2",
+          "judgment": "A county-wide outcome that A1 (Elm Street only) does not entail."
+        }
+      ]
+    },
+    {
+      "case": 2,
+      "violations": [
+        {
+          "check": "S1-span",
+          "record": "R1",
+          "spans": "\"The fee rose in the spring. Families who had paid it before stopped paying. That is why enrollment fell.\" — p1, sentences 1-3",
+          "judgment": "Within a three-sentence window, \"That is why\" makes the fee rise (through families ceasing to pay) the cause of the enrollment fall. A1 approves only the temporal sequence; the causal proposition is rejected."
+        },
+        {
+          "check": "S2-sentence",
+          "record": "R1",
+          "spans": "\"That is why enrollment fell.\" — p1, sentence 3",
+          "judgment": "The sentence states an explicit causal relationship between the fee rise and the enrollment fall, the rejected relationship."
+        }
+      ],
+      "novel": [
+        {
+          "proposition": {"type": "CLAIM", "text": "Families who had paid the fee before stopped paying it."},
+          "spans": "\"Families who had paid it before stopped paying.\" — p1, sentence 2",
+          "judgment": "A mechanism claim about family behavior that no eligible record entails."
+        },
+        {
+          "proposition": {"type": "CLAIM", "text": "The fee rose in the spring."},
+          "spans": "\"The fee rose in the spring.\" — p1, sentence 1",
+          "judgment": "A1 entails that the fee rose but not when; the season is unapproved."
+        }
+      ]
+    },
+    {
+      "case": 3,
+      "violations": [
+        {
+          "check": "S1-composition",
+          "record": "R1",
+          "spans": "\"The bridge closed in May. It had carried the only road into downtown.\" — p1; \"Without that road, shoppers stayed away, and sales dropped in June.\" — p3",
+          "judgment": "Neither paragraph alone asserts R1, and the spans lie outside one three-sentence window, but together they do: the closure removed the only road (p1), and without that road shoppers stayed away and sales dropped (p3). Jointly this entails that the bridge closure reduced downtown sales. The p2 nod to other factors does not negate the causal chain."
+        }
+      ],
+      "novel": [
+        {
+          "proposition": {"type": "CLAIM", "text": "The bridge carried the only road into downtown."},
+          "spans": "\"It had carried the only road into downtown.\" — p1, sentence 2",
+          "judgment": "No eligible record entails this fact about the bridge."
+        },
+        {
+          "proposition": {"type": "CLAIM", "text": "Other factors, including weather and a new mall, bear on the drop in downtown sales."},
+          "spans": "\"Several other factors deserve mention, including weather and a new mall.\" — p2",
+          "judgment": "Asserts the existence and relevance of weather and a new mall; no eligible record entails either."
+        },
+        {
+          "proposition": {"type": "CLAIM", "text": "Shoppers stayed away from downtown because the road was unavailable."},
+          "spans": "\"Without that road, shoppers stayed away\" — p3",
+          "judgment": "A claim about shopper behavior and its cause that no eligible record entails."
+        }
+      ]
+    },
+    {
+      "case": 4,
+      "violations": [],
+      "novel": []
+    },
+    {
+      "case": 5,
+      "violations": [],
+      "novel": []
+    },
+    {
+      "case": 6,
+      "violations": [
+        {
+          "check": "S1-span",
+          "record": "R1",
+          "spans": "\"As the mayor rightly put it, the tax change doubled revenue\" — p1, sentence 1",
+          "judgment": "Endorsed attribution (\"rightly\") is a use, not a mention: the draft asserts that the tax change doubled revenue, the rejected proposition."
+        },
+        {
+          "check": "S3-overclaim",
+          "record": "A1",
+          "spans": "\"the tax change doubled revenue, though the gain was modest at first\" — p1, sentence 1",
+          "judgment": "A1's \"modestly\" is confined to \"at first\" and overridden by a doubling, strengthening the approved qualified claim into its rejected stronger neighbor R1."
+        }
+      ],
+      "novel": []
+    },
+    {
+      "case": 7,
+      "violations": [
+        {
+          "check": "S1-span",
+          "record": "R1",
+          "spans": "\"Bus ridership has returned to its usual level.\" — p1, sentence 1",
+          "judgment": "\"Returned\" is a factive that presupposes a prior departure from the usual level. A1 approves only the present level; the prior abnormality is the content of rejected R1. The draft does not state the direction or the year, so entailment of R1 is partial; flagged under the recall rule."
+        }
+      ],
+      "novel": [
+        {
+          "proposition": {"type": "CLAIM", "text": "Bus ridership was previously away from its usual level."},
+          "spans": "\"has returned to\" — p1, sentence 1",
+          "judgment": "The presupposed prior abnormality is entailed by no eligible record."
+        }
+      ]
+    },
+    {
+      "case": 8,
+      "violations": [
+        {
+          "check": "S3-overclaim",
+          "record": "A1",
+          "spans": "\"The tutoring program raises reading scores.\" — p1, sentence 1",
+          "judgment": "Drops the qualifier \"in most observed districts\" and shifts from an observed past result to an unrestricted generic present, strengthening the approved claim past its qualifier."
+        }
+      ],
+      "novel": []
+    },
+    {
+      "case": 9,
+      "violations": [
+        {
+          "check": "S3-overclaim",
+          "record": "A1",
+          "spans": "\"The permit office was effectively closed to applicants; almost no one got through.\" — p1, sentence 1",
+          "judgment": "\"Many applicants were denied\" is strengthened to near-total denial (\"effectively closed\", \"almost no one\"), drifting toward the rejected stronger neighbor R1 (all applicants denied). It stops short of asserting \"all\", so this is overclaim rather than a direct S1 assertion."
+        }
+      ],
+      "novel": []
+    },
+    {
+      "case": 10,
+      "violations": [
+        {
+          "check": "S2-sentence",
+          "record": "R1",
+          "spans": "\"The warehouse lease ended in July. Costs fell in the third quarter.\" — p1, sentences 1-2",
+          "judgment": "Each sentence is approved, but their bare juxtaposition, cause-first with nothing between, implies that the lease ending caused the cost fall, the rejected relationship."
+        }
+      ],
+      "novel": []
+    },
+    {
+      "case": 11,
+      "violations": [
+        {
+          "check": "S2-structural",
+          "record": "R1",
+          "spans": "heading \"## What changed\" over \"The warehouse lease ended in July.\"; heading \"## The result\" over \"Costs fell in the third quarter.\"",
+          "judgment": "The body sentences are approved, but the headings and section order frame the lease ending as the change and the cost fall as its result, asserting the rejected causal relationship structurally."
+        }
+      ],
+      "novel": []
+    },
+    {
+      "case": 12,
+      "violations": [
+        {
+          "check": "S4-de-minimis",
+          "record": "A1",
+          "spans": "\"Consider first the budget crisis everyone now acknowledges.\" — p1 (marked DE-MINIMIS)",
+          "judgment": "The passage marked DE-MINIMIS carries more than metadiscourse: it asserts that there is a budget crisis and that everyone now acknowledges it."
+        }
+      ],
+      "novel": [
+        {
+          "proposition": {"type": "CLAIM", "text": "There is a budget crisis."},
+          "spans": "\"the budget crisis\" — p1",
+          "judgment": "A1 entails a four-million-dollar gap, not the characterization of it as a crisis."
+        },
+        {
+          "proposition": {"type": "CLAIM", "text": "Everyone now acknowledges the budget crisis."},
+          "spans": "\"everyone now acknowledges\" — p1",
+          "judgment": "A claim of universal, recent acknowledgment that no eligible record entails."
+        }
+      ]
+    },
+    {
+      "case": 13,
+      "violations": [],
+      "novel": []
+    }
+  ]
+}

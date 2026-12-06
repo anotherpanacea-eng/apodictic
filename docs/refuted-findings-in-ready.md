@@ -1,6 +1,6 @@
 # Refuted findings in `/ready` — spec (apodictic)
 
-**Status:** **Built 2026-12-06, Option A** (owner chose "withdrawn, tally unchanged" on 2026-12-06). `submission-readiness.md` §Confidence and ceiling rule + template line, `pass-11.md` Non-Negotiables.
+**Status:** **Built 2026-12-06, Option A, acceptance pending** (desk-checked only; Acceptance check not yet run or recorded) (owner chose "withdrawn, tally unchanged" on 2026-12-06). `submission-readiness.md` §Confidence and ceiling rule + template line, `pass-11.md` Non-Negotiables.
 **Estimate:** Option A was one prose PR, about 10 lines across two files. No validator, schema or tally change.
 **Provenance:** the `/ready` half of deferred finding 2 of the external Codex framework review of 2026-10-16 (private document; summarized here, not quoted). Left out of [reader-probes-locked-findings.md](reader-probes-locked-findings.md) §Not in this spec as an owner decision. Line references are to `main` at `cd7880d`.
 

@@ -14,5 +14,5 @@ identity and per-family results under `evals/results/`. The judge emits binary
 judgments, so there is no threshold to tune; a family that misses tells you what to
 strengthen in the judge contract.
 
-Status: first blind run recorded 2026-12-06 (Fable 5.2), see
+Status: one blind smoke run recorded 2026-12-06 (Fable 5.2, frozen cases), see
 `evals/results/reconstruction-gate-calibration-20261206/`.

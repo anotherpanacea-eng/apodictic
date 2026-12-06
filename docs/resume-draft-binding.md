@@ -1,6 +1,6 @@
 # Bind a resumed run to its draft — spec (apodictic)
 
-**Status:** **Built 2026-12-06, narrowed fix** (owner admitted it 2026-12-06 after the investigation below). `commands/start.md` Step 0.5 item 1.
+**Status:** **Built 2026-12-06, narrowed fix, acceptance pending** (desk-checked only; Acceptance check not yet run or recorded) (owner admitted it 2026-12-06 after the investigation below). `commands/start.md` Step 0.5 item 1.
 **Estimate:** the narrowed fix was about 6 lines in `commands/start.md`. No script, schema or sidecar field.
 **Provenance:** deferred finding 10 of the external Codex framework review of 2026-10-16 (private document; summarized here, not quoted). Burndown card OCA-9. Line references are to `main` after the 2026-10-26 train (#398).
 

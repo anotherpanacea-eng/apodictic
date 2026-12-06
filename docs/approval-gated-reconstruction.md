@@ -3,7 +3,7 @@
 
 *Version: 0.3.3*
 
-**Status:** Phase 0 repaired; Increments 1–3 built; Increment 2 approval-time screen, Increment 4 gate recording + comparator and Increment 5 `/ready` check built 2026-12-06 (lean scope, see §Increments 4–5 lean build); Increment 4 calibration run pending
+**Status:** Phase 0 repaired; Increments 1–3 built; Increment 2 approval-time screen, Increment 4 gate recording + comparator and Increment 5 `/ready` check built 2026-12-06 (lean scope, see §Increments 4–5 lean build); Increment 4 smoke calibration recorded 2026-12-06 (one blind Fable 5.2 run, one case per family; not a measured rate)
 <!-- built-when: plugins/apodictic/scripts/approval_graph.py -->
 
 *Depends on: Argument State Schema 0.2.0 or later; Dialectical Clarity v2.0*
@@ -1450,8 +1450,9 @@ An `approve` request carries `screen`, an object mapping **every** current
 REJECTED record ID to `CLEAR` or `CONFLICT`, exactly when the exclusion set is
 nonempty. Missing or extra IDs fail with `EXCLUSION-SCREEN-INCOMPLETE`; any
 `CONFLICT` fails with `EXCLUSION-CONFLICT` and appends nothing. The author then
-declines the approval or un-rejects the conflicting record with a reason. The
-screen result is a precondition, not ledger state. History surfacing keeps the
+declines the approval or un-rejects the conflicting record with a reason. A passing
+screen is kept in the APPROVED event's `note` (`screen: <id> CLEAR, …`), so a CLEAR
+can be audited later. History surfacing keeps the
 conservative show-all-rejections presentation.
 
 ### `/ready` check (Increment 5)

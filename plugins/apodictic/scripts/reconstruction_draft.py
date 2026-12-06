@@ -357,7 +357,8 @@ def record_gate(project, judgment_file, expected_count, expected_hash):
                 continue
             rid = engine._mint_id(found['new'][0])
             if any(e['record_id'] == rid for e in events):
-                x -= 1; continue
+                violations.append(('S4-novelty', _line(item['spans'], 'spans'), 'NONE', _line(item['judgment'], 'judgment')))
+                continue
             event = dict.fromkeys(engine.EVENT_KEYS)
             event.update(event='MINTED', actor='system', record_id=rid, content=found['new'][0], approval_to='PENDING', presence_to='CURRENT')
             events.append(event)

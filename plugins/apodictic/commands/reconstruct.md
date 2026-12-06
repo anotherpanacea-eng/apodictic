@@ -35,8 +35,8 @@ and the explicit `ACTION-REQUIRED` result: the draft is not judged yet. Then run
 the gate in this session per
 `../skills/core-editor/references/craft/reconstruction-gate.md` (S1–S4, one
 judgment file, `reconstruction_draft.py --record-gate`), and report its verdict,
-violations and quarantined records. Say the judge is uncalibrated until a blind
-calibration run is recorded.
+violations and quarantined records. Say the judge has only a one-run smoke
+calibration (see the judge contract), not a measured accuracy.
 Exit code 0 means artifact production succeeded, even with ACTION-REQUIRED;
 exit code 1 reports refusal or failure. Do not retry a produced iteration merely
 because its semantic verdict is unavailable.

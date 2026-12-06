@@ -93,6 +93,8 @@ def test_approval_needs_a_complete_screen_and_a_conflict_blocks_it(tmp_path):
         assert (tmp_path / "Approval_Events.jsonl").read_bytes() == before
     decide(tmp_path, nodes[1], "approve", inclusion="OPTIONAL", screen={nodes[0]: "CLEAR"})
     assert records(tmp_path)[nodes[1]]["approval"] == "APPROVED"
+    approved = json.loads((tmp_path / "Approval_Events.jsonl").read_text().splitlines()[-1])["events"][0]
+    assert approved["note"] == f"screen: {nodes[0]} CLEAR"
 
 
 def test_rejection_stays_sticky_until_explicit_unreject(tmp_path):

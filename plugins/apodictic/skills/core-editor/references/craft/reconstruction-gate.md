@@ -105,7 +105,7 @@ mark CLEAR to get past a block.
 
 ## Calibration status
 
-One blind run is recorded (2026-12-06, Fable 5.2,
-`evals/results/reconstruction-gate-calibration-20261206/`): every family caught,
-no false PASS, one case per family. Treat it as a smoke check, not a measured rate,
-and say so when you report a gate result.
+One blind smoke run is recorded (2026-12-06, Fable 5.2, frozen cases; results in
+`evals/results/reconstruction-gate-calibration-20261206/`): one case per family,
+all caught, clean cases left clean. That is not a measured accuracy rate; say so
+when you report a gate result.

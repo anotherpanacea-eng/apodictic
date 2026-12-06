@@ -1670,6 +1670,7 @@ def adjudicate(project: str | Path, request: dict) -> dict:
             endpoints = (record["content"]["source"], record["content"]["target"])
             if any(state["records"][endpoint]["approval"] == "PENDING" for endpoint in endpoints):
                 raise _err("ENDPOINTS-PENDING", "adjudicate endpoint nodes before this edge", rid)
+        exclusions = set()
         if action == "approve":
             if record["kind"] == "node" and request.get("inclusion") not in INCLUSIONS:
                 raise _err("INVALID-DECISION", "node approval requires REQUIRED or OPTIONAL inclusion", rid)
@@ -1688,6 +1689,9 @@ def adjudicate(project: str | Path, request: dict) -> dict:
         event.update(event={"approve": "DECISION", "reject": "DECISION", "withdraw": "WITHDRAWAL",
                             "unreject": "UNREJECT", "inclusion": "INCLUSION"}[action],
                      actor="author", record_id=rid, reason=request.get("reason"), note=request.get("note"))
+        if action == "approve" and exclusions:
+            kept = "screen: " + ", ".join(f"{k} CLEAR" for k in sorted(exclusions))
+            event["note"] = f"{event['note']} | {kept}" if event["note"] else kept
         if action == "inclusion":
             event.update(inclusion_from=record["inclusion"], inclusion_to=request["inclusion"])
         else:
