@@ -1199,9 +1199,6 @@ def replacement_prose(text, strict=False):
     return (out, [], ok, failed) if strict else ([], out, ok, failed)
 
 
-_BLOCK_START_RE = re.compile(r"[ \t]{0,3}(?:#|>|[-*+][ \t]|\d+[.)][ \t])")
-
-
 def _letter_paragraphs(text):
     """[(first_line, paragraph)] of the letter's own prose, blank-line separated.
 
@@ -1210,14 +1207,9 @@ def _letter_paragraphs(text):
     paragraph keeps its soft line breaks, which the shared scan reads as spaces, so a hard-wrapped
     directive is scanned whole (PR #462 review)."""
     visible = strip_code_spans(_HTML_COMMENT_RE.sub(lambda m: "\n" * m.group(0).count("\n"), text))
-    lines, quoted = visible.split("\n"), False
-    for i, line in enumerate(lines):
-        if not line.strip():
-            quoted = False
-        elif line.lstrip().startswith(">") or (quoted and not _BLOCK_START_RE.match(line)):
-            quoted, lines[i] = True, ""
-        else:
-            quoted = False
+    from replacement_prose import blockquote_lines
+    lines = visible.split("\n")
+    lines = ["" if quoted else line for line, quoted in zip(lines, blockquote_lines(lines))]
     paras, start = [], None
     for i, line in enumerate(lines + [""]):
         heading = line.lstrip().startswith("#")

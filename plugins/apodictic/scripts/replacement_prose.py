@@ -49,6 +49,29 @@ _SQ_REST = re.compile(r"(%s*?)'(?!\w)" % _SQ_BODY)
 # starts a block: a blank line, list item, blockquote or heading.
 _SOFT_BREAK = re.compile(r"\n(?![ \t]*(?:\n|$|[-*+][ \t]|\d+[.)][ \t]|>|#))")
 
+# A line that starts a new Markdown block, so it cannot be a lazy continuation of a blockquote:
+# a heading, list item, code fence or thematic break.
+_BLOCK_START = re.compile(r"[ \t]{0,3}(?:#{1,6}(?:[ \t]|$)|[-*+](?:[ \t]|$)|\d{1,9}[.)](?:[ \t]|$)|`{3,}|~{3,}"
+                          r"|(?:-[ \t]*){3,}$|(?:\*[ \t]*){3,}$|(?:_[ \t]*){3,}$)")
+
+
+def blockquote_lines(lines):
+    """[bool] per line: True for a Markdown blockquote line or one of its lazy continuation lines.
+
+    A lazy continuation line is a following non-blank line that does not start a new block (heading,
+    list item, fence, thematic break); Markdown renders it inside the quote. A blank line ends it."""
+    out, quoted = [], False
+    for line in lines:
+        if not line.strip():
+            quoted = False
+        elif line.lstrip().startswith(">"):
+            quoted = True
+        elif quoted and _BLOCK_START.match(line):
+            quoted = False
+        out.append(quoted)
+    return out
+
+
 # Capitalized words that open a sentence without naming a character.
 _NOT_A_NAME = (
     "I|We|You|It|This|That|There|These|Those|The|A|An|They|He|She|Which|What|Who|When|Where|Why|How|"

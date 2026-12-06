@@ -81,6 +81,7 @@ try:
     from replacement_prose import scan_quoted as _rp_scan
 except ImportError:
     _rp_scan = None
+from replacement_prose import blockquote_lines
 
 _ITEM_SCHEMA = "apodictic.copyedit_item.v1"
 _LEDGER_SCHEMA = "apodictic.voice_ledger.v1"
@@ -408,10 +409,15 @@ def _marked_zone_ok(obj, snapshot, paras, p, s, e):
     local_start = len(snapshot[a:s].decode("utf-8"))
     local_end = len(snapshot[a:e].decode("utf-8"))
     marked = []
-    for quote in re.finditer(r'"[^"\n]+"|“[^”\n]+”|„[^“”\n]+[“”]|«[^»\n]+»|‘(?:[^’\n]|’(?=\w))+’(?!\w)', block):
+    # A block holds no blank line, so a quotation may run across its soft line breaks (PR #462 review).
+    for quote in re.finditer(r'"[^"]+"|“[^”]+”|„[^“”]+[“”]|«[^»]+»|‘(?:[^’]|’(?=\w))+’(?!\w)', block):
         marked.append((quote.start(), quote.end(), {"dialogue", "quotation"}))
-    for quote in re.finditer(r"(?m)^[ \t]{0,3}>[^\n]*", block):
-        marked.append((quote.start(), quote.end(), {"quotation"}))
+    # A blockquote with its lazy continuation lines, which Markdown renders inside the quote.
+    offset = 0
+    for line, quoted in zip(block.split("\n"), blockquote_lines(block.split("\n"))):
+        if quoted:
+            marked.append((offset, offset + len(line), {"quotation"}))
+        offset += len(line) + 1
     return not any(local_start < right and left < local_end and obj["zone"] not in zones
                    for left, right, zones in marked)
 
@@ -1073,6 +1079,27 @@ def run_self_test():
 
     e, w = check(fix("P2.1", "e-mail", "email"), snap, "")
     chk("suggest_clean_passes", not e and not w)
+
+    # PR #462 review: a hard-wrapped quotation stays marked past its first line. A blockquote's lazy
+    # continuation lines render inside the quote, and a soft line break does not end dialogue.
+    for name, snap in (("blockquote_lazy", b"> We wait\nby the dore.\n\nOutside."),
+                       ("blockquote_lazy_two", b"> We wait\nand wait\nby the dore.\n\nOutside."),
+                       ("dialogue_wrapped", b"\"We wait\nby the dore,\" she said.\n\nOutside."),
+                       ("curly_wrapped", "“We wait\nby the dore,” she said.\n\nOutside.".encode("utf-8"))):
+        e, _ = check(fix("P1.1", "dore", "door"), snap, "")
+        chk("e3_%s_requires_label" % name, any(x.startswith("E3") for x in e))
+        e, _ = check(fix("P1.1", "dore", "door", zone="quotation"), snap, "")
+        chk("e3_%s_label_passes" % name, not e)
+    # Controls: a blank line ends the quote, and a block start (list item, heading, fence, thematic
+    # break) is not a lazy continuation line.
+    for name, snap, iid in (("blank_line", b"> We wait.\n\nBy the dore.\n\nOutside.", "P2.1"),
+                            ("list_item", b"> We wait.\n- by the dore.\n\nOutside.", "P1.1"),
+                            ("heading", b"> We wait.\n## The dore\n\nOutside.", "P1.1"),
+                            ("fence", b"> We wait.\n```\nthe dore\n```\n\nOutside.", "P1.1"),
+                            ("thematic_break", b"> We wait.\n***\nThe dore.\n\nOutside.", "P1.1")):
+        e, _ = check(fix(iid, "dore", "door"), snap, "")
+        chk("e3_quote_ends_at_%s" % name, not e)
+    snap = base_snap
     e, _ = check(fix("P2.1", "e-mail", "email", kind="voice_check"), snap, "")
     chk("e1_query_only_kind_cannot_fix", any(x.startswith("E1") for x in e))
     e, _ = check(fix("P2.1", "e-mail", "e-mail"), snap, "")
