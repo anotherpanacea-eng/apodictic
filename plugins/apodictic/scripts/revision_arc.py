@@ -74,23 +74,11 @@ except ImportError:
 # the letter, triage, copyedit and both coaching tracks): drafted-prose / scripted-scene directives,
 # "Have <Name> <verb>" scripted events, "Give her the line", and quoted lines (quotes=True). A
 # directive whose sentence makes the author the subject ("you", "yourself") is an assignment, not
-# drift. If the import is unavailable the W1 scan degrades to the local quote heuristic (advisory).
+# drift. Quoted lines are read through the lint's one quote finder; there is no local quote regex.
 try:
     from replacement_prose import scan as _rp_scan
 except ImportError:
     _rp_scan = None
-
-# Invented-prose (quoted-dialogue) heuristic — a LOCAL, tightened variant of retcon-plan's
-# _INVENTED_QUOTE_RE. Retcon `intervention_class` strings are short, so its single-straight-quote
-# alternative ('…' over 25 chars) rarely false-fires there; an ARC `rationale` is long prose where a
-# straight apostrophe is a contraction/possessive ("the book's subject … the findings can't"), so the
-# straight-single-quote alternative would constantly false-positive on legitimate sequencing prose.
-# We therefore match only a PAIRED quoted span — double quotes ("…"/"…") or TYPOGRAPHIC singles
-# ('…'), which actually delimit invented dialogue — never two lone straight apostrophes. The directive
-# regexes above still catch "write the line where …" / "add a scene where …". (Pattern-based +
-# advisory: this is best-effort, with the documented limit that quoted dialogue is the only quoted
-# tell it catches.)
-_W1_QUOTE_RE = re.compile(r"[\"“][^\"”]{25,}[\"”]|[‘][^’]{25,}[’]")
 
 
 def _has_block(text, btype):
@@ -202,12 +190,10 @@ def _arc_findings(obj):
 
 def _firewall_drift(rationale):
     """True if a phase rationale reads like EXECUTION prescription, not sequencing — the W1 heuristic
-    (local tightened quote heuristic + the shared retcon-plan directive regexes). Best-effort/advisory:
+    (the shared replacement_prose directives and quoted-line rule). Best-effort/advisory:
     pattern-based, known false-negatives (a rationale can prescribe execution in language not caught)."""
     if not rationale:
         return False
-    if _W1_QUOTE_RE.search(rationale):
-        return True
     return bool(_rp_scan is not None and _rp_scan(rationale, quotes=True))
 
 

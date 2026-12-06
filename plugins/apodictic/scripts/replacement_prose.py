@@ -33,10 +33,10 @@ cut/remove verbs never match.
   replacement_prose.py <file> [--quotes] [--character-modal] [--strict]
   replacement_prose.py --self-test
 
-Quotations: every quote-introduced rule, quoted-line and copyedit.py's E5 read quotations through
-one finder, find_quotes(): straight and curly double, balanced straight or curly single (an
-apostrophe does not open or close one), guillemets, corner brackets and the low-high pair. A
-quotation hard-wrapped across a soft line break is one quotation.
+Quotations: every quote-introduced rule, quoted-line, copyedit.py's E5 and its E3 zone guard read
+quotations through one finder, find_quotes(): straight and curly double, balanced straight or curly
+single (an apostrophe does not open or close one), guillemets, corner brackets and the low-high pair.
+A quotation hard-wrapped across a soft line break is one quotation.
 
 Exit: 0 clean / WARN-only, 1 a hit under --strict, 2 usage.
 """
@@ -84,19 +84,23 @@ def quote_norm(text):
     return " ".join(unicodedata.normalize("NFC", text or "").translate(_QUOTE_FOLD).split())
 
 
-def find_quotes(text, flat=None):
+def find_quotes(text, flat=None, widest=False):
     """[(start, end, inside)] for every balanced quotation in `text`, outermost first and in order.
 
     Every style counts (see _QUOTE_RE). A quotation hard-wrapped across a soft line break is one
     quotation; a paragraph break or block start ends it. `inside` has its whitespace collapsed, so
-    word counts and comparisons do not depend on where the line was wrapped."""
+    word counts and comparisons do not depend on where the line was wrapped.
+
+    `widest` is for protection, where over-reading a quotation costs only a label: when a single
+    quote's close may be a possessive (see _span), the span runs to the last later close of the same
+    style instead of the nearest one that ends a sentence."""
     flat = soft_flat(text) if flat is None else flat
     out, pos = [], 0
     while True:
         m = _QUOTE_RE.search(flat, pos)
         if m is None:
             return out
-        q = _span(flat, m)
+        q = _span(flat, m, widest)
         out.append(q)
         pos = max(q[1], m.start() + 1)
 
@@ -108,11 +112,12 @@ _SINGLE_CLOSE = {"'": re.compile(r"(?<![\w'])'(?=[^\s\d'])"), "\u2019": re.compi
 _SENTENCE_END = ".!?\u2026"
 
 
-def _span(flat, m):
+def _span(flat, m, widest=False):
     """(start, end, inside) for a _QUOTE_RE match, reading a possessive apostrophe as part of a
     single-quoted span: the span runs to the nearest later close of the same style, on the same
     line, that ends a sentence (. ! ? or an ellipsis before it) and is followed by the end, a space
-    or punctuation, with no new single quotation opened in between. Otherwise the match stands."""
+    or punctuation, with no new single quotation opened in between. Otherwise the match stands.
+    With `widest`, it runs to the last such close, whether or not it ends a sentence."""
     start, end = m.start(), m.end()
     close = flat[end - 1]
     inside = flat[start + 1:end - 1]
@@ -126,10 +131,11 @@ def _span(flat, m):
             j = flat.find(close, j, line_end)
             if j == -1 or _SINGLE_CLOSE[close].search(flat, end, j):
                 break
-            if flat[j - 1] in _SENTENCE_END and not (j + 1 < len(flat) and
-                                                     (flat[j + 1].isalnum() or flat[j + 1] == "_")):
+            closes = not (j + 1 < len(flat) and (flat[j + 1].isalnum() or flat[j + 1] == "_"))
+            if closes and (widest or flat[j - 1] in _SENTENCE_END):
                 end, inside = j + 1, flat[start + 1:j]
-                break
+                if not widest:
+                    break
             j += 1
     return start, end, " ".join(inside.split())
 

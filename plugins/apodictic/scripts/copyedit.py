@@ -403,9 +403,11 @@ def _marked_zone_ok(obj, snapshot, paras, p, s, e):
     local_start = len(snapshot[a:s].decode("utf-8"))
     local_end = len(snapshot[a:e].decode("utf-8"))
     marked = []
-    # A block holds no blank line, so a quotation may run across its soft line breaks (PR #462 review).
-    for quote in re.finditer(r'"[^"]+"|“[^”]+”|„[^“”]+[“”]|«[^»]+»|‘(?:[^’]|’(?=\w))+’(?!\w)', block):
-        marked.append((quote.start(), quote.end(), {"dialogue", "quotation"}))
+    # Quotations come from the shared finder, which reads a possessive (Tomas’ father) as inside a
+    # single quotation. A block holds no blank line, so every line break in it is read as a space,
+    # and an ambiguous span is read at its widest: over-protecting only asks for a label (PR #462).
+    for left, right, _ in find_quotes(block, flat=block.replace("\n", " "), widest=True):
+        marked.append((left, right, {"dialogue", "quotation"}))
     # A blockquote with its lazy continuation lines, which Markdown renders inside the quote.
     offset = 0
     for line, quoted in zip(block.split("\n"), blockquote_lines(block.split("\n"))):
@@ -1115,6 +1117,21 @@ def run_self_test():
         chk("e3_%s_requires_label" % name, any(x.startswith("E3") for x in e))
         e, _ = check(fix("P1.1", "dore", "door", zone="quotation"), snap, "")
         chk("e3_%s_label_passes" % name, not e)
+    # PR #462 review: a possessive does not close a single quotation early, so the fix to `dore`
+    # inside it still needs a label (curly and straight forms).
+    for name, snap in (("possessive_curly", "‘Tomas’ father waits at the dore.’ Outside.".encode("utf-8")),
+                       ("possessive_straight", b"'Tomas' father waits at the dore.' Outside."),
+                       ("possessive_curly_wrapped",
+                        "‘Tomas’ father waits\nat the dore.’ Outside.".encode("utf-8"))):
+        e, _ = check(fix("P1.1", "dore", "door"), snap, "")
+        chk("e3_%s_requires_label" % name, any(x.startswith("E3") for x in e))
+        e, _ = check(fix("P1.1", "dore", "door", zone="dialogue"), snap, "")
+        chk("e3_%s_label_passes" % name, not e)
+    # Controls: a quotation that closes before the narration, and a quoted word with no later close.
+    for name, snap in (("closed_quote", "‘Go,’ she said. Tomas’ father waits at the dore.".encode("utf-8")),
+                       ("quoted_word", b"'Tomas' father waits at the dore. Outside.")):
+        e, _ = check(fix("P1.1", "dore", "door"), snap, "")
+        chk("e3_%s_narration_passes" % name, not e)
     # Controls: a blank line ends the quote, and a block start (list item, heading, fence, thematic
     # break) is not a lazy continuation line.
     for name, snap, iid in (("blank_line", b"> We wait.\n\nBy the dore.\n\nOutside.", "P2.1"),
