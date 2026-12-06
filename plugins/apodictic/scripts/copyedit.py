@@ -31,7 +31,7 @@ style decisions (`apodictic.style_decision.v1`) in `[Project]_Style_Sheet.md`; t
   E4 shape        a replacement equal to its original, holding a line break, or emptying its paragraph.
   E5 size cap     a `suggest` changes more than three tokens or touches more than one sentence; a
                   `rewrite` comes from a kind other than clarity / stepped_on_move, touches more
-                  than one sentence (two when it merges or splits them), adds more than two content
+                  than one sentence (two only when it merges them into one), adds more than two content
                   words found nowhere in its paragraph, or grows past max(1.5x, +4) words; a
                   `reason` quotes more than three words that are not in the snapshot or the item's
                   own replacement.
@@ -468,8 +468,9 @@ def check(items_text, snapshot, ledger_text, strict=False, picks_text=None, expo
                                   "larger is a rewrite or a query" % (iid, _SUGGEST_TOKENS, n, ns))
             else:
                 so, sr = _sentences(orig), _sentences(repl)
-                if so > 2 or sr > 2 or (so == 2 and sr == 2):
-                    errors.append("E5 %s: a rewrite touches one sentence, or two when it merges or splits them "
+                # One sentence rewritten, cut, or split in two; or two merged into one. Nothing else.
+                if (so, sr) not in {(1, 0), (1, 1), (1, 2), (2, 1)}:
+                    errors.append("E5 %s: a rewrite rewrites, cuts or splits one sentence, or merges two into exactly one "
                                   "(%d -> %d)" % (iid, so, sr))
                 # Content preservation: a rewrite may reorder, tighten or disambiguate, never add.
                 new = sorted(_content_words(repl) - _content_words(span_at[0]))
@@ -963,6 +964,18 @@ def run_self_test():
     e, _ = check(fix("P2.1", "It was alright by him. She sent an e-mail.", "It was fine. She wrote.",
                      kind="clarity", disposition="rewrite"), snap, "")
     chk("e5_rewrite_two_sentences", any(x.startswith("E5") for x in e))
+    # PR #462 review: the two-sentence exception merges or splits; it does not delete both sentences.
+    snap = b"He waited. She slept. The rain fell.\n"
+    e, _ = check(fix("P1.1", " The rain fell.", "", kind="stepped_on_move", disposition="rewrite", level=4),
+                 snap, "")
+    chk("rewrite_delete_one_sentence_passes", not e)
+    e, _ = check(fix("P1.1", "He waited. She slept.", "", kind="stepped_on_move", disposition="rewrite", level=4),
+                 snap, "")
+    chk("e5_rewrite_cannot_delete_two_sentences", any(x.startswith("E5") for x in e))
+    snap = base_snap
+    e, _ = check(fix("P2.1", "It was alright by him. She sent an e-mail.", "It was alright; she sent an e-mail.",
+                     kind="clarity", disposition="rewrite"), snap, "")
+    chk("rewrite_merge_two_sentences_passes", not e)
     stet = entry("VL-01", "e-mail", "book")
     e, _ = check(fix("P2.1", "e-mail", "email"), snap, stet)
     chk("e3_fix_cannot_change_settled_form", any(x.startswith("E3") for x in e))

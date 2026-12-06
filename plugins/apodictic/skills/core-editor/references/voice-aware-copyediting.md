@@ -125,7 +125,7 @@ the block:
   - `suggest` (a mechanical kind, level 3 or 4): `span` `{start_byte, end_byte}`, `original` and
     `replacement`. Typo scale: at most three tokens changed, inside one sentence.
   - `rewrite` (`clarity` or `stepped_on_move` only, level 3 or 4): the same fields; the replacement
-    rewrites one sentence, or two when it merges or splits them. A rewrite reorders, tightens or
+    rewrites, cuts or splits one sentence, or merges two into exactly one. A rewrite reorders, tightens or
     disambiguates what the paragraph already says: at most two content words that appear nowhere in
     the paragraph, and no longer than 1.5 times the original or four words more, whichever is larger.
     Cutting the sentence that steps on
