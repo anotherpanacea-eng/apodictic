@@ -133,6 +133,8 @@ Auto-generated or updated after each run:
 
 The run archive table is append-only. Each new run adds a row.
 
+**Filing a finished run.** `python scripts/file_run.py <run_folder> <project_root> [--date] [--model] [--kind] [--passes] [--notes] [--dry-run]` copies a run that was written elsewhere into `runs/YYYY-MM-DD_{model-tag}_{run-type}/`, checks each copied file's SHA-256 against its source, and appends this table's row without touching other rows. It refuses an existing run folder or an existing row, so pick the `-2` suffix yourself under the collision rule.
+
 ---
 
 ## Output Naming Convention (v0.5.0)
