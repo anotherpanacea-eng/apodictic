@@ -386,7 +386,7 @@ def _scene_reader_annotation(references):
         _line(f'ERROR: {references}/example-scene-ethics-plan.md not found')
         failed = 1
     _line('')
-    _line('== canonical Beta-Reader Instrument (reader-instrument: question-contract + provenance + firewall + anti-relitigation) ==')
+    _line('== canonical Beta-Reader Instrument (reader-instrument: question-contract + provenance + firewall) ==')
     if (references / 'example-beta-reader-instrument.md').is_file() and (references / 'example-uncertainty-ledger.md').is_file():
         result = run_validator('reader-instrument', references / 'example-beta-reader-instrument.md', references / 'example-uncertainty-ledger.md')
         failed |= _relay(result)
