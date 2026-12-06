@@ -67,6 +67,7 @@ import json
 import os
 import re
 import sys
+import unicodedata
 
 try:
     import apodictic_artifacts as art
@@ -142,8 +143,21 @@ def paragraph_of(paras, start, end):
     return None
 
 
+# A combining mark after a form changes the form ("cafe" + U+0301 reads "café").
+_COMBINING = "\u0300-\u036f\u1ab0-\u1aff\u1dc0-\u1dff\u20d0-\u20ff\ufe20-\ufe2f"
+# Every character str.splitlines() breaks on: Word and other exports honour them as line breaks.
+_LINE_BREAKS = "\n\r\v\f\x1c\x1d\x1e\x85\u2028\u2029"
+
+
 def _form_re(form):
-    return re.compile(r"(?<!\w)%s(?!\w)" % re.escape(form))
+    """A form in either Unicode normalization, as a whole word not followed by a combining mark."""
+    alts = sorted({unicodedata.normalize(nf, form) for nf in ("NFC", "NFD")}, key=len, reverse=True)
+    return re.compile(r"(?<!\w)(?:%s)(?![\w%s])" % ("|".join(map(re.escape, alts)), _COMBINING))
+
+
+def _blank(text):
+    """True when `text` shows nothing: whitespace, format characters (ZWSP, BOM) or lone marks."""
+    return all(ch.isspace() or unicodedata.category(ch) in ("Cc", "Cf", "Mn", "Me") for ch in text)
 
 
 def _count(text, form):
@@ -306,7 +320,7 @@ def _marked_zone_ok(obj, snapshot, paras, p, s, e):
     local_start = len(snapshot[a:s].decode("utf-8"))
     local_end = len(snapshot[a:e].decode("utf-8"))
     marked = []
-    for quote in re.finditer(r'"[^"\n]+"|“[^”\n]+”', block):
+    for quote in re.finditer(r'"[^"\n]+"|“[^”\n]+”|„[^“”\n]+[“”]|«[^»\n]+»|‘(?:[^’\n]|’(?=\w))+’(?!\w)', block):
         marked.append((quote.start(), quote.end(), {"dialogue", "quotation"}))
     for quote in re.finditer(r"(?m)^[ \t]{0,3}>[^\n]*", block):
         marked.append((quote.start(), quote.end(), {"quotation"}))
@@ -318,6 +332,9 @@ def _check_shape(obj, errors):
     """E1/E5 disposition shape. Returns True when the spans can be read."""
     iid, disp, kind, level = obj["id"], obj["disposition"], obj["kind"], obj["level"]
     ok = True
+    if isinstance(level, bool):
+        errors.append("E1 %s: level is an integer, not %r" % (iid, level))
+        level = None
     if disp == "query":
         if "instances" not in obj:
             errors.append("E1 %s: a query lists its spans in `instances`" % iid)
@@ -374,6 +391,10 @@ def check(items_text, snapshot, ledger_text, strict=False, picks_text=None, expo
             continue
         if obj["id"] in seen_vl:
             errors.append("E1: duplicate ledger id %s" % obj["id"])
+        rng = re.fullmatch(r"paragraphs:(\d+)-(\d+)", obj["scope"])
+        if rng and not 1 <= int(rng.group(1)) <= int(rng.group(2)):
+            errors.append("E1: ledger entry %s scope %s is not a range a-b with 1 <= a <= b; it would cover "
+                          "nothing" % (obj["id"], obj["scope"]))
         seen_vl.add(obj["id"])
         ledger.append(obj)
 
@@ -428,7 +449,10 @@ def check(items_text, snapshot, ledger_text, strict=False, picks_text=None, expo
         if fix:
             span_at = _local(snapshot, paras[located[0][1] - 1], located[0][3], located[0][4])
         for entry in ledger:
-            touched = [t for t in located if _count(t[0], entry["form"])
+            # A span touches a form it contains or cuts into: a query on "-mail" re-asks "e-mail".
+            touched = [t for t in located
+                       if (_count(t[0], entry["form"])
+                           or _form_change(*_local(snapshot, paras[t[1] - 1], t[3], t[4]), t[0], entry["form"])[0])
                        and _scope_covers(entry["scope"], t[1], t[2], iid)]
             changed = False
             if fix and _scope_covers(entry["scope"], located[0][1], located[0][2], iid):
@@ -454,11 +478,11 @@ def check(items_text, snapshot, ledger_text, strict=False, picks_text=None, expo
             orig, repl = obj["original"], obj["replacement"]
             a, b, _ = paras[located[0][1] - 1]
             s, e = located[0][3], located[0][4]
-            if repl == orig:
+            if unicodedata.normalize("NFC", repl) == unicodedata.normalize("NFC", orig):
                 errors.append("E4 %s: the replacement is the original" % iid)
-            if "\n" in repl or "\r" in repl:
+            if any(ch in _LINE_BREAKS for ch in repl):
                 errors.append("E4 %s: the replacement holds a line break" % iid)
-            if not (snapshot[a:s] + repl.encode("utf-8") + snapshot[e:b]).strip():
+            if _blank((snapshot[a:s] + repl.encode("utf-8") + snapshot[e:b]).decode("utf-8", "replace")):
                 errors.append("E4 %s: the replacement empties its paragraph" % iid)
             if disp == "suggest":
                 n = _changed_tokens(orig, repl)
@@ -616,7 +640,7 @@ def _check_picks(picks_text, export, snapshot, items, items_sha, errors, ledger=
         for s, e, iid in spans:
             text += snapshot[pos:s] + items[iid][0]["replacement"].encode("utf-8")
             pos = max(pos, e)
-        if not (text + snapshot[pos:b]).strip():
+        if _blank((text + snapshot[pos:b]).decode("utf-8", "replace")):
             errors.append("E7: the picks for paragraph %d leave it empty" % para)
         # Picks that each pass E3/E6 alone can still combine (two cuts in one word) into a settled form's
         # change or a rejected variant: judge the paragraph the picks produce together.
@@ -1137,6 +1161,39 @@ def run_self_test():
                              ("lone_initial", "Plan B. Then rain.", "Plan B. So rain.")):
         e, _ = check(fix("P3.1", orig, repl), snap, "")
         chk("e5_" + name + "_before_capital_still_ends_sentence", any(x.startswith("E5") for x in e))
+    snap = base_snap
+
+    # PR #462 adversarial pass: hostile cases against the documented limits.
+    snap = "# One\n\nHe waited. She slept.\n\nGone.\n\nThe cafe\u0301 shut. The cafe opened.\n".encode("utf-8")
+    e, _ = check(fix("P2.1", " ", " He left. ", kind="clarity", disposition="rewrite"), snap, "")
+    chk("e5_rewrite_cannot_insert_a_sentence_into_whitespace", any(x.startswith("E5") for x in e))
+    for ch in ("\u2028", "\u2029", "\x85", "\x0b", "\x0c"):
+        e, _ = check(fix("P2.1", "waited", "wai%sted" % ch), snap, "")
+        chk("e4_replacement_holds_line_separator_%04x" % ord(ch), any(x.startswith("E4") for x in e))
+    for ch in ("\u00a0", "\u200b", "\ufeff"):
+        e, _ = check(fix("P3.1", "Gone.", ch, kind="stepped_on_move", disposition="rewrite"), snap, "")
+        chk("e4_invisible_replacement_empties_paragraph_%04x" % ord(ch), any(x.startswith("E4") for x in e))
+        blank = fix("P3.1", "Gone.", ch, kind="stepped_on_move", disposition="rewrite")
+        e, _ = check(blank, snap, "", picks_text=picks(accept=["P3.1"], sha=hashlib.sha256(snap).hexdigest(),
+                                                         items=blank))
+        chk("e7_invisible_picks_empty_paragraph_%04x" % ord(ch), any(x.startswith("E7") for x in e))
+    e, _ = check(fix("P4.1", "cafe\u0301", "caf\u00e9"), snap, "")
+    chk("e4_canonically_equal_replacement_is_the_original", any(x.startswith("E4") for x in e))
+    e, _ = check(fix("P4.1", "cafe\u0301", "cafe"), snap, entry("VL-01", "caf\u00e9", "book"))
+    chk("e3_settled_form_matches_across_normalization", any(x.startswith("E3") for x in e))
+    e, _ = check(fix("P4.1", "cafe opened", "cafe\u0301 opened"), snap, entry("VL-01", "cafe", "book"))
+    chk("e3_combining_mark_changes_settled_form", any(x.startswith("E3") for x in e))
+    e, _ = check(item("P2.1", "aited"), snap, entry("VL-01", "waited", "book"))
+    chk("e3_query_partial_span_cannot_reraise_settled_form", any(x.startswith("E3") for x in e))
+    e, _ = check(fix("P2.1", "waited", "paused"), snap, entry("VL-01", "waited", "paragraphs:9-1"))
+    chk("e1_reversed_paragraph_range", any(x.startswith("E1") for x in e))
+    e, _ = check(item("P2.1", "waited", level=True), snap, "")
+    chk("e1_boolean_level", any(x.startswith("E1") for x in e))
+    for quoted in ("\u2018I don\u2019t know, we was there,\u2019 said Jim.", "\u00abWe was there,\u00bb said Jim.",
+                   "\u201eWe was there,\u201c said Jim."):
+        snap = ("# One\n\n%s\n" % quoted).encode("utf-8")
+        e, _ = check(fix("P2.1", "was", "were", kind="word_confusion"), snap, "")
+        chk("e3_marked_zone_%04x_requires_label" % ord(quoted[0]), any(x.startswith("E3") for x in e))
     snap = base_snap
 
     if fails:

@@ -153,10 +153,12 @@ parent.
 - **E3** no item re-raises or changes a form the author settled in an enforceable scope (a fix is
   judged by its paragraph, so a span that cuts into the form or merges text into it counts); an item
   touching an inferred or declared entry carries the label. Markdown block quotes require
-  `quotation`; paired double or curly double quotes within a line require `dialogue` or `quotation`.
+  `quotation`; paired straight or curly double quotes, curly single quotes, guillemets or low-high
+  quotes within a line require `dialogue` or `quotation`.
   Other zones, including verse and unmarked dialogue, rely on the pass or declared ledger entries.
-- **E4** a replacement differs from its original, holds no line break, and leaves its paragraph
-  non-empty.
+- **E4** a replacement differs from its original (after NFC normalization), holds no line break
+  (U+2028/U+2029 and the other `splitlines` breaks included), and leaves its paragraph showing some
+  text (NBSP or zero-width characters alone count as empty).
 - **E5** a `suggest` changes at most three tokens in one sentence; only `clarity` and
   `stepped_on_move` rewrite, within the sentence limit, adding at most two content words absent from
   the paragraph and growing to at most max(1.5x, +4) words; no `reason` quotes more than three words
