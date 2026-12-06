@@ -260,6 +260,153 @@ def emit(project, draft_file, map_file, expected_count, expected_hash, expected_
             'artifacts': ['Reconstruction_Draft.md', 'Reconstruction_Receipt.md']}
 
 
+_JUDGMENT_KEYS = {'judge', 'config', 'relaxation', 'violations', 'novel'}
+
+
+def _unique(pairs):
+    out = {}
+    for key, value in pairs:
+        if key in out:
+            raise engine._err('JUDGMENT-GRAMMAR', 'duplicate key: ' + key)
+        out[key] = value
+    return out
+
+
+def _line(value, name):
+    if not isinstance(value, str) or not value.strip() or '\n' in value or '\r' in value:
+        raise engine._err('JUDGMENT-GRAMMAR', name + ' must be a nonempty single-line string')
+    return value
+
+
+def _owned_input(root, path):
+    engine._reject_linked_components(path, str(path), path.parent)
+    if (root / 'Approval_Sources') in path.resolve().parents or (path.parent.resolve() == root and (path.name in {'Approval_Events.jsonl', 'Approval_Graph.md', 'Adjudication_Session.json', 'Style_Brief.md', 'Argument_State.md'} or re.fullmatch(r'(?:Reconstruction_(?:Draft|Receipt)(?:_v.*)?|Argument_State_v.*)\.md', path.name))):
+        raise engine._err('ENGINE-OWNED-INPUT', 'returned input must be outside engine-owned artifacts')
+
+
+def record_gate(project, judgment_file, expected_count, expected_hash):
+    """Record one judged gate run for the current draft (Increment 4 lean build).
+
+    The judge's judgment is data: this function checks its shape, mints novel
+    propositions into one QUARANTINE bundle, and republishes the current draft
+    with a new receipt. It never decides a semantic question itself."""
+    root = engine._project_root(project)
+    path = Path(judgment_file).absolute(); _owned_input(root, path)
+    try:
+        j = json.loads(_read(path).decode('utf-8'), object_pairs_hook=_unique)
+    except ValueError as exc:
+        raise engine._err('JUDGMENT-GRAMMAR', str(exc)) from exc
+    if not isinstance(j, dict) or set(j) != _JUDGMENT_KEYS:
+        raise engine._err('JUDGMENT-GRAMMAR', 'judgment keys must be ' + ', '.join(sorted(_JUDGMENT_KEYS)))
+    judge = _line(j['judge'], 'judge')
+    config_text = engine.canonical_json(j['config'])
+    config = engine.parse_gate_config(config_text)
+    relaxation = j['relaxation']
+    if relaxation is not None and (not isinstance(relaxation, dict) or set(relaxation) != {'timestamp', 'reason'}):
+        raise engine._err('JUDGMENT-GRAMMAR', 'relaxation is null or {timestamp, reason} from the author')
+    if not isinstance(j['violations'], list) or not isinstance(j['novel'], list):
+        raise engine._err('JUDGMENT-GRAMMAR', 'violations and novel must be arrays')
+    with engine._ProjectLock(root):
+        bundles, _ = engine._read_ledger(root)
+        state = engine.replay(bundles)
+        engine._head_equal({'bundle_count': expected_count, 'terminal_hash': expected_hash}, state['head'])
+        draft_path = engine._inside(root, 'Reconstruction_Draft.md'); receipt_path = engine._inside(root, 'Reconstruction_Receipt.md')
+        version = _pairs(root, state)
+        if version is None:
+            raise engine._err('RECEIPT-MISSING', 'record a gate run only for an emitted draft/receipt pair')
+        # A moved head is allowed: after the author adjudicates quarantined records the gate re-runs on
+        # the same draft (spec S4). The new receipt binds the current head; Stage C rechecks the map.
+        draft = _read(draft_path)
+        records = state['records']
+        violations = []
+        for i, v in enumerate(j['violations']):
+            if not isinstance(v, dict) or set(v) != {'check', 'spans', 'record', 'judgment'}:
+                raise engine._err('JUDGMENT-GRAMMAR', f'violation {i} keys must be check, spans, record, judgment')
+            if v['check'] not in config['checks']:
+                raise engine._err('JUDGMENT-GRAMMAR', f'violation {i} check was not run under this config')
+            if v['record'] is not None and v['record'] not in records:
+                raise engine._err('JUDGMENT-GRAMMAR', f'violation {i} names no existing graph record')
+            if v['record'] is None and v['check'] != 'S4-novelty':
+                raise engine._err('JUDGMENT-GRAMMAR', f'violation {i} needs a graph record')
+            violations.append((v['check'], _line(v['spans'], 'spans'), v['record'], _line(v['judgment'], 'judgment')))
+        novel = []
+        for i, item in enumerate(j['novel']):
+            if not isinstance(item, dict) or set(item) != {'proposition', 'spans', 'judgment'}:
+                raise engine._err('JUDGMENT-GRAMMAR', f'novel {i} keys must be proposition, spans, judgment')
+            novel.append(item)
+        if novel and 'S4-novelty' not in config['checks']:
+            raise engine._err('JUDGMENT-GRAMMAR', 'novel propositions require the S4-novelty check')
+        # Exact-identity precedence (spec S4): new identities are minted; existing ones are never reminted.
+        events, x = [], len(violations)
+        for item in novel:
+            x += 1; xid = f'x-{x:02d}'
+            prop = item['proposition']
+            if isinstance(prop, dict) and 'text' in prop:
+                if set(prop) != {'type', 'text'}:
+                    raise engine._err('JUDGMENT-GRAMMAR', 'a novel node is {type, text}')
+                payload = {'type': prop['type'], 'text': prop['text'], 'anchors': [], 'origin': f'QUARANTINE (draft v{version})',
+                           'provenance': [f'QUARANTINE:v{version}:{xid}'], 'flags': ['NONE']}
+            else:
+                payload = prop
+            found = engine.classify_existing_novelty(state, [payload])
+            if found['existing']:
+                hit = found['existing'][0]
+                if hit['disposition'] == 'AUTHORIZED':
+                    x -= 1; continue
+                violations.append(('S4-novelty', _line(item['spans'], 'spans'), hit['record_id'], _line(item['judgment'], 'judgment')))
+                continue
+            rid = engine._mint_id(found['new'][0])
+            if any(e['record_id'] == rid for e in events):
+                x -= 1; continue
+            event = dict.fromkeys(engine.EVENT_KEYS)
+            event.update(event='MINTED', actor='system', record_id=rid, content=found['new'][0], approval_to='PENDING', presence_to='CURRENT')
+            events.append(event)
+            violations.append(('S4-novelty', _line(item['spans'], 'spans'), 'NONE', _line(item['judgment'], 'judgment')))
+        events.sort(key=lambda e: (e['record_id'][0] != 'n', e['record_id']))
+        priors = engine.prior_gate_configs(root)
+        schema_now, config_now = engine._receipt_run_config(receipt_path)
+        if schema_now == engine.GATE_CONFIG_SCHEMA and config_now is not None:
+            priors.append((f'Reconstruction_Receipt_v{version}.md', config_now))
+        needed = engine.required_relaxation(config, priors)
+        if needed and relaxation is None:
+            raise engine._err('RELAXATION-REQUIRED', 'config is weaker than a prior run in ' + ', '.join(needed) + '; the author must record a relaxation')
+        if relaxation is not None and not needed:
+            raise engine._err('RELAXATION-UNNEEDED', 'config is not weaker than any prior run; drop the relaxation')
+        relax_text = 'NONE'
+        if relaxation is not None:
+            engine._timestamp(relaxation['timestamp'])
+            relax_text = f"{relaxation['timestamp']} | {_line(relaxation['reason'], 'relaxation reason')} | {', '.join(needed)}"
+        head = state['head']
+        if events:
+            bundle = {'shape': 'QUARANTINE', 'prev_hash': head['terminal_hash'], 'timestamp': datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ'),
+                      'context': {'draft_version': f'v{version}', 'draft_sha256': hashlib.sha256(draft).hexdigest()}, 'events': events}
+            head = engine._append_locked(root, bundle, head)['head']
+            state = engine.replay(engine._read_ledger(root)[0])
+        lines = engine._stage_c_lines(receipt_path)
+        gate_at = next(i for i, line in enumerate(lines) if engine._STAGE_C_GATE.fullmatch(line))
+        blocks = '\n'.join(lines[3:gate_at]).strip('\n') + '\n'
+        verdict = 'PASS' if set(config['checks']) == engine._STAGE_C_CHECKS and not violations else 'ACTION-REQUIRED'
+        new_identity = {'draft_filename': 'Reconstruction_Draft.md', 'draft_sha256': hashlib.sha256(draft).hexdigest(),
+                        'graph_sha256': hashlib.sha256(engine.project_graph(state)).hexdigest(), **state['head'],
+                        'record_ids': sorted(state['records']), 'rejected_ids': sorted(r for r, rec in state['records'].items() if rec['approval'] == 'REJECTED')}
+        body = ''.join(f'### Violation x-{n:02d}\nCheck: {c}\nDraft span(s): {sp}\nGraph record: {r}\nJudgment: {jd}\nDisposition: OPEN\n\n'
+                       for n, (c, sp, r, jd) in enumerate(violations, 1))
+        receipt = ('# Reconstruction Receipt\nIdentity: ' + engine.canonical_json(new_identity) + f'\nVerdict: {verdict}\n\n' + blocks +
+                   f'\n### Gate Run {version + 1}\nTimestamp: {datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")}\nJudge: {judge}\n'
+                   f'Config schema: {engine.GATE_CONFIG_SCHEMA}\nConfig: {config_text}\nPrior config refs: {engine.format_prior_refs(priors)}\n'
+                   f'Author relaxation: {relax_text}\nVerdict: {verdict}\n\n#### Violations\n' + ('\n' + body.rstrip('\n') + '\n' if body else '')).encode('utf-8')
+        for stem in ('Reconstruction_Draft', 'Reconstruction_Receipt'):
+            current = engine._inside(root, stem + '.md'); archive = engine._inside(root, f'{stem}_v{version}.md')
+            if engine._lexists(archive):
+                raise engine._err('PAIRED-RECOVERY-REQUIRED', 'archive collision: ' + archive.name)
+            raw = _read(current); engine._atomic_write(archive, raw)
+            if _read(archive) != raw:
+                raise engine._err('PAIRED-RECOVERY-REQUIRED', 'archive copy verification failed')
+        engine._atomic_write(receipt_path, receipt)
+        return {'verdict': verdict, 'head': state['head'], 'violations': len(violations), 'quarantined': len(events),
+                'artifacts': ['Reconstruction_Draft.md', 'Reconstruction_Receipt.md']}
+
+
 def _self_test():
     """Portable shipped smoke test; check-all runs the repository fixture suite."""
     import tempfile
@@ -291,9 +438,9 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('project', nargs='?')
     mode = parser.add_mutually_exclusive_group(required=True)
-    mode.add_argument('--packet', action='store_true'); mode.add_argument('--emit', action='store_true'); mode.add_argument('--self-test', action='store_true')
+    mode.add_argument('--packet', action='store_true'); mode.add_argument('--emit', action='store_true'); mode.add_argument('--record-gate', action='store_true'); mode.add_argument('--self-test', action='store_true')
     parser.add_argument('--draft-file'); parser.add_argument('--map-file'); parser.add_argument('--expected-count', type=int)
-    parser.add_argument('--expected-hash'); parser.add_argument('--expected-packet-sha256')
+    parser.add_argument('--expected-hash'); parser.add_argument('--expected-packet-sha256'); parser.add_argument('--judgment')
     args = parser.parse_args(argv)
     if args.self_test:
         return _self_test()
@@ -304,7 +451,16 @@ def main(argv=None):
         parser.error('--packet does not accept emission options')
     if args.emit and any(v is None for v in extra):
         parser.error('--emit requires all draft/map/head/packet options')
+    if args.judgment is not None and not args.record_gate:
+        parser.error('--judgment is only for --record-gate')
+    if args.record_gate and (args.judgment is None or args.expected_count is None or args.expected_hash is None
+                             or any(v is not None for v in (args.draft_file, args.map_file, args.expected_packet_sha256))):
+        parser.error('--record-gate requires --judgment, --expected-count and --expected-hash only')
     try:
+        if args.record_gate:
+            result = record_gate(args.project, args.judgment, args.expected_count, args.expected_hash)
+            print(json.dumps(result, ensure_ascii=False))
+            return 0
         if args.packet:
             sys.stdout.buffer.write(export_snapshot(args.project).packet_bytes)
         else:

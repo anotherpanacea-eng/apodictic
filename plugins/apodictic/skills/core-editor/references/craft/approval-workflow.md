@@ -1,10 +1,11 @@
 # Author approval workflow
 
-This is the mechanical portion of Approval-Gated Reconstruction Increment 2.
+This is the Approval-Gated Reconstruction Increment 2 workflow.
 The author decides what may be said. Diagnostics, confidence, flags and model
 preferences never count as author approval. This workflow does not draft or
-certify a reconstruction. The compatible semantic exclusion screen and
-entailment-near history retrieval remain pending Increment 4.
+certify a reconstruction. Approvals against a nonempty REJECTED set carry the
+approval-time screen from `reconstruction-gate.md`. History surfacing shows every
+rejection (no entailment-near retrieval).
 
 ## Open or resume
 
@@ -85,7 +86,7 @@ reason. Never reuse an old request as a new decision. Actions:
 
 | Action | Author input and mechanical effect |
 |---|---|
-| `approve` | PENDING only. Node needs `inclusion`; edge forbids it and needs APPROVED endpoints. Nonempty exclusions block this operation. |
+| `approve` | PENDING only. Node needs `inclusion`; edge forbids it and needs APPROVED endpoints. With a nonempty REJECTED set it needs `screen`: every REJECTED ID mapped to `CLEAR` or `CONFLICT` (`reconstruction-gate.md` §Approval-time screen). Any CONFLICT blocks it. |
 | `reject` | PENDING or APPROVED -> REJECTED; withdrawing an approved node's authority cascades its approved incident edges to PENDING in the same bundle. |
 | `withdraw` | APPROVED -> PENDING, with the same atomic edge cascades. |
 | `unreject` | REJECTED -> PENDING, with an explicit nonempty `reason`. This is not approval; a separate author decision follows. |
@@ -95,9 +96,10 @@ reason. Never reuse an old request as a new decision. Actions:
 `note` is optional for every action. Unknown or inapplicable fields fail closed.
 No action deletes records or changes presence. A legitimate un-rejection is
 the author's explicit change of mind, never a workaround proposed to evade
-the screen. If exclusions remain, retain the blocked approval and suspend or
-continue other author decisions. No human "accept risk" or model agreement
-substitutes for the unavailable semantic screen.
+the screen. On `EXCLUSION-CONFLICT`, show the author the approved text beside
+each conflicting rejection; they decline the approval or un-reject with a reason.
+No human "accept risk" overrides a CONFLICT, and a screen is never marked CLEAR
+to get past a block.
 
 After success, run `--show` again, display the new head/progress and summarize
 any cascades. Only `status: COMMITTED` acknowledges a completed operation.
@@ -115,5 +117,5 @@ cache status OPEN or CLOSED yourself. `CLOSED` means every record has left
 PENDING, not that the project is ready to draft or accepted. Run the existing
 `python validate.py argument-reconstruction PROJECT --stage draft-ready` to report
 mechanical readiness separately (for example, REQUIRED-BUT-WITHHELD can still
-block it). Packet generation, drafting, semantic acceptance and `/ready`
-receipt integration remain later increments. Do not claim an acceptance PASS.
+block it). Drafting is `/reconstruct`, then the gate (`reconstruction-gate.md`).
+Do not claim an acceptance PASS from this workflow.

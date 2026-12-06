@@ -1350,6 +1350,7 @@ def _final_checks(references):
         failed |= _relay(_producer(suite / 'run_cases.py', '--engine', HERE / 'approval_graph.py'))
         _line('== argument-reconstruction-draft (packet, publication and isolated transport) ==')
         failed |= _relay(_producer(suite / 'run_increment3.py', '--engine', HERE / 'reconstruction_draft.py'))
+        failed |= _relay(_producer(suite / 'run_increment4.py', '--engine', HERE / 'reconstruction_draft.py'))
         failed |= _relay(_producer(suite / 'run_drafter_transport.py', '--engine', HERE / 'reconstruction_drafter.py'))
         _line()
     elif _evals() is not None:

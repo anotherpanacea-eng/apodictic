@@ -33,6 +33,10 @@ This is the thorough path. For deadline-constrained writers, Submission Triage (
 
 ## Procedure
 
+### Phase 0: Reconstruction receipt check
+
+Before intake, run `python scripts/validate.py argument-reconstruction <project-root> --stage ready`. `NOT-APPLICABLE` (no reconstruction artifacts) means ordinary `/ready`. Any other non-PASS result means the project uses Approval-Gated Reconstruction and its current draft is not accepted: report the findings (stale or missing receipt, open violations, quarantined records, an unjudged run) and stop. The gate is mechanical conformance to the author's decisions; `/ready` judges quality only after it passes (`docs/approval-gated-reconstruction.md` §`/ready` Integration).
+
 ### Phase 1: Abbreviated Intake
 
 The standard intake axis model applies, but with pre-filled values:
