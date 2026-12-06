@@ -148,14 +148,30 @@ audits activate at which tier per the run-shape:
 
 - Hard Prerequisite tier (high-stakes): Field Reconnaissance MUST complete before passes
 - Pre-DE Prerequisite tier (high-stakes): Citation Verifier runs before the DE begins
-- Auto-recommend before synthesis: Dialectical Clarity (always for argument-shaped runs)
+- Auto-run: Dialectical Clarity **kernel** (Steps 1–4: type and audience, claim ladder,
+  support map, warrant) on every full argument diagnosis; it cannot be declined. The full
+  audit (Steps 5 onward) stays available on request or by §4b trigger
 - Additional audits per §4a/§4b trigger logic in the routing fragment
 
 ### 3. Pass Execution (Shared Spine)
 
-The argument engine uses the SAME pass set as the fiction path (Passes 0, 1, 2, 5, 8
-for the baseline floor; full pass set for expanded runs). Argument-specific passes are
-handled by the audit cluster, not by new passes. The Findings Ledger structure is unchanged.
+The argument engine uses the SAME pass numbers, artifacts and ledger format as the fiction
+path (Passes 0, 1, 2, 5, 8 for the baseline floor; full pass set for expanded runs), with no
+new passes. On an argument-shaped run each baseline pass builds and detects the following;
+its row goes into the pass's dispatch:
+
+| Pass | Argument reading |
+|---|---|
+| 0 Reverse Outline | Per section: the rhetorical move and the claim it makes; measured word counts kept |
+| 1 Reader Experience | Comprehension, relevance and uptake by the contract's declared audience; orientation failures = where the reader loses the claim; belief failures = a step the audience would not accept |
+| 2 Structural Mapping | Claim-dependency map: which claims rest on which, where warrants are missing, how far each claim extends (scope), where objections are placed; proportional analysis kept |
+| 5 Character Audit | The argument's commitments and burdens; character analysis only for embedded narrative (Dialectical Clarity Step 7 handles narrative-as-evidence) |
+| 8 Reveal Economy | When definitions, evidence, qualifications and necessary context arrive relative to the claims that need them |
+
+The fiction terms in the run-core pass specs (scene, beat, inciting incident, midpoint,
+climax, want/fear/lie, who-knows-what) do not apply here, and their absence is never a
+finding. Under an `ADDRESS` C0 (§1) or a confirmed span function, Passes 2 and 5 do not
+impose a proposition ladder.
 
 ### 4. Synthesis (Argument-DE Class)
 
