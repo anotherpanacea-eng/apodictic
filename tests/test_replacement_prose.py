@@ -108,6 +108,52 @@ def test_fix_class_ascii_single_quotes(tmp_path, fix_class, drafted):
     assert ("fix_class drafts replacement prose" in advisory.stdout) == drafted
 
 
+# PR #462 review (Codex P2): a possessive apostrophe after a name ("Tomas' father") does not close
+# a single-quoted line early, straight or curly; the whole quoted sentence is still caught.
+@pytest.mark.parametrize("line", [
+    "Give it this close: 'Tomas' father waited outside the house until the storm passed.'",
+    "Give it this close: \u2018Tomas\u2019 father waited outside the house until the storm passed.\u2019",
+])
+def test_quoted_line_with_possessive_fails_strict(tmp_path, line):
+    path = tmp_path / "coach.md"
+    path.write_text(line + "\n", encoding="utf-8")
+    strict = run("replacement_prose.py", path, "--quotes", "--strict")
+    assert strict.returncode == 1 and "quoted-line" in strict.stdout
+
+
+def test_apostrophes_alone_stay_clean_with_quotes(tmp_path):
+    path = tmp_path / "coach.md"
+    path.write_text("Ana's frame doesn't land; the '90s setting holds.\n"
+                    "Maybe Tomas' doubt can come earlier; don't resolve it.\n", encoding="utf-8")
+    assert run("replacement_prose.py", path, "--quotes", "--strict").returncode == 0
+
+
+def triage_doc(tmp_path, claim, disposition):
+    block = {"schema": "apodictic.feedback_item.v1", "id": "FB-01", "source": "Beta reader",
+             "claim": claim, "assessment": "refuted", "triage": "decline", "disposition": disposition}
+    path = tmp_path / "triage.md"
+    path.write_text("<!-- apodictic:feedback_item\n%s\n-->\n" % json.dumps(block), encoding="utf-8")
+    return path
+
+
+READER_NOTE = "Have Ana confess the theft to Tomas on the ferry."
+
+
+# PR #462 review (Codex P2): the reader's claim is recorded verbatim (feedback-triage.md step 1),
+# so W5 reads only the coach's disposition; quoting the claim back there is not new prose.
+@pytest.mark.parametrize("claim, disposition, drafted", [
+    (READER_NOTE, "Declined: it contradicts the Ch. 3 reveal.", False),
+    ("Slow start. " + READER_NOTE,
+     "Declined: the reader's \u2018Slow start. " + READER_NOTE + "\u2019 note spends the reveal early.", False),
+    (READER_NOTE, "Declined. Instead have Ana confess to Mira on the dock.", True),
+    (READER_NOTE, "Declined. Rewrite the ferry close as: \u201cAna said nothing at all.\u201d", True),
+])
+def test_triage_w5_reads_only_coach_text(tmp_path, claim, disposition, drafted):
+    strict = run("feedback_triage.py", "feedback-triage", triage_doc(tmp_path, claim, disposition), "--strict")
+    assert strict.returncode == (1 if drafted else 0), strict.stdout
+    assert ("W5 replacement prose" in strict.stdout) == drafted
+
+
 @pytest.mark.parametrize("script, args", [
     ("replacement_prose.py", ["--self-test"]),
     ("letter_checks.py", ["--self-test", "replacement-prose"]),

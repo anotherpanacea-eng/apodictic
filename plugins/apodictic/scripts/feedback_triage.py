@@ -30,10 +30,13 @@ machine-checkable invariants — contract hygiene + conflict referential integri
                           under --strict) so an item validated ahead of its ledger entry, and every
                           pre-Increment-2 artifact, stays valid; --strict is the finalize/CI gate.
                           Also requires the ledger (only engaged in the two-file cross-check mode).
-  W5 replacement prose  an item's `claim` or `disposition` drafts replacement lines or scripts an
-                          event ("Rewrite the opening as: '...'", "Have Ana confess ...") — the
-                          shared replacement_prose lint (firewall audit D9). Triage records a class
-                          of response; the author writes the lines (advisory; ERROR under --strict).
+  W5 replacement prose  an item's `disposition` (the coach-authored field) drafts replacement lines
+                          or scripts an event ("Rewrite the opening as: '...'", "Have Ana confess
+                          ...") — the shared replacement_prose lint (firewall audit D9). `claim` is
+                          the external note recorded verbatim and is not scanned; a disposition that
+                          quotes the item's own claim back is exempt for the quoted part. Triage
+                          records a class of response; the author writes the lines (advisory; ERROR
+                          under --strict).
 
 Conflicts are treated as an UNDIRECTED graph: A.conflicts_with B pairs {A,B} even if B omits A.
 The Findings Ledger is an OPTIONAL second file (a run folder globs *_Findings_Ledger_*.md; explicit
@@ -216,19 +219,30 @@ def triage(text, ledger_text=None, strict=False):
                 warns.append("W4 unmapped validated: %s is assessment=validated but carries no "
                              "maps_to — a validated item must point at a real ledger finding" % fid)
 
-    # W5 — replacement prose in the triage text (firewall audit D9)
+    # W5 — replacement prose in the coach-authored triage text (firewall audit D9). Only
+    # `disposition` is the coach's own prose: `claim` is the external note recorded verbatim
+    # (feedback-triage.md protocol step 1), so a reader's scripted suggestion is quoted input, not
+    # generation. Provenance carries into the disposition: a hit inside a quotation of the item's
+    # own claim, or a suggestion phrase whose quoted text is the claim's, is the reader's words.
     try:
-        from replacement_prose import scan as _rp_scan, ADVICE as _RP_ADVICE
+        import replacement_prose as _rp
     except ImportError:
-        _rp_scan = None
-    if _rp_scan is not None:
+        _rp = None
+    if _rp is not None:
         for fid, obj in sorted(by_id.items()):
-            for field in ("claim", "disposition"):
-                val = obj.get(field)
-                hits = _rp_scan(val) if isinstance(val, str) else []
-                if hits:
-                    warns.append("W5 replacement prose: %s.%s drafts lines or scripts an event (%s) — %s"
-                                 % (fid, field, ", ".join(sorted({r for r, _ in hits})), _RP_ADVICE))
+            val, claim = obj.get("disposition"), obj.get("claim")
+            if not isinstance(val, str):
+                continue
+            own = _rp.quote_norm(claim) if isinstance(claim, str) else ""
+            flat = _rp.soft_flat(val)
+            quoted_claim = [(a, b) for a, b, q in _rp.find_quotes(val, flat)
+                            if own and _rp.quote_norm(q) and _rp.quote_norm(q) in own]
+            hits = [h for h in _rp.scan_quoted(val)
+                    if not (own and h[3] is not None and _rp.quote_norm(h[3]) and _rp.quote_norm(h[3]) in own)
+                    and not any(a <= h[1] < b for a, b in quoted_claim)]
+            if hits:
+                warns.append("W5 replacement prose: %s.disposition drafts lines or scripts an event (%s) — %s"
+                             % (fid, ", ".join(sorted({h[0] for h in hits})), _rp.ADVICE))
 
     # Report
     lines.append("feedback-triage: %d item(s)%s%s" % (len(items),
@@ -418,6 +432,18 @@ def run_self_test():
         item("FB-01", disp="Have Ana confess the theft to Tomas in the prologue."))[1]))
     check("w5_class_menu_clean", not any("W5" in ln for ln in triage(
         item("FB-01", disp="Options: compress the frame or fold it into Chapter 1. Author chooses."))[1]))
+    # PR #462 review: the reader's claim is quoted input, recorded verbatim; only the coach's
+    # disposition is generation, and quoting the claim back in it is not new prose.
+    reader = "Have Ana confess the theft to Tomas on the ferry."
+    check("w5_reader_claim_exempt", triage(item("FB-01", assessment="refuted", triage_="decline", claim=reader,
+                                                disp="Declined: contradicts the Ch. 3 reveal."), strict=True)[0] == 0)
+    check("w5_disposition_quoting_claim_exempt", triage(item(
+        "FB-01", assessment="refuted", triage_="decline", claim="Slow start. " + reader,
+        disp="Declined: the reader's \u2018Slow start. " + reader + "\u2019 note spends the reveal early."),
+        strict=True)[0] == 0)
+    check("w5_disposition_new_event_fails", triage(item(
+        "FB-01", assessment="refuted", triage_="decline", claim=reader,
+        disp="Declined. Instead have Ana confess to Mira on the dock."), strict=True)[0] == 1)
 
     # --- Increment 2: structured maps_to cross-checked against the Findings Ledger ---
     led = ledger("F-RR-01", "F-P1-02")

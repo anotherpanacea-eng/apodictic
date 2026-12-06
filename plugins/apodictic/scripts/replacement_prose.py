@@ -5,7 +5,7 @@ The firewall (skills/core-editor/references/firewall.md) lets a diagnosis name a
 abstract fix class or menu. It forbids writing the author's lines or deciding what happens. This
 module flags the plain-language forms of that breach so every generation surface checks the same
 way: the editorial letter body (letter_checks.py replacement-prose), a finding's `fix_class`
-(structured_findings.py), a triage item's `claim` and `disposition` (feedback_triage.py W5), a
+(structured_findings.py), a triage item's coach-authored `disposition` (feedback_triage.py W5), a
 copyedit item's `reason` (copyedit.py W2) and the coaching tracks (revision_arc.py W1,
 retcon_plan.py W2, coaching_history.py H3).
 
@@ -91,8 +91,47 @@ def find_quotes(text, flat=None):
     quotation; a paragraph break or block start ends it. `inside` has its whitespace collapsed, so
     word counts and comparisons do not depend on where the line was wrapped."""
     flat = soft_flat(text) if flat is None else flat
-    return [(m.start(), m.end(), " ".join(next(g for g in m.groups() if g is not None).split()))
-            for m in _QUOTE_RE.finditer(flat)]
+    out, pos = [], 0
+    while True:
+        m = _QUOTE_RE.search(flat, pos)
+        if m is None:
+            return out
+        q = _span(flat, m)
+        out.append(q)
+        pos = max(q[1], m.start() + 1)
+
+
+# A single-quoted span closed early by a possessive: in "'Tomas' father waited.'" the ' after
+# Tomas is a possessive apostrophe, not the close. Such a candidate close is followed by a space and
+# a lowercase word, and the interior before it does not end a sentence.
+_SINGLE_CLOSE = {"'": re.compile(r"(?<![\w'])'(?=[^\s\d'])"), "\u2019": re.compile("\u2018")}
+_SENTENCE_END = ".!?\u2026"
+
+
+def _span(flat, m):
+    """(start, end, inside) for a _QUOTE_RE match, reading a possessive apostrophe as part of a
+    single-quoted span: the span runs to the nearest later close of the same style, on the same
+    line, that ends a sentence (. ! ? or an ellipsis before it) and is followed by the end, a space
+    or punctuation, with no new single quotation opened in between. Otherwise the match stands."""
+    start, end = m.start(), m.end()
+    close = flat[end - 1]
+    inside = flat[start + 1:end - 1]
+    if (flat[start] in "'\u2018" and close in _SINGLE_CLOSE and inside
+            and inside.rstrip()[-1:] not in _SENTENCE_END
+            and re.match(r" [a-z]", flat[end:end + 2])):
+        line_end = flat.find("\n", end)
+        line_end = len(flat) if line_end == -1 else line_end
+        j = end
+        while True:
+            j = flat.find(close, j, line_end)
+            if j == -1 or _SINGLE_CLOSE[close].search(flat, end, j):
+                break
+            if flat[j - 1] in _SENTENCE_END and not (j + 1 < len(flat) and
+                                                     (flat[j + 1].isalnum() or flat[j + 1] == "_")):
+                end, inside = j + 1, flat[start + 1:j]
+                break
+            j += 1
+    return start, end, " ".join(inside.split())
 
 
 # A line that starts a new Markdown block, so it cannot be a lazy continuation of a blockquote:
@@ -194,7 +233,7 @@ def _quoted_text(flat, end):
     """The quotation whose opening mark ends a quote-rule match at `end` (whitespace collapsed)."""
     m = _QUOTE_RE.match(flat, end - 1) if end else None
     if m:
-        return " ".join(next(g for g in m.groups() if g is not None).split())
+        return _span(flat, m)[2]
     return flat[end:].split("\n", 1)[0]  # a colon form ("Open instead with:") or an unclosed quote
 
 
