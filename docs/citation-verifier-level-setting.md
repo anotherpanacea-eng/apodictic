@@ -1,6 +1,6 @@
 # Citation Verifier — Level-Setting Research
 
-**Status:** Research draft
+**Status:** Research draft, not revised since 2026-03-23. The module it informed is built: `research-verification/references/craft/research-citation-verifier.md`.
 **For:** APODICTIC Nonfiction Argument Engine — Citation Verification module
 **Last updated:** 2026-03-23
 

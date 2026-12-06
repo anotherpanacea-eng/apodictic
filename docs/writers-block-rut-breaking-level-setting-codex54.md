@@ -1,7 +1,7 @@
 # Writer's Block & Rut-Breaking — Level-Setting Research (codex54)
 ## APODICTIC Revision Coach / Future Module
 *Drafted: March 20, 2026 (codex54)*
-*Status: Internal research brief for future module design*
+*Status: Internal research brief; the module it fed is built (`revision-coach/references/writers-block-taxonomy.md`)*
 *Depends on: Revision Coach v1.3.0, Coaching Protocol, Argument Revision Coaching Protocol, `research-spec-writers-block.md`*
 
 ---

@@ -1,6 +1,6 @@
 # QoL — inventory-parity check (spec)
 
-**Status:** ✅ **Shipped — PR #82 (merged 2026-06-12, after #80 → #81).** Standalone meta-check; **no diagnostic behavior, schema, or validator change; no validator-count bump** (a `.mjs` like `assemble-changelog`/`check-status-drift`). Branched from PR B (`claude/marketing-visual`) because it needed the *refreshed* dashboards/matrix to be green; merged last in the chain.
+**Status:** **Shipped in PR #82 (merged 2026-06-12, after #80 and #81), then retired 2026-10-25:** `scripts/check-inventory-parity.mjs` and its CI step were removed under the fleet CI budget rule (6befb91d), so inventory parity is now a review step (`AGENTS.md` § Review practices). Original record: Standalone meta-check; **no diagnostic behavior, schema, or validator change; no validator-count bump** (a `.mjs` like `assemble-changelog`/`check-status-drift`). Branched from PR B (`claude/marketing-visual`) because it needed the *refreshed* dashboards/matrix to be green; merged last in the chain.
 
 ## Problem
 The display surfaces (`overview-dashboard.html`, `AUDIT_SELECTION_MATRIX.md`) hand-list the audit/research inventory and drift behind the canonical registry — the exact rot PR B (#81) just hand-fixed. We want a mechanical guard so it can't silently recur.

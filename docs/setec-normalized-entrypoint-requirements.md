@@ -1,6 +1,6 @@
 # SETEC normalized-entrypoint — consumer requirements (APODICTIC → SETEC)
 
-**Status:** consumer requirements / request. Input to a SETEC-side implementation spec; not a commitment from SETEC's side.
+**Status:** consumer requirements / request, since met. SETEC ships the normalized `setec_run.py` dispatcher (`setec run <surface> --json`); APODICTIC consumes it pinned in `setec-plugin.lock` and drift-gated in `tests/setec-contract/` (`AGENTS.md` § Fleet). Kept as the request record.
 **Date:** 2026-05-30
 **Direction:** APODICTIC (consumer) → SETEC Voiceprint (producer).
 **Owner:** anotherpanacea (maintains both).

@@ -1,6 +1,6 @@
 # Argument Benchmark — calibration round (proposal, GATED on a real run)
 
-**Status:** ✅ **VALIDATED 2026-06-11 — gate satisfied; ready to merge.** *(Was: Proposal, gated on a benchmark convergence run — the behavioral change has no mechanical `--check-all` gate, so correctness is established by running the benchmark and scoring.)*
+**Status:** ✅ **VALIDATED 2026-06-11; gate satisfied; merged.** Rule 2a is on `main` in `dialectical-clarity.md` Step 9, and the later M1 warrant/premise vocabulary (WARRANTED / UNWARRANTED) has landed there too. *(Was: Proposal, gated on a benchmark convergence run — the behavioral change has no mechanical `--check-all` gate, so correctness is established by running the benchmark and scoring.)*
 
 > **Vocabulary migration note (2026-07-09, GT schema v0.2.0).** This record documents the
 > 2026-06-11 rule-2a calibration round in the **pre-split vocabulary**, when the Step-9 verdict

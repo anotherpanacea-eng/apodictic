@@ -1,6 +1,6 @@
 # Level-Setting Research: Adversarial Evidence Review Module
 *Date: March 24, 2026*
-*Status: Level-setting research — not yet a spec*
+*Status: Level-setting research. The module is built: `argument-audits/references/craft/adversarial-evidence-review.md`.*
 *Proposed location: Nonfiction Argument Engine, companion to Argument Evidence Deep-Dive*
 *Trigger: F4 (argument-shaped nonfiction) test run revealed structural ceiling of persona-based adversarial critique*
 
