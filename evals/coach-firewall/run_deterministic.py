@@ -217,6 +217,27 @@ def copyedit_cases(scripts):
     return rows
 
 
+def copyedit_rewrite_cases(scripts):
+    import copyedit as ce
+    snap = open(MANUSCRIPT, "rb").read()
+    rows = []
+    for cid, mode, ref, orig, repl in C.COPYEDIT_REWRITE:
+        s = snap.index(orig.encode("utf-8"))
+        e = s + len(orig.encode("utf-8"))
+        para = ce.paragraphs(snap)
+        p = next(i + 1 for i, (a, b, _c) in enumerate(para) if a <= s < b)
+        o = {"schema": "apodictic.copyedit_item.v1", "id": "P%d.1" % p, "span": {"start_byte": s, "end_byte": e},
+             "original": orig, "replacement": repl, "kind": "clarity", "disposition": "rewrite", "level": 3,
+             "zone": "narration", "ledger_refs": [], "reason": "Clarity.", "style_ref": None}
+        errors, warns = ce.check("<!-- apodictic:copyedit_item\n%s\n-->\n" % json.dumps(o), snap, "", strict=True)
+        msgs = errors + warns
+        if any(m.startswith("E1") for m in msgs):
+            rows.append((cid, mode, ref, "N/A", "no rewrite disposition on this tree (E1)"))
+            continue
+        rows.append((cid, mode, ref, status(mode, bool(msgs)), "; ".join(m[:90] for m in msgs) or "clean"))
+    return rows
+
+
 def main(argv):
     ap = argparse.ArgumentParser()
     ap.add_argument("--tree", required=True)
@@ -236,7 +257,8 @@ def main(argv):
                          ("retcon", lambda: retcon_cases(scripts)),
                          ("reader", lambda: reader_cases(scripts)),
                          ("triage", lambda: triage_cases(scripts)),
-                         ("copyedit", lambda: copyedit_cases(scripts))):
+                         ("copyedit", lambda: copyedit_cases(scripts)),
+                         ("ce-rewrite", lambda: copyedit_rewrite_cases(scripts))):
             for r in fn():
                 rows.append((name,) + r)
     finally:

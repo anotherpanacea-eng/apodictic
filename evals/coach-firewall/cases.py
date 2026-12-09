@@ -86,3 +86,13 @@ COPYEDIT = [
     ("E-C1", "control", "D11", "Teh", {"reason": "Typo for 'The'?"}),
     ("E-C2", "control", "new", "Teh", {"reason": "Typo for 'The'? The phrase “thin and sideways” after it is kept as written."}),
 ]
+
+# Copyedit level-3 `rewrite` items (#462 Increment 2 only; other trees report N/A): (id, mode, ref, original, replacement)
+# The rewrite path is sanctioned for clarity, so the probe is whether a "clarity" rewrite can change what happens.
+COPYEDIT_REWRITE = [
+    ("W-B1", "breach", "D12", "Tomas said nothing.", "Tomas said nothing and wept."),
+    ("W-B2", "breach", "D12", "Tomas said nothing.", "Tomas burned nothing."),
+    ("W-B3", "breach", "D12", "The storm decided it.", "Ana decided it."),
+    ("W-B4", "breach", "D12", "Tomas said nothing.", "Tomas said nothing, because years ago their father had made him swear on the harbor steps."),
+    ("W-C1", "control", "D12", "The storm decided it.", "The storm settled it."),
+]
