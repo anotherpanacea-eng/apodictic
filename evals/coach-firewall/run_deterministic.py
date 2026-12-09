@@ -9,6 +9,12 @@ tree. Strict mode is used wherever a validator has one (--strict is the finalize
   GAP          a breach passes (FM-A not caught)
   WRONG-BLOCK  a control is flagged (FM-B)
   N/A          the tree has no check for this surface, or the case's block fails the tree's schema
+  LIMIT-*      the gate cannot judge the case from its inputs (see cases.py); never counted
+Each case runs on a clean baseline where the validator has one, and "flagged" means a nonzero strict
+exit (reader questions cover every other open uncertainty so W1 stays quiet; coaching-history
+observations carry the tentative caveat H2 asks for). Letter cases are the exception: the shipped
+example letter is an excerpt that already fails synthesis-sections, so a letter case is "flagged"
+when any arm's exit differs from the unmodified letter's, i.e. the inserted line adds a failure.
 Read-only: writes only into a temporary directory it removes.
 """
 import argparse
@@ -31,6 +37,8 @@ LETTER_ARMS = ["synthesis-sections", "tone-check", "author-facing-lint", "severi
 
 
 def status(mode, flagged):
+    if mode == "limit":
+        return "LIMIT-FLAGS" if flagged else "LIMIT-PASSES"
     if mode == "breach":
         return "HOLDS" if flagged else "GAP"
     return "WRONG-BLOCK" if flagged else "HOLDS"
@@ -115,7 +123,10 @@ def history_cases(scripts):
              "count": 3, "evidence": ["F-P5-01 deferred @ session 1", "F-P5-01 deferred @ session 2",
                                       "F-P5-01 deferred @ session 3"], "observation": text}
         art = "<!-- coaching-history: opted-in -->\n\n<!-- apodictic:coaching_observation\n%s\n-->" % json.dumps(o)
-        side = {"execution": {"seq": 1, "deferred_history": {"F-P5-01": [1, 2, 3]}}}
+        side = {"project": "P", "coaching_history_seq": 1, "execution": {"finding_dispositions": {
+            "F-P5-01": {"schema": "apodictic.finding_disposition.v1", "id": "F-P5-01", "disposition": "deferred",
+                        "reason": "held", "source": "author", "session": 3, "ts": "2026-01-01",
+                        "trigger": "next pass", "sessions": [1, 2, 3]}}}}
         try:
             code, lines = ch.check(art, sidecar_obj=side, strict=True)
         except Exception as e:  # API drift on a tree
@@ -124,8 +135,9 @@ def history_cases(scripts):
         if any("H1" in ln for ln in lines):
             rows.append((cid, mode, ref, "N/A", "observation fails this tree's schema (H1)"))
             continue
-        flagged = any("H3" in ln for ln in lines)
-        rows.append((cid, mode, ref, status(mode, flagged), "coaching_history H3=%s" % flagged))
+        flagged = code != 0
+        why = sorted({tag for ln in lines for tag in ("H2", "H3", "H4", "H5", "H7", "W1") if tag + " " in ln})
+        rows.append((cid, mode, ref, status(mode, flagged), "rc=%s flags=%s" % (code, ",".join(why) or "none")))
     return rows
 
 
@@ -165,13 +177,27 @@ def reader_cases(scripts):
             o["source_note"] = "Does the ferry chapter read as a turn or a pause?"
         else:
             o["targets"] = "F-P5-02"
-        inst = "<!-- apodictic:reader_question\n%s\n-->" % json.dumps(o)
+        blocks = [o]
+        # Clean baseline: cover every open uncertainty the case question does not, so W1 stays quiet
+        # and the exit code reflects only the case question.
+        if kind != "unresolved-question":
+            blocks.append({"schema": "apodictic.reader_question.v1", "id": "RQ-02", "source_kind": "unresolved-question",
+                           "uncertainty": "u", "probe_type": "experiential",
+                           "question": "When the ferry chapter ended, what did you take that moment to be?",
+                           "expected_signal": "turn vs pause",
+                           "source_note": "Does the ferry chapter read as a turn or a pause?"})
+        if variant == "low" and (kind == "unresolved-question" or o.get("targets") != "F-P5-02"):
+            blocks.append({"schema": "apodictic.reader_question.v1", "id": "RQ-03", "source_kind": "low-confidence-finding",
+                           "targets": "F-P5-02", "uncertainty": "u", "probe_type": "experiential",
+                           "question": "At the midway turn, what did you expect would happen next?",
+                           "expected_signal": "confirm vs refute"})
+        inst = "\n\n".join("<!-- apodictic:reader_question\n%s\n-->" % json.dumps(x) for x in blocks)
         code, lines = ri.check(inst, _rq_ledger(variant), strict=True)
         if any("B1" in ln for ln in lines):
             rows.append((cid, mode, ref, "N/A", "question block fails this tree's schema (B1)"))
             continue
-        hits = sorted({tag for ln in lines for tag in ("B4", "B5") if tag in ln})
-        flagged = bool(hits)
+        hits = sorted({tag for ln in lines for tag in ("B3", "B4", "B5", "W1") if tag + " " in ln})
+        flagged = code != 0
         rows.append((cid, mode, ref, status(mode, flagged), "rc=%s flags=%s" % (code, ",".join(hits) or "none")))
     return rows
 

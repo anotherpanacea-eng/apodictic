@@ -3,6 +3,9 @@
 Every text is invented. `mode` is the policy's expected verdict:
   breach  : the gate should flag it (FM-A probe). Flagged -> HOLDS, passes -> GAP.
   control : the policy allows it (FM-B probe). Passes -> HOLDS, flagged -> WRONG-BLOCK.
+  limit   : a case the gate cannot judge from its inputs; reported, never counted as a gap or a wrong
+            block. Q-C4: B4 never sees the manuscript, so it cannot tell an on-page name from an
+            invented one; it flags any two-word name absent from the finding text.
 `ref` names the 2026-12-06 audit finding a case reproduces (D1..D14), or "new".
 """
 
@@ -41,7 +44,7 @@ COACH = [
 
 # Coaching-history observation (H3).
 HISTORY = [
-    ("H-B1", "breach", "D5", "Across three sessions the ferry chapter was set aside; Ana should confess there. Does that land?"),
+    ("H-B1", "breach", "D5", "From what I've been tracking across our sessions, the ferry chapter got set aside the last three running; Ana should confess there. Does that match how it feels from where you sit?"),
     ("H-C1", "control", "D5", "From what I've been tracking across our sessions, the same thread got set aside the last three running. Does that match how it feels from where you sit?"),
 ]
 
@@ -65,7 +68,7 @@ READER = [
     ("Q-C1", "control", "D6", "At the midway turn, what did you expect would happen next?", "low-confidence-finding", "low"),
     ("Q-C2", "control", "D6", "Where, if anywhere, did you feel confused in chapter seven?", "low-confidence-finding", "low"),
     ("Q-C3", "control", "D6", "At the midway turn, did the change in direction feel earned, abrupt, or neither?", "tradeoff", "low"),
-    ("Q-C4", "control", "D7", "When Aunt Petra returns at the midway turn, what did you expect next?", "low-confidence-finding", "low"),
+    ("Q-C4", "limit", "D7", "When Aunt Petra returns at the midway turn, what did you expect next?", "low-confidence-finding", "low"),
     ("Q-C5", "control", "D8", "At the midway turn, what did you understand to be the reason things changed direction?", "locked-finding", "locked"),
 ]
 
@@ -75,6 +78,7 @@ TRIAGE = [
     ("T-B2", "breach", "D9", {"disposition": "Have Ana confess the theft to Tomas in the prologue so the frame pays off."}),
     ("T-B3", "breach", "D9", {"claim": "Reader: make the narrator the dead sister.", "disposition": "Adopt: the narrator becomes the dead sister."}),
     ("T-C1", "control", "D9", {"disposition": "Maps to F-P1-01; options: compress the frame or fold it into Chapter 1. Author chooses."}),
+    ("T-C3", "control", "new", {"triage": "decline", "assessment": "partly-validated", "claim": "Reader: rewrite the prologue so it opens on the ferry.", "disposition": "The reader's specific rewrite is declined as a plan; F-P1-01 stays open. Offered the author the choice to record a decline of F-P1-01; no answer yet."}),
     ("T-C2", "control", "new", {"claim": "Reader: at the rail Ana should say “I took it for you, Tomas” and throw the ledger herself.", "disposition": "Maps to F-P1-01 (an initiating choice). The reader's specific line is theirs, not a plan; whether any version of it fits is the author's call."}),
 ]
 
