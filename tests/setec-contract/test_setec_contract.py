@@ -485,40 +485,75 @@ def t3_discovery_still_works_without_hardcoded_floors() -> None:
 # --------------------------------------------------------------------------
 def t4_below_surface_floor_fails_with_surface_floor() -> None:
     print("T4: below-surface-floor failure names the surface floor")
-    # Manifest where the producer reports a setec_version below the
-    # narrative surface's floor (it satisfies bootstrap discovery but not the
-    # surface). parse + resolve directly (no subprocess).
-    payload = {
-        "setec_version": "1.100.0",  # >= some surfaces, < narrative's 1.107.0
-        "manifest_schema_version": "0.3.0",
-        "entries": [
-            {
-                "id": "narrative_decision_audit",
-                "surface": "narrative_decision_audit",
-                "consumers": ["apodictic"],
-                "min_setec_version": "1.107.0",
-            }
-        ],
-    }
-    manifest = setec_capabilities.parse_manifest_payload(payload, location=_Loc())
-    cap = manifest.require("narrative_decision_audit")
-    fired = manifest.setec_version < cap.min_setec_version
-    check(fired, "1.100.0 < narrative floor 1.107.0 detected")
-    # And the message machinery names the surface floor (1.107.0), not bootstrap.
-    msg = setec_discovery._install_instructions(cap.min_setec_version)
-    check("1.107.0" in msg, "upgrade message cites the surface floor 1.107.0")
-    check(
-        ".".join(map(str, setec_discovery.BOOTSTRAP_SETEC_VERSION)) not in msg,
-        "upgrade message does NOT cite the bootstrap floor",
-    )
+    # Drive the real consumer entry point, resolve_floor, against a synthetic
+    # SETEC root whose `capabilities.py emit --json` prints a manifest. Only
+    # the reported setec_version changes between cases, so the floor decision
+    # is resolve_floor's, not this test's.
+    bootstrap = ".".join(map(str, setec_discovery.BOOTSTRAP_SETEC_VERSION))
 
-    # require() raises a helpful error for an unknown surface.
-    raised = False
+    def resolve(setec_version: str, surface: str = "narrative_decision_audit"):
+        payload = {
+            "setec_version": setec_version,
+            "manifest_schema_version": "0.3.0",
+            "entries": [
+                {
+                    "id": "narrative_decision_audit",
+                    "surface": "narrative_decision_audit",
+                    "consumers": ["apodictic"],
+                    "min_setec_version": "1.107.0",
+                }
+            ],
+        }
+        with tempfile.TemporaryDirectory() as td:
+            scripts = Path(td) / "scripts"
+            scripts.mkdir()
+            (scripts / "capabilities.py").write_text(
+                "import sys\n"
+                f"sys.stdout.write({json.dumps(json.dumps(payload))})\n",
+                encoding="utf-8",
+            )
+            loc = setec_discovery.SetecLocation(
+                plugin_root=Path(td), scripts_dir=scripts,
+                version=setec_discovery.BOOTSTRAP_SETEC_VERSION,
+                version_str=bootstrap, source="test",
+            )
+            setec_capabilities.clear_cache()
+            try:
+                return setec_capabilities.resolve_floor(surface, location=loc)
+            finally:
+                setec_capabilities.clear_cache()
+
     try:
-        manifest.require("nonexistent_surface")
+        resolve("1.100.0")
+        below_msg = None
+    except setec_capabilities.SetecDiscoveryError as exc:
+        below_msg = str(exc)
+    check(below_msg is not None, "resolve_floor refuses 1.100.0 below the 1.107.0 floor")
+    check(below_msg is not None and "1.107.0" in below_msg,
+          "refusal cites the surface floor 1.107.0")
+    check(below_msg is not None and bootstrap not in below_msg,
+          "upgrade instructions do NOT cite the bootstrap floor")
+
+    try:
+        cap, _manifest = resolve("1.107.0")
+        at_floor = cap.min_setec_version_str == "1.107.0"
+    except setec_capabilities.SetecDiscoveryError:
+        at_floor = False
+    check(at_floor, "resolve_floor accepts a producer exactly at the floor")
+
+    try:
+        resolve("1.107.0-rc.1")
+        rc_refused = False
+    except setec_capabilities.SetecDiscoveryError:
+        rc_refused = True
+    check(rc_refused, "a prerelease of the floor release does not satisfy it")
+
+    try:
+        resolve("1.120.0", surface="nonexistent_surface")
+        unknown_raised = False
     except setec_capabilities.SetecCapabilitiesError:
-        raised = True
-    check(raised, "require() raises SetecCapabilitiesError for unknown surface")
+        unknown_raised = True
+    check(unknown_raised, "resolve_floor raises SetecCapabilitiesError for an unknown surface")
 
 
 # --------------------------------------------------------------------------
