@@ -174,6 +174,11 @@ Must-Fix is always processed** — the cap can only ever bind on HIGH Should-Fix
   an input — see the §8 as-built correction). Marker detection reuses the hardened
   boundary-matched, code-span-stripping helper discipline (`override_marker.py`; meta-lint M5
   class, `docs/validator-conventions.md`).
+- **Lock-time set (AP-HYB-1b, 2026-12-10).** The `run_synthesis` gate's clearing event records
+  `refutation_eligible`: the Must-Fix and HIGH Should-Fix ids at lock, written by the gate before
+  6b runs. V1 reads that set for the cap-bound exemption, so a processed HIGH that 6b weakens to
+  MEDIUM still counts toward a binding cap. Without the event (older runs, ungoverned projects) V1
+  keeps the strict "HIGH now" rule and refuses the marker; it never trusts the record's own claim.
 
 **Cost per mode:** single-agent ≈ 2–5K tokens/finding (targeted re-reads; manuscript in context) →
 30–75K worst case; hybrid/swarm ≈ one subagent turn-set sized like a spot-check dispatch, plus the

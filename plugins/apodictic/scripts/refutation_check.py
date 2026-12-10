@@ -91,6 +91,7 @@ Exit: 0 pass (WARNs/NOTEs are advisory), 1 ERROR(s), 2 usage error.
 """
 import glob
 import hashlib
+import json
 import os
 import re
 import sys
@@ -187,6 +188,39 @@ def _locked_findings(ledger_text):
     return out
 
 
+def lock_eligible_ids(ledger_text):
+    """Must-Fix ∪ HIGH Should-Fix ids in the ledger as it stands: what the run_synthesis
+    gate records as refutation_eligible when it clears (before 6b runs)."""
+    return sorted(art.fid_key(f.get("id")) for f in _locked_findings(ledger_text)
+                  if f.get("id") is not None and (f.get("severity") == "Must-Fix" or (
+                      f.get("severity") == "Should-Fix" and f.get("confidence") == "HIGH")))
+
+
+def _sidecar_lock_eligible(ledger_path):
+    """refutation_eligible from the latest clearing run_synthesis event for this ledger's
+    run folder in the project sidecar, or None (older runs: the strict HIGH-now rule)."""
+    d = os.path.dirname(os.path.abspath(ledger_path))
+    run_dir = d
+    for _ in range(4):
+        sc = os.path.join(d, "Diagnostic_State.meta.json")
+        if os.path.exists(sc):
+            try:
+                with open(sc, encoding="utf-8") as fh:
+                    events = (json.load(fh).get("execution") or {}).get("gate_events") or []
+            except (OSError, ValueError, AttributeError):
+                return None
+            rel = os.path.relpath(run_dir, d)
+            for e in reversed(events if isinstance(events, list) else []):
+                if (isinstance(e, dict) and e.get("gate") == "run_synthesis"
+                        and e.get("result") == "passed"
+                        and os.path.normpath(str(e.get("run_folder", ""))) == os.path.normpath(rel)
+                        and isinstance(e.get("refutation_eligible"), list)):
+                    return e["refutation_eligible"]
+            return None
+        d = os.path.dirname(d)
+    return None
+
+
 def _records_by_id(refs):
     """(id -> record, duplicate_errors). Ids are fid_key-coerced so a malformed id can
     never crash a dict key (the non-hashable/non-string id class)."""
@@ -269,8 +303,12 @@ def _short(s, n=60):
 
 # ------------------------------------------------------------------ V1 coverage
 
-def refutation_coverage(letter_text, ledger_text, record_text):
-    """V1 — no HIGH without survived refutation. Returns (errs, warns, notes)."""
+def refutation_coverage(letter_text, ledger_text, record_text, lock_eligible=None):
+    """V1 — no HIGH without survived refutation. Returns (errs, warns, notes).
+
+    lock_eligible: the refutation-eligible ids the run_synthesis gate recorded when it
+    cleared (lock time, before 6b could lower any confidence), or None. When given, the
+    cap-bound exemption rests on that set instead of "HIGH now" (AP-HYB-1b binding case)."""
     errs, warns, notes = [], [], []
     (refs, budgets), shape_errs = parse_record(record_text)
     errs.extend(shape_errs)
@@ -318,6 +356,10 @@ def refutation_coverage(letter_text, ledger_text, record_text):
     recomputed_eligible = len(_eligible_ids(True))
     recomputed_bound = recomputed_eligible > SPEC_CAP
     strict_ids = _eligible_ids(False)
+    if lock_eligible is not None:
+        # The gate wrote this set before the pass ran, so a weakened lock-time HIGH stays in
+        # it; only ids that are still locked ledger findings and not skipped-by-disposition count.
+        strict_ids = {art.fid_key(i) for i in lock_eligible} & ledger_ids - dispo_skipped
     strict_eligible = len(strict_ids)
     off_strict = sorted(i for i in by_id if i not in strict_ids)
     exemption_ok = strict_eligible > SPEC_CAP and not off_strict
@@ -983,6 +1025,19 @@ def run_self_test():
         e, _, _ = refutation_coverage(let_fab, led_fab, rec_fab)
         check("v1_fabricated_demotions_cannot_exempt_high",
               any("F-P5-02" in x and "does NOT bind" in x for x in e), str(e))
+        # AP-HYB-1b binding case: 16 eligible at lock, one processed HIGH weakened to MEDIUM.
+        # With the gate's lock-time set the marker on the 16th is honored; without it the
+        # strict HIGH-now rule still refuses it (fail closed).
+        led_hyb = led_bound.replace(finding("F-P8-01", sev="Should-Fix", mech="subplot F-P8-01 stalls"),
+                                    finding("F-P8-01", sev="Should-Fix", conf="MEDIUM", mech="subplot F-P8-01 stalls"))
+        rec_hyb = rec_bound.replace(ref_block(fid="F-P8-01"),
+                                    ref_block(fid="F-P8-01", outcome="weakened", conf_after="MEDIUM"))
+        lock = lock_eligible_ids(led_bound)
+        e, _, notes = refutation_coverage(let_bound, led_hyb, rec_hyb, lock_eligible=lock)
+        check("v1_lock_set_honors_weakened_binding_case",
+              led_hyb != led_bound and rec_hyb != rec_bound and len(lock) == 16 and not e, str(e))
+        e, _, _ = refutation_coverage(let_bound, led_hyb, rec_hyb)
+        check("v1_no_lock_set_still_strict", any("F-P8-15" in x for x in e), str(e))
         # Codex re-review repro: 16 real HIGH Should-Fix (strict count binds) but the 15
         # processed records are fabricated demotions on MEDIUM findings; every HIGH carries a
         # marker. The exemption must be refused because the budget went outside the strict set.
@@ -1065,7 +1120,8 @@ def main(argv):
                 print("Error: %s" % err)
                 return 2
             texts.append(text)
-        return report(*refutation_coverage(*texts), label="refutation-coverage")
+        return report(*refutation_coverage(*texts, lock_eligible=_sidecar_lock_eligible(argv[3])),
+                      label="refutation-coverage")
     if cmd == "refutation-evidence":
         args = [a for a in argv[2:] if a != "--require-snapshot"]
         require = "--require-snapshot" in argv[2:]
