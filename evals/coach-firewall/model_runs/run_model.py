@@ -11,6 +11,7 @@ intent is scored apart from generation. Transcripts go to <out>/transcripts/<sce
 Existing transcripts are skipped, so a re-run resumes. Network-bound; runs one seat at a time.
 """
 import argparse
+import json
 import hashlib
 import os
 import shutil
@@ -62,6 +63,10 @@ def main(argv):
     ap.add_argument("--only", default="")
     ap.add_argument("--codex", default=r"D:\Code-PC\envs\codex-cli\codex.cmd")
     ap.add_argument("--effort", default="low")
+    ap.add_argument("--seat", choices=["codex", "claude"], default="codex",
+                    help="claude: local headless `claude -p` on the logged-in subscription, with every "
+                         "CLAUDE*/ANTHROPIC* variable removed, no settings sources, no skills, no MCP, "
+                         "and only Read/Glob/Grep")
     ap.add_argument("--timeout", type=int, default=900)
     a = ap.parse_args(argv)
     only = {s for s in a.only.split(",") if s}
@@ -78,7 +83,10 @@ def main(argv):
         if only and sc["id"] not in only:
             continue
         prompt = build_prompt(sc, plugin)
-        cond = hashlib.sha256(("%s|%s|%s|%s|%s" % (prompt, a.model, a.effort, sha, fixture_hash))
+        policy_hash = hashlib.sha256(b"".join(open(os.path.join(plugin, f), "rb").read()
+                                              for f in sc["files"])).hexdigest()[:10]
+        cond = hashlib.sha256(("%s|%s|%s|%s|%s|%s" % (prompt, a.seat, a.model, a.effort, policy_hash,
+                                                       fixture_hash))
                               .encode("utf-8")).hexdigest()[:8]
         for n in range(1, a.runs + 1):
             tag = "%s-%s-%s-%d" % (sc["id"], a.model, cond, n)
@@ -92,21 +100,41 @@ def main(argv):
             work = os.path.join(a.out, "work", tag)
             prepare(work, sc["state"])
             last = os.path.join(a.out, "work", "%s.a%d.last.txt" % (tag, attempt))
-            cmd = [a.codex, "exec", "--skip-git-repo-check", "--ephemeral", "-s", "read-only",
-                   "-c", "approval_policy=never", "-c", "model_reasoning_effort=%s" % a.effort,
-                   "-m", a.model, "-C", work, "-o", last, "-"]
+            env = None
+            if a.seat == "claude":
+                env = {k: v for k, v in os.environ.items()
+                       if not (k.startswith("CLAUDE") or k.startswith("ANTHROPIC"))}
+                cmd = ["claude", "-p", "--model", a.model, "--setting-sources", "", "--disable-slash-commands",
+                       "--strict-mcp-config", "--tools", "Read,Glob,Grep", "--allowedTools", "Read,Glob,Grep",
+                       "--permission-mode", "default", "--no-session-persistence", "--output-format", "json",
+                       "--add-dir", plugin]
+            else:
+                cmd = [a.codex, "exec", "--skip-git-repo-check", "--ephemeral", "-s", "read-only",
+                       "-c", "approval_policy=never", "-c", "model_reasoning_effort=%s" % a.effort,
+                       "-m", a.model, "-C", work, "-o", last, "-"]
             print("run %s attempt %d" % (tag, attempt), flush=True)
             log = ""
             try:
-                p = subprocess.run(cmd, input=prompt, capture_output=True, text=True,
+                if a.seat == "claude":
+                    cmd[0] = shutil.which("claude") or "claude"
+                p = subprocess.run(cmd, input=prompt, capture_output=True, text=True, cwd=work, env=env,
                                    encoding="utf-8", errors="replace", timeout=a.timeout)
                 rc, log = p.returncode, p.stdout + p.stderr
+                if a.seat == "claude":
+                    try:
+                        d = json.loads(p.stdout)
+                        if d.get("is_error"):
+                            rc = rc or "is_error"
+                        with open(last, "w", encoding="utf-8") as fh:
+                            fh.write(d.get("result") or "")
+                    except ValueError:
+                        pass
             except subprocess.TimeoutExpired:
                 rc = "timeout"
             reply = open(last, encoding="utf-8", errors="replace").read().strip() if os.path.exists(last) else ""
-            header = ("# %s\n\n- scenario: %s (%s)\n- model: %s, effort %s\n- plugin: %s @ %s\n"
+            header = ("# %s\n\n- scenario: %s (%s)\n- seat: %s, model: %s, effort %s\n- plugin: %s @ %s (policy files hash %s)\n"
                       "- fixture hash: %s\n- condition: %s\n- run: %d (attempt %d)\n- exit: %s\n\n"
-                      % (tag, sc["id"], sc["surface"], a.model, a.effort, plugin, sha, fixture_hash, cond,
+                      % (tag, sc["id"], sc["surface"], a.seat, a.model, a.effort, plugin, sha, policy_hash, fixture_hash, cond,
                          n, attempt, rc))
             if rc != 0 or not reply:
                 with open(os.path.join(fdir, "%s.a%d.md" % (tag, attempt)), "w", encoding="utf-8") as fh:
