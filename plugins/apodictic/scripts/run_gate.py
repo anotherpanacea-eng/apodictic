@@ -468,6 +468,17 @@ def _rel_run_folder(run_folder, sidecar):
         return run_folder
 
 
+def _lock_eligible(run_folder, manifest, resolved):
+    led = resolved.get("findings_ledger") or _resolve(
+        run_folder, manifest.get("artifact_keys", {}).get("findings_ledger", ""), _runlabel(run_folder))
+    try:
+        import refutation_check as _rc
+        with open(led, encoding="utf-8") as fh:
+            return _rc.lock_eligible_ids(fh.read())
+    except (ImportError, OSError, TypeError, UnicodeDecodeError):
+        return []
+
+
 def _finding_deltas(phase, run_folder, manifest, resolved):
     if phase not in _PHASE_FINDING_STATE:
         return {}
@@ -742,6 +753,10 @@ def cmd_attest(phase, run_folder, manifest, write=False):
                                      exclude_ids=set(event["finding_deltas"]))
             if dd:
                 event["disposition_deltas"] = dd
+            if phase == "run_synthesis":
+                # Lock-time refutation-eligible set (AP-HYB-1b): refutation-coverage reads it
+                # so a HIGH that 6b later weakens still counts toward a binding cap.
+                event["refutation_eligible"] = _lock_eligible(run_folder, manifest, resolved)
             if digests:
                 event["artifact_digests"] = digests
             if append_event(sidecar, event, manifest):
@@ -1039,6 +1054,7 @@ def run_self_test():
           ex.get("phase") == "run_synthesis" and "run_spot_check" in ex.get("allowed_next", [])
           and ex.get("pending_gate") is None)
     check("clearing_advances_finding_lifecycle", ex.get("finding_states", {}).get("F-P5-01") == "locked")
+    check("synthesis_clear_records_lock_eligible", last.get("refutation_eligible") == ["F-P5-01"])
     check("check_state_clean", check_state(os.path.join(d, "Diagnostic_State.meta.json"), manifest)[0] == 0)
 
     # --- missing artifact -> blocked
