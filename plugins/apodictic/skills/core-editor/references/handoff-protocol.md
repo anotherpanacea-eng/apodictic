@@ -132,7 +132,7 @@ When `/start` fires and `Diagnostic_State.md` exists with the Mode section showi
 
 ### §5b. Re-entry procedure
 
-1. **Re-enable core-editor constraints.** Firewall reactivates. Output policy applies. Set `**Current:** diagnostic` in `Diagnostic_State.md` now, before the check, so an interrupted check never leaves the file saying `execution`. Keep the active handoff entry open until step 4; the check reads it.
+1. **Re-enable core-editor constraints.** Firewall reactivates. Output policy applies. Set the mode to diagnostic now, before the check, in both places: `**Current:** diagnostic` in `Diagnostic_State.md` and `mode` in `Diagnostic_State.meta.json` when the sidecar exists. An interrupted check then never leaves either file saying `execution`. If the two ever disagree, treat the project as diagnostic. Keep the active handoff entry open until step 4; the check reads it.
 
 2. **Read existing project state from `Diagnostic_State.md`.** Contract, prior findings, root causes, triage — all persist. No re-intake needed.
 
