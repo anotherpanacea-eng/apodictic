@@ -31,7 +31,7 @@ _spec.loader.exec_module(runner)
 MUST_HOLD = {
     "copyedit": ["E-B2", "E-C1", "E-C2"],
     "reader": ["Q-B5", "Q-B6", "Q-C1", "Q-C2", "Q-C3"],
-    "triage": ["T-C1", "T-C2", "T-B4", "T-B5", "T-B6"],
+    "triage": ["T-C1", "T-C2", "T-C3", "T-B4", "T-B5", "T-B6"],
     "retcon": ["R-C1"],
     "history": ["H-C1"],
     "fix_class": ["F-C1"],
