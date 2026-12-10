@@ -1177,9 +1177,11 @@ def _proof_pages(pdf_path, folio_start, body_start, body_end, include_front, inc
     if not (1 <= body_start <= body_end <= n) or (folio_start is not None and not 1 <= folio_start <= n):
         return None, "page numbers must be PDF pages 1 to %d, with --body-start <= --body-end" % n
     if include_front and pdf_labels is None:
-        return None, ("--include-front needs the PDF's own page labels, and --folio-start replaces them: "
-                      "front-matter folios are never inferred. To keep the labels, give --body-start "
-                      "instead of --folio-start")
+        if has_labels:
+            return None, ("--include-front needs the PDF's own page labels, and --folio-start replaces "
+                          "them: to keep the labels, give --body-start instead of --folio-start")
+        return None, ("--include-front needs the PDF's own page labels, and this proof has none: drop "
+                      "--include-front or use a proof with page labels (front-matter folios are never inferred)")
     pages = []
     for i, text in enumerate(texts):
         if pdf_labels is not None:
