@@ -304,7 +304,7 @@
       "status": "first_class_shortcut",
       "routerEquivalent": null,
       "writerQuestion": "Copyedit my manuscript without flattening my voice.",
-      "description": "Build a style sheet and voice ledger, then raise copyedit queries only; the author keeps every voiced form."
+      "description": "Build a style sheet and voice ledger, then raise copyedit queries and suggested fixes the author picks; nothing is applied, and every voiced form the author keeps stays."
     },
     {
       "command": "/triage-feedback",

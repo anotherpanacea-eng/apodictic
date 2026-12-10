@@ -279,7 +279,8 @@ Keep each `#### Default mapping` bullet in the shape `- Audit-internal <signal> 
 
 | Audit | Audit-internal signal | Synthesis severity | Context modifier | Source | Override |
 |---|---|---|---|---|---|
-| Compression | Must-Fix floor (any §7 hard gate fires) | Must-Fix | Always; primary CR-8 case | `craft/compression-audit.md` §7 Hard Gates + §Severity table | — |
+| Compression | Must-Fix floor (§7 gate 1 or 2 fires, or gate 4 escalates a High-confidence item) | Must-Fix | Always; primary CR-8 case | `craft/compression-audit.md` §7 Hard Gates + §Severity table | — |
+| Compression | Should-Fix floor (§7 gate 3 fires: triple delivery across ≥3 major divisions) | Should-Fix | Gate 3's own floor is Should-Fix minimum; firing it does not by itself make the finding Must-Fix | `craft/compression-audit.md` §7 Hard Gates | — |
 | Compression | Should-Fix flag (no hard gate, pattern-level) | Should-Fix | Pattern across ≥3 scenes / one channel saturated | `craft/compression-audit.md` §Severity table | — |
 | Compression | Could-Fix flag (single-scene) | Could-Fix | Isolated low-confidence reclassification per §316 rule | `craft/compression-audit.md` §Severity table | — |
 | Reception Risk | Alert (post-calibration, Gates 1-5 fire) | Must-Fix | Always when not artifact-of-method (e.g., Gate 2 extractable hate, Gate 3 minor exploitation) | `craft/reception-risk.md` §7 Hard Gates | — |

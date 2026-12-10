@@ -1,6 +1,6 @@
 # QOL Spec — Overview Dashboard Onboarding Callout
 
-**Status:** Spec (ready for review → build). Small, additive. No redesign.
+**Status:** Built. The getting-started callout is in `plugins/apodictic/overview-dashboard.html` (`.getting-started`, header). The `overview-dashboard.codex.html` override this spec names was later removed, so there is no second copy to keep in step.
 
 ## Goal
 

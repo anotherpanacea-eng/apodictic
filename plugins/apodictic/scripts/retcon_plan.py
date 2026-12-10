@@ -82,22 +82,14 @@ _SCORE_MIN, _SCORE_MAX = 1, 5
 _TARGET_DECL_RE = re.compile(r"^\s*(?:[-*]|[0-9]+\.)\s+\*{0,2}(T[0-9]+)\b", re.MULTILINE)
 # Override markers naming an item id ("<!-- override: <slug> RX-01 — ... -->") route through the
 # shared override_marker SSoT — code spans stripped, slug boundary-matched.
-# W2 firewall-drift heuristics: a long quoted span (likely invented prose), or a directive to
-# write specific content rather than name a class.
-_INVENTED_QUOTE_RE = re.compile(r"[\"“][^\"”]{25,}[\"”]|['‘][^'’]{25,}['’]")
-# Verb must directly govern the object ("write the line", "draft a scene") so the manuscript-
-# revision noun "the draft" / "the draft's opening scene" does not false-trigger.
-_GHOSTWRITE_RE = re.compile(
-    r"\b(?:write|draft|ghost-?write|pen)\s+(?:the|a|an|some|her|his|their)\s+"
-    r"(?:line|sentence|paragraph|dialogue|prose|passage|scene)\b",
-    re.IGNORECASE)
-# Content-invention by specifying what happens in a NEW unit: "add/insert a scene where <events>".
-# The "where <events>" clause is the tell (it names the content); a content-ADDING verb is required,
-# so "remove/cut the scene where …" (legitimate classes) do not match.
-_INVENTED_SCENE_RE = re.compile(
-    r"\b(?:add|create|insert|write|draft|put\s+in)\s+(?:a|an|the|another|some)\s+"
-    r"(?:scene|beat|moment|flashback|line|exchange|chapter|passage|paragraph)\s+where\b",
-    re.IGNORECASE)
+# W2 firewall-drift heuristics: a quoted line (likely invented prose), or a directive to write
+# specific content rather than name a class. Both live in the shared replacement_prose lint: the
+# directives (drafted-prose / scripted-scene / scripted-event, author-as-subject exempt) and the quoted
+# line, read through its one quote finder, so two apostrophes never pass for a quotation.
+try:
+    from replacement_prose import scan as _rp_scan
+except ImportError:
+    _rp_scan = None
 
 
 def _read(path):
@@ -253,9 +245,9 @@ def plan(text, strict=False):
             warns.append("W1 blast unaccounted: %s is %s but names no blast_radius — what does this "
                          "retcon endanger?" % (rid, obj.get("mutability")))
         # W2 — firewall drift (invented prose where a class belongs)
-        blob = "%s %s" % (obj.get("intervention_class") or "", obj.get("disposition") or "")
-        if ((_INVENTED_QUOTE_RE.search(blob) or _GHOSTWRITE_RE.search(blob)
-             or _INVENTED_SCENE_RE.search(blob)) and rid not in fw_overrides):
+        # A blank line keeps the two fields separate paragraphs for the shared scan.
+        blob = "%s\n\n%s" % (obj.get("intervention_class") or "", obj.get("disposition") or "")
+        if _rp_scan is not None and _rp_scan(blob, quotes=True) and rid not in fw_overrides:
             warns.append("W2 firewall drift: %s reads like invented prose, not an intervention "
                          "class — plan the class; the author writes the tissue" % rid)
 
@@ -462,6 +454,14 @@ def run_self_test():
     ovf = "<!-- override: retcon-firewall RX-01 — quoting the author's own draft line -->\n"
     chk("w2_override",
         plan(TARGETS + ovf + item("RX-01", iclass="write the line where she confesses"))[0] == 0)
+    # Firewall audit D3/D4: a scripted event drifts; an assignment to the author does not
+    code_w, lines_w = plan(TARGETS + item("RX-01", disp="Have Ana confess the theft to Tomas on the ferry."))
+    chk("w2_scripted_event", any("W2 firewall drift" in ln for ln in lines_w))
+    code_w, lines_w = plan(TARGETS + item("RX-01", disp="Draft the scene where you feel least certain first."))
+    chk("w2_author_assignment_clean", not any("W2 firewall drift" in ln for ln in lines_w))
+    # Two apostrophes are not a quotation: the shared finder reads quotes, so W2 stays quiet (PR #462).
+    code_w, lines_w = plan(TARGETS + item("RX-01", iclass="shift the book's emphasis so the reader can't miss the cost"))
+    chk("w2_apostrophes_not_a_quote", not any("W2 firewall drift" in ln for ln in lines_w))
     # "draft"/"scene" as revision NOUNS must not false-trigger W2 (verb must govern the object)
     code_w, lines_w = plan(TARGETS + item("RX-01", iclass="recontextualize the draft's opening scene"))
     chk("w2_noun_no_falsetrigger", code_w == 0 and not any("W2 firewall drift" in ln for ln in lines_w))

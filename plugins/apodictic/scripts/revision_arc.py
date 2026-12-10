@@ -70,25 +70,15 @@ try:
 except ImportError:
     ledger_inventory = None
 
-# Reuse the retcon-plan firewall-drift DIRECTIVE heuristics (single-sourced across the two coaching
-# tracks): a ghostwrite directive ("write the line …") or a content-adding "scene where …" clause.
-# If the import is unavailable the W1 firewall scan degrades to those-two-skipped (advisory anyway).
+# Firewall-drift DIRECTIVE heuristics come from the shared replacement_prose lint (single-sourced across
+# the letter, triage, copyedit and both coaching tracks): drafted-prose / scripted-scene directives,
+# "Have <Name> <verb>" scripted events, "Give her the line", and quoted lines (quotes=True). A
+# directive whose sentence makes the author the subject ("you", "yourself") is an assignment, not
+# drift. Quoted lines are read through the lint's one quote finder; there is no local quote regex.
 try:
-    from retcon_plan import (_GHOSTWRITE_RE, _INVENTED_SCENE_RE)
+    from replacement_prose import scan as _rp_scan
 except ImportError:
-    _GHOSTWRITE_RE = _INVENTED_SCENE_RE = None
-
-# Invented-prose (quoted-dialogue) heuristic — a LOCAL, tightened variant of retcon-plan's
-# _INVENTED_QUOTE_RE. Retcon `intervention_class` strings are short, so its single-straight-quote
-# alternative ('…' over 25 chars) rarely false-fires there; an ARC `rationale` is long prose where a
-# straight apostrophe is a contraction/possessive ("the book's subject … the findings can't"), so the
-# straight-single-quote alternative would constantly false-positive on legitimate sequencing prose.
-# We therefore match only a PAIRED quoted span — double quotes ("…"/"…") or TYPOGRAPHIC singles
-# ('…'), which actually delimit invented dialogue — never two lone straight apostrophes. The directive
-# regexes above still catch "write the line where …" / "add a scene where …". (Pattern-based +
-# advisory: this is best-effort, with the documented limit that quoted dialogue is the only quoted
-# tell it catches.)
-_W1_QUOTE_RE = re.compile(r"[\"“][^\"”]{25,}[\"”]|[‘][^’]{25,}[’]")
+    _rp_scan = None
 
 
 def _has_block(text, btype):
@@ -200,15 +190,11 @@ def _arc_findings(obj):
 
 def _firewall_drift(rationale):
     """True if a phase rationale reads like EXECUTION prescription, not sequencing — the W1 heuristic
-    (local tightened quote heuristic + the shared retcon-plan directive regexes). Best-effort/advisory:
+    (the shared replacement_prose directives and quoted-line rule). Best-effort/advisory:
     pattern-based, known false-negatives (a rationale can prescribe execution in language not caught)."""
     if not rationale:
         return False
-    if _W1_QUOTE_RE.search(rationale):
-        return True
-    if _GHOSTWRITE_RE is not None and (_GHOSTWRITE_RE.search(rationale) or _INVENTED_SCENE_RE.search(rationale)):
-        return True
-    return False
+    return bool(_rp_scan is not None and _rp_scan(rationale, quotes=True))
 
 
 def plan(text, ledger_text=None, strict=False):
@@ -517,6 +503,16 @@ def run_self_test():
                      rationale="Phase 1 must close the Must-Fix root cause before Phase 2 work begins.")])
     code_w, ll_w = plan(SEQ, ledger_text=LEDGER)
     chk("w1_sequencing_passes", code_w == 0 and not any("W1 firewall drift" in x for x in ll_w))
+    # Firewall audit D3 (missed drift) and D4 (author-assigned drafting wrongly flagged).
+    for name, rat, drift in (
+            ("w1_have_x_do_y", "Have Ana confess the theft to Tomas on the ferry, then burn the ledger.", True),
+            ("w1_short_quoted_line", "Give the close a turn: \u201cI burned them all.\u201d", True),
+            ("w1_compose_dialogue", "Compose the dialogue for the ferry scene so Ana admits it.", True),
+            ("w1_author_drafts_scene", "Draft the scene where you feel least certain first.", False),
+            ("w1_author_writes_line", "Write the line that turns the scene yourself; we test it next.", False),
+            ("w1_repair_order", "Repair the midpoint first: the ending's cost depends on it.", False)):
+        code_w, ll_w = plan(arc([phase("P1", ["F-RC-01"], rationale=rat)]), ledger_text=LEDGER)
+        chk(name, any("W1 firewall drift" in x for x in ll_w) == drift)
 
     # W2 — orphan: a Must-Fix ledger finding absent from the arc => advisory, ERROR --strict
     LEDGER2 = LEDGER + finding("F-RC-04", "Must-Fix")  # F-RC-04 never placed in CLEAN

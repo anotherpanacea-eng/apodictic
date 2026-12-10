@@ -1,7 +1,7 @@
 # Writer's Block Prompt Inventory & Firewall Matrix (codex54)
 ## APODICTIC Revision Coach / Future Module Companion
 *Drafted: March 20, 2026 (codex54)*
-*Status: Build-adjacent reference for future module design*
+*Status: Build-adjacent reference; the module it fed is built (`revision-coach/references/writers-block-taxonomy.md`)*
 *Companion to: `writers-block-rut-breaking-level-setting-codex54.md`*
 
 ---

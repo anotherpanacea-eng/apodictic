@@ -1,6 +1,6 @@
 # Canonical audit skill families
 
-**Status:** Built; independent review and consumer admission required before release.
+**Status:** Built and released in v2.14.0 (merged in train #285, 2026-10-01).
 
 The focused-audit catalog is now a dispatcher. Narrative craft, genre/reader
 expectations, argument analysis, research/verification and prose/structural

@@ -9,8 +9,12 @@ Contracts are defined by the JSON Schema files in `plugins/apodictic/schemas/`
 module — this file owns only the orchestration (which artifacts to scan, the
 ledger block-presence invariant, and the sidecar triage cross-check).
 
-  structured_findings.py <file> [<file> ...]   # .json => sidecar; else embedded blocks
+  structured_findings.py <file> [<file> ...] [--strict]   # .json => sidecar; else embedded blocks
   structured_findings.py --self-test
+
+A finding's `fix_class` that drafts replacement prose or scripts an event ("Open instead with:
+'...'", "Have Ana confess ...") is a WARN (the shared replacement_prose lint; firewall audit D2),
+an ERROR under --strict. The fix class names a class of repair, never its text.
 
 Exit: 0 pass, 1 validation error(s), 2 usage error.
 """
@@ -151,6 +155,35 @@ def check_block_presence(text, label):
     return []
 
 
+def fix_class_warnings(text, label="<md>"):
+    """Replacement-prose hits in finding fix_class fields (markdown blocks, or a sidecar's findings[])."""
+    try:
+        from replacement_prose import scan, ADVICE
+    except ImportError:
+        return []
+    if isinstance(text, dict):
+        objs = [f for f in (text.get("findings") or []) if isinstance(f, dict)]
+    else:
+        objs = [obj for bt, obj, je in art.parse_blocks(text or "")
+                if bt == "finding" and isinstance(obj, dict) and not je]
+    out = []
+    for obj in objs:
+        hits = scan(obj.get("fix_class") if isinstance(obj.get("fix_class"), str) else "")
+        if hits:
+            out.append("%s: finding %s fix_class drafts replacement prose (%s) — %s"
+                       % (label, obj.get("id", "?"), ", ".join(sorted({r for r, _ in hits})), ADVICE))
+    return out
+
+
+def _file_fix_class_warnings(path):
+    try:
+        with open(path, "r", encoding="utf-8") as fh:
+            text = fh.read()
+        return fix_class_warnings(json.loads(text) if path.endswith(".json") else text, path)
+    except (OSError, UnicodeDecodeError, ValueError, AttributeError):
+        return []  # unreadable / malformed input is validate_file's error to report
+
+
 def validate_file(path):
     try:
         with open(path, "r", encoding="utf-8") as fh:
@@ -250,6 +283,11 @@ def run_self_test():
                                '<!-- apodictic:finding\n{"schema":"apodictic.finding.v1"}\n-->\n', "<t>"), True)
     check("non_ledger_presence_not_enforced",
           check_block_presence("# Editorial Letter\nThe pacing is a Must-Fix problem.\n", "<t>"), True)
+    # Firewall audit D2: a fix_class carrying replacement prose warns; a class menu does not.
+    drafted = F.replace('"fix_class":"x"', '"fix_class":"Open instead with: \\u201cThe ferry left at dawn.\\u201d"')
+    check("fix_class_replacement_prose_warns", [] if fix_class_warnings(drafted) else ["no warn"], True)
+    check("fix_class_menu_clean",
+          fix_class_warnings(F.replace('"fix_class":"x"', '"fix_class":"compress or fold the frame"')), True)
     # Data-driven fixtures: sf.<pass|fail>.<name>.<md|json> in tests/fixtures/validators/.
     fdir = _fixture_dir()
     if fdir and not os.path.isdir(fdir):
@@ -271,9 +309,17 @@ def main(argv):
         return 2
     if argv[1] == "--self-test":
         return run_self_test()
-    all_errs = []
-    for path in argv[1:]:
+    strict = "--strict" in argv[1:]
+    paths = [a for a in argv[1:] if a != "--strict"]
+    all_errs, warns = [], []
+    for path in paths:
         all_errs.extend(validate_file(path))
+        warns.extend(_file_fix_class_warnings(path))
+    if strict:
+        all_errs.extend(warns)
+    else:
+        for w in warns:
+            print("WARN: %s" % w)
     if all_errs:
         for err in all_errs:
             print("ERROR: %s" % err)

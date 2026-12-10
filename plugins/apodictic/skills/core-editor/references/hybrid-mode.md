@@ -314,6 +314,8 @@ Scene extraction depends on the reverse outline's location markers being accurat
 
 **Mitigation:** The reverse outline already records scene locations as part of Pass 0's standard output. Hybrid mode depends on these being precise enough for extraction (chapter/section markers, ideally with line number ranges). If the manuscript lacks clear scene breaks, the triage subagent should note this in the focus map metadata and the parent orchestrator should fall back to chapter-level extraction.
 
+**Text outside every scene.** Scene ranges cover scenes only. Front matter (title page, dedication, author's note, table of contents), book, part and chapter epigraphs, and other text that sits between or before scenes falls outside every range, so no excerpt carries it and no later pass reads it. Epigraphs and front matter often set the book's promise and frame, so Pass 0 records each such block as a non-scene unit in the reverse outline with its own line range, and the parent orchestrator adds those units to every later pass's excerpt set. They are short, so the token cost is small.
+
 ---
 
 ## Token Cost Model
@@ -335,6 +337,7 @@ These estimates assume:
 - Focus map targets vary by manuscript (tested range: 22–33% per pass on an 83k manuscript)
 - Each targeted scene averages ~1,500 tokens of prose
 - Output tokens (analysis, ledger entries, focus map) add ~15–20% overhead per subagent
+- They cover the analytical passes and synthesis only. The post-synthesis Evidence Spot-Check and the Step 6b Finding Disconfirmation Pass each run as their own subagent (`run-synthesis.md`), and the spot-check subagent loads the whole manuscript (~180k tokens here). In hybrid mode, where the analytical passes read excerpts, that load is a second full read on top of triage, so budget it as one; the spot-check is not a minimal add-on here.
 
 **Tested cost (83k-word manuscript, 2 analytical passes):** ~337k total (~0.8x sequential). Projected for 3 analytical passes on the same manuscript: ~407–450k (~0.9–1.0x sequential). Hybrid is now cheaper than sequential for most manuscripts because later passes receive excerpts instead of the full manuscript. The cost advantage grows with manuscript length.
 

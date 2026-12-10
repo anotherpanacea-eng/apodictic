@@ -1,6 +1,6 @@
 # Field Reconnaissance — Level-Setting Research
 
-**Status:** Research draft
+**Status:** Research draft, not revised since 2026-03-23. The mode it informed is built: `research-verification/references/craft/research-field-recon.md`.
 **For:** APODICTIC Nonfiction Argument Engine — Field Reconnaissance research mode
 **Last updated:** 2026-03-23
 
