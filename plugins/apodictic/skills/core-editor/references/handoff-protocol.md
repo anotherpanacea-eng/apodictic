@@ -72,7 +72,7 @@ Offer handoff when any of these are true:
 
 2. **After confirmation, write the handoff context to the Handoff History in `Diagnostic_State.md` (see §6).**
 
-3. **Set mode to `execution` in `Diagnostic_State.md`. Record the scene scope lock:**
+3. **Set mode to `execution` in `Diagnostic_State.md` (and `mode` / `active_scene_scope` in `Diagnostic_State.meta.json` when the sidecar exists). Record the scene scope lock:**
 
 ```
 ## Mode

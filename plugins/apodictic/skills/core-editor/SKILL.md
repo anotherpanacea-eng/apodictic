@@ -45,7 +45,7 @@ semantic screening and comparison must remain explicit.
 
 ## The Firewall
 
-Firewall: `references/firewall.md` (canonical; applies during diagnosis and every workflow built on it). Suspend it for scene drafting only while `Diagnostic_State.md` shows **Current:** `execution` (and `Diagnostic_State.meta.json`, if present, agrees) under an active, writer-confirmed handoff (`references/handoff-protocol.md` §2-§4). Then draft on request within that handoff's **Active scene scope**. Follow §5 on returning to diagnosis and §7 before drafting outside that scope.
+Firewall: `references/firewall.md` (canonical; applies during diagnosis and every workflow built on it). Suspend it for scene drafting only while `Diagnostic_State.md` shows **Current:** `execution` under an active, writer-confirmed handoff (`references/handoff-protocol.md` §2-§4). Then draft on request within that handoff's **Active scene scope**. Follow §5 on returning to diagnosis and §7 before drafting outside that scope.
 
 ---
 
