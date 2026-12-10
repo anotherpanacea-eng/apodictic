@@ -1,6 +1,6 @@
 # Reader probes of locked findings — spec (apodictic)
 
-**Status:** **Admitted spec, 2026-10-29 (owner, as written). Unbuilt.** The owner questions below are resolved as this spec proposes. When built, the build PR flips this line (`AGENTS.md` § Review practices).
+**Status:** **Built 2026-12-06, acceptance pending** (desk-checked only; Acceptance check not yet run or recorded) (admitted spec 2026-10-29, owner, as written; build approved 2026-12-05). `B5` and `how-to-fix` removed from `reader_instrument.py`; `locked-finding` source kind; reference, command, triage step 3 and design doc updated.
 **Estimate:** one small PR. The validator change is a net deletion.
 **Provenance:** deferred finding 2 of the external Codex framework review of 2026-10-16 (private document; summarized here, not quoted). Burndown card OCA-9. Line references are to `main` after the 2026-10-26 train (#398).
 
@@ -72,4 +72,4 @@ In total about 60 lines touched across eight files. It adds no validator, schema
 2. **How reader evidence reaches a finding.** (a) A validated triage item contradicts the finding, and the author is offered the existing disposition record (this spec), or (b) Step 6b also admits reader reports as counter-evidence (an evidence-rule change to `apodictic.refutation.v1`). Either route keeps today's counts and caps.
 5. **The `/ready` tally** for refuted or declined findings is a separate decision. Neither route above needs it changed.
 3. **Name** of the new `source_kind`: `locked-finding`, or something else?
-4. **Mechanize "don't name the mechanism" and "unprompted first"?** This spec keeps both as prose. B4's blocklist does not catch "did X bother you?", and adding that phrase is a one-line option.
+4. **Mechanize "don't name the mechanism" and "unprompted first"?** This spec keeps both as prose. B4's blocklist does not catch "did X bother you?", and adding that phrase is a one-line option. **Decided 2026-12-06 (owner): keep both as prose; no validator change.**

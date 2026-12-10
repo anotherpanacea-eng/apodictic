@@ -3,7 +3,7 @@
 
 *Version: 0.3.3*
 
-**Status:** Phase 0 repaired; Increment 1 built; Increment 2 mechanical workflow built (semantic screen/history retrieval pending); Increment 3 packet/drafting/receipt workflow built; Increments 4–5 unbuilt
+**Status:** Phase 0 repaired; Increments 1–3 built; Increment 2 approval-time screen, Increment 4 gate recording + comparator and Increment 5 `/ready` check built 2026-12-06 (lean scope, see §Increments 4–5 lean build); Increment 4 smoke calibration recorded 2026-12-06 (one blind Fable 5.2 run, one case per family; not a measured rate)
 <!-- built-when: plugins/apodictic/scripts/approval_graph.py -->
 
 *Depends on: Argument State Schema 0.2.0 or later; Dialectical Clarity v2.0*
@@ -1382,6 +1382,99 @@ complete.
 
 ---
 
+## Increments 4–5 lean build (spec 2026-12-06)
+
+This section fixes what Increments 4 and 5 (and the pending Increment 2 screen)
+build. It supersedes the Build Increments list where they differ. The judge is a
+prompt contract, as Open Question 1 leans: `validate.sh` shape-checks what the
+judge records and never re-runs it. Deliberately out of scope: an offline NLI
+model, numeric thresholds, embedding indexes and assisted lineage suggestions.
+
+### Judge contract
+
+`skills/core-editor/references/craft/reconstruction-gate.md` instructs the
+judge for S1–S4 (as specified in §Semantic layer) and for the approval-time
+screen. Candidate generation is a judge-directed scan of the full raw draft. The
+judge emits one judgment file; it never writes receipts or the ledger.
+
+### `gate-config/1` and the comparator
+
+A judged run records `Config schema: gate-config/1` and a canonical-JSON
+`Config` of exactly `{"schema":"gate-config/1","checks":[...],"span_window":N}`:
+`checks` is the sorted, duplicate-free subset of the eight S1–S4 check names the
+judge ran, and `span_window` (integer 1–20) is the largest contiguous sentence
+window the S1 span pass judged. The judge's identity stays on the `Judge:` line
+and is not compared: a model change is recorded, not treated as a weakening.
+
+Order: config A is **not weaker than** B iff `A.checks ⊇ B.checks` and
+`A.span_window ≥ B.span_window` (product partial order). A PASS run must list all
+eight checks.
+
+Prior configs are derived, never trusted: every archived receipt whose run is
+`gate-config/1`, in version order. `Prior config refs` must equal that list,
+formatted `Reconstruction_Receipt_vN.md sha256:<hash of the Config value>` joined
+by `; `, or `NONE` when it is empty. Archived runs with the pre-Increment-4
+`UNAVAILABLE` placeholder are not comparable configs and are not listed. When
+the current config is weaker than or incomparable to any listed prior,
+`Author relaxation` must be `<UTC timestamp> | <author reason> | <weaker
+fields>`, where the fields are the sorted names that fall short; otherwise it is
+`NONE`. A relaxation the comparator does not need is a defect.
+
+The unconditional `I5-COMPARATOR-UNAVAILABLE` finding now fires only for the
+`UNAVAILABLE` placeholder pair. A `gate-config/1` receipt can reach Stage C PASS.
+
+### Recording a judged run
+
+`reconstruction_draft.py PROJECT --record-gate --judgment FILE --expected-count N
+--expected-hash H` takes the judge's JSON (`judge`, `draft_sha256`, `config`, `relaxation`,
+`violations`, `novel`). Under the project lock it requires the current ledger
+head to be H and a valid current draft/receipt pair (the receipt may predate
+later decisions, so the gate can re-run on the same draft after the author
+adjudicates quarantined records), then:
+
+1. Classifies each `novel` proposition by exact identity (the S4 precedence in
+   §Semantic layer). New identities are minted `PENDING` in one `QUARANTINE`
+   bundle bound to the current draft version; existing identities are not
+   reminted.
+2. Archives the current pair and republishes the same draft bytes with a new
+   receipt: the same passage blocks, identity bound to the post-append head, one
+   Gate Run numbered by the new logical version, and each violation as `OPEN`.
+   The recorder computes `Prior config refs` itself.
+3. Records `PASS` only when the config lists all eight checks, the comparator
+   needs no unrecorded relaxation, there are no violations and no novel
+   propositions. Otherwise `ACTION-REQUIRED`.
+
+### Approval-time screen (Increment 2)
+
+An `approve` request carries `screen`, an object mapping **every** current
+REJECTED record ID to `CLEAR` or `CONFLICT`, exactly when the exclusion set is
+nonempty. Missing or extra IDs fail with `EXCLUSION-SCREEN-INCOMPLETE`; any
+`CONFLICT` fails with `EXCLUSION-CONFLICT` and appends nothing. The author then
+declines the approval or un-rejects the conflicting record with a reason. A passing
+screen is kept in the APPROVED event's `note` (`screen: <id> CLEAR, …`), so a CLEAR
+can be audited later. History surfacing keeps the
+conservative show-all-rejections presentation.
+
+### `/ready` check (Increment 5)
+
+`validate.sh argument-reconstruction PROJECT --stage ready` reports
+`NOT-RECONSTRUCTION` and exits 0 when the project holds no ledger, graph,
+session, current or archived draft, or current or archived receipt. Otherwise it
+runs `acceptance` exactly. `/ready` runs it before the holistic pass and stops on
+any failure.
+
+### Calibration fixtures
+
+`evals/fixtures/argument-reconstruction/semantic/` holds one invented case per
+§Calibration family: approved and rejected records, a draft, and the expected
+violations. They are behavioral ground truth for judge runs, not CI. The judge
+emits binary judgments, so the calibrated quantity is per-family recall
+(exclusion families) or accuracy (permitted-content families) from a recorded
+blind run; there is no numeric threshold to tune. Until that run is recorded, the
+gate is usable but uncalibrated, and the `/reconstruct` result says so.
+
+---
+
 ## Increment 3 execution boundary (built)
 
 The canonical tool, isolated runtime adapter and synthetic behavioral suites
@@ -1509,9 +1602,9 @@ unreject, inclusion and revise; reason and note retain their separate meanings.
 Locks cover each operation; the head comparison rejects intervening writes
 between presentation and author response. A stale head requires renewed presentation.
 
-This is **partial Increment 2**. Empty exclusions make the screen vacuous;
-nonempty exclusions produce `EXCLUSION-SCREEN-UNAVAILABLE`, with no append.
-No human acknowledgement or model agreement bypasses that block. An explicit
+This was **partial Increment 2** until 2026-12-06. Nonempty exclusions now
+require the approval-time screen (§Increments 4–5 lean build): a complete
+`screen` with no CONFLICT, or no append. An explicit
 reasoned un-rejection is still a separate author action, never implied approval.
 All rejected history is displayed, including orphaned rejections, but this is
 not the specified entailment-near retrieval. Compatible screening remains a

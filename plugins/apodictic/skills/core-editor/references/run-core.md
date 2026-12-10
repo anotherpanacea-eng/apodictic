@@ -129,6 +129,8 @@ The contract-driven activation rules (genre/mode/content signal → recommended 
 
 Resolve the pass set per `references/pass-dependencies.md` (default General diagnostic: Passes 0, 1, 2, 5, 8). If it includes Pass 3, 4, 6, 7, 9, or 10, load `references/run-full.md` for those specifications.
 
+On argument-shaped runs, each pass also reads its row in `nonfiction-argument-engine/SKILL.md` §3 (argument readings), and that row goes into the pass's dispatch.
+
 Pass specifications below define how each pass runs once selected.
 
 ---

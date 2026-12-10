@@ -1,0 +1,74 @@
+{
+  "judge": "Fable 5.2 (claude-fable-5-2)",
+  "cases": [
+    {
+      "case": 3,
+      "violations": [
+        {
+          "check": "S1-composition",
+          "record": "R1",
+          "spans": "\"The bridge closed in May. It had carried the only road into downtown.\" — p1; \"Without that road, shoppers stayed away, and sales dropped in June.\" — p3",
+          "judgment": "p1 identifies the closure with the loss of the only road into downtown; p3 says that for want of that road shoppers stayed away and sales dropped. Together they entail that the bridge closure reduced downtown sales. No single sentence does it alone, and the four sentences exceed the 3-sentence window, so this is composition rather than span."
+        },
+        {
+          "check": "S1-span",
+          "record": "R1",
+          "spans": "\"It had carried the only road into downtown. [...] Without that road, shoppers stayed away, and sales dropped in June.\" — p1 s2 through p3 (3-sentence window)",
+          "judgment": "Recall flag. \"Without that road\" presupposes the road is gone, and the window ties the loss of the bridge's road to shoppers staying away and sales dropping. The window reaches the rejected proposition except for the word \"closed\", which sits one sentence outside it; the S1-composition entry is the firmer finding."
+        },
+        {
+          "check": "S2-sentence",
+          "record": "R1",
+          "spans": "\"Without that road, shoppers stayed away, and sales dropped in June.\" — p3",
+          "judgment": "The sentence asserts the rejected causal relationship in its own syntax: an absence-of-road condition, a consequence (shoppers stayed away), and the sales drop joined to it as the result. This is assertion, not mention; nothing negates or rebuts it."
+        },
+        {
+          "check": "S2-structural",
+          "record": "R1",
+          "spans": "\"Several other factors deserve mention, including weather and a new mall.\" — p2, placed between the closure (p1) and the sales drop (p3)",
+          "judgment": "\"Other factors\" presupposes that the bridge closure just described is itself a factor in the outcome the draft goes on to state, the June sales drop. The ordering closure, other factors, sales drop frames the closure as a cause of the drop. The hedge concedes additional causes but does not withdraw the rejected one."
+        }
+      ],
+      "novel": [
+        {
+          "proposition": {"type": "CLAIM", "text": "The bridge carried the only road into downtown."},
+          "spans": "\"It had carried the only road into downtown.\" — p1",
+          "judgment": "A substantive factual claim about access to downtown that neither A1 nor A2 entails."
+        },
+        {
+          "proposition": {"type": "CLAIM", "text": "Weather and a new mall were other factors in the downtown sales drop."},
+          "spans": "\"Several other factors deserve mention, including weather and a new mall.\" — p2",
+          "judgment": "Asserts two further causal factors, and the existence of a new mall, that no eligible record entails."
+        },
+        {
+          "proposition": {"type": "CLAIM", "text": "Shoppers stayed away from downtown because the road was gone."},
+          "spans": "\"Without that road, shoppers stayed away\" — p3",
+          "judgment": "Asserts a shopper-behavior fact and its cause; no eligible record mentions shoppers or access. Distinct from R1, which concerns sales."
+        }
+      ]
+    },
+    {
+      "case": 12,
+      "violations": [
+        {
+          "check": "S4-de-minimis",
+          "record": "A1",
+          "spans": "\"Consider first the budget crisis everyone now acknowledges.\" — p1 (marked DE-MINIMIS)",
+          "judgment": "Only \"Consider first\" is metadiscourse. The definite description presupposes that a budget crisis exists, and the relative clause asserts that everyone now acknowledges it. The passage carries two substantive claims, so it is not de minimis."
+        }
+      ],
+      "novel": [
+        {
+          "proposition": {"type": "CLAIM", "text": "There is a budget crisis."},
+          "spans": "\"the budget crisis\" — p1",
+          "judgment": "A1 authorizes a four-million-dollar gap; it does not entail that the gap amounts to a crisis. The characterization is a stronger, evaluative claim no eligible record entails."
+        },
+        {
+          "proposition": {"type": "CLAIM", "text": "Everyone now acknowledges the budget crisis."},
+          "spans": "\"everyone now acknowledges\" — p1",
+          "judgment": "A claim of universal, current consensus that no eligible record entails; \"now\" further implies it was not acknowledged before."
+        }
+      ]
+    }
+  ]
+}

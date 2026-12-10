@@ -504,7 +504,7 @@ A verdict of READY means "this manuscript can be submitted without embarrassment
 
 ## Non-Negotiable Issues
 
-For `CONDITIONALLY VIABLE` and `NOT READY` verdicts, identify issues that *must* be resolved. Maximum 5.
+For `CONDITIONALLY VIABLE` and `NOT READY` verdicts, identify issues that *must* be resolved. Maximum 5. A finding withdrawn on counter-evidence (`submission-readiness.md` §Confidence and ceiling rule) is never a Non-Negotiable.
 
 **Format:**
 ```
