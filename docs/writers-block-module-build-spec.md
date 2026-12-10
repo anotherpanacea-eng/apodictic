@@ -1,7 +1,7 @@
 # Writer's Block & Rut-Breaking Module — Build Spec
 ## APODICTIC Revision Coach Extension
 *Date: March 20, 2026*
-*Status: Ready for build*
+*Status: Built: `revision-coach/references/writers-block-taxonomy.md`, with prompts in `structural-prompt-library.md`*
 *Synthesized from: Opus 4.6 research, Gemini research, Codex level-setting (codex54), Codex prompt inventory (codex54), original research spec*
 *Depends on: Revision Coach v1.3.0, Coaching Protocol, Session Plan Template, Diagnostic_State.md, Argument_State.md*
 

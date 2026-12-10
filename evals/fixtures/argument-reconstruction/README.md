@@ -38,6 +38,7 @@ Run the additional invented behavioral suites against the canonical scripts:
 ```text
 python3 evals/fixtures/argument-reconstruction/run_increment3.py --engine plugins/apodictic/scripts/reconstruction_draft.py
 python3 evals/fixtures/argument-reconstruction/run_drafter_transport.py --engine plugins/apodictic/scripts/reconstruction_drafter.py
+python3 evals/fixtures/argument-reconstruction/run_increment4.py --engine plugins/apodictic/scripts/reconstruction_draft.py
 ```
 
 The engine cases exercise eligible packet export, bound context/style inputs,

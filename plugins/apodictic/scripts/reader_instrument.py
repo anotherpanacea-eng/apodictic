@@ -5,34 +5,31 @@
 The upstream complement to feedback-triage: it turns the diagnosis's own OPEN UNCERTAINTIES into a
 targeted reader questionnaire, so the feedback that comes back is worth triaging. Each question is a
 structured `apodictic.reader_question.v1` block in a Beta-Reader Instrument artifact, sourced from a
-LOW/UNCERTAIN finding, an Unresolved-Questions bullet, or a finding's tradeoff (`risk_if_fixed`).
-This validator owns the question-contract: schema hygiene, provenance integrity (where stable IDs
-exist), the non-leading/content-neutral firewall scan, and the anti-relitigation severity gate.
+LOW/UNCERTAIN finding, an Unresolved-Questions bullet, a finding's tradeoff (`risk_if_fixed`), or an
+experiential probe of a locked finding (docs/reader-probes-locked-findings.md). This validator owns the
+question-contract: schema hygiene, provenance integrity (where stable IDs exist) and the
+non-leading/content-neutral firewall scan.
 
   B1 invalid item        a reader_question block fails its schema (bad enum / id / missing field / JSON).
   B2 duplicate id        two questions share an RQ-NN id (ids must be unique per instrument).
-  B3 provenance integrity provenance matches source_kind: low-confidence-finding/tradeoff carry a
+  B3 provenance integrity provenance matches source_kind: low-confidence-finding/tradeoff/locked-finding carry a
                           `targets` that resolves to a real finding id in the Ledger and no source_note
                           dependency; unresolved-question carries a non-empty `source_note` and no targets.
                           Two advisories (WARN; ERROR under --strict): a low-confidence-finding probe
                           pointed at a non-LOW/UNCERTAIN finding (kind label disagrees with the Ledger —
-                          tradeoff is exempt, it rides any finding); an unresolved-question whose
+                          tradeoff and locked-finding are exempt); an unresolved-question whose
                           `source_note` matches no `### Unresolved Questions` bullet (fabricated provenance).
   B4 leading / invented   the question matches a leading construction (finite blocklist) OR introduces a
                           quoted/multi-word-capitalized phrase absent from the target finding's text
                           (coarse content-neutrality heuristic). Advisory; ERROR under --strict.
                           Override `<!-- override: leading-question RQ-NN — <rationale> -->`.
-  B5 relitigating locked  a `targets` finding is LOCKED — severity in {Must-Fix, Should-Fix} AND
-                          confidence in {HIGH, MEDIUM}. Testing a locked verdict by reader poll softens
-                          by survey. Advisory; ERROR under --strict.
-                          Override `<!-- override: how-to-fix RQ-NN — testing fix approach, not the verdict -->`.
   W1 coverage             a LOW/UNCERTAIN finding or an Unresolved-Questions bullet has no reader
                           question — a genuine uncertainty left untested (advisory; ERROR under --strict).
 
 The instrument file (reader_question blocks) is read together with the Findings Ledger it targets
 (finding blocks + the `### Unresolved Questions` section). Each is optional; an empty/absent
 instrument is a no-op (no false failure). Reuses apodictic_artifacts (one block grammar + the schema
-engine); the ledger index mirrors finding_trace.ledger_inventory but also keeps confidence for B5.
+engine); the ledger index mirrors finding_trace.ledger_inventory but also keeps confidence for B3/W1.
 See docs/beta-reader-instrument.md.
 
   reader_instrument.py reader-instrument <run_folder|files...> [--strict]
@@ -68,10 +65,8 @@ _FINDING_SCHEMA_ID = "apodictic.finding.v1"
 _INSTRUMENT_GLOB = "*_Beta_Reader_Instrument_*.md"
 _LEDGER_GLOB = "*_Findings_Ledger_*.md"
 
-_FROM_FINDING = ("low-confidence-finding", "tradeoff")  # source_kinds that require `targets`
-_OPEN_CONFIDENCE = ("LOW", "UNCERTAIN")                  # freely testable
-_LOCKED_SEVERITY = ("Must-Fix", "Should-Fix")
-_LOCKED_CONFIDENCE = ("HIGH", "MEDIUM")
+_FROM_FINDING = ("low-confidence-finding", "tradeoff", "locked-finding")  # source_kinds that require `targets`
+_OPEN_CONFIDENCE = ("LOW", "UNCERTAIN")                  # what W1 expects a question for
 
 # B4 — finite blocklist of leading interrogative constructions (case-insensitive substring).
 # Sound, like tone-check's superlative blocklist. Topic words ("confused", "drag") are intentionally
@@ -118,7 +113,7 @@ def ledger_index(ledger_text):
     """{finding_id: obj} for the ledger's apodictic.finding.v1 blocks (the authoritative ID set).
 
     Mirrors finding_trace.ledger_inventory but keeps the whole finding object so B4 can read the
-    finding's text (content-neutrality) and B5 can read severity + confidence (the lock check)."""
+    finding's text (content-neutrality) and B3/W1 can read confidence."""
     out = {}
     if not ledger_text or art is None:
         return out
@@ -228,7 +223,6 @@ def check(instrument_text, ledger_text, strict=False):
                         % (rid, len(where)))
 
     lead_ovr = _overrides(instrument_text, "leading-question")
-    fix_ovr = _overrides(instrument_text, "how-to-fix")
     targeted_findings = set()
     sourced_uqs = []
     uqs = unresolved_questions(ledger_text)   # the Ledger's Unresolved-Questions bullets (for B3 + W1)
@@ -249,7 +243,7 @@ def check(instrument_text, ledger_text, strict=False):
             else:
                 targeted_findings.add(targets)
                 # B3 advisory: a low-confidence-finding probe should target an actually-open finding.
-                # (A tradeoff legitimately rides any finding — its uncertainty is in `risk_if_fixed`.)
+                # (tradeoff and locked-finding legitimately ride any finding.)
                 if kind == "low-confidence-finding" and index[targets].get("confidence") not in _OPEN_CONFIDENCE:
                     warns.append("B3 source mismatch: %s is low-confidence-finding but targets %s "
                                  "(confidence %s, not LOW/UNCERTAIN) — the kind label should match the Ledger"
@@ -288,14 +282,6 @@ def check(instrument_text, ledger_text, strict=False):
                 warns.append("B4 invented content: %s introduces %s, absent from the target finding "
                              "(coarse heuristic — verify it is on the page)" % (rid, ", ".join(offenders)))
 
-        # B5 — relitigating a locked verdict
-        if kind in _FROM_FINDING and targets in index and rid not in fix_ovr:
-            f = index[targets]
-            if f.get("severity") in _LOCKED_SEVERITY and f.get("confidence") in _LOCKED_CONFIDENCE:
-                warns.append("B5 relitigating locked verdict: %s targets %s (%s / %s) — a locked verdict "
-                             "is not a reader poll; override how-to-fix if testing the fix approach"
-                             % (rid, targets, f.get("severity"), f.get("confidence")))
-
     # W1 — coverage: a LOW/UNCERTAIN finding or a UQ bullet with no question
     for fid in sorted(open_finding_ids(index) - targeted_findings):
         warns.append("W1 coverage: finding %s is %s but no reader question tests it"
@@ -321,9 +307,9 @@ def check(instrument_text, ledger_text, strict=False):
                      % (len(errs), ", %d strict warn(s)" % len(warns) if (strict and warns) else ""))
         return 1, lines
     if warns:
-        lines.append("WARN: reader-instrument: %d advisory flag(s) — see B3/B4/B5/W1 above" % len(warns))
+        lines.append("WARN: reader-instrument: %d advisory flag(s) — see B3/B4/W1 above" % len(warns))
     else:
-        lines.append("reader-instrument: PASS (contract + provenance + firewall + anti-relitigation)")
+        lines.append("reader-instrument: PASS (contract + provenance + firewall)")
     return 0, lines
 
 
@@ -446,8 +432,8 @@ def run_self_test():
     # clean unresolved-question (note only, no targets)
     chk("uq_clean", check(rq(kind="unresolved-question", targets="", note="does the ending land?"),
                           ledger(finding(), uqs=("does the ending land?",)))[0] == 0)
-    # B3 advisory — a low-confidence-finding probe pointed at a non-open (HIGH) finding (Could-Fix so B5
-    # doesn't also fire): kind label disagrees with the Ledger → advisory WARN, not an error.
+    # B3 advisory — a low-confidence-finding probe pointed at a non-open (HIGH) finding:
+    # kind label disagrees with the Ledger → advisory WARN, not an error.
     code, ls = check(rq(targets="F-HI-01"),
                      ledger(finding(fid="F-HI-01", severity="Could-Fix", confidence="HIGH")))
     chk("b3_source_mismatch", code == 0 and any("B3 source mismatch" in x for x in ls))
@@ -484,23 +470,17 @@ def run_self_test():
     code, ls = check(rq(question="When Donut leaves the scene, what did you expect to change?"), led_low)
     chk("b4_no_sentence_initial_fp", code == 0 and not any("B4 invented" in x for x in ls))
 
-    # B5 — relitigating a locked verdict (Must-Fix/HIGH), advisory + override. Use a `tradeoff` probe:
-    # the fix-approach of a locked verdict is a tradeoff question, not a low-confidence one — and a
-    # tradeoff legitimately rides a non-LOW finding (so B3 source-mismatch does not also fire here).
-    led_locked = ledger(finding(severity="Must-Fix", confidence="HIGH"))
-    code, ls = check(rq(kind="tradeoff"), led_locked)
-    chk("b5_locked_advisory", code == 0 and any("B5 relitigating" in x for x in ls))
-    chk("b5_locked_strict_fails", check(rq(kind="tradeoff"), led_locked, strict=True)[0] == 1)
-    # MEDIUM Must-Fix is still locked (the closed hole)
-    chk("b5_medium_mustfix_locked",
-        any("B5" in x for x in check(rq(kind="tradeoff"),
-                                     ledger(finding(severity="Must-Fix", confidence="MEDIUM")))[1]))
-    ovr5 = rq(kind="tradeoff") + "\n<!-- override: how-to-fix RQ-01 — testing the fix approach, not the verdict -->"
-    chk("b5_how_to_fix_override", check(ovr5, led_locked, strict=True)[0] == 0)
-    # a Could-Fix HIGH finding is NOT locked (severity gate)
-    chk("b5_couldfix_not_locked",
-        not any("B5" in x for x in check(rq(kind="tradeoff"),
-                                         ledger(finding(severity="Could-Fix", confidence="HIGH")))[1]))
+    # A locked finding (Must-Fix/HIGH) may be probed: an unprompted opener (preamble prose, no block)
+    # plus a `locked-finding` experiential probe passes --strict; a leading version still trips B4.
+    led_locked = ledger(finding(severity="Must-Fix", confidence="HIGH",
+                                mechanism="her departure is unmotivated on the page"))
+    opener = "Before the questions below: where, if anywhere, did you lose interest? What confused you?\n"
+    probe = rq(rid="RQ-01", kind="locked-finding",
+               question="What did you understand to be the reason she left?")
+    chk("locked_probe_strict_clean", check(opener + probe, led_locked, strict=True)[0] == 0)
+    code, ls = check(rq(kind="locked-finding", question="Don't you think her departure is unexplained?"),
+                     led_locked)
+    chk("locked_probe_leading_still_b4", code == 0 and any("B4 leading" in x for x in ls))
 
     # W1 — an untested LOW finding (advisory)
     code, ls = check(rq(kind="unresolved-question", targets="", note="x"),

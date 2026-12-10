@@ -1,10 +1,10 @@
 # Native Python validator migration
 
-**Status:** Group14 native cutover built as an unarmed draft. Local combined
-qualification and independent review are required; final CB-1(a) acceptance
-requires a green hosted `validate-windows` CI job (the full `--check-all` gate with
-only Python on `PATH`). Earlier increment records below describe the migration
-history.
+**Status:** Group14 native cutover built and merged (train #361, 2026-10-19).
+The hosted `validate-windows` CI job, the full `--check-all` gate with only Python
+on `PATH` that CB-1(a) names, runs on every non-draft PR and is green on recent
+trains (for example train/2026-12-04). Earlier increment records below describe
+the migration history.
 <!-- built-when: plugins/apodictic/scripts/validate.py -->
 <!-- built-when: plugins/apodictic/scripts/validate_canonical.py -->
 

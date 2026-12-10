@@ -121,6 +121,13 @@ try:
 except ImportError:
     _AF_PRESCRIPTIVE_RE = None
 
+# H3 also runs the shared replacement_prose lint with its character-directive rule ("Ana should confess
+# there"): an observation that prescribes what happens is judgment whether or not it says "you".
+try:
+    from replacement_prose import scan as _rp_scan
+except ImportError:
+    _rp_scan = None
+
 _SCHEMA_ID = "apodictic.coaching_observation.v1"
 _HISTORY_GLOB = "*_Coaching_History_*.md"
 _SIDECAR_NAME = "Diagnostic_State.meta.json"
@@ -598,10 +605,11 @@ def check(text, project_root=None, sidecar_obj=None, strict=False, *, scan_root=
         if cid in ov_ids:
             continue
         if (_AF_PRESCRIPTIVE_RE is not None and _AF_PRESCRIPTIVE_RE.search(prose)) \
-                or _TRAIT_BLAME_RE.search(prose):
+                or _TRAIT_BLAME_RE.search(prose) \
+                or (_rp_scan is not None and _rp_scan(prose, character_modal=True)):
             warns.append("H3 descriptive: %s's observation prescribes or blames a trait ('you always / "
-                         "you fail to / fix your …') — the coach surfaces a pattern, it does not judge "
-                         "the writer" % cid)
+                         "you fail to / fix your …') or scripts what a character does ('Ana should confess') — "
+                         "the coach surfaces a pattern, it does not judge the writer or plot the book" % cid)
 
     # ---- H7 — transference-health / tentative framing (the count is the coach's private EVIDENCE;
     #      what reaches the writer is the coach's noticing — confident about the pattern, open about
@@ -1258,6 +1266,12 @@ def run_self_test():
     presc = obs(observation="You should fix your prose and tighten your range this week.")
     chk("h3_prescriptive_fires",
         any("H3 descriptive" in ln for ln in check(OPT + presc, sidecar_obj=sidecar(deferred=DEF3))[1]))
+
+    # Firewall audit D5: a content prescription about a character fires H3 without the word "you"
+    plot = obs(observation="Across three sessions the ferry chapter was deferred; Ana should confess there. "
+                           "Does that land?")
+    chk("h3_character_directive_fires",
+        any("H3 descriptive" in ln for ln in check(OPT + plot, sidecar_obj=sidecar(deferred=DEF3))[1]))
 
     # ---- H4 — no editorial-severity leak
     sev = OPT + obs() + "\n## Notes\n\nThis is a Must-Fix.\n"

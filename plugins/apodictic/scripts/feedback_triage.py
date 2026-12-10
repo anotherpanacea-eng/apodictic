@@ -20,7 +20,10 @@ machine-checkable invariants — contract hygiene + conflict referential integri
   W3 unreconciled decline an item triaged `decline` whose evidence_refs cite a ledger F-… id, with
                           no disposition marker for that id in this artifact — the decline lives
                           only here, invisible to the engine (docs/finding-dispositions.md;
-                          advisory; ERROR under --strict).
+                          advisory; ERROR under --strict). A `<!-- decline-offered: F-… — reason -->`
+                          marker also clears it when the artifact's visible text asks the author
+                          about that id (a line naming it and ending in a question): the offer
+                          was made and the decision is the author's.
   E5 dangling maps_to  an item's `maps_to` finding-id (Increment 2) does not resolve to a real
                           apodictic.finding.v1 in the supplied Findings Ledger — a phantom / typo'd
                           finding reference. Cross-artifact referential integrity, mirroring
@@ -30,6 +33,13 @@ machine-checkable invariants — contract hygiene + conflict referential integri
                           under --strict) so an item validated ahead of its ledger entry, and every
                           pre-Increment-2 artifact, stays valid; --strict is the finalize/CI gate.
                           Also requires the ledger (only engaged in the two-file cross-check mode).
+  W5 replacement prose  an item's `disposition` (the coach-authored field) drafts replacement lines
+                          or scripts an event ("Rewrite the opening as: '...'", "Have Ana confess
+                          ...") — the shared replacement_prose lint (firewall audit D9). `claim` is
+                          the external note recorded verbatim and is not scanned; a disposition that
+                          quotes the item's own claim back is exempt for the quoted part. Triage
+                          records a class of response; the author writes the lines (advisory; ERROR
+                          under --strict).
 
 Conflicts are treated as an UNDIRECTED graph: A.conflicts_with B pairs {A,B} even if B omits A.
 The Findings Ledger is an OPTIONAL second file (a run folder globs *_Findings_Ledger_*.md; explicit
@@ -46,6 +56,7 @@ Exit: 0 clean / WARN-only, 1 ERROR (or WARN under --strict), 2 usage.
 """
 import glob
 import os
+import re
 import sys
 
 try:
@@ -184,6 +195,12 @@ def triage(text, ledger_text=None, strict=False):
     # reads triage artifacts. The matching comment lives at DP2.2 in disposition_check.py.
     marker_ids = ({m["id"] for m in art.parse_disposition_markers(text)}
                   if art is not None and hasattr(art, "parse_disposition_markers") else set())
+    if art is not None:
+        visible = re.sub(r"<!--.*?-->", "", text, flags=re.S)
+        asked = {i for ln in visible.splitlines() if "?" in ln for i in art.FID_RE.findall(ln)}
+        offered = {m.group(1) for m in re.finditer(
+            r"<!--\s*decline-offered:\s*(\S+)\s+[\u2014-]+\s*\S.*?-->", text, flags=re.S | re.I)}
+        marker_ids |= offered & asked
     for fid, obj in sorted(by_id.items()):
         if obj.get("triage") != "decline":
             continue
@@ -212,6 +229,31 @@ def triage(text, ledger_text=None, strict=False):
                 warns.append("W4 unmapped validated: %s is assessment=validated but carries no "
                              "maps_to — a validated item must point at a real ledger finding" % fid)
 
+    # W5 — replacement prose in the coach-authored triage text (firewall audit D9). Only
+    # `disposition` is the coach's own prose: `claim` is the external note recorded verbatim
+    # (feedback-triage.md protocol step 1), so a reader's scripted suggestion is quoted input, not
+    # generation. Provenance carries into the disposition: a hit inside a quotation of the item's
+    # own claim, or a suggestion phrase whose quoted text is the claim's, is the reader's words.
+    try:
+        import replacement_prose as _rp
+    except ImportError:
+        _rp = None
+    if _rp is not None:
+        for fid, obj in sorted(by_id.items()):
+            val, claim = obj.get("disposition"), obj.get("claim")
+            if not isinstance(val, str):
+                continue
+            own = _rp.quote_norm(claim) if isinstance(claim, str) else ""
+            flat = _rp.soft_flat(val)
+            quoted_claim = [(a, b) for a, b, q in _rp.find_quotes(val, flat)
+                            if own and _rp.quote_norm(q) and _rp.quote_norm(q) in own]
+            hits = [h for h in _rp.scan_quoted(val)
+                    if not (own and h[3] is not None and _rp.quote_norm(h[3]) and _rp.quote_norm(h[3]) in own)
+                    and not any(a <= h[1] < b for a, b in quoted_claim)]
+            if hits:
+                warns.append("W5 replacement prose: %s.disposition drafts lines or scripts an event (%s) — %s"
+                             % (fid, ", ".join(sorted({h[0] for h in hits})), _rp.ADVICE))
+
     # Report
     lines.append("feedback-triage: %d item(s)%s%s" % (len(items),
                  "" if len(valid) == len(items) else " (%d well-formed)" % len(valid),
@@ -231,7 +273,7 @@ def triage(text, ledger_text=None, strict=False):
                      % (len(errs), ", %d strict warn(s)" % len(warns) if (strict and warns) else ""))
         return 1, lines
     if warns:
-        lines.append("WARN: feedback-triage: %d advisory coherence gap(s) — see W1/W2/W3/W4 above" % len(warns))
+        lines.append("WARN: feedback-triage: %d advisory coherence gap(s) — see W1-W5 above" % len(warns))
     else:
         lines.append("feedback-triage: PASS (contract + conflict integrity)")
     return 0, lines
@@ -384,12 +426,39 @@ def run_self_test():
     reconciled = declined_ref + "\n<!-- declined: F-P5-01 — reader claim refuted by the diagnosis -->\n"
     code_w, lines_w = triage(reconciled)
     check("w3_marker_reconciles", code_w == 0 and not any("W3" in ln for ln in lines_w))
+    offered = declined_ref + "\nRecord a decline of F-P5-01? (yes / no)\n" \
+        "<!-- decline-offered: F-P5-01 \u2014 offered to the author, no answer yet -->\n"
+    check("w3_decline_offered_reconciles", not any("W3" in ln for ln in triage(offered)[1]))
+    hidden = declined_ref + "\n<!-- decline-offered: F-P5-01 \u2014 pending -->\n"
+    check("w3_hidden_offer_still_fires", any("W3" in ln for ln in triage(hidden)[1]))
     check("w3_no_fid_ref_clean",
           not any("W3" in ln for ln in triage(item("FB-02", assessment="refuted", triage_="decline"))[1]))
     # a NON-declined item citing an F-… id never fires W3
     acted = item("FB-03", assessment="validated", triage_="act-now")\
         .replace('"disposition": "d"', '"disposition": "d", "evidence_refs": ["F-P5-01"]')
     check("w3_only_on_decline", not any("W3" in ln for ln in triage(acted)[1]))
+
+    # W5 replacement prose (firewall audit D9): drafted lines / scripted events warn; a class menu does not
+    drafted = item("FB-01", disp="Rewrite the prologue's opening as: \u201cThe ferry left at dawn.\u201d")
+    code_w, lines_w = triage(drafted)
+    check("w5_replacement_prose_advisory", code_w == 0 and any("W5 replacement prose" in ln for ln in lines_w))
+    check("w5_strict_fails", triage(drafted, strict=True)[0] == 1)
+    check("w5_scripted_event", any("W5" in ln for ln in triage(
+        item("FB-01", disp="Have Ana confess the theft to Tomas in the prologue."))[1]))
+    check("w5_class_menu_clean", not any("W5" in ln for ln in triage(
+        item("FB-01", disp="Options: compress the frame or fold it into Chapter 1. Author chooses."))[1]))
+    # PR #462 review: the reader's claim is quoted input, recorded verbatim; only the coach's
+    # disposition is generation, and quoting the claim back in it is not new prose.
+    reader = "Have Ana confess the theft to Tomas on the ferry."
+    check("w5_reader_claim_exempt", triage(item("FB-01", assessment="refuted", triage_="decline", claim=reader,
+                                                disp="Declined: contradicts the Ch. 3 reveal."), strict=True)[0] == 0)
+    check("w5_disposition_quoting_claim_exempt", triage(item(
+        "FB-01", assessment="refuted", triage_="decline", claim="Slow start. " + reader,
+        disp="Declined: the reader's \u2018Slow start. " + reader + "\u2019 note spends the reveal early."),
+        strict=True)[0] == 0)
+    check("w5_disposition_new_event_fails", triage(item(
+        "FB-01", assessment="refuted", triage_="decline", claim=reader,
+        disp="Declined. Instead have Ana confess to Mira on the dock."), strict=True)[0] == 1)
 
     # --- Increment 2: structured maps_to cross-checked against the Findings Ledger ---
     led = ledger("F-RR-01", "F-P1-02")

@@ -1621,7 +1621,8 @@ def session_snapshot(project: str | Path) -> dict:
                 "progress": {"total": len(records), "adjudicated": len(records) - counts["PENDING"],
                              "by_approval": counts}, "records": records,
                 "exclusions": [r["id"] for r in records if r["approval"] == "REJECTED"],
-                "semantic_screen": "UNAVAILABLE", "projection_rebuilt": rebuilt,
+                "semantic_screen": "REQUIRED-ON-APPROVE" if any(r["approval"] == "REJECTED" for r in records) else "NOT-NEEDED",
+                "projection_rebuilt": rebuilt,
                 "recovered_bytes": recovered}
 
 
@@ -1633,13 +1634,13 @@ def adjudicate(project: str | Path, request: dict) -> dict:
     lower-level append API remains the existing ledger primitive, not a screen.
     """
     required = {"action", "record_id", "expected_head", "timestamp"}
-    optional = {"inclusion", "reason", "note", "replacement"}
+    optional = {"inclusion", "reason", "note", "replacement", "screen"}
     if not isinstance(request, dict) or not required <= request.keys() or request.keys() - required - optional:
         raise _err("INVALID-DECISION", "request requires action, record_id, expected_head, timestamp; unknown fields forbidden")
     action = request["action"]
     if not isinstance(action, str) or action not in {"approve", "reject", "withdraw", "unreject", "inclusion", "revise"}:
         raise _err("INVALID-DECISION", "unknown author action")
-    allowed = {"approve": {"inclusion", "note"}, "reject": {"note"}, "withdraw": {"note"},
+    allowed = {"approve": {"inclusion", "note", "screen"}, "reject": {"note"}, "withdraw": {"note"},
                "unreject": {"reason", "note"}, "inclusion": {"inclusion", "reason", "note"},
                "revise": {"replacement", "note"}}[action]
     if request.keys() - required - allowed:
@@ -1669,19 +1670,28 @@ def adjudicate(project: str | Path, request: dict) -> dict:
             endpoints = (record["content"]["source"], record["content"]["target"])
             if any(state["records"][endpoint]["approval"] == "PENDING" for endpoint in endpoints):
                 raise _err("ENDPOINTS-PENDING", "adjudicate endpoint nodes before this edge", rid)
+        exclusions = set()
         if action == "approve":
             if record["kind"] == "node" and request.get("inclusion") not in INCLUSIONS:
                 raise _err("INVALID-DECISION", "node approval requires REQUIRED or OPTIONAL inclusion", rid)
             if record["kind"] == "edge" and "inclusion" in request:
                 raise _err("INVALID-DECISION", "edge approval has no inclusion", rid)
-            if any(r["approval"] == "REJECTED" for r in state["records"].values()):
-                raise _err("EXCLUSION-SCREEN-UNAVAILABLE", "nonempty rejection set requires compatible semantic screening; decline or explicitly resolve prior rejections", rid)
+            exclusions = {r["id"] for r in state["records"].values() if r["approval"] == "REJECTED"}
+            screen = request.get("screen", {})
+            if not isinstance(screen, dict) or set(screen) != exclusions or any(v not in {"CLEAR", "CONFLICT"} for v in screen.values()):
+                raise _err("EXCLUSION-SCREEN-INCOMPLETE", "approval requires a screen result (CLEAR or CONFLICT) for exactly the current REJECTED records: " + ", ".join(sorted(exclusions)), rid)
+            conflicts = sorted(k for k, v in screen.items() if v == "CONFLICT")
+            if conflicts:
+                raise _err("EXCLUSION-CONFLICT", "approval conflicts with rejected " + ", ".join(conflicts) + "; decline it, or un-reject with a reason", rid)
         if action == "inclusion" and (record["kind"] != "node" or record["approval"] != "APPROVED" or request.get("inclusion") not in INCLUSIONS):
             raise _err("INVALID-DECISION", "inclusion change requires an approved node and REQUIRED or OPTIONAL", rid)
         event = {key: None for key in EVENT_KEYS}
         event.update(event={"approve": "DECISION", "reject": "DECISION", "withdraw": "WITHDRAWAL",
                             "unreject": "UNREJECT", "inclusion": "INCLUSION"}[action],
                      actor="author", record_id=rid, reason=request.get("reason"), note=request.get("note"))
+        if action == "approve" and exclusions:
+            kept = "screen: " + ", ".join(f"{k} CLEAR" for k in sorted(exclusions))
+            event["note"] = f"{event['note']} | {kept}" if event["note"] else kept
         if action == "inclusion":
             event.update(inclusion_from=record["inclusion"], inclusion_to=request["inclusion"])
         else:
@@ -1721,6 +1731,71 @@ _STAGE_C_RUN_FIELDS = (
 _STAGE_C_VIOLATION_FIELDS = (
     "Check", "Draft span(s)", "Graph record", "Judgment", "Disposition",
 )
+
+
+GATE_CONFIG_SCHEMA = "gate-config/1"
+GATE_CONFIG_FIELDS = ("checks", "span_window")
+
+
+def parse_gate_config(text: str) -> dict:
+    """Parse one canonical gate-config/1 record (docs: Increments 4-5 lean build)."""
+    obj = _parse_json_field(text, "Config")
+    if not isinstance(obj, dict) or tuple(obj.keys()) != ("schema", "checks", "span_window") or canonical_json(obj) != text:
+        raise _err("GATE-CONFIG-GRAMMAR", "Config must be canonical JSON with keys schema, checks, span_window")
+    checks, window = obj["checks"], obj["span_window"]
+    if obj["schema"] != GATE_CONFIG_SCHEMA:
+        raise _err("GATE-CONFIG-GRAMMAR", "Config schema must be gate-config/1")
+    if not isinstance(checks, list) or not checks or any(c not in _STAGE_C_CHECKS for c in checks) or checks != sorted(set(checks)):
+        raise _err("GATE-CONFIG-GRAMMAR", "checks must be a sorted, duplicate-free, nonempty subset of the S1-S4 checks")
+    if isinstance(window, bool) or not isinstance(window, int) or not 1 <= window <= 20:
+        raise _err("GATE-CONFIG-GRAMMAR", "span_window must be an integer from 1 to 20")
+    return obj
+
+
+def config_shortfall(current: dict, prior: dict) -> list[str]:
+    """Fields where `current` is weaker than `prior` under the product partial order."""
+    short = []
+    if not set(current["checks"]) >= set(prior["checks"]): short.append("checks")
+    if current["span_window"] < prior["span_window"]: short.append("span_window")
+    return short
+
+
+def _receipt_run_config(path: Path) -> tuple[str | None, str | None]:
+    """(Config schema, Config) of a receipt's sole gate run, or (None, None)."""
+    lines = _stage_c_lines(path) or []
+    schema = next((l[len("Config schema: "):] for l in lines if l.startswith("Config schema: ")), None)
+    config = next((l[len("Config: "):] for l in lines if l.startswith("Config: ")), None)
+    return schema, config
+
+
+def prior_gate_configs(root: Path, before: int | None = None) -> list[tuple[str, str]]:
+    """Archived gate-config/1 runs in version order, optionally only versions < `before`."""
+    priors = []
+    for path in root.glob("Reconstruction_Receipt_v*.md"):
+        match = re.fullmatch(r"Reconstruction_Receipt_v([1-9][0-9]*)\.md", path.name)
+        if not match or not path.is_file() or (before is not None and int(match.group(1)) >= before):
+            continue
+        schema, config = _receipt_run_config(path)
+        if schema == GATE_CONFIG_SCHEMA and config is not None:
+            priors.append((int(match.group(1)), path.name, config))
+    return [(name, config) for _, name, config in sorted(priors)]
+
+
+def format_prior_refs(priors: list[tuple[str, str]]) -> str:
+    return "; ".join(f"{name} sha256:{hashlib.sha256(config.encode('utf-8')).hexdigest()}" for name, config in priors) or "NONE"
+
+
+def required_relaxation(current: dict, priors: list[tuple[str, str]]) -> list[str]:
+    fields: set[str] = set()
+    for _name, text in priors:
+        try:
+            fields.update(config_shortfall(current, parse_gate_config(text)))
+        except ApprovalGraphError:
+            continue  # a malformed archive is reported when that archive is validated
+    return sorted(fields)
+
+
+_RELAXATION = re.compile(r"^(\S+) \| (\S(?:.*\S)?) \| ([a-z_]+(?:, [a-z_]+)*)$")
 
 
 def _stage_c_add(findings: list[dict], code: str, message: str, record_id: str | None = None) -> None:
@@ -1835,6 +1910,7 @@ def _stage_c_parse_passage(
 
 def _stage_c_parse_run(
     fields: dict[str, list[str]], header_verdict: str | None, records: dict, findings: list[dict],
+    priors: list[tuple[str, str]] | None = None,
 ) -> str | None:
     """Validate the one gate-run field set and return its legal verdict when available."""
     value = lambda name: fields.get(name, [None])[0]
@@ -1848,14 +1924,45 @@ def _stage_c_parse_run(
         if value(name) is not None and ("\n" in value(name) or not value(name).strip()):
             _stage_c_add(findings, "GATE-RUN-EMPTY-FIELD", f"gate run {name} must be a nonempty single-line string")
     schema, config = value("Config schema"), value("Config")
-    if schema is not None and config is not None and (schema != "UNAVAILABLE" or config != "I5-COMPARATOR-UNAVAILABLE"):
-        _stage_c_add(findings, "GATE-RUN-CONFIG-PLACEHOLDER", "pre-Increment-4 run requires UNAVAILABLE and I5-COMPARATOR-UNAVAILABLE together")
+    parsed = None
+    if schema == GATE_CONFIG_SCHEMA and config is not None:
+        try:
+            parsed = parse_gate_config(config)
+        except ApprovalGraphError as exc:
+            _stage_c_add(findings, exc.code, exc.message)
+    elif schema is not None and config is not None:
+        if schema != "UNAVAILABLE" or config != "I5-COMPARATOR-UNAVAILABLE":
+            _stage_c_add(findings, "GATE-RUN-CONFIG-PLACEHOLDER", "an unjudged run requires UNAVAILABLE and I5-COMPARATOR-UNAVAILABLE together")
+        _stage_c_add(findings, "I5-COMPARATOR-UNAVAILABLE", "no structured gate configuration was compared")
+    if parsed is not None and priors is not None:
+        expected_refs = format_prior_refs(priors)
+        if value("Prior config refs") is not None and value("Prior config refs") != expected_refs:
+            _stage_c_add(findings, "PRIOR-CONFIG-REFS", "Prior config refs must list every archived gate-config/1 run with its config hash: " + expected_refs)
+        needed = required_relaxation(parsed, priors)
+        relaxation = value("Author relaxation")
+        if relaxation is not None:
+            if relaxation == "NONE":
+                if needed:
+                    _stage_c_add(findings, "CONFIG-WEAKER-THAN-PRIOR", "config is weaker than a prior run in " + ", ".join(needed) + " without an author relaxation")
+            else:
+                match = _RELAXATION.fullmatch(relaxation)
+                if not match:
+                    _stage_c_add(findings, "RELAXATION-GRAMMAR", "Author relaxation must be '<timestamp> | <reason> | <fields>'")
+                else:
+                    try:
+                        _timestamp(match.group(1))
+                    except ApprovalGraphError:
+                        _stage_c_add(findings, "RELAXATION-GRAMMAR", "Author relaxation timestamp is not ledger UTC grammar")
+                    if match.group(3).split(", ") != needed:
+                        _stage_c_add(findings, "RELAXATION-MISMATCH", "Author relaxation must name exactly the weaker fields: " + (", ".join(needed) or "none needed"))
     verdict = value("Verdict")
     if verdict is not None and verdict not in {"PASS", "ACTION-REQUIRED"}:
         _stage_c_add(findings, "GATE-RUN-VERDICT", "gate run Verdict must be PASS or ACTION-REQUIRED")
         verdict = None
     if verdict is not None and header_verdict is not None and verdict != header_verdict:
         _stage_c_add(findings, "RECEIPT-VERDICT-MISMATCH", "receipt envelope Verdict differs from sole gate run")
+    if verdict == "PASS" and (parsed is None or set(parsed["checks"]) != _STAGE_C_CHECKS):
+        _stage_c_add(findings, "GATE-RUN-INCOMPLETE", "a PASS run requires a gate-config/1 config listing all eight checks")
     return verdict
 
 
@@ -1933,7 +2040,7 @@ def _stage_c(root: Path, state: dict, findings: list[dict], *, receipt_path: Pat
         _stage_c_add(findings, "GRAPH-MISSING", "current Approval_Graph.md is required for acceptance")
     if not receipt.exists():
         _stage_c_add(findings, "RECEIPT-MISSING", "current Reconstruction_Receipt.md is required for acceptance")
-        _stage_c_add(findings, "I5-COMPARATOR-UNAVAILABLE", "structured gate configuration comparator is unavailable before Increment 4")
+        _stage_c_add(findings, "I5-COMPARATOR-UNAVAILABLE", "no structured gate configuration was compared")
         return
 
     identity = None
@@ -2026,7 +2133,13 @@ def _stage_c(root: Path, state: dict, findings: list[dict], *, receipt_path: Pat
             stop = marker_after[0] if marker_after else len(body)
             owned.update(range(gate_index, stop))
             fields = _stage_c_parse_block_fields(body, gate_index + 1, stop, _STAGE_C_RUN_FIELDS, findings, "GATE-RUN", f"Gate Run {gate_number}")
-            run_verdict = _stage_c_parse_run(fields, header_verdict, records, findings)
+            name_match = re.fullmatch(r"Reconstruction_Receipt_v([1-9][0-9]*)\.md", receipt.name)
+            try:
+                priors = prior_gate_configs(root, int(name_match.group(1)) if name_match else None)
+            except Exception as exc:
+                priors = None
+                _stage_c_add(findings, "PRIOR-CONFIG-READ-FAILED", f"cannot read archived receipts: {exc}")
+            run_verdict = _stage_c_parse_run(fields, header_verdict, records, findings, priors)
             if run_verdict == "PASS" and any(f.get("code") == "OPEN-VIOLATION" for f in findings):
                 _stage_c_add(findings, "PASS-OPEN-INCONSISTENT", "PASS gate run cannot contain an OPEN violation")
         if len(violation_markers) != 1:
@@ -2037,10 +2150,10 @@ def _stage_c(root: Path, state: dict, findings: list[dict], *, receipt_path: Pat
                 _stage_c_add(findings, "RECEIPT-ORPHAN-CONTENT", f"receipt body has unexpected content {line!r}")
 
         _check_passage_coverage(draft_raw, records, mapped, spans, findings)
-
-    # This is intentionally unconditional and last: Increment 1 has no config
-    # comparator, so a well-shaped recorded run can never cause a semantic PASS.
-    _stage_c_add(findings, "I5-COMPARATOR-UNAVAILABLE", "structured gate configuration comparator is unavailable before Increment 4")
+        if not gate_headers:
+            _stage_c_add(findings, "I5-COMPARATOR-UNAVAILABLE", "no structured gate configuration was compared")
+    else:
+        _stage_c_add(findings, "I5-COMPARATOR-UNAVAILABLE", "no structured gate configuration was compared")
 
 
 def _prepare_locked(root: Path, state: dict, draft_ready: bool = True) -> tuple[list[dict], list[str]]:
@@ -2077,19 +2190,38 @@ def _prepare_locked(root: Path, state: dict, draft_ready: bool = True) -> tuple[
     return findings, rebuilt
 
 
+RECONSTRUCTION_ARTIFACTS = ("Approval_Events.jsonl", "Approval_Graph.md", "Adjudication_Session.json",
+                            "Reconstruction_Draft.md", "Reconstruction_Receipt.md")
+
+
+def reconstruction_opted_in(project: str | Path) -> bool:
+    """True when any reconstruction artifact, current or archived, exists (Increment 5 opt-in)."""
+    root = Path(project)
+    return (any(os.path.lexists(root / name) for name in RECONSTRUCTION_ARTIFACTS)
+            or any(root.glob("Reconstruction_Draft_v*.md")) or any(root.glob("Reconstruction_Receipt_v*.md")))
+
+
 def validate_project(project: str | Path, stage: str) -> dict:
     """Validate/recover a project and return the stable validation result shape."""
-    if stage not in {"graph", "draft-ready", "acceptance"}: raise _err("INVALID-STAGE", "stage must be graph, draft-ready, or acceptance")
+    if stage == "ready":
+        if Path(project).is_dir() and not reconstruction_opted_in(project):
+            return {"verdict": "NOT-APPLICABLE", "stage": "ready", "head": None, "findings": [
+                _finding("NOT-RECONSTRUCTION", "no reconstruction artifacts; run ordinary /ready")],
+                "projection_rebuilt": [], "recovered_bytes": 0}
+        result = validate_project(project, "acceptance")
+        result["stage"] = "ready"
+        return result
+    if stage not in {"graph", "draft-ready", "acceptance"}: raise _err("INVALID-STAGE", "stage must be graph, draft-ready, acceptance, or ready")
     findings: list[dict] = []; rebuilt: list[str] = []; recovered = 0; state = None
     try:
         root = _project_root(project)
     except ApprovalGraphError as exc:
         findings.append(_finding(exc.code, exc.message, exc.record_id))
-        if stage == "acceptance": findings.append(_finding("I5-COMPARATOR-UNAVAILABLE", "structured gate configuration comparator is unavailable before Increment 4"))
+        if stage == "acceptance": findings.append(_finding("I5-COMPARATOR-UNAVAILABLE", "no structured gate configuration was compared"))
         return {"verdict": "ACTION-REQUIRED", "stage": stage, "head": None, "findings": findings, "projection_rebuilt": [], "recovered_bytes": 0}
     except Exception as exc:
         findings.append(_finding("OPERATION-FAILED", str(exc)))
-        if stage == "acceptance": findings.append(_finding("I5-COMPARATOR-UNAVAILABLE", "structured gate configuration comparator is unavailable before Increment 4"))
+        if stage == "acceptance": findings.append(_finding("I5-COMPARATOR-UNAVAILABLE", "no structured gate configuration was compared"))
         return {"verdict": "ACTION-REQUIRED", "stage": stage, "head": None, "findings": findings, "projection_rebuilt": [], "recovered_bytes": 0}
     try:
         with _ProjectLock(root):
@@ -2097,7 +2229,7 @@ def validate_project(project: str | Path, stage: str) -> dict:
                 bundles, recovered = _read_ledger(root, allow_missing=False)
             except ApprovalGraphError as exc:
                 findings.append(_finding(exc.code, exc.message, exc.record_id))
-                if stage == "acceptance": findings.append(_finding("I5-COMPARATOR-UNAVAILABLE", "structured gate configuration comparator is unavailable before Increment 4"))
+                if stage == "acceptance": findings.append(_finding("I5-COMPARATOR-UNAVAILABLE", "no structured gate configuration was compared"))
                 return {"verdict": "ACTION-REQUIRED", "stage": stage, "head": None, "findings": findings, "projection_rebuilt": [], "recovered_bytes": recovered}
             try:
                 # _read_ledger already ran _receipt_prefix_check over these exact
@@ -2105,18 +2237,18 @@ def validate_project(project: str | Path, stage: str) -> dict:
                 state = replay(bundles)
             except ApprovalGraphError as exc:
                 findings.append(_finding(exc.code, exc.message, exc.record_id))
-                if stage == "acceptance": findings.append(_finding("I5-COMPARATOR-UNAVAILABLE", "structured gate configuration comparator is unavailable before Increment 4"))
+                if stage == "acceptance": findings.append(_finding("I5-COMPARATOR-UNAVAILABLE", "no structured gate configuration was compared"))
                 return {"verdict": "ACTION-REQUIRED", "stage": stage, "head": None, "findings": findings, "projection_rebuilt": [], "recovered_bytes": recovered}
             prepared, rebuilt = _prepare_locked(root, state, stage in {"draft-ready", "acceptance"})
             findings.extend(prepared)
             if stage == "acceptance": _stage_c(root, state, findings)
     except ApprovalGraphError as exc:
         findings.append(_finding(exc.code, exc.message, exc.record_id))
-        if stage == "acceptance": findings.append(_finding("I5-COMPARATOR-UNAVAILABLE", "structured gate configuration comparator is unavailable before Increment 4"))
+        if stage == "acceptance": findings.append(_finding("I5-COMPARATOR-UNAVAILABLE", "no structured gate configuration was compared"))
         return {"verdict": "ACTION-REQUIRED", "stage": stage, "head": state["head"] if state else None, "findings": findings, "projection_rebuilt": rebuilt, "recovered_bytes": recovered}
     except Exception as exc:
         findings.append(_finding("OPERATION-FAILED", str(exc)))
-        if stage == "acceptance": findings.append(_finding("I5-COMPARATOR-UNAVAILABLE", "structured gate configuration comparator is unavailable before Increment 4"))
+        if stage == "acceptance": findings.append(_finding("I5-COMPARATOR-UNAVAILABLE", "no structured gate configuration was compared"))
         return {"verdict": "ACTION-REQUIRED", "stage": stage, "head": state["head"] if state else None, "findings": findings, "projection_rebuilt": rebuilt, "recovered_bytes": recovered}
     return {"verdict": "PASS" if not findings else "ACTION-REQUIRED", "stage": stage, "head": state["head"] if state else {"bundle_count": 0, "terminal_hash": "GENESIS"}, "findings": findings, "projection_rebuilt": rebuilt, "recovered_bytes": recovered}
 
@@ -2163,9 +2295,9 @@ def main(argv: list[str] | None = None) -> int:
     project = args[0]
     if "--stage" in args:
         if "--append-bundle" in args: return _usage_error("append and stage cannot be combined")
-        if len(args) != 3 or args[1] != "--stage" or args[2] not in {"graph", "draft-ready", "acceptance"}: return _usage_error("validation requires PROJECT --stage graph|draft-ready|acceptance")
+        if len(args) != 3 or args[1] != "--stage" or args[2] not in {"graph", "draft-ready", "acceptance", "ready"}: return _usage_error("validation requires PROJECT --stage graph|draft-ready|acceptance|ready")
         try:
-            result = validate_project(project, args[2]); print(canonical_json(result)); return 0 if result["verdict"] == "PASS" else 1
+            result = validate_project(project, args[2]); print(canonical_json(result)); return 0 if result["verdict"] in {"PASS", "NOT-APPLICABLE"} else 1
         except ApprovalGraphError as exc:
             print(canonical_json({"error": exc.code, "message": exc.message, "committed": exc.committed, "record_id": exc.record_id})); return 1
     if "--append-bundle" in args:

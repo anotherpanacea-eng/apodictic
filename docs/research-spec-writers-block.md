@@ -1,7 +1,7 @@
 # Research Spec: Writer's Block & Rut-Breaking Module
 
-**Status:** codex54 research completed; companion research package ready before build
-**Target:** Planned (post-v1.4.0)
+**Status:** Built. The research fed `writers-block-module-build-spec.md`; the module ships as `revision-coach/references/writers-block-taxonomy.md` with prompts in `structural-prompt-library.md`.
+**Target:** post-v1.4.0 (met)
 **Last updated:** 2026-03-20
 
 **Research outputs (codex54):**

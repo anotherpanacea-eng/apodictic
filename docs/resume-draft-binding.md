@@ -1,7 +1,7 @@
 # Bind a resumed run to its draft — spec (apodictic)
 
-**Status:** **Admitted spec, 2026-10-29 (owner, as written). Unbuilt.** The owner questions below are resolved as this spec proposes. When built, the build PR flips this line (`AGENTS.md` § Review practices).
-**Estimate:** one small prose-only PR to `commands/start.md`. No script, schema or sidecar field.
+**Status:** **Built 2026-12-06, narrowed fix, acceptance pending** (desk-checked only; Acceptance check not yet run or recorded) (owner admitted it 2026-12-06 after the investigation below). `commands/start.md` Step 0.5 item 1.
+**Estimate:** the narrowed fix was about 6 lines in `commands/start.md`. No script, schema or sidecar field.
 **Provenance:** deferred finding 10 of the external Codex framework review of 2026-10-16 (private document; summarized here, not quoted). Burndown card OCA-9. Line references are to `main` after the 2026-10-26 train (#398).
 
 ---
@@ -20,46 +20,41 @@ When `/start` resumes a bound project, it checks the stored contract hash agains
 - For the `revising` and `diagnosed` nodes, the round-trip resume offer (`start.md:58`) already re-anchors a prior run's findings onto a revised draft (`reanchor`, `state-lifecycle.md:169-206`).
 - The newest-contract glob came from the project-addressability design (`docs/project-addressability.md:110`, `:121`).
 
-## Smallest change
+## Investigation (2026-12-06)
 
-All of it lands in `commands/start.md` Step 0.5, item 1 (`:37`): about 10 lines replacing one paragraph.
+The card asked for the current resume flow to be tried on a realistic example before anything is built. A scratch project (`Lark`) with a sidecar at `next_action: run_passes`, a core-de run folder holding its contract and snapshot, and a later partial-de run folder, run through the same checks `/start` Step 0.5 uses (`validate.py contract-check`, `validate.py lifecycle-node`):
 
-0. **Pre-contract projects are unchanged.** When the sidecar has no `contract_hash` (a `pre_writing` minimal sidecar, `skills/pre-writing-pathway/SKILL.md:476`, or a fresh `diagnosing` sidecar), skip items 1–3 and dispatch with no run folder, exactly as `start.md:37` does today.
-1. **Select the run by name, not by date.** Resolve the run folder from the sidecar's `last_session.runlabel`: the folder holding `[Project]_Contract_[runlabel].md`. Use that one folder for the contract check, for `lifecycle-node … [run_folder]`, and for the `diagnosed`/round-trip offers. If the runlabel is missing or matches zero or several folders, list the candidate runs and ask which one. Never pick the newest silently.
-2. **Say what the hash checks.** On a mismatch, say "the contract changed since intake", not "manuscript/contract".
-3. **Compare the draft with the run's snapshot, when both exist.** If the selected run folder holds `[Project]_Manuscript_Snapshot_[runlabel].md` and the writer has supplied a draft in this session, compare the draft (LF-normalized, single trailing newline, the `run-core.md:20` rule) byte-for-byte with the snapshot. Use a shell or Python compare where available. The snapshot is the fingerprint, so nothing new is stored.
+| Case | What the current checks do | User-facing result |
+|---|---|---|
+| Manuscript edited between sessions, contract not | `contract-check`: `OK: Contract unchanged.` `lifecycle-node`: `diagnosing`. Nothing compares the draft with the run's snapshot. | **Missed.** Resume dispatches the remaining passes, and each pass "receives the full manuscript" (`run-core.md:184`), which is now the revised draft. Pass 0/1 artifacts and the snapshot describe the old text, later passes the new one, and synthesis merges them with no notice. |
+| A newer run folder whose contract is not the recorded one | The newest-contract glob picks it; `contract-check` prints `WARNING: Contract has been modified since intake.` | **Caught, with a misleading message.** The writer is told the contract changed when it did not. It fails safe: Step 0.5 drops to a re-ground. |
+| Draft unchanged | All checks pass. | Correct resume. |
+| Node `revising` or `diagnosed` with a revised draft | No passes remain; the round-trip offer (`start.md:58`) already handles a revised draft by re-anchoring. | Covered today. |
+
+Two later gates notice a mixed-text run only by accident: `refutation-evidence` fails when a counter-evidence quote comes from the new text (quotes are checked against snapshot bytes, `run-synthesis.md:182`), and the annotated-copy gates fail when anchors land on moved lines. Both fire late, inside synthesis, with messages about quotes and anchors rather than about the draft. A run that uses neither gets no signal at all.
+
+**Conclusion.** One real gap: a mid-run resume (`diagnosing`, and `execution` when it resumes passes) silently analyzes a revised draft against an earlier run's artifacts. The run-selection problem is a confusing false alarm that already fails safe, so it does not need new routing; a wording fix is enough. The `revising`/`diagnosed` half of the original spec duplicates the round-trip offer and is dropped.
+
+## Smallest change (narrowed)
+
+All in `commands/start.md` Step 0.5 item 1 (`:37`):
+
+1. **Wording.** On a hash mismatch say "the contract changed since intake (or a newer run's contract was found)", not "manuscript/contract changed out-of-band".
+2. **Draft check before resuming passes.** Only when the node is `diagnosing` or `execution` with passes remaining, the run folder named by `last_session.runlabel` holds `[Project]_Manuscript_Snapshot_[runlabel].md`, and the writer supplied the draft this session: compare the draft (LF-normalized, single trailing newline, the `run-core.md:20` rule) with the snapshot, using a shell or Python compare.
    - **Same** → resume as today.
-   - **Different** → a two-option prompt:
-     - **Continue <runlabel> on its snapshot** — the remaining work reads the snapshot, not the new draft.
-     - **Analyze the revised draft** — a new runlabel and a fresh snapshot (the existing `run-core.md:20` rule). On `revising`/`diagnosed` nodes this is the existing round-trip offer (`start.md:58`), which re-anchors the findings.
-   - **No draft supplied** → resume on the snapshot and say so in one line.
-   - **No snapshot** (partial or fragment run, a project that predates snapshots), or no way to compare (no shell or Python) → say in one line that the draft was not checked, and continue. Never state a comparison that did not run.
-4. One `changelog.d/` fragment.
-
-## Behavior it protects
-
-- A writer who edited the manuscript between sessions does not get the rest of an old run silently analyzed against a different text, or findings whose quotes and anchors point at lines that moved.
-- A project with several runs resumes the run the sidecar recorded, not whichever contract is newest on disk.
+   - **Different** → two options: **Finish <runlabel> on its snapshot** (remaining passes read the snapshot) or **Start a new run on the revised draft** (new runlabel and fresh snapshot, the existing `run-core.md:20` rule).
+   - **No snapshot, no draft, or no way to compare** → one line saying the draft was not checked, then resume. Never claim a comparison that did not run.
+3. One `changelog.d/` fragment.
 
 ## Deletion test
 
-- **Nothing added.** No draft hash in the sidecar (the snapshot file already is the fingerprint), no new validator, no new `next_action` key, no fail-closed refusal (a missing snapshot is disclosed, and the run continues).
-- **Kept:** the existing contract-hash check. It catches the contract edit it was built for. This spec only corrects its wording and fixes which file it reads.
+- **Nothing added.** The snapshot already is the fingerprint, so no draft hash, validator, `next_action` key or refusal.
+- **Dropped from the 2026-10-29 version:** run selection by `last_session.runlabel` with a pick-list (the false alarm already fails safe), the "no draft supplied" resume-on-snapshot rule (covered by the not-checked line), and the `revising`/`diagnosed` prompt (covered by the round-trip offer).
 
 ## Acceptance check
 
-A manual walk-through, recorded in the build PR, on a scratch project:
+Manual walk-through on the `Lark` scratch project, recorded in the build PR: (1) edited draft at `diagnosing` → the two-option prompt; (2) unchanged draft → no prompt; (3) partial-de run without a snapshot → the not-checked line; (4) a newer unrecorded contract → the corrected mismatch wording. No automated test: the change is routing prose (`AGENTS.md` § Test value convention).
 
-1. Two run folders, where the newer one is not `last_session.runlabel` → resume checks the recorded run's contract.
-2. The manuscript is edited and the contract is not → the draft-changed prompt appears, and the contract check passes.
-3. An unchanged draft → no prompt.
-4. A partial-de run with no snapshot → the one-line "not checked" note.
-5. A pre-writing project with only the minimal sidecar → `pre_writing` dispatch with no run question.
+## Owner decision
 
-No automated test: the change is routing prose, and no validator owns it (`AGENTS.md` § Test value convention).
-
-## Owner questions
-
-1. **Runlabel doesn't resolve to exactly one run:** ask the writer (this spec), or fall back to the newest with a one-line notice?
-2. **Runs without a snapshot** (partial-de, fragment-de): accept the "not checked" note (this spec), or start writing snapshots for those runs too (one more file per run)?
-3. **"Continue on the snapshot" for `revising`/`diagnosed` nodes:** offer it, or route a changed draft straight to the round-trip offer, since those nodes have no remaining passes to run?
+**Drop**, or **admit the narrowed fix**. Recommendation: admit it. The gap is reproducible and silent, and the fix is a few lines of routing prose with no new mechanism. Dropping is reasonable if mid-run resumes after editing the manuscript are rare in practice.

@@ -3,7 +3,7 @@
 *A minimal fixture Findings Ledger carrying genuine uncertainty — one `LOW`-confidence finding and
 one Unresolved-Questions bullet — so the canonical `reader-instrument` `--check-all` gate has real
 provenance to resolve. (The shipped `example-findings-ledger.md` carries a single HIGH-confidence
-Must-Fix and `### Unresolved Questions: none`, which would correctly trip `B5` and offers no UQ to
+Must-Fix and `### Unresolved Questions: none`, which offers no low-confidence finding or UQ to
 test — hence this dedicated fixture.) Not a full Ledger; it exists only to anchor the worked
 Beta-Reader Instrument.*
 

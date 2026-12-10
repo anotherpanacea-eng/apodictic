@@ -208,7 +208,9 @@ def _has_hedge(body, finding):
 
 
 def _short(s, n=60):
-    s = str(s)
+    # One line: ledger text echoed into a WARN must not move the run gate's "(acknowledged)" token
+    # to the end of a printed line (run_gate._ACK_LINE_RE matches line by line).
+    s = " ".join(str(s).split())
     return s if len(s) <= n else s[:n] + "…"
 
 
@@ -284,10 +286,11 @@ def deficit_lock(ledger_text):
 
 
 def report(errs, warns, label):
+    # Each finding prints on one line, so artifact text cannot start a line of its own.
     for w in warns:
-        print("WARN: %s" % w)
+        print("WARN: %s" % " ".join(w.split()))
     for e in errs:
-        print("ERROR: %s" % e)
+        print("ERROR: %s" % " ".join(e.split()))
     if errs:
         print("%s: FAIL (%d error(s), %d warning(s))" % (label, len(errs), len(warns)))
         return 1

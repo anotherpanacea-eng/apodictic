@@ -3,8 +3,8 @@
 *Canonical worked example for the `reader-instrument` validator (Beta-Reader Instrument Generation,
 revision-coach). Paired with [`example-uncertainty-ledger.md`](example-uncertainty-ledger.md): each
 question is seeded from that ledger's genuine uncertainty. Demonstrates `B3` provenance integrity on
-a real `LOW` finding and a `source_note`-only Unresolved Question, a clean non-leading / content-neutral
-`B4`, and an uncertainty-targeted question that does **not** trip `B5`. Validate with
+a real `LOW` finding and a `source_note`-only Unresolved Question, and a clean non-leading / content-neutral
+`B4`. Validate with
 `scripts/validate.sh reader-instrument <this file> example-uncertainty-ledger.md` (run by `--check-all`).*
 
 **These are questions for readers, not the author.** They probe the reader's *experience* of what is

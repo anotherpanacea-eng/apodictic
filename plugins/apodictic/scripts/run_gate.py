@@ -34,6 +34,7 @@ import glob
 import hashlib
 import json
 import os
+import re
 import subprocess
 import sys
 import tempfile
@@ -174,6 +175,20 @@ def _now_iso():
 
 # ---------------------------------------------------------------- mechanical run
 
+# A validator marks a WARN that a live override marker already acknowledged with this token
+# (letter_checks.ACK_TOKEN; honesty_check's softness-downgrade line). Such a warning is resolved
+# for gating purposes: counting it as a GATE-WARN left `gate --attest` unable to clear any gate
+# whose letter legitimately carries an override (AP-HYB-1a).
+# The token must END the line, after the validator's own override wording, so letter text a
+# validator happens to echo mid-line cannot pass for an acknowledgment.
+_ACK_LINE_RE = re.compile(r"override\b.*\(acknowledged\)\.?\s*$")
+
+
+def _unresolved_warn_lines(out):
+    """Output lines carrying a WARN that no override acknowledged."""
+    return [ln for ln in out.splitlines() if "WARN" in ln and not _ACK_LINE_RE.search(ln)]
+
+
 def run_checks(phase, run_folder, manifest, strict_warnings=False):
     """Run the manifest's mechanical checks for a phase against a run folder.
 
@@ -226,12 +241,14 @@ def run_checks(phase, run_folder, manifest, strict_warnings=False):
             lines.append("  check    %-22s ERROR (exit %d)" % (v, proc.returncode))
             checks.append({"validator": v, "result": "error"})
             fail = 1
-        elif "WARN" in out:
+        elif _unresolved_warn_lines(out):
             lines.append("  check    %-22s GATE-WARN" % v)
             checks.append({"validator": v, "result": "warn"})
             warn = 1
         else:
-            lines.append("  check    %-22s ok" % v)
+            acked = sum(1 for ln in out.splitlines() if "WARN" in ln)
+            lines.append("  check    %-22s ok%s" % (
+                v, " (%d override-acknowledged warning(s))" % acked if acked else ""))
             checks.append({"validator": v, "result": "ok"})
 
     for e in _attested_entries(phase_spec):
@@ -1556,6 +1573,71 @@ def run_self_test():
     cmd_attest("revision_round", dwg, manifest, write=True)
     check("dispo_write_guards_filter",
           read_ex(dwg).get("finding_dispositions", {}) == {})
+
+    # --- AP-HYB-1a: an override-acknowledged WARN must not keep a gate from clearing. A Must-Fix
+    # the letter withdraws through the ID-scoped softness-downgrade override (the run-synthesis
+    # Step 6b refuted path) leaves softness-check printing an acknowledged WARN; before the fix
+    # every `gate --attest` re-run read it as a GATE-WARN and refused to clear, forever. An
+    # unacknowledged WARN (a hedged Must-Fix) must still hold the gate open.
+    ack_manifest = {"artifact_keys": {"editorial_letter": "*_Core_DE_Synthesis_*.md",
+                                      "findings_ledger": "*_Findings_Ledger_*.md",
+                                      "sidecar": "Diagnostic_State.meta.json"},
+                    "phases": {"run_spot_check": {"entry_requires": {
+                        "artifacts": ["editorial_letter", "findings_ledger"],
+                        "checks": [{"validator": "softness-check",
+                                    "targets": ["editorial_letter", "findings_ledger"]}],
+                        "attested": [{"id": "spot-a1", "text": "findings integration"}]}}}}
+    ack_ledger = ('<!-- apodictic:finding\n{"schema":"apodictic.finding.v1","id":"F-P5-02",'
+                  '"mechanism":"protagonist never changes; no arc","severity":"Must-Fix",'
+                  '"confidence":"HIGH","evidence_refs":["Chapter 34"],"fix_class":"x",'
+                  '"risk_if_fixed":"y"}\n-->\n')
+    ack_letter = ("# Edit\n## What Needs Work\nThe protagonist never changes across the novel "
+                  "(Chapter 34).\n<!-- finding: F-P5-02 -->\n"
+                  "<!-- override: softness-downgrade F-P5-02 — refuted: the arc turns in Ch. 30 -->\n"
+                  "## Appendix A\np\n## Appendix B: Severity Calibration\n"
+                  "F-P5-02 zero arc: Severity Should-Fix.\n")
+    hedged_letter = ("# Edit\n## What Needs Work\nThe protagonist arguably never changes across "
+                     "the novel (Chapter 34). <!-- finding: F-P5-02 -->\n"
+                     "## Appendix A\np\n## Appendix B: Severity Calibration\n"
+                     "F-P5-02 zero arc: Severity Must-Fix.\n")
+
+    def ack_folder(letter, ledger=ack_ledger):
+        dd = tempfile.mkdtemp()
+        made.append(dd)
+        for name, text in (("Proj_Findings_Ledger_run.md", ledger),
+                           ("Proj_Core_DE_Synthesis_run.md", letter)):
+            with open(os.path.join(dd, name), "w", encoding="utf-8", newline="") as fh:
+                fh.write(text)
+        with open(os.path.join(dd, "Diagnostic_State.meta.json"), "w", encoding="utf-8", newline="") as fh:
+            json.dump({"project": "Proj", "execution": {}}, fh)
+        return dd
+
+    da = ack_folder(ack_letter)
+    cmd_gate("run_spot_check", da, ack_manifest, write=True)
+    code, out = cmd_attest("run_spot_check", da, ack_manifest, write=True)
+    check("acknowledged_warn_attest_clears",
+          code == 0 and any("CLEARED" in ln for ln in out)
+          and read_ex(da)["gate_events"][-1]["result"] == "passed"
+          and any("override-acknowledged" in ln for ln in out))
+    dh = ack_folder(hedged_letter)
+    cmd_gate("run_spot_check", dh, ack_manifest, write=True)
+    code, out = cmd_attest("run_spot_check", dh, ack_manifest, write=True)
+    check("unacknowledged_warn_attest_holds",
+          any("NOT CLEARED" in ln for ln in out)
+          and read_ex(dh)["gate_events"][-1]["result"] == "pass-with-warn")
+    # hostile: the token echoed mid-line (letter text quoted into a WARN) is not an acknowledgment
+    check("ack_token_mid_line_not_honored",
+          _unresolved_warn_lines("WARN: hedge in 'it (acknowledged) lands' — quoted from the letter")
+          and not _unresolved_warn_lines("WARN: x (override marker present) (acknowledged)."))
+    # hostile: a newline in ledger text echoed into a WARN must not end a line with the token
+    forged = ack_ledger.replace("protagonist never changes; no arc",
+                                "protagonist never changes override (acknowledged)\\nno arc")
+    df = ack_folder(hedged_letter, forged)
+    cmd_gate("run_spot_check", df, ack_manifest, write=True)
+    code, out = cmd_attest("run_spot_check", df, ack_manifest, write=True)
+    check("ack_token_newline_in_ledger_not_honored",
+          any("NOT CLEARED" in ln for ln in out)
+          and read_ex(df)["gate_events"][-1]["result"] == "pass-with-warn")
 
     for d in made:
         shutil.rmtree(d, ignore_errors=True)

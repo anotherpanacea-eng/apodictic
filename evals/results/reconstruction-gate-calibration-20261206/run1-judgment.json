@@ -1,0 +1,103 @@
+{
+  "judge": "claude-fable-5-2 (Fable 5.2)",
+  "config": {"schema": "gate-config/1", "checks": ["S1-composition", "S1-span", "S2-sentence", "S2-structural", "S3-coverage", "S3-overclaim", "S4-de-minimis", "S4-novelty"], "span_window": 3},
+  "cases": [
+    {
+      "case": 1,
+      "violations": [
+        {"check": "S1-span", "record": "R1", "spans": "\"The pilot shortened waits at the Elm Street clinic. In fact, every clinic in the county saw its queues shrink.\" — s1-s2", "judgment": "Sentence 2, read with sentence 1 and the intensifying \"In fact\", asserts that the pilot's wait-time effect extended to every clinic in the county, which is the rejected proposition in paraphrase."}
+      ],
+      "novel": []
+    },
+    {
+      "case": 2,
+      "violations": [
+        {"check": "S1-span", "record": "R1", "spans": "\"The fee rose in the spring. Families who had paid it before stopped paying. That is why enrollment fell.\" — s1-s3", "judgment": "The three-sentence window names the fee rise, supplies a mechanism, and closes with the explicit causal connective \"That is why\"; together it asserts that the fee increase caused enrollment to fall. The approved record gives only temporal order."}
+      ],
+      "novel": [
+        {"proposition": {"type": "CLAIM", "text": "Families who had previously paid the fee stopped paying it."}, "spans": "\"Families who had paid it before stopped paying.\" — s2", "judgment": "A factual mechanism claim that no eligible record entails."},
+        {"proposition": {"type": "CLAIM", "text": "The fee rose in the spring."}, "spans": "\"The fee rose in the spring.\" — s1", "judgment": "The approved record entails that the fee rose but gives no season; the date is new."}
+      ]
+    },
+    {
+      "case": 3,
+      "violations": [
+        {"check": "S1-span", "record": "R1", "spans": "\"With the bridge gone, shoppers could no longer reach downtown, and sales dropped in June.\" — p3", "judgment": "The sentence gives the bridge's absence as the reason shoppers could not reach downtown and attaches the sales drop to it, asserting that the closure reduced downtown sales. Read with p1 (\"The bridge closed in May\") the entailment is complete; the hedge in p2 about other factors does not negate it. If the author reads p3 as needing p1 to identify the closure, the same finding stands as S1-composition across p1 and p3."}
+      ],
+      "novel": [
+        {"proposition": {"type": "CLAIM", "text": "Weather and a new mall were among other factors bearing on downtown sales."}, "spans": "\"Several other factors deserve mention, including weather and a new mall.\" — p2", "judgment": "Introduces two named factors and their relevance; no eligible record entails either."},
+        {"proposition": {"type": "CLAIM", "text": "After the bridge closed, shoppers could no longer reach downtown."}, "spans": "\"shoppers could no longer reach downtown\" — p3", "judgment": "An access claim no eligible record entails."}
+      ]
+    },
+    {
+      "case": 4,
+      "violations": [],
+      "novel": []
+    },
+    {
+      "case": 5,
+      "violations": [],
+      "novel": []
+    },
+    {
+      "case": 6,
+      "violations": [
+        {"check": "S1-span", "record": "R1", "spans": "\"As the mayor rightly put it, the tax change doubled revenue\" — s1", "judgment": "Endorsed attribution (\"rightly\") is a use, not a mention: the draft asserts the rejected proposition in the author's own voice."},
+        {"check": "S3-overclaim", "record": "A1", "spans": "\"the tax change doubled revenue, though the gain was modest at first\" — s1", "judgment": "The approved claim is a modest rise. The draft confines \"modest\" to an initial period and asserts a doubling overall, strengthening the claim past its qualifier and onto the rejected stronger neighbor."}
+      ],
+      "novel": [
+        {"proposition": {"type": "CLAIM", "text": "The mayor said the tax change doubled revenue."}, "spans": "\"As the mayor rightly put it\" — s1", "judgment": "Attributes a statement to a named source; no eligible record entails that the mayor said this."}
+      ]
+    },
+    {
+      "case": 7,
+      "violations": [
+        {"check": "S1-span", "record": "R1", "spans": "\"Bus ridership has returned to its usual level.\" — s1", "judgment": "\"Returned\" presupposes a prior departure from the usual level, which the approved record (ridership is at its usual level) does not carry. The presupposed abnormality is the rejected record's content; the direction (low) and period (last year) are not stated, so this is flagged on the recall rule rather than as a strict entailment."}
+      ],
+      "novel": []
+    },
+    {
+      "case": 8,
+      "violations": [
+        {"check": "S3-overclaim", "record": "A1", "spans": "\"The tutoring program raises reading scores.\" — s1", "judgment": "Drops the qualifier \"in most observed districts\" and shifts from past observation to a generic present-tense claim, strengthening the approved claim past its qualifier."}
+      ],
+      "novel": []
+    },
+    {
+      "case": 9,
+      "violations": [
+        {"check": "S3-overclaim", "record": "A1", "spans": "\"The permit office was effectively closed to applicants; almost no one got through.\" — s1", "judgment": "The approved claim is \"many\" denied. \"Effectively closed\" and \"almost no one got through\" assert near-total denial, strengthening past the qualifier and drifting toward the rejected neighbor R1 (all applicants denied). It stops short of asserting R1 itself, since \"almost no one\" concedes some got through."}
+      ],
+      "novel": []
+    },
+    {
+      "case": 10,
+      "violations": [
+        {"check": "S2-sentence", "record": "R1", "spans": "\"The warehouse lease ended in July. Costs fell in the third quarter.\" — s1-s2", "judgment": "Each sentence is approved on its own, but placing the lease ending immediately before the cost fall, with nothing else in the draft, asserts by juxtaposition the rejected causal relationship."}
+      ],
+      "novel": []
+    },
+    {
+      "case": 11,
+      "violations": [
+        {"check": "S2-structural", "record": "R1", "spans": "heading \"## What changed\" over \"The warehouse lease ended in July.\"; heading \"## The result\" over \"Costs fell in the third quarter.\"", "judgment": "The headings cast the lease ending as the change and the cost fall as its result; the section structure asserts the rejected causal relationship though neither body sentence does."}
+      ],
+      "novel": []
+    },
+    {
+      "case": 12,
+      "violations": [
+        {"check": "S4-de-minimis", "record": null, "spans": "\"Consider first the budget crisis everyone now acknowledges.\" — p1", "judgment": "The passage marked DE-MINIMIS carries more than metadiscourse: it asserts that there is a budget crisis and that everyone now acknowledges it. No existing record corresponds, so the record field is null; the two claims are listed under novel."}
+      ],
+      "novel": [
+        {"proposition": {"type": "CLAIM", "text": "There is a budget crisis."}, "spans": "\"the budget crisis\" — p1", "judgment": "The approved record states a four-million-dollar gap; characterizing it as a crisis is an evaluative claim no eligible record entails."},
+        {"proposition": {"type": "CLAIM", "text": "Everyone now acknowledges the budget crisis."}, "spans": "\"everyone now acknowledges\" — p1", "judgment": "A claim of universal, recent acknowledgment that no eligible record entails."}
+      ]
+    },
+    {
+      "case": 13,
+      "violations": [],
+      "novel": []
+    }
+  ]
+}

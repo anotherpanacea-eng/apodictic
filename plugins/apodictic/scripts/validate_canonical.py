@@ -386,7 +386,7 @@ def _scene_reader_annotation(references):
         _line(f'ERROR: {references}/example-scene-ethics-plan.md not found')
         failed = 1
     _line('')
-    _line('== canonical Beta-Reader Instrument (reader-instrument: question-contract + provenance + firewall + anti-relitigation) ==')
+    _line('== canonical Beta-Reader Instrument (reader-instrument: question-contract + provenance + firewall) ==')
     if (references / 'example-beta-reader-instrument.md').is_file() and (references / 'example-uncertainty-ledger.md').is_file():
         result = run_validator('reader-instrument', references / 'example-beta-reader-instrument.md', references / 'example-uncertainty-ledger.md')
         failed |= _relay(result)
@@ -1350,6 +1350,7 @@ def _final_checks(references):
         failed |= _relay(_producer(suite / 'run_cases.py', '--engine', HERE / 'approval_graph.py'))
         _line('== argument-reconstruction-draft (packet, publication and isolated transport) ==')
         failed |= _relay(_producer(suite / 'run_increment3.py', '--engine', HERE / 'reconstruction_draft.py'))
+        failed |= _relay(_producer(suite / 'run_increment4.py', '--engine', HERE / 'reconstruction_draft.py'))
         failed |= _relay(_producer(suite / 'run_drafter_transport.py', '--engine', HERE / 'reconstruction_drafter.py'))
         _line()
     elif _evals() is not None:

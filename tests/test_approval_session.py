@@ -81,13 +81,26 @@ def test_author_must_supply_inclusion_and_finish_endpoints(tmp_path):
         assert (tmp_path / "Approval_Events.jsonl").read_bytes() == before
 
 
-def test_rejection_blocks_approval_until_explicit_unreject(tmp_path):
+def test_approval_needs_a_complete_screen_and_a_conflict_blocks_it(tmp_path):
+    _, nodes, _ = cases.mint(engine, tmp_path, texts=("A is present.", "B is present.", "C is present."))
+    decide(tmp_path, nodes[0], "reject", note="Author declines.")
+    before = (tmp_path / "Approval_Events.jsonl").read_bytes()
+    for screen, code in [(None, "EXCLUSION-SCREEN-INCOMPLETE"), ({nodes[0]: "CONFLICT"}, "EXCLUSION-CONFLICT"),
+                         ({nodes[0]: "CLEAR", nodes[2]: "CLEAR"}, "EXCLUSION-SCREEN-INCOMPLETE")]:
+        with pytest.raises(engine.ApprovalGraphError) as error:
+            decide(tmp_path, nodes[1], "approve", inclusion="OPTIONAL", **({"screen": screen} if screen else {}))
+        assert error.value.code == code
+        assert (tmp_path / "Approval_Events.jsonl").read_bytes() == before
+    decide(tmp_path, nodes[1], "approve", inclusion="OPTIONAL", screen={nodes[0]: "CLEAR"})
+    assert records(tmp_path)[nodes[1]]["approval"] == "APPROVED"
+    approved = json.loads((tmp_path / "Approval_Events.jsonl").read_text().splitlines()[-1])["events"][0]
+    assert approved["note"] == f"screen: {nodes[0]} CLEAR"
+
+
+def test_rejection_stays_sticky_until_explicit_unreject(tmp_path):
     _, nodes, _ = cases.mint(engine, tmp_path, texts=("A is present.", "B is present."))
     decide(tmp_path, nodes[0], "reject", note="Author declines.")
     before = (tmp_path / "Approval_Events.jsonl").read_bytes()
-    with pytest.raises(engine.ApprovalGraphError) as error:
-        decide(tmp_path, nodes[1], "approve", inclusion="OPTIONAL")
-    assert error.value.code == "EXCLUSION-SCREEN-UNAVAILABLE"
     with pytest.raises(engine.ApprovalGraphError):
         decide(tmp_path, nodes[0], "revise", replacement={"type": "CLAIM", "text": "Replacement."})
     with pytest.raises(engine.ApprovalGraphError):
@@ -109,7 +122,7 @@ def test_orphaned_rejection_stays_visible_and_blocking(tmp_path):
     assert nodes[0] in engine.session_snapshot(tmp_path)["exclusions"]
     with pytest.raises(engine.ApprovalGraphError) as error:
         decide(tmp_path, nodes[1], "approve", inclusion="OPTIONAL")
-    assert error.value.code == "EXCLUSION-SCREEN-UNAVAILABLE"
+    assert error.value.code == "EXCLUSION-SCREEN-INCOMPLETE"
 
 
 def test_closed_is_not_draft_ready_and_inclusion_needs_reason(tmp_path):

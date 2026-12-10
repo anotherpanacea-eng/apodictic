@@ -1,6 +1,6 @@
 # PDF annotation proofing — optional internal navigation
 
-**Status:** Built (explicit opt-in; reader unqualified). Draft implementation awaits normal reviewed train admission. No named reader qualification has been performed.
+**Status:** Built (explicit opt-in; reader unqualified). Merged in the reviewed PDF navigation train #313 (2026-10-06). No named reader qualification has been performed.
 <!-- built-when: plugins/apodictic/scripts/annotation_export.py contains "def _pdf_navigation_layout(" -->
 
 ## Purpose and boundary
