@@ -1177,8 +1177,9 @@ def _proof_pages(pdf_path, folio_start, body_start, body_end, include_front, inc
     if not (1 <= body_start <= body_end <= n) or (folio_start is not None and not 1 <= folio_start <= n):
         return None, "page numbers must be PDF pages 1 to %d, with --body-start <= --body-end" % n
     if include_front and pdf_labels is None:
-        return None, ("--include-front needs the PDF's own page labels: front-matter folios are never "
-                      "inferred from --folio-start")
+        return None, ("--include-front needs the PDF's own page labels, and --folio-start replaces them: "
+                      "front-matter folios are never inferred. To keep the labels, give --body-start "
+                      "instead of --folio-start")
     pages = []
     for i, text in enumerate(texts):
         if pdf_labels is not None:
@@ -2056,9 +2057,10 @@ def _phase_b_self_test(chk, head, anc, header):
             misl = os.path.join(d, "mislabeled.pdf")
             with open(misl, "wb") as fh_:
                 fh_.write(_tiny_pdf(pages, labels="0 << /S /r >>"))
-            locate_index(m, "page", pdf=misl, folio_start=2, body_end=7)
-            chk("page_folio_start_overrides_pdf_labels", {p["anchor"]: p["start"]["label"] for p in json.loads(
-                _read(loc))["placed"]}.get("IX-003.a1") == "3")
+            os.remove(loc)
+            code_misl, _l = locate_index(m, "page", pdf=misl, folio_start=2, body_end=7)
+            chk("page_folio_start_overrides_pdf_labels", code_misl == 0 and os.path.exists(loc) and {
+                p["anchor"]: p["start"]["label"] for p in json.loads(_read(loc))["placed"]}.get("IX-003.a1") == "3")
             # Round-5 cases: overlapping matches, duplicate and blank folios, body chosen by page number.
             pd = os.path.join(d, "pdfcases")
             os.makedirs(pd)

@@ -119,7 +119,9 @@ their only writers.
    `--scheme page --pdf <proof.pdf> --body-start N --body-end N`.
    - **Folios** come from the PDF's own page labels. Without labels, ask the author which PDF page is
      folio 1 and pass `--folio-start N`. Labels can be wrong, so check a few printed folios against
-     them first; when they disagree, pass `--folio-start N`, which overrides the labels. The command
+     them first. When they disagree and the printed folios run consecutively through the searched pages,
+     pass `--folio-start N`, which replaces the labels with that one count. If the numbering restarts
+     or jumps, fix the PDF's labels instead. The command
      never guesses folios, so front matter can be searched (`--include-front`) only when the PDF's own
      labels are used.
    - **Body pages** are the only pages searched by default, because front matter, notes and other
