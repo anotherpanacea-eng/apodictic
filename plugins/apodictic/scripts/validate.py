@@ -108,6 +108,7 @@ _HELPERS = {
 }
 _LETTER_SIGNALS = {
     "author-facing-lint": "<editorial_letter_file> | --self-test",
+    "replacement-prose": "<editorial_letter_file> [--strict] | --self-test",
     "severity-floor": "<editorial_letter_file> [<ledger_file>] | --self-test",
     "audit-signal-propagation": (
         "<editorial_letter_file> [<ledger_file>] | --self-test | "

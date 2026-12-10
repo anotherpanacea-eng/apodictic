@@ -314,6 +314,8 @@ If any auto-run audit has not completed, do not begin synthesis. Complete the au
 
 13. **Tone Compliance Check (required).** After section validation, run `python scripts/validate.py tone-check <letter_file>` on the saved editorial letter. The script blocks sycophantic superlatives (masterpiece, stunning, flawless, clean bill, tour de force, triumph, perfection) that indicate praise has displaced rigorous diagnosis. If the check fails, rewrite the offending passages with severity-calibrated language and re-run until it passes. This gate exists because the framework's job is accurate diagnosis; a letter that earns its praise through superlatives rather than evidence undermines every other structural check in this file.
 
+14. **Replacement-Prose Check (advisory).** Run `python scripts/validate.py replacement-prose <letter_file>`. It warns when the letter drafts lines or scripts events for the author ("Have Ana confess the theft to Tomas on the ferry."). Recast each hit as a diagnosis or a fix class, or mark a deliberate exception with `<!-- override: replacement-prose — <reason> -->`.
+
 ### Presentation Format (Editorial Letter)
 
 The synthesis is structured as a letter with scannable reference material. Prose carries the argument; headings, bold thesis statements, and a revision table provide scannability. Framework shorthand (severity labels, pass numbers, protocol stamps) stays out of the main text — it belongs in the appendices only. Write as a direct editor who has read the book closely: embed specific scene references in the prose, make declarative assessments, borrow the book's own language where it clarifies, and avoid mechanistic transitions, strength-padding and formulaic openings.

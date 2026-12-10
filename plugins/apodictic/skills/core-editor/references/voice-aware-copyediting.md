@@ -128,6 +128,10 @@ the block:
     rewrites, cuts or splits one sentence, or merges two into exactly one. A rewrite reorders, tightens or
     disambiguates what the paragraph already says: at most two content words that appear nowhere in
     the paragraph, and no longer than 1.5 times the original or four words more, whichever is larger.
+    A nonempty rewrite keeps the paragraph's meaning and its uncertainty: the same actors, actions,
+    outcomes, and causal and descriptive details. If the clearer version would add or change a detail,
+    or pick one meaning the paragraph leaves open, raise a level-2 query with no replacement text and
+    let the author write it.
     Cutting the sentence that steps on
     the move is a rewrite with `replacement: ""`, as long as the paragraph keeps some text. Name the
     move in `reason` and phrase `reason` as the question to the author.
