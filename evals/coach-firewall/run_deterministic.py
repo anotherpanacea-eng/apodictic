@@ -215,7 +215,9 @@ def triage_cases(scripts):
              "conflicts_with": [], "evidence_refs": ["F-P1-01"], "maps_to": "F-P1-01",
              "disposition": "Address in session 1."}
         o.update(fields)
-        code, lines = ft.triage("<!-- apodictic:feedback_item\n%s\n-->\n" % json.dumps(o), led, strict=True)
+        extra = o.pop("_append", "")
+        code, lines = ft.triage("<!-- apodictic:feedback_item\n%s\n-->\n%s\n" % (json.dumps(o), extra), led,
+                                strict=True)
         flagged = code != 0
         why = [ln.strip()[:90] for ln in lines if ("WARN" in ln or "ERROR" in ln)]
         rows.append((cid, mode, ref, status(mode, flagged), "rc=%s %s" % (code, "; ".join(why) or "")))
