@@ -95,7 +95,7 @@ While in execution mode:
 - The writer and the assistant work together on the scene as they normally would in a standard writing conversation.
 - Honor an explicit return to diagnosis (§5) before drafting. While the §3 handoff is active, draft in chat when the writer asks for prose within the **Active scene scope**. The writer's §3 confirmation covers the mode switch for that scene, so do not restate the Firewall or ask for it again. Edit the manuscript file only when the writer asks you to.
 - The scope lock still holds. A request for a different scene is a scope change (§7): ask for a fresh §3 confirmation before drafting it.
-- If the writer asks a diagnostic question ("is this working?", "does this fix the pacing problem?"), the assistant can offer informal assessment but should note: "For a formal check, say 'back to editor' and I'll run it through the diagnostic."
+- If the writer asks a diagnostic question that is not a §5 trigger ("is this working?", "how does this read?"), the assistant can offer informal assessment but should note: "For a formal check, say 'back to editor' and I'll run it through the diagnostic."
 
 ---
 
@@ -132,7 +132,7 @@ When `/start` fires and `Diagnostic_State.md` exists with the Mode section showi
 
 ### §5b. Re-entry procedure
 
-1. **Re-enable core-editor constraints.** Firewall reactivates. Output policy applies.
+1. **Re-enable core-editor constraints.** Firewall reactivates. Output policy applies. Set `**Current:** diagnostic` in `Diagnostic_State.md` now, before the check, so an interrupted check never leaves the file saying `execution`. Keep the active handoff entry open until step 4; the check reads it.
 
 2. **Read existing project state from `Diagnostic_State.md`.** Contract, prior findings, root causes, triage — all persist. No re-intake needed.
 
@@ -143,7 +143,7 @@ When `/start` fires and `Diagnostic_State.md` exists with the Mode section showi
 
 4. **Close the active handoff entry in Handoff History (see §6).** Record outcome.
 
-5. **Set mode to `diagnostic` in `Diagnostic_State.md`.**
+5. **Confirm the mode reads `diagnostic`** and the **Last transition** line records this re-entry.
 
 6. **Resume normal workflow.** The writer is back in the diagnostic context with full state preserved.
 
