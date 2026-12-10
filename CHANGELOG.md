@@ -5,6 +5,59 @@ All notable changes to the APODICTIC Development Editor (APDE) framework will be
 This changelog started at `v0.4.4.1` on **2026-02-13**.  
 Historical backfill entries for `v0.4.4` and `v0.4.3` were added the same day from local file history and release notes.
 
+## v2.18.0 - 2026-12-10
+
+### Argument runs: native pass readings and a Dialectical Clarity kernel
+
+- On argument-shaped runs the baseline passes (0, 1, 2, 5, 8) now read the argument directly: a reverse outline of moves and claims, audience uptake, a claim-dependency map, commitments and burdens, and when definitions and evidence arrive. Fiction terms such as climax or inciting incident no longer apply, and their absence is never a finding.
+- Every full argument diagnosis now runs the Dialectical Clarity kernel (claim ladder, support map and warrant analysis). It can no longer be declined; the full audit stays available on request.
+
+### Coaching handoff drafts within the confirmed scene
+
+- After you confirm a handoff to drafting, the coach drafts that scene when you ask, without restating the Firewall each time. A different scene still needs a fresh yes, and "back to editor" returns to diagnosis before any more drafting.
+- When you ask the editor to write something for you, it now tells you drafting is available through a handoff, instead of only declining.
+- Feedback triage accepts a pending decline offer: once the coach has asked you whether to decline a finding, the triage check no longer demands a decline you have not made.
+
+### Copyedit suggestions, run filing and drafted-prose warnings
+
+- `/copyedit` can now offer suggested rewrites alongside queries. You pick which to apply, and the picks export as CriticMarkup. Settled spellings, quotations and marked dialogue are protected, and a rewrite that would change what happens in the scene comes back as a query for you to write instead.
+- A finished run can be filed into the project's runs folder with `file_run.py`, which verifies every part before it copies.
+- The letter, fix classes, triage dispositions and revision plans now warn when they draft lines or script events for you, instead of naming the problem. The letter check runs at the pre-delivery spot-check.
+- Hybrid runs: fixed two run-gate and refutation validator defects, and corrected the hybrid reference wording on spot-check cost and refuter confidence.
+- The counter-check step now says who fills each finding's confidence after refutation (the synthesis agent, since the counter-checker is blind to it), and the spot-check's cost note no longer calls it minimal for hybrid runs.
+
+### Docs — Public copy
+
+Revised the README, plugin README, Codex README, `/apodictic` intro, and the generated plugin listing description to drop em-dashes, contrast slogans, and other AI-prose tells, matching the revised apodictic.anotherpanacea.com copy. No behavior changes.
+
+### Beta-reader questions can now probe locked findings
+
+- `/reader-questions` can ask readers about a Must-Fix or Should-Fix the diagnosis is confident about, using a new `locked-finding` question type. The question asks what the reader experienced at that point. It never asks whether the problem exists and never names the diagnosed cause. Open-ended questions come first.
+- Readers still never vote on a verdict. When Feedback Triage's own re-analysis confirms a reader's report that contradicts a finding's cause, triage offers the author the existing "declined" disposition. Nothing changes without the author's choice.
+- The `reader-instrument` B5 check and its `how-to-fix` override are removed.
+
+### Reconstruction: judged gate runs, approval-time screen and the `/ready` check
+
+- `/reconstruct` now continues into a judged gate: the model checks the draft against the author's approved and rejected claims (eight checks, from paraphrased rejected claims to headings that imply a rejected cause), and `reconstruction_draft.py --record-gate` records the result. New claims the draft introduced go back to `/adjudicate` as pending records. A clean, fully judged run can now pass acceptance.
+- A later judged run cannot quietly check less than an earlier one: the gate configuration is compared with every earlier run, and a narrower run needs the author's recorded reason.
+- `/adjudicate` can approve claims while rejections exist. Each approval is screened against every rejected claim, and a conflict blocks it until the author declines the approval or un-rejects with a reason.
+- `/ready` checks the reconstruction receipt first (`--stage ready`) and stops when the current draft is not accepted. Projects without reconstruction files are unaffected.
+- The judge has calibration cases but no recorded calibration run yet; results say it is uncalibrated.
+
+### Counter-check cap after a weakened finding
+
+- When the counter-check budget is used up and one of the checked findings comes back weakened, the run can now still disclose the remaining unchecked finding as over budget. The synthesis gate records which findings were eligible at lock, and the coverage check reads that record instead of today's confidence. Runs without that record keep the stricter rule.
+
+### `/ready` no longer holds a manuscript back on a withdrawn finding
+
+- A Must-Fix that the refutation pass disproved against the text, and that the editorial letter withdrew, no longer caps the `/ready` verdict and is never a Non-Negotiable. The readiness assessment lists it on a "Withdrawn Must-Fixes" line with what would reopen it.
+- Triage counts and every honesty gate are unchanged. Only a recorded refutation lifts the cap; a hand-written override does not.
+
+### `/start` checks the draft before resuming an unfinished run
+
+- When a diagnosis is resumed mid-run, `/start` now compares the draft you supplied with the run's saved snapshot. If you edited the manuscript in between, it asks whether to finish the run on the original text or start a new run on the revision, instead of silently mixing the two. When it cannot compare, it says so.
+- A contract-hash mismatch now says the contract changed (or a newer run's contract was found), not that the manuscript changed.
+
 ## v2.17.0 - 2026-11-30
 
 ### Evals

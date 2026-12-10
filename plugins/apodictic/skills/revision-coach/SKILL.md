@@ -16,7 +16,7 @@ description: >
   "overmediated," "I don't know what I think anymore,"
   "structural experiment," "I need an exercise," "craft lesson,"
   or "syllabus."
-version: 2.17.0
+version: 2.18.0
 ---
 
 # APODICTIC Revision Coach
