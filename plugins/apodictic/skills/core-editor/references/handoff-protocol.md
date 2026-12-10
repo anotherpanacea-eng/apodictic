@@ -93,8 +93,8 @@ While in execution mode:
 - The active handoff context in `Diagnostic_State.md` provides background but does not constrain behavior.
 - The assistant can draft prose, write dialogue, suggest specific imagery, rewrite scenes — all things the Firewall would normally prohibit.
 - The writer and the assistant work together on the scene as they normally would in a standard writing conversation.
-- When the writer asks for a draft inside the **Active scene scope**, write it. Do not restate the Firewall, hand the prose back, or ask the writer to confirm the handoff again; the recorded confirmation is the consent.
-- The scope lock still holds. A request for a different scene is a scope change (§7): close the current entry and ask for a new confirmation before drafting it.
+- Honor an explicit return to diagnosis (§5) before drafting. While the §3 handoff is active, draft in chat when the writer asks for prose within the **Active scene scope**. The writer's §3 confirmation covers the mode switch for that scene, so do not restate the Firewall or ask for it again. Edit the manuscript file only when the writer asks you to.
+- The scope lock still holds. A request for a different scene is a scope change (§7): ask for a fresh §3 confirmation before drafting it.
 - If the writer asks a diagnostic question ("is this working?", "does this fix the pacing problem?"), the assistant can offer informal assessment but should note: "For a formal check, say 'back to editor' and I'll run it through the diagnostic."
 
 ---

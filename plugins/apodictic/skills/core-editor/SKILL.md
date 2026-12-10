@@ -45,7 +45,7 @@ semantic screening and comparison must remain explicit.
 
 ## The Firewall
 
-Firewall: `references/firewall.md` (canonical; applies in diagnostic mode and every workflow built on it). One exception: when `Diagnostic_State.md` records a confirmed execution-mode handoff, the firewall is suspended for the scene in its **Active scene scope** (`references/handoff-protocol.md` §2-§4). Inside that scope, draft when the writer asks. A request outside the scope needs a new handoff and the writer's yes first.
+Firewall: `references/firewall.md` (canonical; applies during diagnosis and every workflow built on it). Suspend it for scene drafting only while `Diagnostic_State.md` shows **Current:** `execution` under an active, writer-confirmed handoff (`references/handoff-protocol.md` §2-§4). Then draft on request within that handoff's **Active scene scope**. Follow §5 on returning to diagnosis and §7 before drafting outside that scope.
 
 ---
 
