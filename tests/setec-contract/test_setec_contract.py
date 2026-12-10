@@ -529,9 +529,13 @@ def t4_below_surface_floor_fails_with_surface_floor() -> None:
     except setec_capabilities.SetecDiscoveryError as exc:
         below_msg = str(exc)
     check(below_msg is not None, "resolve_floor refuses 1.100.0 below the 1.107.0 floor")
-    check(below_msg is not None and "1.107.0" in below_msg,
-          "refusal cites the surface floor 1.107.0")
-    check(below_msg is not None and bootstrap not in below_msg,
+    # The refusal is a diagnostic line, a blank line, then the upgrade
+    # instructions. The floor must be in the instructions themselves, since the
+    # diagnostic line already names it.
+    instructions = (below_msg or "").partition("\n\n")[2]
+    check("1.107.0" in instructions,
+          "upgrade instructions cite the surface floor 1.107.0")
+    check(bool(instructions) and bootstrap not in below_msg,
           "upgrade instructions do NOT cite the bootstrap floor")
 
     try:
