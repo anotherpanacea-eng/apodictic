@@ -492,17 +492,18 @@ def t4_below_surface_floor_fails_with_surface_floor() -> None:
     # each case passes bootstrap discovery and the surface floor alone decides.
     # The synthetic floors sit above bootstrap and two distinct floors are
     # exercised, so a consumer that hardcoded one floor fails the other case.
+    # Every version is derived from the bootstrap floor, so the cases keep
+    # exercising the surface-floor decision after a bootstrap bump.
     bootstrap = ".".join(map(str, setec_discovery.BOOTSTRAP_SETEC_VERSION))
-    floor_a = "1.130.0"
-    floor_b = "1.140.0"
+    major, minor = setec_discovery.BOOTSTRAP_SETEC_VERSION[:2]
+
+    def ver(offset: int) -> str:
+        return f"{major}.{minor + offset}.0"
+
+    floor_a = ver(16)
+    floor_b = ver(26)
     surface_a = "narrative_decision_audit"
     surface_b = "synthetic_floor_b_surface"
-    for floor in (floor_a, floor_b):
-        check(
-            setec_discovery._parse_version(floor)
-            > setec_discovery.BOOTSTRAP_SETEC_VERSION,
-            f"synthetic floor {floor} sits above the bootstrap floor {bootstrap}",
-        )
 
     def entry(surface: str, floor: str) -> dict:
         return {
@@ -567,8 +568,8 @@ def t4_below_surface_floor_fails_with_surface_floor() -> None:
         return None
 
     for setec_version, surface, floor in (
-        ("1.120.0", surface_a, floor_a),
-        ("1.135.0", surface_b, floor_b),
+        (ver(6), surface_a, floor_a),
+        (ver(21), surface_b, floor_b),
     ):
         msg = refusal(setec_version, surface)
         check(msg is not None,
@@ -579,9 +580,9 @@ def t4_below_surface_floor_fails_with_surface_floor() -> None:
         check(msg is not None and f"Minimum required version: {bootstrap}" not in msg,
               "upgrade instructions do NOT require the bootstrap floor")
 
-    # 1.135.0 clears floor_a but not floor_b: the floor is per surface.
+    # ver(21) clears floor_a but not floor_b: the floor is per surface.
     try:
-        cap, _manifest = resolve("1.135.0", surface_a)
+        cap, _manifest = resolve(ver(21), surface_a)
         per_surface = cap.min_setec_version_str == floor_a
     except setec_capabilities.SetecDiscoveryError:
         per_surface = False
@@ -595,11 +596,12 @@ def t4_below_surface_floor_fails_with_surface_floor() -> None:
     check(at_floor, "resolve_floor accepts a producer exactly at the floor")
 
     rc_msg = refusal(f"{floor_b}-rc.1", surface_b)
-    check(rc_msg is not None and f"manifest floor {floor_b}" in rc_msg,
+    check(rc_msg is not None
+          and required_line(rc_msg) == f"Minimum required version: {floor_b}",
           "a prerelease of the floor release does not satisfy the surface floor")
 
     try:
-        resolve("1.150.0", surface="nonexistent_surface")
+        resolve(ver(36), surface="nonexistent_surface")
         unknown_raised = False
     except setec_capabilities.SetecCapabilitiesError:
         unknown_raised = True
