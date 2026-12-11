@@ -1797,6 +1797,34 @@ def required_relaxation(current: dict, priors: list[tuple[str, str]]) -> list[st
 
 _RELAXATION = re.compile(r"^(\S+) \| (\S(?:.*\S)?) \| ([a-z_]+(?:, [a-z_]+)*)$")
 
+RELAXATION_LOG = "Gate_Relaxations.jsonl"
+_RELAXATION_LOG_KEYS = ("timestamp", "config_sha256", "fields", "reason")
+
+
+def read_relaxations(root: Path) -> list[dict]:
+    """The author's recorded gate relaxations, oldest first (I5's logged author decision)."""
+    path = _inside(root, RELAXATION_LOG)
+    if not path.exists():
+        return []
+    out = []
+    for n, line in enumerate(path.read_bytes().decode("utf-8").splitlines(), 1):
+        try:
+            obj = json.loads(line)
+        except ValueError as exc:
+            raise _err("RELAXATION-LOG-GRAMMAR", f"{RELAXATION_LOG} line {n} is not JSON") from exc
+        if (not isinstance(obj, dict) or tuple(obj) != _RELAXATION_LOG_KEYS or not isinstance(obj["reason"], str)
+                or not obj["reason"].strip() or "\n" in obj["reason"] or not isinstance(obj["fields"], list)
+                or not obj["fields"] or obj["fields"] != sorted(set(obj["fields"]))
+                or any(f not in GATE_CONFIG_FIELDS for f in obj["fields"])):
+            raise _err("RELAXATION-LOG-GRAMMAR", f"{RELAXATION_LOG} line {n} must be {{timestamp, config_sha256, fields, reason}}")
+        _timestamp(obj["timestamp"]); _hex(obj["config_sha256"], "config_sha256")
+        out.append(obj)
+    return out
+
+
+def relaxation_line(entry: dict) -> str:
+    return f"{entry['timestamp']} | {entry['reason']} | {', '.join(entry['fields'])}"
+
 
 def _stage_c_add(findings: list[dict], code: str, message: str, record_id: str | None = None) -> None:
     """Append one stable finding; Stage C validation must never raise on bad receipts."""
@@ -1910,7 +1938,7 @@ def _stage_c_parse_passage(
 
 def _stage_c_parse_run(
     fields: dict[str, list[str]], header_verdict: str | None, records: dict, findings: list[dict],
-    priors: list[tuple[str, str]] | None = None,
+    priors: list[tuple[str, str]] | None = None, relaxations: list[dict] | None = None,
 ) -> str | None:
     """Validate the one gate-run field set and return its legal verdict when available."""
     value = lambda name: fields.get(name, [None])[0]
@@ -1955,6 +1983,10 @@ def _stage_c_parse_run(
                         _stage_c_add(findings, "RELAXATION-GRAMMAR", "Author relaxation timestamp is not ledger UTC grammar")
                     if match.group(3).split(", ") != needed:
                         _stage_c_add(findings, "RELAXATION-MISMATCH", "Author relaxation must name exactly the weaker fields: " + (", ".join(needed) or "none needed"))
+                    config_sha = hashlib.sha256(config.encode("utf-8")).hexdigest()
+                    if relaxations is not None and not any(
+                            relaxation_line(r) == relaxation and r["config_sha256"] == config_sha for r in relaxations):
+                        _stage_c_add(findings, "RELAXATION-UNRECORDED", f"Author relaxation matches no entry for this config in {RELAXATION_LOG}; the author records it with --record-relaxation")
     verdict = value("Verdict")
     if verdict is not None and verdict not in {"PASS", "ACTION-REQUIRED"}:
         _stage_c_add(findings, "GATE-RUN-VERDICT", "gate run Verdict must be PASS or ACTION-REQUIRED")
@@ -2139,7 +2171,12 @@ def _stage_c(root: Path, state: dict, findings: list[dict], *, receipt_path: Pat
             except Exception as exc:
                 priors = None
                 _stage_c_add(findings, "PRIOR-CONFIG-READ-FAILED", f"cannot read archived receipts: {exc}")
-            run_verdict = _stage_c_parse_run(fields, header_verdict, records, findings, priors)
+            try:
+                relaxations = read_relaxations(root)
+            except (ApprovalGraphError, OSError, UnicodeError) as exc:
+                relaxations = None
+                _stage_c_add(findings, getattr(exc, "code", "RELAXATION-LOG-READ-FAILED"), f"cannot read {RELAXATION_LOG}: {exc}")
+            run_verdict = _stage_c_parse_run(fields, header_verdict, records, findings, priors, relaxations)
             if run_verdict == "PASS" and any(f.get("code") == "OPEN-VIOLATION" for f in findings):
                 _stage_c_add(findings, "PASS-OPEN-INCONSISTENT", "PASS gate run cannot contain an OPEN violation")
         if len(violation_markers) != 1:

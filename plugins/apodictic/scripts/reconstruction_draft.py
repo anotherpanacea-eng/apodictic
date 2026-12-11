@@ -226,7 +226,7 @@ def emit(project, draft_file, map_file, expected_count, expected_hash, expected_
     inputs = [Path(draft_file).absolute(), Path(map_file).absolute()]
     for path in inputs:
         engine._reject_linked_components(path, str(path), path.parent)
-        if (root / 'Approval_Sources') in path.resolve().parents or (path.parent.resolve() == root and (path.name in {'Approval_Events.jsonl', 'Approval_Graph.md', 'Adjudication_Session.json', 'Style_Brief.md', 'Argument_State.md'} or re.fullmatch(r'(?:Reconstruction_(?:Draft|Receipt)(?:_v.*)?|Argument_State_v.*)\.md', path.name))):
+        if (root / 'Approval_Sources') in path.resolve().parents or (path.parent.resolve() == root and (path.name in {'Approval_Events.jsonl', 'Approval_Graph.md', 'Adjudication_Session.json', 'Style_Brief.md', 'Argument_State.md', engine.RELAXATION_LOG} or re.fullmatch(r'(?:Reconstruction_(?:Draft|Receipt)(?:_v.*)?|Argument_State_v.*)\.md', path.name))):
             raise engine._err('ENGINE-OWNED-INPUT', 'returned input must be outside engine-owned artifacts')
     draft, passage = (_read(path) for path in inputs)
     with engine._ProjectLock(root):
@@ -260,7 +260,7 @@ def emit(project, draft_file, map_file, expected_count, expected_hash, expected_
             'artifacts': ['Reconstruction_Draft.md', 'Reconstruction_Receipt.md']}
 
 
-_JUDGMENT_KEYS = {'judge', 'draft_sha256', 'config', 'relaxation', 'violations', 'novel'}
+_JUDGMENT_KEYS = {'judge', 'draft_sha256', 'config', 'violations', 'novel'}
 
 
 def _unique(pairs):
@@ -280,8 +280,54 @@ def _line(value, name):
 
 def _owned_input(root, path):
     engine._reject_linked_components(path, str(path), path.parent)
-    if (root / 'Approval_Sources') in path.resolve().parents or (path.parent.resolve() == root and (path.name in {'Approval_Events.jsonl', 'Approval_Graph.md', 'Adjudication_Session.json', 'Style_Brief.md', 'Argument_State.md'} or re.fullmatch(r'(?:Reconstruction_(?:Draft|Receipt)(?:_v.*)?|Argument_State_v.*)\.md', path.name))):
+    if (root / 'Approval_Sources') in path.resolve().parents or (path.parent.resolve() == root and (path.name in {'Approval_Events.jsonl', 'Approval_Graph.md', 'Adjudication_Session.json', 'Style_Brief.md', 'Argument_State.md', engine.RELAXATION_LOG} or re.fullmatch(r'(?:Reconstruction_(?:Draft|Receipt)(?:_v.*)?|Argument_State_v.*)\.md', path.name))):
         raise engine._err('ENGINE-OWNED-INPUT', 'returned input must be outside engine-owned artifacts')
+
+
+def _priors_for_next_run(root, receipt_path, version):
+    """Archived gate-config/1 runs plus the current receipt's run, which the next run archives."""
+    priors = engine.prior_gate_configs(root)
+    schema_now, config_now = engine._receipt_run_config(receipt_path)
+    if schema_now == engine.GATE_CONFIG_SCHEMA and config_now is not None:
+        priors.append((f'Reconstruction_Receipt_v{version}.md', config_now))
+    return priors
+
+
+def _author_relaxation(root, config_text, needed):
+    sha = hashlib.sha256(config_text.encode('utf-8')).hexdigest()
+    hits = [r for r in engine.read_relaxations(root) if r['config_sha256'] == sha and r['fields'] == needed]
+    return hits[-1] if hits else None
+
+
+def record_relaxation(project, judgment_file, reason):
+    """Record the author's acceptance of a weaker gate config (I5), bound to that exact config.
+
+    Run only with the author's own words, after they choose the weaker config. The judge's
+    JSON cannot carry a relaxation; --record-gate looks one up here."""
+    root = engine._project_root(project)
+    path = Path(judgment_file).absolute(); _owned_input(root, path)
+    try:
+        j = json.loads(_read(path).decode('utf-8'), object_pairs_hook=_unique)
+    except ValueError as exc:
+        raise engine._err('JUDGMENT-GRAMMAR', str(exc)) from exc
+    if not isinstance(j, dict) or 'config' not in j:
+        raise engine._err('JUDGMENT-GRAMMAR', 'the judgment must carry the config the author is accepting')
+    config_text = engine.canonical_json(j['config'])
+    config = engine.parse_gate_config(config_text)
+    reason = _line(reason, 'relaxation reason')
+    with engine._ProjectLock(root):
+        version = _pairs(root, engine.replay(engine._read_ledger(root)[0]))
+        if version is None:
+            raise engine._err('RECEIPT-MISSING', 'a relaxation applies to an emitted draft/receipt pair')
+        needed = engine.required_relaxation(config, _priors_for_next_run(root, engine._inside(root, 'Reconstruction_Receipt.md'), version))
+        if not needed:
+            raise engine._err('RELAXATION-UNNEEDED', 'config is not weaker than any prior run; nothing to relax')
+        entry = {'timestamp': datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ'),
+                 'config_sha256': hashlib.sha256(config_text.encode('utf-8')).hexdigest(), 'fields': needed, 'reason': reason}
+        log = engine._inside(root, engine.RELAXATION_LOG)
+        old = _read(log) if log.exists() else b''
+        engine._atomic_write(log, old + (json.dumps(entry, ensure_ascii=False) + '\n').encode('utf-8'))
+        return entry
 
 
 def record_gate(project, judgment_file, expected_count, expected_hash):
@@ -296,14 +342,13 @@ def record_gate(project, judgment_file, expected_count, expected_hash):
         j = json.loads(_read(path).decode('utf-8'), object_pairs_hook=_unique)
     except ValueError as exc:
         raise engine._err('JUDGMENT-GRAMMAR', str(exc)) from exc
+    if isinstance(j, dict) and 'relaxation' in j:
+        raise engine._err('JUDGMENT-GRAMMAR', 'a relaxation is the author\'s decision, not judge data: drop it and have the author record it with --record-relaxation')
     if not isinstance(j, dict) or set(j) != _JUDGMENT_KEYS:
         raise engine._err('JUDGMENT-GRAMMAR', 'judgment keys must be ' + ', '.join(sorted(_JUDGMENT_KEYS)))
     judge = _line(j['judge'], 'judge')
     config_text = engine.canonical_json(j['config'])
     config = engine.parse_gate_config(config_text)
-    relaxation = j['relaxation']
-    if relaxation is not None and (not isinstance(relaxation, dict) or set(relaxation) != {'timestamp', 'reason'}):
-        raise engine._err('JUDGMENT-GRAMMAR', 'relaxation is null or {timestamp, reason} from the author')
     if not isinstance(j['violations'], list) or not isinstance(j['novel'], list):
         raise engine._err('JUDGMENT-GRAMMAR', 'violations and novel must be arrays')
     with engine._ProjectLock(root):
@@ -366,19 +411,15 @@ def record_gate(project, judgment_file, expected_count, expected_hash):
             events.append(event)
             violations.append(('S4-novelty', _line(item['spans'], 'spans'), 'NONE', _line(item['judgment'], 'judgment')))
         events.sort(key=lambda e: (e['record_id'][0] != 'n', e['record_id']))
-        priors = engine.prior_gate_configs(root)
-        schema_now, config_now = engine._receipt_run_config(receipt_path)
-        if schema_now == engine.GATE_CONFIG_SCHEMA and config_now is not None:
-            priors.append((f'Reconstruction_Receipt_v{version}.md', config_now))
+        priors = _priors_for_next_run(root, receipt_path, version)
         needed = engine.required_relaxation(config, priors)
-        if needed and relaxation is None:
-            raise engine._err('RELAXATION-REQUIRED', 'config is weaker than a prior run in ' + ', '.join(needed) + '; the author must record a relaxation')
-        if relaxation is not None and not needed:
-            raise engine._err('RELAXATION-UNNEEDED', 'config is not weaker than any prior run; drop the relaxation')
         relax_text = 'NONE'
-        if relaxation is not None:
-            engine._timestamp(relaxation['timestamp'])
-            relax_text = f"{relaxation['timestamp']} | {_line(relaxation['reason'], 'relaxation reason')} | {', '.join(needed)}"
+        if needed:
+            entry = _author_relaxation(root, config_text, needed)
+            if entry is None:
+                raise engine._err('RELAXATION-REQUIRED', 'config is weaker than a prior run in ' + ', '.join(needed)
+                                  + '; only the author can accept that, recorded with --record-relaxation')
+            relax_text = engine.relaxation_line(entry)
         head = state['head']
         if events:
             bundle = {'shape': 'QUARANTINE', 'prev_hash': head['terminal_hash'], 'timestamp': datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ'),
@@ -441,9 +482,9 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('project', nargs='?')
     mode = parser.add_mutually_exclusive_group(required=True)
-    mode.add_argument('--packet', action='store_true'); mode.add_argument('--emit', action='store_true'); mode.add_argument('--record-gate', action='store_true'); mode.add_argument('--self-test', action='store_true')
+    mode.add_argument('--packet', action='store_true'); mode.add_argument('--emit', action='store_true'); mode.add_argument('--record-gate', action='store_true'); mode.add_argument('--record-relaxation', action='store_true'); mode.add_argument('--self-test', action='store_true')
     parser.add_argument('--draft-file'); parser.add_argument('--map-file'); parser.add_argument('--expected-count', type=int)
-    parser.add_argument('--expected-hash'); parser.add_argument('--expected-packet-sha256'); parser.add_argument('--judgment')
+    parser.add_argument('--expected-hash'); parser.add_argument('--expected-packet-sha256'); parser.add_argument('--judgment'); parser.add_argument('--reason')
     args = parser.parse_args(argv)
     if args.self_test:
         return _self_test()
@@ -454,12 +495,19 @@ def main(argv=None):
         parser.error('--packet does not accept emission options')
     if args.emit and any(v is None for v in extra):
         parser.error('--emit requires all draft/map/head/packet options')
-    if args.judgment is not None and not args.record_gate:
-        parser.error('--judgment is only for --record-gate')
+    if args.judgment is not None and not (args.record_gate or args.record_relaxation):
+        parser.error('--judgment is only for --record-gate or --record-relaxation')
+    if args.record_relaxation and (args.judgment is None or args.reason is None or any(v is not None for v in extra)):
+        parser.error('--record-relaxation requires --judgment and --reason only')
+    if args.reason is not None and not args.record_relaxation:
+        parser.error('--reason is only for --record-relaxation')
     if args.record_gate and (args.judgment is None or args.expected_count is None or args.expected_hash is None
                              or any(v is not None for v in (args.draft_file, args.map_file, args.expected_packet_sha256))):
         parser.error('--record-gate requires --judgment, --expected-count and --expected-hash only')
     try:
+        if args.record_relaxation:
+            print(json.dumps(record_relaxation(args.project, args.judgment, args.reason), ensure_ascii=False))
+            return 0
         if args.record_gate:
             result = record_gate(args.project, args.judgment, args.expected_count, args.expected_hash)
             print(json.dumps(result, ensure_ascii=False))

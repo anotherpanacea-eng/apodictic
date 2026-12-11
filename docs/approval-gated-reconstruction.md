@@ -1420,14 +1420,23 @@ the current config is weaker than or incomparable to any listed prior,
 fields>`, where the fields are the sorted names that fall short; otherwise it is
 `NONE`. A relaxation the comparator does not need is a defect.
 
+The relaxation is the author's logged decision, never judge data. `reconstruction_draft.py
+PROJECT --record-relaxation --judgment FILE --reason TEXT` appends one line to the
+engine-owned `Gate_Relaxations.jsonl`: `{timestamp, config_sha256, fields, reason}`,
+where `config_sha256` hashes the canonical `Config` the author accepted and `fields` are
+the weaker fields the comparator computes. It refuses a config that needs no relaxation.
+`--record-gate` copies the latest entry matching the run's config hash and fields into the
+receipt, and Stage C reports `RELAXATION-UNRECORDED` for a receipt relaxation line with no
+matching entry. A sign-off for one weaker config does not cover another.
+
 The unconditional `I5-COMPARATOR-UNAVAILABLE` finding now fires only for the
 `UNAVAILABLE` placeholder pair. A `gate-config/1` receipt can reach Stage C PASS.
 
 ### Recording a judged run
 
 `reconstruction_draft.py PROJECT --record-gate --judgment FILE --expected-count N
---expected-hash H` takes the judge's JSON (`judge`, `draft_sha256`, `config`, `relaxation`,
-`violations`, `novel`). Under the project lock it requires the current ledger
+--expected-hash H` takes the judge's JSON (`judge`, `draft_sha256`, `config`,
+`violations`, `novel`); a `relaxation` key is refused. Under the project lock it requires the current ledger
 head to be H and a valid current draft/receipt pair (the receipt may predate
 later decisions, so the gate can re-run on the same draft after the author
 adjudicates quarantined records), then:

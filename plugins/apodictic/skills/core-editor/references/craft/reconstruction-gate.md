@@ -60,7 +60,6 @@ Write UTF-8 JSON outside the engine-owned files:
   "judge": "<model and version>",
   "draft_sha256": "<sha256 of the Reconstruction_Draft.md you judged>",
   "config": {"schema": "gate-config/1", "checks": ["S1-composition", "S1-span", "S2-sentence", "S2-structural", "S3-coverage", "S3-overclaim", "S4-de-minimis", "S4-novelty"], "span_window": 3},
-  "relaxation": null,
   "violations": [
     {"check": "S1-span", "spans": "\"costs returned to normal\" — p3", "record": "n-0123456789ab", "judgment": "the factive presupposes the rejected prior abnormality"}
   ],
@@ -76,9 +75,17 @@ judged (1–20). Each violation names one existing record (S4-novelty findings g
 in `novel` instead). An S4-de-minimis violation names the record its passage
 introduces in the passage map, and the extra claims it carries also go in `novel`. A novel relationship between existing nodes uses an edge
 proposition, `{"type": "SUPPORTS", "source": "n-…", "target": "n-…",
-"carried_typing": "—"}`. Leave `relaxation` null unless the author explicitly
-chose a config weaker than an earlier run's; then record their own words,
-`{"timestamp": "<UTC>", "reason": "<author's reason>"}`. Never invent a reason.
+"carried_typing": "—"}`. The judgment never carries a relaxation. If
+`--record-gate` refuses with `RELAXATION-REQUIRED`, the config is weaker than an
+earlier run's: stop and ask the author. Only if they accept it, record their own
+words, bound to that exact config:
+
+```text
+python3 scripts/reconstruction_draft.py PROJECT --record-relaxation --judgment FILE --reason "<author's words>"
+```
+
+Never invent or paraphrase a reason, and never run this without the author's
+answer. Then record the gate again.
 
 Record it:
 
