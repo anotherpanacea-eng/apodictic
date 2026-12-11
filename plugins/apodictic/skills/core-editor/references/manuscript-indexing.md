@@ -118,8 +118,12 @@ their only writers.
 2. **Run it:** `python scripts/book_index.py locate <map> --scheme paragraph`, or
    `--scheme page --pdf <proof.pdf> --body-start N --body-end N`.
    - **Folios** come from the PDF's own page labels. Without labels, ask the author which PDF page is
-     folio 1 and pass `--folio-start N`. The command never guesses folios, so front matter can be
-     searched (`--include-front`) only when the PDF carries its own labels.
+     folio 1 and pass `--folio-start N`. Labels can be wrong, so check a few printed folios against
+     them first. When they disagree and the printed folios run consecutively through the searched pages,
+     pass `--folio-start N`, which replaces the labels with that one count. If the numbering restarts
+     or jumps, fix the PDF's labels instead. The command
+     never guesses folios, so front matter can be searched (`--include-front`) only when the PDF's own
+     labels are used.
    - **Body pages** are the only pages searched by default, because front matter, notes and other
      back matter can repeat body sentences. Ask the author for the first and last PDF pages of the body
      (PDF page numbers, not folios) and pass `--body-start N --body-end N`; with `--folio-start`, the
@@ -205,5 +209,24 @@ Each printed entry was then judged by hand against the proposals.
   for Roger North's *Lives of the Norths*, and "alphabetical arrangement" for bad arrangement.
 
 The draft has more headings than the printed index (405 against 283), and recall does not measure
-whether the extra ones are useful. The page-locator spot-check was not done, since the Gutenberg text
-has no typeset proof. None of this is a gate, and it does not show parity with a professional index.
+whether the extra ones are useful. None of this is a gate, and it does not show parity with a
+professional index.
+
+**Page-locator spot-check, 2026-12-10.** Run on Paul Gowder, *The Rule of Law in the United States*
+(Hart, 2021; open access, CC BY-NC-ND 4.0), a 215-page InDesign proof with PDF page labels. The
+snapshot was built from the proof's own body text (PDF pages 10 to 190), dehyphenated and joined into
+manuscript form. Fifty 9-word passages were sampled at random from 50 body pages and run through
+`locate --scheme page`. Each locator was compared with the folio printed in that page's running head,
+and four pages were checked by eye.
+
+- **With the PDF's labels: 42 of 50 right.** All 50 passages matched exactly once, with none
+  unresolved. The 8 misses were all on PDF pages 10 to 30, which the publisher labelled `ix` to
+  `xxix` while printing folios 1 to 21. The tool placed every passage on the right page and then took
+  the wrong label.
+- **With `--folio-start 10`: 50 of 50 right.** Before this run, `--folio-start` was ignored whenever
+  a PDF had labels. It now overrides them.
+
+Limits: the snapshot came from the proof, so this measures page mapping, running heads and line
+wrapping, not copyedits between manuscript and proof. The running-head strip missed this book's
+section-titled recto heads, which repeat on fewer than five pages; they stayed in the searched text
+and caused no wrong match here.
