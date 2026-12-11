@@ -1,0 +1,3 @@
+### Tests: SETEC contract floor check
+
+T4 in `tests/setec-contract/test_setec_contract.py` now drives `resolve_floor` through real SETEC discovery against a synthetic plugin root, using two synthetic surface floors above the bootstrap floor. It checks the exact `Minimum required version:` line in the upgrade instructions, that one producer version clears one surface and not the other, that a producer at the floor passes, and that a prerelease of the floor release is refused. The stand-in `capabilities.py` answers only `emit --json`, so a changed producer command fails the test. Test-only; no behavior changes.

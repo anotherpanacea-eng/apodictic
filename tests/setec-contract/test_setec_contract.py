@@ -485,40 +485,127 @@ def t3_discovery_still_works_without_hardcoded_floors() -> None:
 # --------------------------------------------------------------------------
 def t4_below_surface_floor_fails_with_surface_floor() -> None:
     print("T4: below-surface-floor failure names the surface floor")
-    # Manifest where the producer reports a setec_version below the
-    # narrative surface's floor (it satisfies bootstrap discovery but not the
-    # surface). parse + resolve directly (no subprocess).
-    payload = {
-        "setec_version": "1.100.0",  # >= some surfaces, < narrative's 1.107.0
-        "manifest_schema_version": "0.3.0",
-        "entries": [
-            {
-                "id": "narrative_decision_audit",
-                "surface": "narrative_decision_audit",
-                "consumers": ["apodictic"],
-                "min_setec_version": "1.107.0",
-            }
-        ],
-    }
-    manifest = setec_capabilities.parse_manifest_payload(payload, location=_Loc())
-    cap = manifest.require("narrative_decision_audit")
-    fired = manifest.setec_version < cap.min_setec_version
-    check(fired, "1.100.0 < narrative floor 1.107.0 detected")
-    # And the message machinery names the surface floor (1.107.0), not bootstrap.
-    msg = setec_discovery._install_instructions(cap.min_setec_version)
-    check("1.107.0" in msg, "upgrade message cites the surface floor 1.107.0")
-    check(
-        ".".join(map(str, setec_discovery.BOOTSTRAP_SETEC_VERSION)) not in msg,
-        "upgrade message does NOT cite the bootstrap floor",
-    )
+    # Drive the real consumer entry point, resolve_floor, through real
+    # discovery (SETEC_VOICEPRINT_DIR) against a synthetic SETEC root. The
+    # root's plugin.json and its `capabilities.py emit --json` manifest report
+    # the same producer version, always at or above the bootstrap floor, so
+    # each case passes bootstrap discovery and the surface floor alone decides.
+    # The synthetic floors sit above bootstrap and two distinct floors are
+    # exercised, so a consumer that hardcoded one floor fails the other case.
+    # Every version is derived from the bootstrap floor, so the cases keep
+    # exercising the surface-floor decision after a bootstrap bump.
+    bootstrap = ".".join(map(str, setec_discovery.BOOTSTRAP_SETEC_VERSION))
+    major, minor = setec_discovery.BOOTSTRAP_SETEC_VERSION[:2]
 
-    # require() raises a helpful error for an unknown surface.
-    raised = False
+    def ver(offset: int) -> str:
+        return f"{major}.{minor + offset}.0"
+
+    floor_a = ver(16)
+    floor_b = ver(26)
+    surface_a = "narrative_decision_audit"
+    surface_b = "synthetic_floor_b_surface"
+
+    def entry(surface: str, floor: str) -> dict:
+        return {
+            "id": surface,
+            "surface": surface,
+            "consumers": ["apodictic"],
+            "min_setec_version": floor,
+        }
+
+    def resolve(setec_version: str, surface: str = surface_a):
+        payload = {
+            "setec_version": setec_version,
+            "manifest_schema_version": "0.3.0",
+            "entries": [entry(surface_a, floor_a), entry(surface_b, floor_b)],
+        }
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td) / "setec-voiceprint"
+            scripts = root / "scripts"
+            (root / ".claude-plugin").mkdir(parents=True)
+            scripts.mkdir()
+            (root / ".claude-plugin" / "plugin.json").write_text(
+                json.dumps({"name": "setec-voiceprint", "version": setec_version}),
+                encoding="utf-8",
+            )
+            # The stub answers only the producer's real command, so a
+            # consumer that invoked anything other than `emit --json` fails.
+            (scripts / "capabilities.py").write_text(
+                "import sys\n"
+                "if sys.argv[1:] != ['emit', '--json']:\n"
+                "    sys.stderr.write('unexpected argv: %r' % (sys.argv[1:],))\n"
+                "    sys.exit(2)\n"
+                f"sys.stdout.write({json.dumps(json.dumps(payload))})\n",
+                encoding="utf-8",
+            )
+            old = os.environ.get("SETEC_VOICEPRINT_DIR")
+            os.environ["SETEC_VOICEPRINT_DIR"] = str(root)
+            setec_capabilities.clear_cache()
+            try:
+                return setec_capabilities.resolve_floor(surface)
+            finally:
+                setec_capabilities.clear_cache()
+                if old is None:
+                    os.environ.pop("SETEC_VOICEPRINT_DIR", None)
+                else:
+                    os.environ["SETEC_VOICEPRINT_DIR"] = old
+
+    def refusal(setec_version: str, surface: str) -> str | None:
+        try:
+            resolve(setec_version, surface)
+        except setec_capabilities.SetecDiscoveryError as exc:
+            return str(exc)
+        return None
+
+    def required_line(message: str) -> str | None:
+        # The refusal is a diagnostic line, a blank line, then the upgrade
+        # instructions. Read the floor from the instructions' own
+        # requirement line, since the diagnostic line already names it.
+        instructions = message.partition("\n\n")[2]
+        for line in instructions.splitlines():
+            if line.startswith("Minimum required version:"):
+                return line.strip()
+        return None
+
+    for setec_version, surface, floor in (
+        (ver(6), surface_a, floor_a),
+        (ver(21), surface_b, floor_b),
+    ):
+        msg = refusal(setec_version, surface)
+        check(msg is not None,
+              f"resolve_floor refuses {setec_version} below {surface}'s {floor} floor")
+        line = required_line(msg or "")
+        check(line == f"Minimum required version: {floor}",
+              f"upgrade instructions require exactly {floor} (got {line!r})")
+        check(msg is not None and f"Minimum required version: {bootstrap}" not in msg,
+              "upgrade instructions do NOT require the bootstrap floor")
+
+    # ver(21) clears floor_a but not floor_b: the floor is per surface.
     try:
-        manifest.require("nonexistent_surface")
+        cap, _manifest = resolve(ver(21), surface_a)
+        per_surface = cap.min_setec_version_str == floor_a
+    except setec_capabilities.SetecDiscoveryError:
+        per_surface = False
+    check(per_surface, "the same producer clears one surface's floor and not the other's")
+
+    try:
+        cap, _manifest = resolve(floor_b, surface_b)
+        at_floor = cap.min_setec_version_str == floor_b
+    except setec_capabilities.SetecDiscoveryError:
+        at_floor = False
+    check(at_floor, "resolve_floor accepts a producer exactly at the floor")
+
+    rc_msg = refusal(f"{floor_b}-rc.1", surface_b)
+    check(rc_msg is not None
+          and required_line(rc_msg) == f"Minimum required version: {floor_b}",
+          "a prerelease of the floor release does not satisfy the surface floor")
+
+    try:
+        resolve(ver(36), surface="nonexistent_surface")
+        unknown_raised = False
     except setec_capabilities.SetecCapabilitiesError:
-        raised = True
-    check(raised, "require() raises SetecCapabilitiesError for unknown surface")
+        unknown_raised = True
+    check(unknown_raised, "resolve_floor raises SetecCapabilitiesError for an unknown surface")
 
 
 # --------------------------------------------------------------------------
