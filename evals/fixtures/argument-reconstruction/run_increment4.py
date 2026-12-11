@@ -10,7 +10,9 @@ import argparse
 import hashlib
 import json
 from pathlib import Path
+import sys
 import tempfile
+from unittest.mock import patch
 
 import run_cases as fixtures
 from run_increment3 import ROOT, load
@@ -47,6 +49,10 @@ def run(tool):
             return {'judge': 'fixture-judge/1', 'config': {'schema': 'gate-config/1', 'checks': list(checks), 'span_window': window},
                     'violations': list(violations), 'novel': list(novel)}
 
+        def author_relaxation(root, path, reason):
+            with patch.object(sys.stdin, 'isatty', return_value=True), patch('builtins.input', return_value='yes'):
+                return tool.record_relaxation(root, path, reason)
+
         def expect(code, call):
             try:
                 call()
@@ -82,9 +88,9 @@ def run(tool):
         weak = base / 'weak.json'; weak.write_text(json.dumps(judgment(window=1)), encoding='utf-8')
         # An author sign-off for a different weaker config does not carry over.
         other = base / 'other.json'; other.write_text(json.dumps(judgment(window=2)), encoding='utf-8')
-        tool.record_relaxation(root, other, 'Author accepts a span window of two.')
+        author_relaxation(root, other, 'Author accepts a span window of two.')
         expect('RELAXATION-REQUIRED', lambda: record(root, 'j2c.json', judgment(window=1)))
-        tool.record_relaxation(root, weak, 'Author accepts a narrower span window.')
+        author_relaxation(root, weak, 'Author accepts a narrower span window.')
         relaxed = record(root, 'j3.json', judgment(window=1))
         assert relaxed['verdict'] == 'PASS' and e.validate_project(root, 'acceptance')['verdict'] == 'PASS'
         receipt = root / 'Reconstruction_Receipt.md'
@@ -100,7 +106,7 @@ def run(tool):
         receipt.write_text(text, encoding='utf-8')
         # A config that is not weaker needs no relaxation and cannot record one.
         strong = base / 'strong.json'; strong.write_text(json.dumps(judgment(window=5)), encoding='utf-8')
-        expect('RELAXATION-UNNEEDED', lambda: tool.record_relaxation(root, strong, 'unneeded'))
+        expect('RELAXATION-UNNEEDED', lambda: author_relaxation(root, strong, 'unneeded'))
         tests += 1
 
         # 4. A novel proposition is quarantined PENDING and blocks acceptance.

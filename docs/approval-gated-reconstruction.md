@@ -1420,14 +1420,25 @@ the current config is weaker than or incomparable to any listed prior,
 fields>`, where the fields are the sorted names that fall short; otherwise it is
 `NONE`. A relaxation the comparator does not need is a defect.
 
-The relaxation is the author's logged decision, never judge data. `reconstruction_draft.py
-PROJECT --record-relaxation --judgment FILE --reason TEXT` appends one line to the
-engine-owned `Gate_Relaxations.jsonl`: `{timestamp, config_sha256, fields, reason}`,
-where `config_sha256` hashes the canonical `Config` the author accepted and `fields` are
-the weaker fields the comparator computes. It refuses a config that needs no relaxation.
+The author runs `reconstruction_draft.py PROJECT --record-relaxation --judgment FILE
+--reason TEXT` in their own terminal. The command displays the canonical config,
+the weaker fields and the reason, then asks the author to type `yes`. After
+confirmation it appends a `{timestamp, config_sha256, fields,
+reason}` entry to the engine-owned `Gate_Relaxations.jsonl`. It refuses a config
+that needs no relaxation.
 `--record-gate` copies the latest entry matching the run's config hash and fields into the
 receipt, and Stage C reports `RELAXATION-UNRECORDED` for a receipt relaxation line with no
 matching entry. A sign-off for one weaker config does not cover another.
+
+For a receipt recorded before the log was introduced, the author can explicitly
+approve its exact config with the same command. The confirmation lists any
+current or archived receipts whose missing approvals it will replace. The
+receipts retain their original judge results and receive the new author decision.
+
+The log and the prior receipts are trusted project artifacts. The terminal step
+guards against unattended recording through the command. Filesystem permissions
+must keep those artifacts outside the write scope of agents whose output is
+untrusted.
 
 The unconditional `I5-COMPARATOR-UNAVAILABLE` finding now fires only for the
 `UNAVAILABLE` placeholder pair. A `gate-config/1` receipt can reach Stage C PASS.

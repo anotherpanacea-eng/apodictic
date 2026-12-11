@@ -182,7 +182,7 @@ def _map(raw, draft, state):
     return '\n'.join(lines).rstrip('\n') + '\n'
 
 
-def _pairs(root, state):
+def _pairs(root, state, *, unrecorded=None):
     inventories = []
     for stem in ('Reconstruction_Draft', 'Reconstruction_Receipt'):
         versions = {}
@@ -203,6 +203,9 @@ def _pairs(root, state):
         findings = []
         engine._stage_c(root, prefix, findings, receipt_path=receipt, draft_path=draft, graph_bytes=engine.project_graph(prefix))
         defects = [f for f in findings if f['code'] not in {'I5-COMPARATOR-UNAVAILABLE', 'OPEN-VIOLATION'}]
+        if unrecorded is not None and [f['code'] for f in defects] == ['RELAXATION-UNRECORDED']:
+            unrecorded.append(receipt)
+            return
         if defects:
             raise engine._err('PAIRED-RECOVERY-REQUIRED', json.dumps(defects, ensure_ascii=False))
     for n in inventories[0]:
@@ -302,8 +305,10 @@ def _author_relaxation(root, config_text, needed):
 def record_relaxation(project, judgment_file, reason):
     """Record the author's acceptance of a weaker gate config (I5), bound to that exact config.
 
-    Run only with the author's own words, after they choose the weaker config. The judge's
-    JSON cannot carry a relaxation; --record-gate looks one up here."""
+    The author reviews and confirms the exact config at their terminal. This command
+    can also repair missing approvals on existing receipts for that config."""
+    if sys.stdin is None or not sys.stdin.isatty():
+        raise engine._err('AUTHOR-CONFIRMATION-REQUIRED', 'the author must run --record-relaxation in their own terminal')
     root = engine._project_root(project)
     path = Path(judgment_file).absolute(); _owned_input(root, path)
     try:
@@ -312,22 +317,51 @@ def record_relaxation(project, judgment_file, reason):
         raise engine._err('JUDGMENT-GRAMMAR', str(exc)) from exc
     if not isinstance(j, dict) or 'config' not in j:
         raise engine._err('JUDGMENT-GRAMMAR', 'the judgment must carry the config the author is accepting')
+    if 'relaxation' in j:
+        raise engine._err('JUDGMENT-GRAMMAR', 'remove the relaxation key from the judgment')
     config_text = engine.canonical_json(j['config'])
     config = engine.parse_gate_config(config_text)
-    reason = _line(reason, 'relaxation reason')
+    config_sha = hashlib.sha256(config_text.encode('utf-8')).hexdigest()
+    reason = _line(reason, 'relaxation reason').strip()
     with engine._ProjectLock(root):
-        version = _pairs(root, engine.replay(engine._read_ledger(root)[0]))
+        unrecorded = []
+        version = _pairs(root, engine.replay(engine._read_ledger(root)[0]), unrecorded=unrecorded)
         if version is None:
             raise engine._err('RECEIPT-MISSING', 'a relaxation applies to an emitted draft/receipt pair')
         needed = engine.required_relaxation(config, _priors_for_next_run(root, engine._inside(root, 'Reconstruction_Receipt.md'), version))
         if not needed:
             raise engine._err('RELAXATION-UNNEEDED', 'config is not weaker than any prior run; nothing to relax')
-        entry = {'timestamp': datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ'),
-                 'config_sha256': hashlib.sha256(config_text.encode('utf-8')).hexdigest(), 'fields': needed, 'reason': reason}
+        repairs = []
+        for receipt in unrecorded:
+            if engine._receipt_run_config(receipt)[1] == config_text:
+                line = next(line for line in engine._stage_c_lines(receipt) if line.startswith('Author relaxation: '))
+                fields = tuple(line.rsplit(' | ', 1)[1].split(', '))
+                repairs.append((receipt, line, fields))
+        repair_text = ''.join(f'\n  {receipt.name}: {", ".join(fields)}' for receipt, _, fields in repairs)
+        print(f'Gate config: {config_text}\nWeaker fields: {", ".join(needed)}\nReason: {reason!a}'
+              + (f'\nUpdate unrecorded receipt approvals:{repair_text}' if repairs else ''), file=sys.stderr)
+        try:
+            confirmed = input('Author, type yes to record this approval: ')
+        except EOFError:
+            confirmed = ''
+        if confirmed.strip().lower() != 'yes':
+            raise engine._err('AUTHOR-CONFIRMATION-REQUIRED', 'the author did not confirm this exact config')
+        timestamp = datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')
+        field_sets = dict.fromkeys([tuple(needed), *(fields for _, _, fields in repairs)])
+        entries = {fields: {'timestamp': timestamp, 'config_sha256': config_sha, 'fields': list(fields), 'reason': reason}
+                   for fields in field_sets}
         log = engine._inside(root, engine.RELAXATION_LOG)
         old = _read(log) if log.exists() else b''
-        engine._atomic_write(log, old + (json.dumps(entry, ensure_ascii=False) + '\n').encode('utf-8'))
-        return entry
+        if old and not old.endswith(b'\n'):
+            old += b'\n'
+        appended = ''.join(json.dumps(entry, ensure_ascii=False) + '\n' for entry in entries.values())
+        engine._atomic_write(log, old + appended.encode('utf-8'))
+        for receipt, old_line, fields in repairs:
+            new_line = 'Author relaxation: ' + engine.relaxation_line(entries[fields])
+            parts = re.split(rb'(\r\n|\r|\n)', _read(receipt))
+            parts[parts.index(old_line.encode('utf-8'))] = new_line.encode('utf-8')
+            engine._atomic_write(receipt, b''.join(parts))
+        return entries[tuple(needed)]
 
 
 def record_gate(project, judgment_file, expected_count, expected_hash):
@@ -506,7 +540,7 @@ def main(argv=None):
         parser.error('--record-gate requires --judgment, --expected-count and --expected-hash only')
     try:
         if args.record_relaxation:
-            print(json.dumps(record_relaxation(args.project, args.judgment, args.reason), ensure_ascii=False))
+            print(json.dumps(record_relaxation(args.project, args.judgment, args.reason)))
             return 0
         if args.record_gate:
             result = record_gate(args.project, args.judgment, args.expected_count, args.expected_hash)

@@ -77,15 +77,17 @@ introduces in the passage map, and the extra claims it carries also go in `novel
 proposition, `{"type": "SUPPORTS", "source": "n-…", "target": "n-…",
 "carried_typing": "—"}`. The judgment never carries a relaxation. If
 `--record-gate` refuses with `RELAXATION-REQUIRED`, the config is weaker than an
-earlier run's: stop and ask the author. Only if they accept it, record their own
-words, bound to that exact config:
+earlier run's. Stop and show the author the proposed config and weaker fields.
+If they accept it, give them this command to run in their own terminal with
+their reason:
 
 ```text
 python3 scripts/reconstruction_draft.py PROJECT --record-relaxation --judgment FILE --reason "<author's words>"
 ```
 
-Never invent or paraphrase a reason, and never run this without the author's
-answer. Then record the gate again.
+The command displays the config and reason and asks the author to type `yes`. Wait for the author to finish before retrying
+`--record-gate`. Keep `--record-relaxation` and writes to
+`Gate_Relaxations.jsonl` outside the agent workflow.
 
 Record it:
 
