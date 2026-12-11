@@ -273,15 +273,15 @@ Beyond *earned* and *unearned*, some passages are *earned by frame*: the prose i
 
 A character delivers a manifesto cadence speech that is unmistakably pamphlet-shaped:
 
-> "We are not a brittle marriage. We have absorbed so many things together. We are durable. This is just a thing the durability has to absorb."
+> "We are not a fragile company. We have weathered so many quarters together. We are resilient. This is just one more quarter the resilience has to weather."
 
 The pattern is unearned by the cadence test (each sentence is a register variant of the same content). But the surrounding prose names it:
 
-> The sentences were so smooth. So clean. Each one laid down on the next like a row of bricks in a wall a person was building between themselves and a window they had been looking out of.
+> The words came out so even. So polished. Each one set on the last like a tile in a floor someone was laying over a hole they had stopped wanting to look into.
 
 Then a second character calls it explicitly:
 
-> "You are speaking like a pamphlet."
+> "You sound like a press release."
 
 The manifesto cadence is *earned by frame*: the prose makes the reader see the move as a move, as evidence of the speaker's altered state. Cutting the manifesto would erase the diagnostic. The frame is the work.
 
