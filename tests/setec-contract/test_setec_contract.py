@@ -558,11 +558,9 @@ def t4_below_surface_floor_fails_with_surface_floor() -> None:
         return None
 
     def required_line(message: str) -> str | None:
-        # The refusal is a diagnostic line, a blank line, then the upgrade
-        # instructions. Read the floor from the instructions' own
-        # requirement line, since the diagnostic line already names it.
-        instructions = message.partition("\n\n")[2]
-        for line in instructions.splitlines():
+        # Match the requirement label, so the diagnostic line's version
+        # cannot satisfy the check.
+        for line in message.splitlines():
             if line.startswith("Minimum required version:"):
                 return line.strip()
         return None
