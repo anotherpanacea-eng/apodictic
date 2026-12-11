@@ -2,7 +2,7 @@
 """Behavioral controls for the Increment 4-5 deterministic boundary (invented prose).
 
 Covers: a fully judged clean run reaches Stage C PASS; a novel proposition is
-quarantined, blocks acceptance, and passes once the author approves it; a weaker config needs an author relaxation;
+quarantined, blocks acceptance, and passes once the author approves it; a weaker config needs an author relaxation recorded outside the judgment and bound to that config;
 and `--stage ready` is a no-op without reconstruction artifacts. It never judges
 a proposition: judgments are supplied as data, exactly as the judge would.
 """
@@ -10,7 +10,9 @@ import argparse
 import hashlib
 import json
 from pathlib import Path
+import sys
 import tempfile
+from unittest.mock import patch
 
 import run_cases as fixtures
 from run_increment3 import ROOT, load
@@ -43,9 +45,21 @@ def run(tool):
             head = e.session_snapshot(root)['head']
             return tool.record_gate(root, path, head['bundle_count'], head['terminal_hash'])
 
-        def judgment(checks=ALL, window=3, violations=(), novel=(), relaxation=None):
+        def judgment(checks=ALL, window=3, violations=(), novel=()):
             return {'judge': 'fixture-judge/1', 'config': {'schema': 'gate-config/1', 'checks': list(checks), 'span_window': window},
-                    'relaxation': relaxation, 'violations': list(violations), 'novel': list(novel)}
+                    'violations': list(violations), 'novel': list(novel)}
+
+        def author_relaxation(root, path, reason):
+            with patch.object(sys.stdin, 'isatty', return_value=True), patch('builtins.input', return_value='yes'):
+                return tool.record_relaxation(root, path, reason)
+
+        def expect(code, call):
+            try:
+                call()
+            except e.ApprovalGraphError as exc:
+                assert exc.code == code, exc.code
+            else:
+                raise AssertionError(code + ' not raised')
 
         # 1. Not opted in: ordinary /ready.
         plain = base / 'plain'; plain.mkdir()
@@ -67,21 +81,32 @@ def run(tool):
             raise AssertionError('stale judgment accepted')
         tests += 1
 
-        # 3. Re-judging with a weaker config needs an explicit author relaxation.
-        try:
-            record(root, 'j2.json', judgment(window=1))
-        except e.ApprovalGraphError as exc:
-            assert exc.code == 'RELAXATION-REQUIRED', exc.code
-        else:
-            raise AssertionError('weaker config accepted without relaxation')
-        relaxed = record(root, 'j3.json', judgment(window=1, relaxation={'timestamp': fixtures.STAMP, 'reason': 'Author accepts a narrower span window.'}))
+        # 3. Re-judging with a weaker config needs the author's recorded relaxation for that exact config.
+        expect('RELAXATION-REQUIRED', lambda: record(root, 'j2.json', judgment(window=1)))
+        # The judge cannot grant itself one inside its own judgment.
+        expect('JUDGMENT-GRAMMAR', lambda: record(root, 'j2b.json', dict(judgment(window=1), relaxation={'timestamp': fixtures.STAMP, 'reason': 'self-granted'})))
+        weak = base / 'weak.json'; weak.write_text(json.dumps(judgment(window=1)), encoding='utf-8')
+        # An author sign-off for a different weaker config does not carry over.
+        other = base / 'other.json'; other.write_text(json.dumps(judgment(window=2)), encoding='utf-8')
+        author_relaxation(root, other, 'Author accepts a span window of two.')
+        expect('RELAXATION-REQUIRED', lambda: record(root, 'j2c.json', judgment(window=1)))
+        author_relaxation(root, weak, 'Author accepts a narrower span window.')
+        relaxed = record(root, 'j3.json', judgment(window=1))
         assert relaxed['verdict'] == 'PASS' and e.validate_project(root, 'acceptance')['verdict'] == 'PASS'
         receipt = root / 'Reconstruction_Receipt.md'
         text = receipt.read_text(encoding='utf-8')
+        assert 'Author accepts a narrower span window. | span_window' in text
         receipt.write_text(text.replace('| span_window', '| checks'), encoding='utf-8')
         codes = {f['code'] for f in e.validate_project(root, 'acceptance')['findings']}
         assert 'RELAXATION-MISMATCH' in codes, codes
+        # A relaxation line typed into the receipt with no author record fails Stage C.
+        receipt.write_text(text.replace('Author accepts a narrower span window.', 'Agent wrote this.'), encoding='utf-8')
+        codes = {f['code'] for f in e.validate_project(root, 'acceptance')['findings']}
+        assert 'RELAXATION-UNRECORDED' in codes, codes
         receipt.write_text(text, encoding='utf-8')
+        # A config that is not weaker needs no relaxation and cannot record one.
+        strong = base / 'strong.json'; strong.write_text(json.dumps(judgment(window=5)), encoding='utf-8')
+        expect('RELAXATION-UNNEEDED', lambda: author_relaxation(root, strong, 'unneeded'))
         tests += 1
 
         # 4. A novel proposition is quarantined PENDING and blocks acceptance.

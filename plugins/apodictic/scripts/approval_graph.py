@@ -18,6 +18,7 @@ import json
 import math
 import os
 import re
+import stat
 import sys
 import tempfile
 import threading
@@ -1745,7 +1746,9 @@ def parse_gate_config(text: str) -> dict:
     checks, window = obj["checks"], obj["span_window"]
     if obj["schema"] != GATE_CONFIG_SCHEMA:
         raise _err("GATE-CONFIG-GRAMMAR", "Config schema must be gate-config/1")
-    if not isinstance(checks, list) or not checks or any(c not in _STAGE_C_CHECKS for c in checks) or checks != sorted(set(checks)):
+    if (not isinstance(checks, list) or not checks
+            or any(not isinstance(c, str) or c not in _STAGE_C_CHECKS for c in checks)
+            or checks != sorted(set(checks))):
         raise _err("GATE-CONFIG-GRAMMAR", "checks must be a sorted, duplicate-free, nonempty subset of the S1-S4 checks")
     if isinstance(window, bool) or not isinstance(window, int) or not 1 <= window <= 20:
         raise _err("GATE-CONFIG-GRAMMAR", "span_window must be an integer from 1 to 20")
@@ -1761,11 +1764,17 @@ def config_shortfall(current: dict, prior: dict) -> list[str]:
 
 
 def _receipt_run_config(path: Path) -> tuple[str | None, str | None]:
-    """(Config schema, Config) of a receipt's sole gate run, or (None, None)."""
+    """Read the config of a receipt's sole gate run, failing closed on damaged history."""
     lines = _stage_c_lines(path) or []
-    schema = next((l[len("Config schema: "):] for l in lines if l.startswith("Config schema: ")), None)
-    config = next((l[len("Config: "):] for l in lines if l.startswith("Config: ")), None)
-    return schema, config
+    schemas = [line[len("Config schema: "):] for line in lines if line.startswith("Config schema: ")]
+    configs = [line[len("Config: "):] for line in lines if line.startswith("Config: ")]
+    if len(schemas) == len(configs) == 1:
+        if schemas[0] == GATE_CONFIG_SCHEMA:
+            parse_gate_config(configs[0])
+            return schemas[0], configs[0]
+        if (schemas[0], configs[0]) == ("UNAVAILABLE", "I5-COMPARATOR-UNAVAILABLE"):
+            return None, None
+    raise _err("GATE-CONFIG-GRAMMAR", f"cannot determine prior gate config in {path.name}")
 
 
 def prior_gate_configs(root: Path, before: int | None = None) -> list[tuple[str, str]]:
@@ -1773,9 +1782,9 @@ def prior_gate_configs(root: Path, before: int | None = None) -> list[tuple[str,
     priors = []
     for path in root.glob("Reconstruction_Receipt_v*.md"):
         match = re.fullmatch(r"Reconstruction_Receipt_v([1-9][0-9]*)\.md", path.name)
-        if not match or not path.is_file() or (before is not None and int(match.group(1)) >= before):
+        if not match or (before is not None and int(match.group(1)) >= before):
             continue
-        schema, config = _receipt_run_config(path)
+        schema, config = _receipt_run_config(_inside(root, path.name))
         if schema == GATE_CONFIG_SCHEMA and config is not None:
             priors.append((int(match.group(1)), path.name, config))
     return [(name, config) for _, name, config in sorted(priors)]
@@ -1788,14 +1797,50 @@ def format_prior_refs(priors: list[tuple[str, str]]) -> str:
 def required_relaxation(current: dict, priors: list[tuple[str, str]]) -> list[str]:
     fields: set[str] = set()
     for _name, text in priors:
-        try:
-            fields.update(config_shortfall(current, parse_gate_config(text)))
-        except ApprovalGraphError:
-            continue  # a malformed archive is reported when that archive is validated
+        fields.update(config_shortfall(current, parse_gate_config(text)))
     return sorted(fields)
 
 
 _RELAXATION = re.compile(r"^(\S+) \| (\S(?:.*\S)?) \| ([a-z_]+(?:, [a-z_]+)*)$")
+
+RELAXATION_LOG = "Gate_Relaxations.jsonl"
+_RELAXATION_LOG_KEYS = {"timestamp", "config_sha256", "fields", "reason"}
+
+
+def read_relaxations(root: Path) -> list[dict]:
+    """The author's recorded gate relaxations, oldest first (I5's logged author decision)."""
+    path = _inside(root, RELAXATION_LOG)
+    try:
+        if not stat.S_ISREG(path.stat().st_mode):
+            raise _err("RELAXATION-LOG-READ-FAILED", f"{RELAXATION_LOG} must be a regular file")
+        raw = path.read_bytes()
+    except FileNotFoundError:
+        return []
+    out = []
+    lines = raw.decode("utf-8").removesuffix("\n").split("\n") if raw else []
+    for n, line in enumerate(lines, 1):
+        try:
+            obj = _parse_json_field(line, RELAXATION_LOG)
+            if not isinstance(obj, dict) or obj.keys() != _RELAXATION_LOG_KEYS:
+                raise ValueError("expected timestamp, config_sha256, fields, reason")
+            reason = obj["reason"]
+            if not isinstance(reason, str) or not reason or reason != reason.strip() or "\r" in reason or "\n" in reason:
+                raise ValueError("reason must fit on one receipt line without surrounding whitespace")
+            fields = obj["fields"]
+            if (not isinstance(fields, list) or not fields or any(f not in GATE_CONFIG_FIELDS for f in fields)
+                    or fields != sorted(set(fields))):
+                raise ValueError("fields must be a sorted, nonempty list of distinct gate config fields")
+            _timestamp(obj["timestamp"])
+            _hex(obj["config_sha256"], "config_sha256")
+            reason.encode("utf-8")
+        except (ApprovalGraphError, ValueError) as exc:
+            raise _err("RELAXATION-LOG-GRAMMAR", f"{RELAXATION_LOG} line {n}: {exc}") from exc
+        out.append(obj)
+    return out
+
+
+def relaxation_line(entry: dict) -> str:
+    return f"{entry['timestamp']} | {entry['reason']} | {', '.join(entry['fields'])}"
 
 
 def _stage_c_add(findings: list[dict], code: str, message: str, record_id: str | None = None) -> None:
@@ -1910,7 +1955,7 @@ def _stage_c_parse_passage(
 
 def _stage_c_parse_run(
     fields: dict[str, list[str]], header_verdict: str | None, records: dict, findings: list[dict],
-    priors: list[tuple[str, str]] | None = None,
+    priors: list[tuple[str, str]] | None = None, relaxations: list[dict] | None = None,
 ) -> str | None:
     """Validate the one gate-run field set and return its legal verdict when available."""
     value = lambda name: fields.get(name, [None])[0]
@@ -1955,6 +2000,10 @@ def _stage_c_parse_run(
                         _stage_c_add(findings, "RELAXATION-GRAMMAR", "Author relaxation timestamp is not ledger UTC grammar")
                     if match.group(3).split(", ") != needed:
                         _stage_c_add(findings, "RELAXATION-MISMATCH", "Author relaxation must name exactly the weaker fields: " + (", ".join(needed) or "none needed"))
+                    config_sha = hashlib.sha256(config.encode("utf-8")).hexdigest()
+                    if relaxations is not None and not any(
+                            relaxation_line(r) == relaxation and r["config_sha256"] == config_sha for r in relaxations):
+                        _stage_c_add(findings, "RELAXATION-UNRECORDED", f"Author relaxation matches no entry for this config in {RELAXATION_LOG}; the author records it with --record-relaxation")
     verdict = value("Verdict")
     if verdict is not None and verdict not in {"PASS", "ACTION-REQUIRED"}:
         _stage_c_add(findings, "GATE-RUN-VERDICT", "gate run Verdict must be PASS or ACTION-REQUIRED")
@@ -2139,7 +2188,12 @@ def _stage_c(root: Path, state: dict, findings: list[dict], *, receipt_path: Pat
             except Exception as exc:
                 priors = None
                 _stage_c_add(findings, "PRIOR-CONFIG-READ-FAILED", f"cannot read archived receipts: {exc}")
-            run_verdict = _stage_c_parse_run(fields, header_verdict, records, findings, priors)
+            try:
+                relaxations = read_relaxations(root)
+            except (ApprovalGraphError, OSError, UnicodeError) as exc:
+                relaxations = None
+                _stage_c_add(findings, getattr(exc, "code", "RELAXATION-LOG-READ-FAILED"), f"cannot read {RELAXATION_LOG}: {exc}")
+            run_verdict = _stage_c_parse_run(fields, header_verdict, records, findings, priors, relaxations)
             if run_verdict == "PASS" and any(f.get("code") == "OPEN-VIOLATION" for f in findings):
                 _stage_c_add(findings, "PASS-OPEN-INCONSISTENT", "PASS gate run cannot contain an OPEN violation")
         if len(violation_markers) != 1:
