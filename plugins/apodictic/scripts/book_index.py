@@ -1159,7 +1159,9 @@ def _proof_pages(pdf_path, folio_start, body_start, body_end, include_front, inc
         reader = pypdf.PdfReader(pdf_path)
         texts = [page.extract_text() or "" for page in reader.pages]
         has_labels = "/PageLabels" in reader.trailer["/Root"]
-        pdf_labels = list(reader.page_labels) if has_labels else None
+        # --folio-start is the author's word and wins over the PDF's labels, which can be wrong: a
+        # 2021 Hart proof labels printed folios 1-21 as ix-xxix.
+        pdf_labels = list(reader.page_labels) if has_labels and folio_start is None else None
     except Exception as exc:  # pypdf raises many types on damaged files
         return None, "cannot read the proof PDF: %s" % exc
     if not any(t.strip() for t in texts):
@@ -1175,8 +1177,11 @@ def _proof_pages(pdf_path, folio_start, body_start, body_end, include_front, inc
     if not (1 <= body_start <= body_end <= n) or (folio_start is not None and not 1 <= folio_start <= n):
         return None, "page numbers must be PDF pages 1 to %d, with --body-start <= --body-end" % n
     if include_front and pdf_labels is None:
-        return None, ("--include-front needs the PDF's own page labels: front-matter folios are never "
-                      "inferred from --folio-start")
+        if has_labels:
+            return None, ("--include-front needs the PDF's own page labels, and --folio-start replaces "
+                          "them: to keep the labels, give --body-start instead of --folio-start")
+        return None, ("--include-front needs the PDF's own page labels, and this proof has none: drop "
+                      "--include-front or use a proof with page labels (front-matter folios are never inferred)")
     pages = []
     for i, text in enumerate(texts):
         if pdf_labels is not None:
@@ -2051,6 +2056,13 @@ def _phase_b_self_test(chk, head, anc, header):
             chk("page_refuses_without_folios", locate_index(m, "page", pdf=unlabeled, body_end=7)[0] == 1)
             chk("page_front_matter_needs_pdf_labels",
                 locate_index(m, "page", pdf=unlabeled, folio_start=2, body_end=7, include_front=True)[0] == 1)
+            misl = os.path.join(d, "mislabeled.pdf")
+            with open(misl, "wb") as fh_:
+                fh_.write(_tiny_pdf(pages, labels="0 << /S /r >>"))
+            os.remove(loc)
+            code_misl, _l = locate_index(m, "page", pdf=misl, folio_start=2, body_end=7)
+            chk("page_folio_start_overrides_pdf_labels", code_misl == 0 and os.path.exists(loc) and {
+                p["anchor"]: p["start"]["label"] for p in json.loads(_read(loc))["placed"]}.get("IX-003.a1") == "3")
             # Round-5 cases: overlapping matches, duplicate and blank folios, body chosen by page number.
             pd = os.path.join(d, "pdfcases")
             os.makedirs(pd)
