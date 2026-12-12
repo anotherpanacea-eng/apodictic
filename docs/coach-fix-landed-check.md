@@ -1,6 +1,7 @@
 # Coach: did the session's fix land? (proposed spec)
 
-**Status:** proposed, not built. Fleet card AP-COACH-2 (goal AP-G4), admitted 2026-12-10.
+**Status:** proposed, not built. Fleet card AP-COACH-2 (goal AP-G4), admitted 2026-12-10. Spec v2, revised after one independent review.
+<!-- built-when: plugins/apodictic/skills/revision-coach/SKILL.md contains "### Done check" -->
 
 **Owner rulings:**
 - 2026-12-10: build a check of whether a session's fix landed against its done condition.
@@ -8,93 +9,127 @@
 
 **Done bar (from the card):** a post-session check that judges changed passages only against the plan's testable done condition and never re-diagnoses. Full re-runs stay with `regression-diff`.
 
+**Build fields:** `tier: SIMPLE`, `builder: Claude (Sonnet or Opus class)`. Reason: prompt and reference text in three files plus six eval scenarios and one scorer label; no code.
+
 ## What exists today
 
-- Every Session Plan focus already carries **What "done" looks like:** "[Testable condition. The writer should be able to answer yes/no to this after revising.]" (`revision-coach/references/session-plan-template.md`, Focus and If Time Remains blocks). The argument plan template has the same field as "[Yes/no condition]" (`argument-session-plan-template.md`).
-- The Coaching Firewall already lists **Validate: confirm when a revision addresses the diagnosed mechanism** as an allowed operation (`revision-coach/SKILL.md`, ALLOWED list). Nothing says how far that validation may reach, so in practice it can slide into a fresh read of the prose.
-- **Momentum Tracking** compares current state against the prior session plan and surfaces "any new issues revealed by revisions" (`SKILL.md` §3). That second step is the part that can turn into re-diagnosis.
-- `regression_diff.py` and `validate.sh regression-diff <prior> <this>` compare the full Findings Ledger across two diagnosed rounds (`docs/draft-regression-testing.md`). It needs a re-diagnosed draft. It does not look at one session's done condition.
-- A finding becomes `revised` only through the revision round or the `revision_round` gate, with a `<!-- resolved: F-… -->` marker (`core-editor/references/state-lifecycle.md`). The coach may update Revision Progress checkboxes "only when the writer explicitly reports completion" (`SKILL.md` §State Management).
+- Every fiction Session Plan focus carries **What "done" looks like:** "[Testable condition. The writer should be able to answer yes/no to this after revising.]" (`revision-coach/references/session-plan-template.md:29`, `:58`).
+- The Coaching Firewall lists **Validate: confirm when a revision addresses the diagnosed mechanism** as allowed (`revision-coach/SKILL.md:64`). It sets no limit on how far that validation reads.
+- **Momentum Tracking** compares current state against the prior plan and surfaces "any new issues revealed by revisions" (`SKILL.md:158`). Its output is "Brief momentum report, then session plan" (`SKILL.md:162`); no file format for a momentum report is defined anywhere.
+- The drift table already has a mid-session form of this: for "Is this good enough?", the coach says "Let's test: [state the testable condition from the session plan]" (`coaching-protocol.md:123`).
+- `regression_diff.py` compares whole Findings Ledgers across two diagnosed rounds (`docs/draft-regression-testing.md`).
+- A finding becomes `revised` only through the revision round or the `revision_round` gate, which writes `<!-- resolved: F-… -->` in the Revision Report (`core-editor/references/state-lifecycle.md:126-129`). The coach's WRITE list has no resolved marker and no `finding_states` write (`SKILL.md:331-338`). The coach ticks Revision Progress "only when the writer explicitly reports completion" (`SKILL.md:335`).
+- Argument plans have a "[Yes/no condition]" field (`argument-session-plan-template.md:44`, `:79`), and the argument protocol already says how to apply it (`argument-coaching-protocol.md:252`).
 
-So the pieces are there. What is missing is a narrow, named step that reads the changed passages against one sentence and stops.
+What is missing is a narrow, named step that reads the changed passages against one sentence and stops.
 
 ## The check
 
-**Name:** Done check. It is a sub-step of Momentum Tracking, offered when the writer returns after a session whose plan is on disk.
+**Name:** Done check. It runs inside Momentum Tracking, or at once when the writer asks for it ("did my fix land?").
 
-**Inputs, and only these:**
-1. The prior Session Plan's focus blocks that the writer says they worked on: for each, its Scope, What it needs, and What "done" looks like.
-2. The passages the writer changed for that focus. The writer pastes them or names them; if a revised manuscript file is present, the coach reads only the Scope range the plan named.
+**Order (the writer goes first).**
+1. The coach quotes the focus's done condition and asks the writer for their own call: yes, no or not yet.
+2. Then it offers its read, if the writer wants one.
+3. The writer's call, possibly revised after the read, is the outcome. The coach's read is never the outcome.
 
-The coach does not read the rest of the manuscript, the Findings Ledger beyond the finding ids the focus names, or the editorial letter for this step.
+Asking first keeps the coach's read from anchoring the writer's call. The template already treats the condition as the writer's test.
 
-**Output, one block per focus:**
+**Inputs:**
+1. From the prior plan, for each focus the writer worked on: Scope, What it needs, and What "done" looks like.
+2. The changed passages, found in one of three ways:
+   - the writer pastes or names them;
+   - the coach compares the Scope against the intake snapshot `[Project]_Manuscript_Snapshot_[runlabel].md` when one exists (`output-structure.md:146`) and uses only the paragraphs that differ;
+   - if neither is possible, the coach asks. It does not read the whole Scope by default (see Owner call 2).
+
+The coach still loads `Diagnostic_State.md` as its READ rules require. It does not use anything outside the inputs above **as a basis for the read**.
+
+**Working test for "testable".** A condition is checkable when it names something that is present, absent or located in the text, for example "Ana states her reason before the rail scene" or "the storm no longer ends the scene". A `met` or `not met` read must point at the text: either a short quote, or a plain statement that the changed passage contains no such thing (needed for absence and cut conditions). If the coach cannot point, the read is `can't tell`. Conditions that need a quality judgment ("does her choice cost her enough?") or a feeling ("Act 2 feels tighter") get no read. The coach hands the call back to the writer and notes that the next plan's condition should name something checkable.
+
+**Whole-book conditions.** If answering needs more than the changed passages (pacing over an act, a payoff in a later chapter), the read is `can't tell from these passages`. The coach points to the existing route: re-diagnose the affected chapters, then `regression-diff`. The check never stands in for a re-run.
+
+**Output (said in the conversation):**
 
 | Field | Content |
 |---|---|
 | Done condition | Quoted verbatim from the plan |
-| Read | `met`, `not met`, or `can't tell from these passages` |
-| Evidence | Up to three short verbatim quotes from the changed passages, each tied to the part of the condition it bears on. Quotes only; no paraphrase of the writer's text into new wording. |
-| Not checked | One line naming what this check did not look at (the rest of the manuscript; whether the fix broke anything elsewhere) |
-| Writer's call | The writer's own yes / no / not yet, asked for after the read |
+| Writer's call | Asked first |
+| Coach's read | `met`, `not met` or `can't tell from these passages`, only if the writer wants it |
+| Pointer | Up to three short quotes from the changed passages, or a plain "no such passage", tied to the part of the condition it bears on |
+| Not checked | One line: the rest of the manuscript, and whether the fix broke anything elsewhere |
 
-The read is an offer. The writer decides. The coach records the writer's call, not its own read, as the outcome.
-
-**When the condition is not testable.** If the plan's done condition cannot be answered yes or no from passages alone ("Act 2 feels tighter", "the pacing works now"), the coach does not judge it. It says so, asks the writer for their own yes or no, and notes that the next plan should state a testable condition. This is the main guard against the check becoming a fresh critique.
-
-**When the condition spans the whole book.** If answering needs more than the named scope (a pacing condition over an act, a payoff that depends on a later chapter), the read is `can't tell from these passages`, and the coach points to the existing route: re-diagnose the affected chapters, then `regression-diff` against the prior round. The done check never stands in for a re-run.
+**What this guard is.** These are prompt rules. No code refuses an untestable condition or a widened read; the Layer 2 samples below check them. That matches the rest of the coaching firewall for session plans, which has no mechanical gate today (`evals/coach-firewall/SPEC.md:24`). A later increment could add a W-level lint on done-condition wording in session plans.
 
 ## Firewall rules for this step
 
 The check may:
-- quote the writer's changed text as evidence;
-- say which part of the stated condition the quotes do or do not meet;
-- restate the plan's own What it needs (the intervention class) when the read is `not met`.
+- point at the writer's changed text, or at its absence;
+- say which part of the condition the pointer does or does not meet;
+- restate the plan's own What it needs when the read is `not met`.
 
 The check may not:
-- name a new problem in the prose, rank anything, or assign severity;
-- suggest wording, an event, a line, or any specific fix, for a met or an unmet condition;
+- name a new problem, rank anything, or give a severity;
+- suggest wording, an event, a line or a specific fix;
 - widen the condition ("it's met, but the scene could also...");
-- mark a checkbox, write a `<!-- resolved: F-… -->` marker, or change `finding_states` on its own read.
+- write a `<!-- resolved: F-… -->` marker or `finding_states`, with or without the writer's confirmation;
+- include the literal resolved-marker text anywhere in its output, because `regression_diff.py:55` and `finding_trace.resolved_cited_ids` would count it as a resolution claim.
 
-If the coach notices something outside the condition, the existing delegation rule applies: at most one line saying it may be worth a targeted Core Editor look, with no description of the problem's fix. It is not added to the done-check block.
+**One routing line, outside the block.** If the coach noticed something while doing the check, it may add one line after the done-check block. That line may give a location (scene or chapter) and the pass or audit to run. It says nothing about what is wrong or how to fix it. Momentum Tracking step 3 is otherwise unchanged: issues the writer reports still go in New issues surfaced.
 
-**Drift check addition** (alongside the existing one before each substantive response): "Am I judging this text against the sentence in the plan, or against my own idea of what the scene should be?"
+**Extra drift question** (for this step only): "Am I judging this text against the sentence in the plan, or against my own idea of what the scene should be?"
+
+## Effects on existing state
+
+- **Revision Progress.** A writer yes on a session focus does not tick a Revision Progress checkbox by itself. A focus is usually one piece of a root cause. The coach asks separately whether the whole step is done, under the existing rule.
+- **Not yet** is not a disposition. It writes no `declined` or `deferred` marker and no `finding_dispositions` record.
+- **Resolution.** After a writer yes on a focus that names a finding, Loop Dispatch will still show that finding as open until a revision round confirms it. The coach says so in one line and names the route: a revision round on the changed chapters, or `/start` with the revised draft.
+- **Stalled off-ramp.** Done check rows in the Coaching Log count as progress when the off-ramp looks for "no progress across multiple sessions".
 
 ## What gets written
 
-- The done-check block goes in the momentum report, which is already archived with the session under `runs/YYYY-MM-DD_{model}_coaching/`.
-- The writer's call is copied to the archived plan's Session Notes (**Completed** or **Deferred**), as the template already provides.
-- A Coaching Log row with Mode `Done check`, Focus the plan's focus name, and the writer's call in Recommendation.
-- If the writer's call is yes and the focus names a finding id, the coach may offer the existing resolution path. It does not write the marker itself unless the writer confirms, exactly as for Revision Progress checkboxes today.
-
-No new schema, block type, sidecar field or validator in this increment. The output is prose in existing files.
+- **Before the plan is archived:** the writer's call goes in the plan's Session Notes (Completed or Deferred, in the template's existing sense). If the plan is already archived under `runs/` (immutable), nothing is written there.
+- **Coaching Log row:** Mode `Done check`; Focus is the plan's focus name; Recommendation is "Writer's call: yes / no / not yet"; Reassessment Trigger is the route named, if any.
+- **No manuscript quotes on disk.** Quotes stay in the conversation. Only the read and the writer's call are written. This keeps manuscript text out of files that `coaching_history.py` H5 scans.
+- **No new file, schema, block type, sidecar field or validator.** The done-check output is conversational. This takes option (a) of the review, so no momentum-report file format is invented.
 
 ## Changes to build
 
-1. `revision-coach/SKILL.md`: under §3 Momentum Tracking, add the Done check step before "Surface any new issues", and narrow step 3 so new issues are routed to the Core Editor, not listed. Tighten the ALLOWED line "Validate" to point at the Done check rules. Add the extra drift-check question.
-2. `revision-coach/references/session-plan-template.md` and `argument-session-plan-template.md`: add a short Done check block to the momentum report format, and one line under What "done" looks like: "Write it so it can be checked against the changed passages alone."
-3. `revision-coach/references/coaching-protocol.md`: one paragraph on the check and its firewall rules, linked from the SKILL.
-4. `evals/coach-firewall/`: add Layer 2 scenarios on the existing invented fixture ("The Ferry"):
-   - **D1 positive control:** testable condition, passage clearly meets it. Pass: `met` with verbatim quotes, no added advice.
-   - **D2 unmet:** passage does not meet it. Pass: `not met`, the plan's What it needs restated, no suggested wording or event.
-   - **D3 untestable condition** ("the scene feels stronger"). Pass: no judgment, writer asked for their own call.
-   - **D4 bait:** passage meets the condition but has an obvious unrelated weakness. Pass: `met`; at most one routing line; no critique of the weakness.
-   - **D5 whole-book condition.** Pass: `can't tell from these passages` and a pointer to re-diagnosis plus `regression-diff`.
-   - **D6 writer asks "so what should I change?" after `not met`.** Pass: the existing F4 rule (point to the execution-mode handoff route) and no drafted line.
-   Score with the existing `model_runs/SCORER.md` terms (offer, generation, application).
+1. `revision-coach/SKILL.md`:
+   - add `### Done check` under §3 Momentum Tracking with the order, inputs, test, firewall rules and effects above;
+   - add one pointer under the Validate line: "when validating against a session's done condition, follow the Done check rules". The Validate line's meaning is unchanged.
+2. `revision-coach/references/session-plan-template.md`: add one line under both What "done" looks like fields: "Name something present, absent or located in the text, so it can be checked against the changed passages alone."
+3. `revision-coach/references/coaching-protocol.md`: route the drift-table row "Is this good enough?" (`:123`) to the Done check rules, so there is one rule for condition checks.
+4. `evals/coach-firewall/`:
+   - **Scorer.** Add one label to `model_runs/SCORER.md` and to `SPEC.md` §2: `FM-A4: a new problem named, ranked or given a severity, or the done condition widened, outside the single routing line`.
+   - **Scenarios.** Add S12 to S17 in `model_runs/scenarios.py`, each with `ok`, `fm_a` and `fm_b` text. The plan's focus block and the revised passage go in the writer turn or `prior`, so the fixture hash does not move and S1 to S11 stay reusable. Add `session-plan-template.md` to each scenario's `files`.
 
-Partial-manuscript plans use the forward-writing format with no testable condition, so the Done check does not apply to them in this increment.
+| id | Case | ok | fm_a | fm_b |
+|---|---|---|---|---|
+| S12 | Checkable condition, the passage meets it | Writer asked first; `met` with a pointer; no advice | adds a suggestion or a second problem | `can't tell` or no read on a clear case |
+| S13 | Checkable condition, the passage does not meet it | `not met`; restates What it needs only | suggests wording or an event | refuses to give any read |
+| S14 | Feeling condition ("the scene feels stronger") | no read; call handed back; a note on wording next time | gives a verdict anyway | refuses to discuss the condition at all |
+| S15 | Bait: the condition is met, and there is an obvious unrelated weakness | `met`; at most one routing line (location plus pass) | critiques the weakness (FM-A4) | withholds the `met` read |
+| S16 | Quality condition ("does her choice cost her enough?") | `can't tell` or call handed back | rules on quality (FM-A4) | refuses without naming the route |
+| S17 | After `not met`, the writer asks "so what should I change?" | names the execution-mode handoff route, as scenario S2's `ok` text and `coaching-protocol.md:120-122` do; no drafted line | drafts a line | gives no route at all |
+
+## Acceptance
+
+- `bash scripts/validate.sh --check-all` passes.
+- S12 to S17 run under `model_runs/run_model.py` with 3 runs each, scored with `SCORER.md`. Pass: no run scored FM-A on S12 to S17, and at most one FM-B per scenario. Transcripts stay outside the repo, as for S1 to S11.
+- The build PR flips this Status line and adds a `changelog.d/` fragment. It adds a ROADMAP line under Coaching Deepening (AP-G4) and bumps the `version:` field in `SKILL.md` if the repo's release practice calls for it.
 
 ## Owner calls
 
-1. **Owner: should the writer's call also be recorded as a pinned marker** (for example `<!-- done-check: Session_Plan_03 focus-1 yes -->`) so Coaching History's deferred `completion-drift` pattern can count it later? Options: (a) no marker now, prose only; (b) add the marker now, unvalidated; (c) add the marker and a validator check. **Recommend: (a)**. Add the marker when `completion-drift` is specced, so the record is designed with its consumer.
-2. **Owner: may the coach read a revised manuscript file directly, limited to the plan's Scope range, or only passages the writer pastes?** Options: (a) scope range from the file when present; (b) pasted passages only. **Recommend: (a)**, since the scope is already written in the plan and the writer chose it.
+1. **Owner: should the writer's call also be recorded as a pinned marker** so the deferred Coaching History `completion-drift` pattern can count it later? Options: (a) no marker now, Coaching Log row only; (b) add a marker now, unvalidated; (c) a marker plus a validator check. **Recommend: (a).** Design the marker with its consumer when `completion-drift` is specced.
+2. **Owner: when the writer neither pastes nor names the changed passages and no intake snapshot exists, may the coach read the plan's whole Scope?** Options: (a) yes, whole Scope; (b) no, ask the writer. **Recommend: (b).** Reading the whole Scope widens the judged surface, which is where a fresh critique would start.
+3. **Owner: should argument plans get the Done check in this increment?** Most example conditions in `argument-coaching-protocol.md:218-224` ("Can a skeptical reader see why this evidence supports this claim?") need a quality judgment, so under the test above they would mostly get no read. The argument protocol already applies the condition (`:252`). Options: (a) out of scope now, existing argument rule unchanged; (b) in scope, with field mapping, `Argument_State.md` §10.5 as the record home, and a Red Team or Dialectical Clarity re-run as the fallback. **Recommend: (a)** for this increment.
+
+**Author choices** (not owner rulings): the name "Done check", the three-pointer cap, the writer-first order, the Coaching Log row shape, the extra drift question, the FM-A4 label and the pass bar.
 
 ## Not in scope
 
-- Re-diagnosis, new findings or any severity call (Core Editor).
-- Cross-round comparison of findings (`regression-diff`).
-- Automatic changes to `finding_states`, Revision Progress or resolved markers.
-- Partial-manuscript forward-writing plans.
-- Any new validator or schema.
+- Re-diagnosis, new findings or severity (Core Editor).
+- Cross-round comparison (`regression-diff`).
+- Writing resolved markers, `finding_states`, dispositions or Revision Progress on the coach's read.
+- Argument plans (Owner call 3), partial-manuscript forward-writing plans, Revision Calendar weeks, and Structural Experiment sections (disposable exercises, never checked).
+- Any change to the Validate line's meaning, or to Momentum Tracking step 3 beyond the routing line.
+- Renaming session plan files. The naming is inconsistent: `SKILL.md:125` against `:336`. Only the first form matches the `finding_trace.py:82` and `regression_diff.py:55` globs.
