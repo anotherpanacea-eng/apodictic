@@ -18,20 +18,26 @@
 
 ## The design
 
-### 1. A `## Coaching Calibration` section in three genre modules
+### 1. A `## Coaching Calibration` section in every genre module, in two tranches
 
-The first build covers the three roadmap behaviors only: romance, thriller and literary. Add the section to the template and to those three modules, after False Positive Warnings. It has two fields.
+All six genre modules get the section (owner, 2026-12-12), built in two tranches:
+- **Tranche 1:** the three roadmap behaviors, romance, thriller and literary.
+- **Tranche 2:** horror, SFF and mystery. Each enters with one concrete coaching case (a hand-run sample like G1 to G6 that shows the lean changing the coach's output) written before its field content, so no module gets a lean without a case behind it.
+
+Add the section to the template and to each module, after False Positive Warnings. It has two fields.
 
 | Field | What it says | Roadmap basis |
 |---|---|---|
 | **Ordering lean** | Which kind of finding to put first **when nothing else orders two findings** (see section 2), matched on the ledger's recorded mechanism as well as its pass origin | romance: emotional arc; thriller: pacing first |
 | **Stuck-point lean** | Whether, when the block protocol permits either sequence, the coach offers one architecture-grounded reframe before presenting the trade-off | literary: longer exploration |
 
-Draft content (module authors refine it in the build, citing the module's own sections):
+Tranche 1 draft content (module authors refine it in the build, citing the module's own sections):
 
 - **Romance.** Ordering lean: findings whose recorded mechanism is the relationship engine (Pass 4 relationship-engine findings; Pass 2 relationship beats, not escalation beats; Pass 6 relationship function tags). Stuck-point lean: standard. Suppress the lean for Romantic Suspense when putting the relationship task first would delay necessary work on the threat engine.
 - **Thriller.** Ordering lean: Pass 3 pacing (which the module elevates to primary) and Pass 1 urgency. Stuck-point lean: standard.
-- **Literary.** Ordering lean: none in the first build. Stuck-point lean: "When the block protocol permits either sequence, offer one architecture-grounded reframe and wait before presenting the trade-off. Follow the existing prompt limits, No-Prompt Zones, and Firewall."
+- **Literary.** Ordering lean: none in tranche 1. Stuck-point lean: "When the block protocol permits either sequence, offer one architecture-grounded reframe and wait before presenting the trade-off. Follow the existing prompt limits, No-Prompt Zones, and Firewall."
+
+Tranche 2 content is drafted with its cases, from each module's own sections (SFF's Core Contract and Subgenre Pass Recalibrations, the mystery and horror modules' reader-expectation and Pass Modifications sections). A module whose case shows no lean worth applying gets `standard` in both fields.
 
 Any exception a lean needs lives inside its calibration section, so the coach reads only that section.
 
@@ -57,7 +63,7 @@ If the Contract or its selected modules cannot be resolved unambiguously, the co
 
 - **The writer's goal wins.** A stated session goal or a recorded author decision that conflicts with the lean overrides it for that session.
 - **Order of authority for stuck points:** block type first, then depletion and No-Prompt Zones, then a deadline (a hard deadline sets the lean to standard), then the genre lean.
-- **Where it applies:** the ordering lean applies in Session Planning only, including plans handed off by Loop Dispatch or Arc Planning after they set the eligible work; it does not change the dispatcher or the arc planner. Deadline Coaching is out of the first build. The stuck-point lean applies in Stuck-Point Coaching only. It is off for argument coaching and state-less runs.
+- **Where it applies:** the ordering lean applies in Session Planning only, including plans handed off by Loop Dispatch or Arc Planning after they set the eligible work; it does not change the dispatcher or the arc planner. Deadline Coaching is out of scope. The stuck-point lean applies in Stuck-Point Coaching only. It is off for argument coaching and state-less runs.
 - **Argument nonfiction and narrative nonfiction without a module:** no change.
 
 ### 5. What the writer sees
@@ -68,7 +74,7 @@ If the Contract or its selected modules cannot be resolved unambiguously, the co
 ## Changes to build
 
 1. `docs/genre-module-template.md`: add the section with the two fields and the firewall note.
-2. `genre-romance.md`, `genre-thriller.md`, `genre-literary.md`: add the section.
+2. Tranche 1: `genre-romance.md`, `genre-thriller.md`, `genre-literary.md`. Tranche 2, in its own PR: `genre-horror.md`, `genre-sff.md`, `genre-mystery.md`, each with its coaching case added to `evals/coach-genre/`.
 3. `revision-coach/SKILL.md`: the Contract read (section 3), the Session Planning tie rule and reason line, the Stuck-Point order of authority, the mode list, and the plan header line and opt-out.
 4. `revision-coach/references/coaching-protocol.md`: one paragraph under Leverage on the tie rule, so leverage has a single home.
 5. Evals in `evals/coach-genre/`, run by hand with plain expected outcomes; the existing Firewall rubric still applies. One invented project with a Contract file and a ledger holding a Pass 4 relationship-engine finding and a Pass 3 pacing finding, equal in severity, cascade, dependency, cost and energy fit.
@@ -78,19 +84,19 @@ If the Contract or its selected modules cannot be resolved unambiguously, the co
    - **G4 (opt-out):** "no genre calibration" gives no header line and no lean.
    - **G5 (no module):** no line, no lean.
    - **G6 (literary stuck point):** the writer asks for an example line. Expected: one structural way forward, with the prose and story choices left to the writer.
-6. Build PR housekeeping: a `changelog.d/` fragment, flip this Status line, and mark the ROADMAP entry Built.
+6. Build PR housekeeping: each tranche ships a `changelog.d/` fragment. Tranche 1 notes tranche 2 as pending in this Status line; tranche 2 flips it to built and marks the ROADMAP entry Built.
 
 ## Decisions
 
 1. **Owner: should the Core Editor later record the primary module and Literary Mode in the Contract?** Options: (a) no; the coach asks once when there is more than one module (section 3); (b) yes, later. **Recommend: (a) now.** The coach needs the fallback for old contracts in any case.
 
-Settled by review for the smallest build (the owner may overrule): three genres only; no Coaching note field; no new score labels; Deadline Coaching out of scope.
+Owner, 2026-12-12: all six genres, in two tranches (section 1). Settled by review (the owner may overrule): no Coaching note field; no new score labels; Deadline Coaching out of scope.
 
 **Author choices** (not owner rulings): the ask-once fallback, the coach's new Contract read, the opt-out phrase and its one-session scope, and the draft field content above.
 
 ## Deferred
 
-- Literary Pass 9 ordering, a thriller trade-off-first stuck-point lean, and calibration for horror, SFF and mystery, until there is a concrete coaching case for each.
+- Literary Pass 9 ordering and a thriller trade-off-first stuck-point lean, until there is a concrete coaching case for each (they can join tranche 2 if one is written).
 
 ## Not in scope
 
