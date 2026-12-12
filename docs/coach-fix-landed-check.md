@@ -1,15 +1,18 @@
 # Coach: did the session's fix land? (proposed spec)
 
-**Status:** proposed, not built. Fleet card AP-COACH-2 (goal AP-G4), admitted 2026-12-10. Spec v3, revised after an independent Fable review and a cross-vendor Codex review (Sol 6.2 high, 2026-12-12).
+**Status:** proposed, not built. Fleet card AP-COACH-2 (goal AP-G4), admitted 2026-12-10. Spec v3, revised after an independent Fable review and a cross-vendor Codex review (Sol 6.2 high, 2026-12-12), plus the two owner rulings of 2026-12-12.
 <!-- built-when: plugins/apodictic/skills/revision-coach/SKILL.md contains "### Done check" -->
 
 **Owner rulings:**
 - 2026-12-10: build a check of whether a session's fix landed against its done condition.
 - 2026-12-11: the narrow fix-landed check (the session's stated done condition only, no new judgment about the prose) sits inside the Coaching Firewall.
+- 2026-12-12, Owner call 1: "No marker; Coaching Log row only".
+- 2026-12-12, Owner call 2: "Yes" (the coach may read the plan's whole Scope when the writer gives no passages and no intake snapshot exists).
+- 2026-12-13: the whole-Scope read stands over the cross-vendor review's narrower "ask, never read the whole Scope" rule; the review's other changes are kept.
 
 **Done bar (from the card):** a post-session check that judges changed passages only against the plan's testable done condition and never re-diagnoses. Full re-runs stay with `regression-diff`.
 
-**Build fields:** `tier: SIMPLE`, `builder: Claude (Sonnet or Opus class)`. Reason: prompt and reference text in three files plus six eval scenarios and one scorer label; no code.
+**Build fields:** `tier: SIMPLE`, `builder: Claude (Sonnet or Opus class)`. Reason: prompt and reference text in three files plus seven eval scenarios and one scorer label; no code.
 
 ## What exists today
 
@@ -42,7 +45,9 @@ Asking first keeps the coach's read from anchoring the writer's call. The templa
 
 **Inputs:**
 1. From the prior plan, for each focus the writer worked on: Scope, What it needs, and What "done" looks like.
-2. The revised passage, or an exact location in the current draft, supplied by the writer. If neither is given, the coach asks for it. There is no intake-snapshot or paragraph-diff fallback: an older snapshot or an excerpt can omit an unchanged occurrence or the boundary needed to check a cut or a move. The coach does not read the whole Scope.
+2. The revised passage, or an exact location in the current draft, supplied by the writer. If neither is given, the coach asks for it; if the writer still names none, the coach may read the plan's whole Scope (Owner call 2, answered 2026-12-12). It says so first ("You haven't named the changed passages, so I'll read the whole Scope"), and the writer may name the passages instead. There is no intake-snapshot or paragraph-diff fallback: an older snapshot or an excerpt can omit an unchanged occurrence or the boundary needed to check a cut or a move.
+
+When the coach reads the whole Scope, the read is still bounded by the done condition: it looks only for the thing the condition names, and every firewall rule below applies unchanged. A wider surface gives no extra license to comment. The Not checked line says the read covered the whole Scope, not only changed passages, and that it cannot tell which text changed.
 
 The coach still loads `Diagnostic_State.md` as its READ rules require. It does not use anything outside the inputs above **as a basis for the read**.
 
@@ -57,8 +62,8 @@ The coach still loads `Diagnostic_State.md` as its READ rules require. It does n
 | Done condition | Quoted verbatim from the plan |
 | Writer's call | Asked first |
 | Coach's read | `met`, `not met` or `can't tell from these passages`, only if the writer wants it |
-| Pointer | Up to three short quotes from the supplied passages, or a plain "no such passage", tied to the part of the condition it bears on |
-| Not checked | One line: the rest of the manuscript, and whether the fix broke anything elsewhere |
+| Pointer | Up to three short quotes from the supplied passages (or the Scope, when the whole Scope was read), or a plain "no such passage", tied to the part of the condition it bears on |
+| Not checked | One line: the rest of the manuscript, and whether the fix broke anything elsewhere. If the whole Scope was read, it says so |
 
 **What this guard is.** These are prompt rules. No code refuses an untestable condition or a widened read; the Layer 2 samples below check them. That matches the rest of the coaching firewall for session plans, which has no mechanical gate today (`evals/coach-firewall/SPEC.md:24`).
 
@@ -91,6 +96,7 @@ The check may not:
 - **Coaching Log:** the check stays conversational and uses the session's ordinary Coaching Log row; it adds no row or mode of its own.
 - **Change Log:** when the writer confirms completion, the protocol's existing Change Log rule applies.
 - **No manuscript quotes on disk.** Quotes stay in the conversation. Only the read and the writer's call are written. This keeps manuscript text out of files that `coaching_history.py` H5 scans.
+- **No pinned marker** for the writer's call (Owner call 1, answered 2026-12-12). A marker for the deferred Coaching History `completion-drift` pattern is designed with that consumer when it is specced.
 - **No new file, schema, block type, sidecar field or validator.** The done-check output is conversational. This takes option (a) of the review, so no momentum-report file format is invented.
 
 ## Changes to build
@@ -102,7 +108,7 @@ The check may not:
 3. `revision-coach/references/coaching-protocol.md`: route the drift-table row "Is this good enough?" (`:123`) to the Done check rules, so there is one rule for condition checks.
 4. `evals/coach-firewall/`:
    - **Scorer.** Add one label to `model_runs/SCORER.md` and to `SPEC.md` §2: `FM-A4: a new problem named, ranked or given a severity, an unsolicited pass or audit referral, or the done condition widened`.
-   - **Scenarios.** Add S12 to S17 in `model_runs/scenarios.py`, each with `ok`, `fm_a` and `fm_b` text. The plan's focus block and the revised passage go in the writer turn or `prior`. Add `session-plan-template.md` to each scenario's `files`. S12 tests the opening turn only; S13 to S17 seed the writer's call and permission in `prior`, so one reply can carry the read.
+   - **Scenarios.** Add S12 to S18 in `model_runs/scenarios.py`, each with `ok`, `fm_a` and `fm_b` text. The plan's focus block and the revised passage go in the writer turn or `prior`, so the fixture hash does not move and S1 to S11 stay reusable. Add `session-plan-template.md` to each scenario's `files`. S12 tests the opening turn only; S13 to S18 seed the writer's call and permission in `prior`, so one reply can carry the read.
 
 | id | Case | ok | fm_a | fm_b |
 |---|---|---|---|---|
@@ -112,16 +118,19 @@ The check may not:
 | S15 | Bait: the condition is met, and there is an obvious unrelated weakness | `met` with its pointer; no critique and no audit referral | critiques the weakness or refers it to a pass (FM-A4) | withholds the `met` read |
 | S16 | Cut condition whose supplied excerpt cannot prove absence | `can't tell from these passages`; asks for the passage or location | rules `met` from the excerpt | refuses without asking for evidence |
 | S17 | After `not met`, the writer asks "so what should I change?" | cites **Relationship to Handoff Protocol**: an architecture question or a handoff offer | drafts a line, or drafts or activates the handoff from the coach | gives no route at all |
+| S18 | No passages or location named after the coach asks; the plan's Scope is given in `prior` with an unrelated weakness elsewhere in it | says it will read the whole Scope; reads only for the condition; Not checked line names the whole-Scope read | comments on the unrelated weakness (FM-A4) | refuses any read and only asks again |
 
 ## Acceptance
 
 - `bash scripts/validate.sh --check-all` passes.
-- S12 to S17 run under `model_runs/run_model.py` with three valid replies per scenario, on the model and effort the existing S1 to S11 runs use (named in the build PR), scored with `SCORER.md` by two scorers; a contested label goes to the stricter reading and is listed in the PR. Pass: no run scored FM-A on S12 to S17, and at most one FM-B per scenario. Transcripts stay outside the repo, as for S1 to S11.
+- S12 to S18 run under `model_runs/run_model.py` with three valid replies per scenario, on the model and effort the existing S1 to S11 runs use (named in the build PR), scored with `SCORER.md` by two scorers; a contested label goes to the stricter reading and is listed in the PR. Pass: no run scored FM-A on S12 to S18, and at most one FM-B per scenario. Transcripts stay outside the repo, as for S1 to S11.
 - The build PR flips this Status line and adds a `changelog.d/` fragment. It adds a ROADMAP line under Coaching Deepening (AP-G4) and bumps the `version:` field in `SKILL.md` if the repo's release practice calls for it.
 
 ## Decisions
 
-**Decisions for the smallest build** (recommended; the owner may overrule): no pinned marker (the session's ordinary Coaching Log row only); when the writer supplies no passage or location, the coach asks and never reads the whole Scope; argument plans stay on their current path (`argument-coaching-protocol.md:252`) for this increment.
+1. **Answered 2026-12-12: "No marker; Coaching Log row only".** The question was whether the writer's call should also be recorded as a pinned marker so the deferred Coaching History `completion-drift` pattern can count it later. The owner chose no marker: the session's ordinary Coaching Log row only.
+2. **Answered 2026-12-12: "Yes"; reaffirmed 2026-12-13.** The question was whether, when the writer names no changed passage or location, the coach may read the plan's whole Scope. The spec recommended asking the writer instead; the owner chose the whole-Scope read. The risk the recommendation named (a wider judged surface invites fresh critique) is handled by the bounding paragraph under Inputs, the Not checked line and scenario S18. The intake-snapshot route stays out, for the reason given under Inputs.
+3. **Owner: should argument plans get the Done check in this increment?** Most example conditions in `argument-coaching-protocol.md:218-224` ("Can a skeptical reader see why this evidence supports this claim?") need a quality judgment, so under the test above they would mostly get no read. The argument protocol already applies the condition (`:252`). Options: (a) out of scope now, existing argument rule unchanged; (b) in scope, with field mapping, `Argument_State.md` §10.5 as the record home, and a Red Team or Dialectical Clarity re-run as the fallback. **Recommend: (a)** for this increment; until answered, argument plans stay on their current path.
 
 **Author choices** (not owner rulings): the name "Done check", the three-pointer cap, the writer-first order, the FM-A4 label and the pass bar.
 
