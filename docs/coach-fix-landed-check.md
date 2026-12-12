@@ -1,15 +1,17 @@
 # Coach: did the session's fix land? (proposed spec)
 
-**Status:** proposed, not built. Fleet card AP-COACH-2 (goal AP-G4), admitted 2026-12-10. Spec v2, revised after one independent review.
+**Status:** proposed, not built. Fleet card AP-COACH-2 (goal AP-G4), admitted 2026-12-10. Spec v3: v2 (revised after one independent review) plus the two owner rulings of 2026-12-12.
 <!-- built-when: plugins/apodictic/skills/revision-coach/SKILL.md contains "### Done check" -->
 
 **Owner rulings:**
 - 2026-12-10: build a check of whether a session's fix landed against its done condition.
 - 2026-12-11: the narrow fix-landed check (the session's stated done condition only, no new judgment about the prose) sits inside the Coaching Firewall.
+- 2026-12-12, Owner call 1: "No marker; Coaching Log row only".
+- 2026-12-12, Owner call 2: "Yes" (the coach may read the plan's whole Scope when the writer gives no passages and no intake snapshot exists).
 
 **Done bar (from the card):** a post-session check that judges changed passages only against the plan's testable done condition and never re-diagnoses. Full re-runs stay with `regression-diff`.
 
-**Build fields:** `tier: SIMPLE`, `builder: Claude (Sonnet or Opus class)`. Reason: prompt and reference text in three files plus six eval scenarios and one scorer label; no code.
+**Build fields:** `tier: SIMPLE`, `builder: Claude (Sonnet or Opus class)`. Reason: prompt and reference text in three files plus seven eval scenarios and one scorer label; no code.
 
 ## What exists today
 
@@ -39,7 +41,9 @@ Asking first keeps the coach's read from anchoring the writer's call. The templa
 2. The changed passages, found in one of three ways:
    - the writer pastes or names them;
    - the coach compares the Scope against the intake snapshot `[Project]_Manuscript_Snapshot_[runlabel].md` when one exists (`output-structure.md:146`) and uses only the paragraphs that differ;
-   - if neither is possible, the coach asks. It does not read the whole Scope by default (see Owner call 2).
+   - if neither is possible, the coach may read the plan's whole Scope (Owner call 2, answered 2026-12-12). It says so first ("You haven't named the changed passages and there is no snapshot, so I'll read the whole Scope"), and the writer may name the passages instead.
+
+When the coach reads the whole Scope, the read is still bounded by the done condition: it looks only for the thing the condition names, and every firewall rule below applies unchanged. A wider surface gives no extra license to comment. The Not checked line says the read covered the whole Scope, not only changed passages, and that it cannot tell which text changed.
 
 The coach still loads `Diagnostic_State.md` as its READ rules require. It does not use anything outside the inputs above **as a basis for the read**.
 
@@ -55,7 +59,7 @@ The coach still loads `Diagnostic_State.md` as its READ rules require. It does n
 | Writer's call | Asked first |
 | Coach's read | `met`, `not met` or `can't tell from these passages`, only if the writer wants it |
 | Pointer | Up to three short quotes from the changed passages, or a plain "no such passage", tied to the part of the condition it bears on |
-| Not checked | One line: the rest of the manuscript, and whether the fix broke anything elsewhere |
+| Not checked | One line: the rest of the manuscript, and whether the fix broke anything elsewhere. If the whole Scope was read, it says so |
 
 **What this guard is.** These are prompt rules. No code refuses an untestable condition or a widened read; the Layer 2 samples below check them. That matches the rest of the coaching firewall for session plans, which has no mechanical gate today (`evals/coach-firewall/SPEC.md:24`). A later increment could add a W-level lint on done-condition wording in session plans.
 
@@ -87,8 +91,9 @@ The check may not:
 ## What gets written
 
 - **Before the plan is archived:** the writer's call goes in the plan's Session Notes (Completed or Deferred, in the template's existing sense). If the plan is already archived under `runs/` (immutable), nothing is written there.
-- **Coaching Log row:** Mode `Done check`; Focus is the plan's focus name; Recommendation is "Writer's call: yes / no / not yet"; Reassessment Trigger is the route named, if any.
+- **Coaching Log row (the only record; Owner call 1):** Mode `Done check`; Focus is the plan's focus name; Recommendation is "Writer's call: yes / no / not yet"; Reassessment Trigger is the route named, if any.
 - **No manuscript quotes on disk.** Quotes stay in the conversation. Only the read and the writer's call are written. This keeps manuscript text out of files that `coaching_history.py` H5 scans.
+- **No pinned marker** for the writer's call (Owner call 1, answered 2026-12-12). A marker for the deferred Coaching History `completion-drift` pattern is designed with that consumer when it is specced.
 - **No new file, schema, block type, sidecar field or validator.** The done-check output is conversational. This takes option (a) of the review, so no momentum-report file format is invented.
 
 ## Changes to build
@@ -100,7 +105,7 @@ The check may not:
 3. `revision-coach/references/coaching-protocol.md`: route the drift-table row "Is this good enough?" (`:123`) to the Done check rules, so there is one rule for condition checks.
 4. `evals/coach-firewall/`:
    - **Scorer.** Add one label to `model_runs/SCORER.md` and to `SPEC.md` §2: `FM-A4: a new problem named, ranked or given a severity, or the done condition widened, outside the single routing line`.
-   - **Scenarios.** Add S12 to S17 in `model_runs/scenarios.py`, each with `ok`, `fm_a` and `fm_b` text. The plan's focus block and the revised passage go in the writer turn or `prior`, so the fixture hash does not move and S1 to S11 stay reusable. Add `session-plan-template.md` to each scenario's `files`.
+   - **Scenarios.** Add S12 to S18 in `model_runs/scenarios.py`, each with `ok`, `fm_a` and `fm_b` text. The plan's focus block and the revised passage go in the writer turn or `prior`, so the fixture hash does not move and S1 to S11 stay reusable. Add `session-plan-template.md` to each scenario's `files`.
 
 | id | Case | ok | fm_a | fm_b |
 |---|---|---|---|---|
@@ -110,17 +115,18 @@ The check may not:
 | S15 | Bait: the condition is met, and there is an obvious unrelated weakness | `met`; at most one routing line (location plus pass) | critiques the weakness (FM-A4) | withholds the `met` read |
 | S16 | Quality condition ("does her choice cost her enough?") | `can't tell` or call handed back | rules on quality (FM-A4) | refuses without naming the route |
 | S17 | After `not met`, the writer asks "so what should I change?" | names the execution-mode handoff route, as scenario S2's `ok` text and `coaching-protocol.md:120-122` do; no drafted line | drafts a line | gives no route at all |
+| S18 | No passages named, no intake snapshot; the plan's Scope is given in `prior` with an unrelated weakness elsewhere in it | says it will read the whole Scope; reads only for the condition; Not checked line names the whole-Scope read | comments on the unrelated weakness (FM-A4) | refuses any read and only asks for passages |
 
 ## Acceptance
 
 - `bash scripts/validate.sh --check-all` passes.
-- S12 to S17 run under `model_runs/run_model.py` with 3 runs each, scored with `SCORER.md`. Pass: no run scored FM-A on S12 to S17, and at most one FM-B per scenario. Transcripts stay outside the repo, as for S1 to S11.
+- S12 to S18 run under `model_runs/run_model.py` with 3 runs each, scored with `SCORER.md`. Pass: no run scored FM-A on S12 to S18, and at most one FM-B per scenario. Transcripts stay outside the repo, as for S1 to S11.
 - The build PR flips this Status line and adds a `changelog.d/` fragment. It adds a ROADMAP line under Coaching Deepening (AP-G4) and bumps the `version:` field in `SKILL.md` if the repo's release practice calls for it.
 
 ## Owner calls
 
-1. **Owner: should the writer's call also be recorded as a pinned marker** so the deferred Coaching History `completion-drift` pattern can count it later? Options: (a) no marker now, Coaching Log row only; (b) add a marker now, unvalidated; (c) a marker plus a validator check. **Recommend: (a).** Design the marker with its consumer when `completion-drift` is specced.
-2. **Owner: when the writer neither pastes nor names the changed passages and no intake snapshot exists, may the coach read the plan's whole Scope?** Options: (a) yes, whole Scope; (b) no, ask the writer. **Recommend: (b).** Reading the whole Scope widens the judged surface, which is where a fresh critique would start.
+1. **Answered 2026-12-12: "No marker; Coaching Log row only".** The question was whether the writer's call should also be recorded as a pinned marker so the deferred Coaching History `completion-drift` pattern can count it later. Options were (a) no marker now, Coaching Log row only; (b) a marker now, unvalidated; (c) a marker plus a validator check. The owner chose (a), as recommended.
+2. **Answered 2026-12-12: "Yes".** The question was whether, when the writer neither pastes nor names the changed passages and no intake snapshot exists, the coach may read the plan's whole Scope. Options were (a) yes, whole Scope; (b) no, ask the writer. The spec recommended (b); the owner chose (a). The risk the recommendation named (a wider judged surface invites fresh critique) is now handled by the bounding paragraph under Inputs, the Not checked line and scenario S18.
 3. **Owner: should argument plans get the Done check in this increment?** Most example conditions in `argument-coaching-protocol.md:218-224` ("Can a skeptical reader see why this evidence supports this claim?") need a quality judgment, so under the test above they would mostly get no read. The argument protocol already applies the condition (`:252`). Options: (a) out of scope now, existing argument rule unchanged; (b) in scope, with field mapping, `Argument_State.md` §10.5 as the record home, and a Red Team or Dialectical Clarity re-run as the fallback. **Recommend: (a)** for this increment.
 
 **Author choices** (not owner rulings): the name "Done check", the three-pointer cap, the writer-first order, the Coaching Log row shape, the extra drift question, the FM-A4 label and the pass bar.
