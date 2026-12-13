@@ -14,7 +14,7 @@
 - **Genre modules.** Six files under `core-editor/references/`: `genre-literary.md`, `genre-horror.md`, `genre-sff.md`, `genre-romance.md`, `genre-mystery.md`, `genre-thriller.md`. They are loaded "by detected genre, primary or secondary" (`core-editor/SKILL.md:197`). Five follow `docs/genre-module-template.md` closely. SFF uses its own headings. Romance and SFF add Subgenre Logic Tables. None has a coaching section.
 - **Literary Mode.** When literary fiction is primary with other modules active, "genre conventions become available tools, not requirements" (`core-editor/SKILL.md:187`). Literary plus another module does not always mean Literary Mode (`genre-literary.md:709`).
 - **What the Contract records.** The Contract lists "Selected genre modules and specialized audits" (`run-core.md:115`) and has one free-text `GENRE/SUBGENRE:` line (`run-core.md:31`). It does **not** record which module is primary, whether Literary Mode is on, or whether the book is genre-bending. Contracts live under `runs/` (`output-structure.md`).
-- **The coach.** Its READ list (`revision-coach/SKILL.md:324-329`) has no Contract. Leverage is a qualitative judgment over five ordered factors with no score (`coaching-protocol.md:11-17`), the last of which is time-and-energy match. Stuck-Point Coaching matches the intervention to the block type (`SKILL.md:137`). The coach already has a labeled-disagreement and Core Editor reassessment path for findings it doubts.
+- **The coach.** Its READ list (`revision-coach/SKILL.md:324-329`) has no Contract. Leverage is a qualitative judgment over five ordered factors with no score (`coaching-protocol.md:11-17`), the last of which is time-and-energy match. Stuck-Point Coaching matches the intervention to the block type (`SKILL.md:134-138`, Step 4). Partial manuscripts have their own workflow, driven by the stall diagnosis (`SKILL.md:361-370`). The coach already has a labeled-disagreement and Core Editor reassessment path for findings it doubts.
 
 ## The design
 
@@ -56,7 +56,7 @@ Both modes first locate the archived Contract for the synthesis they are using:
 If the Contract or its selected modules cannot be resolved unambiguously, the coach uses standard coaching.
 - **Exactly one calibrated module selected:** it is primary.
 - **More than one calibrated module:** the coach asks once which should lead. The writer's choice is a coaching preference only; it does not establish Core Editor Literary Mode. On "no", or no answer, standard coaching applies. If the diagnostic basis changes, the choice is asked again.
-- **`Mode.Artifact: partial`:** no calibration, as the current skill excludes partial coaching.
+- **`Mode.Artifact: partial`:** no calibration. Partial Manuscript Coaching keeps its own stall-cause workflow, which this spec does not change.
 - **No calibrated module:** today's behavior, unchanged.
 
 ### 4. Context sensitivity
