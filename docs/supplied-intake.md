@@ -1,6 +1,6 @@
 # Supplied intake for blind and batch runs — spec (apodictic)
 
-**Status:** **Spec, admitted 2026-12-13 (owner); not built.** Card AP-BLIND.
+**Status:** **Spec, admitted 2026-12-13 (owner); owner questions resolved as proposed or chosen 2026-12-13; not built.** Card AP-BLIND.
 **Estimate:** one prose PR, about 40 lines across five files. No validator, schema or new artifact type; the answers file reuses the contract's own headings.
 **Provenance:** an author's report of 2026-12-11 after a 2.16.0 run on a book-length argument (private email; summarized here, not quoted), plus defect 2 of the AP-ANP acceptance run of 2026-12-10 (intake and contract still fiction-only). Line references are to `main` at `2cb03a7`.
 
@@ -38,13 +38,13 @@ Separately, the AP-ANP acceptance run found the intake has no argument variant: 
 
    PURPOSE and REGISTER are where the existing confirmations are recorded.
 2. **Fiction questions off on argument runs (`run-core.md`, 1 line).** At the top of §Hypothesis-Driven Intake Questions: on an argument-shaped run, use the block in `nonfiction-argument-engine/SKILL.md` §1 instead of the Contract Schema fields and Questions 1-21, and the missing fiction fields are never a finding. Mirror it in `contract-template.md` with a one-line pointer under Key Intake Answers.
-3. **Supplied intake (`intake-router-runtime.md`, new short §8, about 15 lines; one pointer line in `core-editor/SKILL.md` §1).** If the writer gives an `Intake_Answers.md` (or pastes one) using either heading set:
+3. **Supplied intake (`intake-router-runtime.md`, new short §8, about 15 lines; one pointer line in `core-editor/SKILL.md` §1).** If the writer gives an `[Project]_Intake_Answers.md` (or pastes one) using either heading set:
    - The run asks no intake questions. The contract is still drafted from the text, and each field is marked **author-supplied** or **inferred, not author-confirmed**.
    - A `generative` register, AT6, or an AT4 "be heard" purpose counts as confirmed only when the file states it. Otherwise the asserted default applies, labeled as inferred.
    - The uncertainty interview is not asked; its queries go into the contract as unresolved questions.
    - Execution mode takes the §2b default for the stated goal unless the file names one.
-   - A declined Hard Prerequisite takes path (b) with the blind-spot disclosure, unless the file says to run it.
-4. **Say it where writers look (about 4 lines).** `commands/start.md` and the README: for blind or batch runs, put the answers in `Intake_Answers.md` before starting; the run will ask nothing and will mark what it inferred.
+   - A declined Hard Prerequisite takes path (b): the run downgrades, records the blind-spot disclosure, and says so in the letter. It runs the prerequisite only if the file says to.
+4. **Say it where writers look (about 4 lines).** `commands/start.md` and the README: for blind or batch runs, put the answers in `[Project]_Intake_Answers.md` before starting; the run will ask nothing and will mark what it inferred.
 5. One `changelog.d/` fragment.
 
 ## Behavior it protects
@@ -63,11 +63,11 @@ Separately, the AP-ANP acceptance run found the intake has no argument variant: 
 
 Manual runs on the AP-ANP policy-brief fixture (`evals/fixtures/argument-benchmark/policy-brief-uncompared/broken/fixture.md`), read by hand and recorded in the build PR:
 
-1. With a complete `Intake_Answers.md`: the run asks nothing, the contract carries no fiction fields, and every field reads author-supplied.
+1. With a complete `[Project]_Intake_Answers.md`: the run asks nothing, the contract carries no fiction fields, and every field reads author-supplied.
 2. With REGISTER and PURPOSE left out: the run asks nothing, records the asserted default and an advancing-a-claim purpose, and labels both inferred, not author-confirmed.
 3. Without the file, on an interactive host: intake asks the argument block, not the fiction questions.
 
-## Owner questions
+## Owner decisions (2026-12-13)
 
-1. **Declined Hard Prerequisite under supplied intake:** path (b), downgrade with disclosure (this spec, never blocks), or stop the run with a note (stricter, matches "the user chooses")?
-2. **File name:** `Intake_Answers.md` in the project folder (this spec), or `[Project]_Intake_Answers.md` to match run artifact naming?
+1. **Declined Hard Prerequisite under supplied intake:** downgrade and say so (path (b) with the disclosure); the run never blocks.
+2. **File name:** `[Project]_Intake_Answers.md`, labeled with the project like other run artifacts.

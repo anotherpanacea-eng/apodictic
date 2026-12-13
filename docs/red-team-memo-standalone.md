@@ -1,6 +1,6 @@
 # Red Team memo readable on its own — spec (apodictic)
 
-**Status:** **Spec, admitted 2026-12-13 (owner); not built.** Card AP-RTM.
+**Status:** **Spec, admitted 2026-12-13 (owner); owner questions resolved as proposed 2026-12-13; not built.** Card AP-RTM.
 **Estimate:** one prose PR, about 45 lines across five files. No validator, schema, gate or CI change.
 **Provenance:** an author's report of 2026-12-11 after a 2.16.0 run on a book-length argument (private email; summarized here, not quoted). Line references are to `main` at `2cb03a7`.
 
@@ -63,7 +63,7 @@ A manual Red Team run on `evals/fixtures/argument-benchmark/policy-brief-uncompa
 3. `validate.sh --check-all` green (the prose and table edits touch no validator, but the registry and dashboards read skill files).
 4. `unzip -p` on a locally built Codex archive shows the same LICENSE as `plugins/apodictic/LICENSE`.
 
-## Owner questions
+## Owner decisions (2026-12-13)
 
-1. **Manageable:** Could-Fix always (this spec, matching the propagation table), or Could-Fix only when the contract marks high consequence and no entry otherwise?
-2. **Gate on a subclaim:** HG-RT2 and HG-RT4 can fire without touching C0. Should the escalated Must-Fix land on C0 (this spec, simplest), or on the targeted claim?
+1. **Manageable:** always Could-Fix, matching the propagation table.
+2. **Gate on a subclaim:** any triggered HG-RT gate lands its Must-Fix on C0.
