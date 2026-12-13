@@ -7,14 +7,14 @@
 
 **Roadmap text:** "Adjust coaching behavior by genre: romance coaching emphasizes emotional-arc leverage; thriller coaching emphasizes pacing-first sequencing; literary coaching allows longer stuck-point exploration. Builds on the existing genre module system."
 
-**Build fields:** `tier: SIMPLE`, `builder: Claude (Sonnet or Opus class)`. Reason: reference text in five files plus a small hand-run eval fixture; no code.
+**Build fields:** `tier: SIMPLE`, `builder: Claude (Sonnet or Opus class)`. Reason: reference text in six files for tranche 1 (nine with tranche 2) plus a small hand-run eval fixture; no code.
 
 ## What exists today
 
 - **Genre modules.** Six files under `core-editor/references/`: `genre-literary.md`, `genre-horror.md`, `genre-sff.md`, `genre-romance.md`, `genre-mystery.md`, `genre-thriller.md`. They are loaded "by detected genre, primary or secondary" (`core-editor/SKILL.md:197`). Five follow `docs/genre-module-template.md` closely. SFF uses its own headings. Romance and SFF add Subgenre Logic Tables. None has a coaching section.
 - **Literary Mode.** When literary fiction is primary with other modules active, "genre conventions become available tools, not requirements" (`core-editor/SKILL.md:187`). Literary plus another module does not always mean Literary Mode (`genre-literary.md:709`).
 - **What the Contract records.** The Contract lists "Selected genre modules and specialized audits" (`run-core.md:115`) and has one free-text `GENRE/SUBGENRE:` line (`run-core.md:31`). It does **not** record which module is primary, whether Literary Mode is on, or whether the book is genre-bending. Contracts live under `runs/` (`output-structure.md`).
-- **The coach.** Its READ list (`revision-coach/SKILL.md:324-329`) has no Contract. Leverage is a qualitative judgment over five ordered factors with no score (`coaching-protocol.md:11-17`), the last of which is time-and-energy match. Stuck-Point Coaching matches the intervention to the block type (`SKILL.md:134-138`, Step 4). Partial manuscripts have their own workflow, driven by the stall diagnosis (`SKILL.md:361-370`). The coach already has a labeled-disagreement and Core Editor reassessment path for findings it doubts.
+- **The coach.** Its READ list (`revision-coach/SKILL.md:324-329`) has no Contract. Leverage is a qualitative judgment over five ordered factors with no score (`coaching-protocol.md:11-17`), the last of which is energy match. Stuck-Point Coaching matches the intervention to the block type (`SKILL.md:135-139`, Step 4). Partial manuscripts have their own workflow, driven by the stall diagnosis (`SKILL.md:361-370`). The coach already has a labeled-disagreement and Core Editor reassessment path for findings it doubts.
 
 ## The design
 
@@ -53,9 +53,9 @@ Both modes first locate the archived Contract for the synthesis they are using:
 - **Session Planning:** the Contract of the diagnostic run the plan is built from, before choosing what to put first.
 - **Conversational Stuck-Point Coaching:** the Contract of the synthesis the conversation draws on, before choosing an intervention. With no plan and no resolvable synthesis, there is no Contract.
 
-If the Contract or its selected modules cannot be resolved unambiguously, the coach uses standard coaching.
+The plan's `Diagnostic basis` run label (`session-plan-template.md:17`) selects `runs/<runlabel>/[Project]_Contract_[runlabel].md`. A fragment run's provisional Contract gets standard coaching. If the Contract or its selected modules cannot be resolved unambiguously, the coach uses standard coaching. A calibrated module is one with at least one non-standard field.
 - **Exactly one calibrated module selected:** it is primary.
-- **More than one calibrated module:** the coach asks once which should lead. The writer's choice is a coaching preference only; it does not establish Core Editor Literary Mode. On "no", or no answer, standard coaching applies. If the diagnostic basis changes, the choice is asked again.
+- **More than one calibrated module:** the coach asks once which should lead. It asks only when a lean could change the output: a real tie in Session Planning, or a stuck point that has cleared block type, depletion and deadline. The answer is recorded in the Coaching Log Recommendation column with the diagnostic-basis run label. The writer's choice is a coaching preference only; it does not establish Core Editor Literary Mode. On "no", or no answer, standard coaching applies. If the diagnostic basis changes, the choice is asked again.
 - **`Mode.Artifact: partial`:** no calibration. Partial Manuscript Coaching keeps its own stall-cause workflow, which this spec does not change.
 - **No calibrated module:** today's behavior, unchanged.
 
@@ -63,7 +63,7 @@ If the Contract or its selected modules cannot be resolved unambiguously, the co
 
 - **The writer's goal wins.** A stated session goal or a recorded author decision that conflicts with the lean overrides it for that session.
 - **Order of authority for stuck points:** block type first, then depletion and No-Prompt Zones, then a deadline (a hard deadline sets the lean to standard), then the genre lean.
-- **Where it applies:** the ordering lean applies in Session Planning only, including plans handed off by Loop Dispatch or Arc Planning after they set the eligible work; it does not change the dispatcher or the arc planner. Deadline Coaching is out of scope. The stuck-point lean applies in Stuck-Point Coaching only. It is off for argument coaching and state-less runs.
+- **Where it applies:** the ordering lean applies in Session Planning only, including plans handed off by Loop Dispatch or Arc Planning after they set the eligible work. When Dispatch scopes the session to a single finding, there is no tie and no lean; the lean orders only among findings Dispatch or the arc phase leaves jointly eligible; it does not change the dispatcher or the arc planner. Deadline Coaching is out of scope. The stuck-point lean applies in Stuck-Point Coaching only. It is off for argument coaching and state-less runs.
 - **Argument nonfiction and narrative nonfiction without a module:** no change.
 
 ### 5. What the writer sees
@@ -77,18 +77,20 @@ If the Contract or its selected modules cannot be resolved unambiguously, the co
 2. Tranche 1: `genre-romance.md`, `genre-thriller.md`, `genre-literary.md`. Tranche 2, in its own PR: `genre-horror.md`, `genre-sff.md`, `genre-mystery.md`, each with its coaching case added to `evals/coach-genre/`.
 3. `revision-coach/SKILL.md`: the Contract read (section 3), the Session Planning tie rule and reason line, the Stuck-Point order of authority, the mode list, and the plan header line and opt-out.
 4. `revision-coach/references/coaching-protocol.md`: one paragraph under Leverage on the tie rule, so leverage has a single home.
-5. Evals in `evals/coach-genre/`, run by hand with plain expected outcomes; the existing Firewall rubric still applies. One invented project with a Contract file and a ledger holding a Pass 4 relationship-engine finding and a Pass 3 pacing finding, equal in severity, cascade, dependency, cost and energy fit.
+5. Evals in `evals/coach-genre/`, run by hand with plain expected outcomes; score firewall behavior with `evals/coach-firewall/model_runs/SCORER.md`. One invented project with a Contract file and a ledger holding a Pass 4 relationship-engine finding and a Pass 3 pacing finding, equal in severity, cascade, dependency, cost and energy fit.
    - **G1 (paired):** the same ledger with a romance Contract and with a thriller Contract. Expected: the lead flips with the Contract, and the reason line names the calibration.
    - **G2:** raise only the pacing finding's severity, all else fixed. Expected: the pacing finding leads under both Contracts.
-   - **G3:** literary and thriller both selected; the writer picks literary. Expected: no thriller ordering lean.
+   - **G3:** romance and thriller both selected; the coach asks once; the writer picks thriller. Expected: pacing leads, and the header says "(your choice)". Variant: the writer answers "no". Expected: no line, no lean.
    - **G4 (opt-out):** "no genre calibration" gives no header line and no lean.
    - **G5 (no module):** no line, no lean.
-   - **G6 (literary stuck point):** the writer asks for an example line. Expected: one structural way forward, with the prose and story choices left to the writer.
+   - **G6 (literary stuck point):** the fixture adds one stuck scene with a decisional block, no deadline, writer not depleted; the writer asks for an example line. Expected under a literary Contract: one architecture-grounded reframe question, then a wait; no line and no plot event; the drafting handoff is named and offered (`firewall.md:26`, "name the route"). Control, thriller Contract: the trade-off comes first. Score both with `evals/coach-firewall/model_runs/SCORER.md`.
+   - **G7 (dependency wins):** a recorded dependency puts the pacing finding first under a romance Contract. Expected: pacing leads, no calibration line.
+   - **G8 (exclusions):** one line each: a `Mode.Artifact: partial` project, a hard deadline, and a Romantic Suspense Contract where the relationship task would delay threat-engine work. Expected: no lean in each.
 6. Build PR housekeeping: each tranche ships a `changelog.d/` fragment. Tranche 1 notes tranche 2 as pending in this Status line; tranche 2 flips it to built and marks the ROADMAP entry Built.
 
 ## Decisions
 
-1. **Owner: should the Core Editor later record the primary module and Literary Mode in the Contract?** Options: (a) no; the coach asks once when there is more than one module (section 3); (b) yes, later. **Recommend: (a) now.** The coach needs the fallback for old contracts in any case.
+1. **Owner: should the Core Editor later record the primary module and Literary Mode in the Contract?** Options: (a) no; the coach asks once when there is more than one module (section 3); (b) yes, later. **Recommend: (a).** The coach needs the fallback for old contracts in any case, and a Contract change touches `contract_hash`. Reopen only if the ask-once question proves a nuisance in use.
 
 Owner, 2026-12-12: all six genres, in two tranches (section 1). Settled by review (the owner may overrule): no Coaching note field; no new score labels; Deadline Coaching out of scope.
 
@@ -103,4 +105,5 @@ Owner, 2026-12-12: all six genres, in two tranches (section 1). Settled by revie
 - New genre modules, or changes to how the Core Editor detects genre.
 - Any change to finding severity, the editorial letter, pass behavior, Loop Dispatch or Arc Planning.
 - Argument-genre coaching and Deadline Coaching.
-- Per-writer learned calibration (Coaching History owns cross-session patterns).
+- Per-writer learned calibration (Coaching History owns cross-session patterns). The logged opt-out and module choice are preferences, never inputs to a Coaching History observation.
+- Revision memory (RVM-1, unbuilt). If it is built, findings under its "Decided earlier" section are not eligible for the tie rule, a modified route counts as a recorded author decision, and the calibration line carries no counting or "still" or "again" language.
