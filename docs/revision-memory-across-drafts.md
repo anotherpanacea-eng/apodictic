@@ -149,7 +149,7 @@ Chapter- and document-level entries have no paragraph hash. For them only `findi
 - **W1** stale or trigger-fired entries not yet offered this round.
 - **W2** pressure lint on the rendered "Decided earlier" section and revisit lines (§ Surfacing rule 5). A small phrase list is leaky, as the audit found for B4, so W2 is a backstop under the prose rule.
 
-**Attestation strength.** M2 proves that a marker exists in an artifact. It cannot prove that the author, rather than the model writing that artifact, put it there: a coach log or triage report is model output, so a marker in it is only as good as the rule that the model writes it after the author answers. The reconstruction gate's author record (§ What exists today) is stronger, because the decision is entered by an author action outside any model's output. Two ways to use it here, for owner question 7:
+**Attestation strength.** M2 proves that a marker exists in an artifact. It cannot prove that the author, rather than the model writing that artifact, put it there: a coach log or triage report is model output, so a marker in it is only as good as the rule that the model writes it after the author answers. The reconstruction gate's author record (§ What exists today) is stronger, because the decision is entered by an author action outside any model's output. Two ways to use it here, for owner question 7 (answered 2026-12-13: author action):
 
 - **Marker only (as drafted).** Cheapest. Matches the roundtrip `disposition-confirmed` token. M2 catches a missing or malformed marker, not a forged one.
 - **Author action writes the event.** In the CLI, a `revision_memory.py --record` step that lists the round's decisions and asks the author to confirm them with one typed `yes`, as `--record-relaxation` does for a relaxation. The author chooses each kind and types each note at the prompt; neither is a command argument, so the model pre-fills nothing (§ Surfacing 6). In the plugin this stops unattended recording through the command only; the memory file stays in the model's write scope. In the desktop engine, which owns the file, the guarantee is real. A surface with no author terminal does not silently fall back to the marker: it records nothing under this option, says why, and leaves the decision to be confirmed on a surface that can take an author action. Falling back would quietly weaken the attestation the owner chose. In the desktop engine (AP-RUN), the author's own click in the decision UI writes the `decide` event. The artifact marker stays as a pointer, and M2 checks both.
@@ -219,16 +219,21 @@ The card proposes 20 projects and 200 episodes. An **episode** is one revision-r
 
 ## Increments (when admitted)
 
-1. Schema, `revision_memory.py` (M1-M5, W1, `forget`, plus `--record` if question 7 is answered yes), the Ferry fixture in `--check-all`, and the "Decided earlier" letter section.
+1. Schema, `revision_memory.py` (M1-M5, W1, `forget`, plus `--record`, since question 7 chose author action), the Ferry fixture in `--check-all`, and the "Decided earlier" letter section.
 2. Coach and `/start` integration: revisit offers, rebind, unbind, the memory view, and the W2 lint.
 3. The TypeScript port in the desktop engine, against the same fixture.
 
 ## Owner questions
 
-1. **D10 scope.** Close D10 only inside memory (this spec), or also add an optional `decided_by` / `author_reply_ref` to `finding_disposition.v1` and `copyedit_picks.v1` as the audit's priority 3 suggests? That is a closed-schema change across three writers; this spec leaves it to a separate card.
-2. **On by default?** Recording decisions the author explicitly confirmed seems low-risk, and the file is visible and deletable. Or should memory be opt-in like coaching history?
-3. **Copyedit stets.** The voice ledger already carries stets across runs. Keep it separate (recommended: different object, different validator), or fold it into memory later?
-4. **Note length and form.** Is a 280-character author note enough, or should a modified decision allow no free text at all?
-5. **Phase A corpus.** Is a public-domain corpus with scripted personas acceptable for Phase A, or should the pilot wait for Phase B consent planning?
-6. **Chapter-level decisions.** Should chapter-level entries ever be applied automatically when the author confirms the match once, or always stay one-click confirmations?
-7. **Attestation strength** (added 2026-12-13). Should a `decide` event be written only by an author action (terminal `yes` in the CLI, the author's click in the desktop engine), following the reconstruction gate's author record, or is the artifact marker enough? Recommended: author action. Memory changes what the author sees on every later draft, so an unconfirmed decision costs more here than an unconfirmed relaxation does in one reconstruction.
+Answered by the owner on 2026-12-13:
+
+2. **On by default:** yes. Memory records only decisions the author confirmed, and the file stays visible and deletable.
+4. **Note length and form:** a free-text author note of up to 280 characters is allowed on a modified decision.
+5. **Phase A corpus:** a public-domain corpus with scripted personas is acceptable.
+6. **Chapter-level decisions:** always a one-click confirmation; never applied automatically.
+7. **Attestation strength:** author action. A `decide` event is written only by an author action (terminal `yes` in the CLI, the author's click in the desktop engine). The artifact marker alone is not enough; it stays as a pointer.
+
+Still open (recommendations stand):
+
+1. **D10 scope.** Close D10 only inside memory (this spec), or also add an optional `decided_by` / `author_reply_ref` to `finding_disposition.v1` and `copyedit_picks.v1` as the audit's priority 3 suggests? That is a closed-schema change across three writers. **Recommended:** memory only here; the schema change goes to a separate card.
+3. **Copyedit stets.** The voice ledger already carries stets across runs. **Recommended:** keep them in the voice ledger (different object, different validator), not folded into memory.
