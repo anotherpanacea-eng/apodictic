@@ -1,6 +1,6 @@
 # Supplied intake for blind and batch runs — spec (apodictic)
 
-**Status:** **Spec, admitted 2026-12-13 (owner); owner questions resolved as proposed or chosen 2026-12-13; not built.** Card AP-BLIND.
+**Status:** **Spec, admitted 2026-12-13 (owner); owner questions resolved 2026-12-13; not built.** Card AP-BLIND.
 **Estimate:** one prose PR, about 40 lines across five files. No validator, schema or new artifact type; the answers file reuses the contract's own headings.
 **Provenance:** an author's report of 2026-12-11 after a 2.16.0 run on a book-length argument (private email; summarized here, not quoted), plus defect 2 of the AP-ANP acceptance run of 2026-12-10 (intake and contract still fiction-only). Line references are to `main` at `2cb03a7`.
 
@@ -38,7 +38,7 @@ Separately, the AP-ANP acceptance run found the intake has no argument variant: 
 
    PURPOSE and REGISTER are where the existing confirmations are recorded.
 2. **Fiction questions off on argument runs (`run-core.md`, 1 line).** At the top of §Hypothesis-Driven Intake Questions: on an argument-shaped run, use the block in `nonfiction-argument-engine/SKILL.md` §1 instead of the Contract Schema fields and Questions 1-21, and the missing fiction fields are never a finding. Mirror it in `contract-template.md` with a one-line pointer under Key Intake Answers.
-3. **Supplied intake (`intake-router-runtime.md`, new short §8, about 15 lines; one pointer line in `core-editor/SKILL.md` §1).** If the writer gives an `[Project]_Intake_Answers.md` (or pastes one) using either heading set:
+3. **Supplied intake (`intake-router-runtime.md`, new short §8, about 15 lines; one pointer line in `core-editor/SKILL.md` §1).** If the writer gives a `[Project]_Intake_Answers.md` (or pastes one) using either heading set:
    - The run asks no intake questions. The contract is still drafted from the text, and each field is marked **author-supplied** or **inferred, not author-confirmed**.
    - A `generative` register, AT6, or an AT4 "be heard" purpose counts as confirmed only when the file states it. Otherwise the asserted default applies, labeled as inferred.
    - The uncertainty interview is not asked; its queries go into the contract as unresolved questions.
