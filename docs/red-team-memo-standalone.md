@@ -30,8 +30,8 @@ The author merged APODICTIC's findings with other reviewers' and handed the Red 
    - Add a **Ledger** column to the §10.4 table and to the memo's Vulnerability Ranking, plus one legend line under each: "Tier is the adversary's view for the stated audience. Ledger is the editorial severity for the contract's target audience; a triggered hard gate makes the C0 finding Must-Fix."
 2. **Propagation table agrees (`argument-audits-propagation.md`, 2 rows).** Add "Any HG-RT gate triggered → Must-Fix on the C0 finding" and "RT-flag at Cosmetic → no ledger entry".
 3. **Gate evidence the reader can recompute (`argument-red-team.md` §5 Step 5 and §9, about 15 lines).**
-   - Step 5 records a sixth field per vulnerability: **Target**, `C0` or a subclaim ID from `Argument_State.md`. Same column in both ranking tables. Cross-examination questions are numbered (CX1, CX2 …) and keep their difficulty rating.
-   - The memo header quotes C0 verbatim from `Argument_State.md` §1.
+   - Step 5 records a sixth field per vulnerability: **Target**, `C0` or a subclaim ID from `Argument_State.md` (the §1 cash-out ID on an ADDRESS run). Same column in both ranking tables. Cross-examination questions are numbered (CX1, CX2 …) and keep their difficulty rating.
+   - The memo header quotes C0 verbatim from `Argument_State.md` §2 (Claim Architecture).
    - The Hard Gate Report becomes a fixed table with every §8 gate (HG-RT1 to HG-RT7), always present: Gate · Condition · Inputs (ranking row numbers, CX number) · Result (TRIGGERED / NOT TRIGGERED). The §10.4 "Hard gates triggered" line stays.
    - One sentence for hand-off: "To let another reviewer re-check the gates, send this memo. To let them re-judge the tiers, add `Argument_State.md` and the Manuscript Snapshot."
 4. **Say what is mechanical (about 8 lines).**

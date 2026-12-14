@@ -183,7 +183,7 @@ For each vulnerability, record:
 3. blast radius (which claim paths are affected)
 4. Distinguish classification (see §6)
 5. forum relevance (is this audience-relative?)
-6. Target (`C0` or a subclaim ID from `Argument_State.md`)
+6. Target (`C0` or a subclaim ID from `Argument_State.md` §2. For an ADDRESS, use the cash-out ID from §1.)
 
 **Ranking principles:**
 
@@ -263,7 +263,7 @@ Apply before assigning a classification:
 
 ## §8. Hard Gates
 
-Conditions that escalate to Must-Fix on the C0 finding regardless of other findings.
+Record any triggered gate as Must-Fix on the C0 finding, even when all cited rows target subclaims or cash-outs. Keep those rows' own targets and tiers.
 
 | Gate | Condition | Rationale |
 |------|-----------|-----------|
@@ -328,9 +328,10 @@ Tier is the adversary's view for the stated audience. Ledger is the editorial se
 _Argument Red Team v1.0_
 _Date: [date]_
 _Adversary profile: [description]_
+_Form: [from § 1]_
 _Argument type: [AT-code from § 1]_
 _Audience: [from § 1]_
-_Central claim (C0): "[verbatim quote from Argument_State.md § 1]"_
+_Central claim (C0): "[verbatim quote from Argument_State.md § 2, Claim Architecture]"_
 
 ---
 
@@ -348,9 +349,11 @@ adversary would state it. 1–3 paragraphs.]
 
 ## Vulnerability Ranking
 
+Number every vulnerability, including Cosmetic rows, so the gate inputs refer to the full ranking.
+
 | # | Flag | Name | Target | Tier | Ledger | Attack Vector | Distinguish Class | State Reference |
 |---|------|------|--------|------|--------|---------------|-------------------|-----------------|
-| 1 | [RT#] | [Name] | [C0 or subclaim ID] | [Fatal / Major / Manageable / Cosmetic] | [Must-Fix / Should-Fix / Could-Fix; blank for Cosmetic] | [how adversary exploits] | [class] | [§ ref] |
+| 1 | [RT#] | [Name] | [target ID from Step 5] | [Fatal / Major / Manageable / Cosmetic] | [Must-Fix / Should-Fix / Could-Fix; blank for Cosmetic] | [how adversary exploits] | [class] | [§ ref] |
 
 Tier is the adversary's view for the stated audience. Ledger is the editorial severity for the contract's target audience; a triggered hard gate makes the C0 finding Must-Fix.
 
@@ -391,9 +394,9 @@ that support it]
 | **HG-RT2** | ≥3 Fatal vulnerabilities across distinct RT codes | [ranking row #s, or none] | [TRIGGERED / NOT TRIGGERED] |
 | **HG-RT3** | RT10 on C0 rated "author would struggle" | [ranking row #, CX#, or none] | [TRIGGERED / NOT TRIGGERED] |
 | **HG-RT4** | RT1 and RT7 co-occur | [ranking row #s, or none] | [TRIGGERED / NOT TRIGGERED] |
-| **HG-RT5** | RT5 enables RT3 | [ranking row #s, or none] | [TRIGGERED / NOT TRIGGERED] |
+| **HG-RT5** | RT5 enables RT3 | [ranking row #s and whether the definition shift reverses the burden, or none] | [TRIGGERED / NOT TRIGGERED] |
 | **HG-RT6** | All CX questions rated "author would struggle" | [CX#s] | [TRIGGERED / NOT TRIGGERED] |
-| **HG-RT7** | Testimony: RT11 with no qualification | [ranking row #, or N/A if not testimony] | [TRIGGERED / NOT TRIGGERED / N/A] |
+| **HG-RT7** | Testimony: RT11 with no qualification | [RT11 row #s and qualification, if any, or reason the condition is absent] | [TRIGGERED / NOT TRIGGERED] |
 
 To let another reviewer re-check the gates, send this memo. To let them re-judge the tiers, add `Argument_State.md` and the Manuscript Snapshot.
 

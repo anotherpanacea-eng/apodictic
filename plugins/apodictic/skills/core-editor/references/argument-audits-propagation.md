@@ -15,9 +15,7 @@ finding; these rows never authorize post-lock softening.
 Propagation Table). The `audit-signal-propagation` validator loads both the main §4e table in
 `pass-dependencies.md` and this fragment when checking argument-shaped runs.*
 
-*The content below is byte-identical to the rows that appeared in `pass-dependencies.md §4e`
-before the Phase A carve. The §4e before/after diff at `evals/fixtures/argument-carve/4e-before-after.diff`
-confirms this — only location changed.*
+*The original §4e extraction is recorded in `evals/fixtures/argument-carve/4e-before-after.diff`.*
 
 ---
 

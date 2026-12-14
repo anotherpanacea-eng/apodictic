@@ -349,11 +349,11 @@ Never silently downgrade. The user should always know when they're getting a sub
 
 If the writer supplies a `[Project]_Intake_Answers.md` file (or pastes its contents before starting) using either heading set (the fiction Contract Schema / Key Intake Answers or the argument intake block in `nonfiction-argument-engine/SKILL.md` §1), run in non-interactive supplied-intake mode:
 
-- **No intake questions.** Ask no router or contract intake questions. Still draft the contract from the text, and mark every field **author-supplied** or **inferred, not author-confirmed**.
-- **Confirmations stay explicit.** A `generative` register, AT6 (address), or an AT4 "be heard" purpose counts as confirmed only when the file states it. Otherwise apply the asserted default (and advancing-a-claim purpose) and label it **inferred, not author-confirmed**.
-- **Uncertainty interview skipped.** Do not ask the uncertainty interview; put its queries into the contract as unresolved questions.
-- **Execution mode.** Take the §2b default for the stated goal unless the file names a mode.
-- **Hard Prerequisites never block.** Run a Hard Prerequisite only if the file says to. Otherwise treat it as declined and take path (b): downgrade, record the blind-spot disclosure, and say so in the letter.
+- **No questions.** Use §6 Tables A and B for the new run, taking router values from the request, answers, and manuscript. Draft the contract from the text, use the writer's stated answers, and mark each field **author-supplied** or **inferred, not author-confirmed**. Use non-interactive fallbacks throughout, including Pass 7 POV detection if the mapping is missing.
+- **Argument confirmations.** Resolve REGISTER and PURPOSE independently. Use generative only when stated and eligible under argument intake, including its high-stakes rule. Otherwise use asserted. A stated AT6 address or AT4 purpose of being heard confirms that purpose. Otherwise use advancing a claim. Mark defaults as inferred and explicit answers as author-supplied.
+- **Uncertainty interview.** Record its queries as unresolved questions in the contract. At the post-Tier-1 checkpoint, verify the existing contract hash before appending new questions and refresh it after the append.
+- **Execution mode.** Take the §2b default for the stated goal unless the file names a mode. Carry the choice into preflight without a confirmation prompt. A later suggested switch requires explicit consent, so keep the selected mode in its absence.
+- **Hard Prerequisites.** Run one only if the answers request it. Otherwise take path (b) in `pass-dependencies.md` §4c, log the downgrade to Auto-recommend before synthesis, and continue. For skipped Field Reconnaissance, state “literature-counterevidence not surveyed” in the body of the letter and explain how it limits confidence.
 
 ---
 

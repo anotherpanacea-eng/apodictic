@@ -6,7 +6,7 @@ description: Recommended entry point for fiction or argument-shaped nonfiction �
 
 The recommended entry point for APODICTIC. On a **cold start** it routes users in 2-3 questions using the four-axis model (Artifact x Goal x Operator x Constraint). For a **bound project** (`/start <project>`) it is state-driven (Step 0.5): it derives the project's lifecycle node and resumes via a two-option prompt — zero intake questions. A mode-aware resume check runs before routing.
 
-**Blind or batch runs:** Put the intake answers in `[Project]_Intake_Answers.md` (or paste them) before starting. The run will ask nothing and will mark every contract field as author-supplied or inferred, not author-confirmed (see `../skills/core-editor/references/intake-router-runtime.md` §8).
+**Blind or batch runs:** Put `[Project]_Intake_Answers.md` in the project root or paste the answers before starting. Bind the supplied project as in Step 0. For this new run, skip the resume and router prompts and go directly to routing (step 8) under `../skills/core-editor/references/intake-router-runtime.md` §8. The run asks nothing and marks what it inferred.
 
 ## Required skills
 
