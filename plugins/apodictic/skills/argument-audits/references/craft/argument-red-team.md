@@ -277,7 +277,7 @@ Conditions that escalate to Must-Fix on the C0 finding regardless of other findi
 
 **What is mechanical in this audit:**
 - **Judgment:** adversary profile, vulnerabilities, tiers, Distinguish class.
-- **Arithmetic anyone can recompute from the memo:** counts and HG-RT1 to HG-RT4.
+- **Arithmetic anyone can recompute from the memo:** counts, HG-RT1 to HG-RT4, and HG-RT6. HG-RT5 (does RT5 enable RT3?) and HG-RT7 (is the RT11 exposure unqualified?) rest on a judgment, but the memo names the rows they read.
 - **Checked by script:** nothing in this audit.
 
 ---
@@ -391,6 +391,9 @@ that support it]
 | **HG-RT2** | ≥3 Fatal vulnerabilities across distinct RT codes | [ranking row #s, or none] | [TRIGGERED / NOT TRIGGERED] |
 | **HG-RT3** | RT10 on C0 rated "author would struggle" | [ranking row #, CX#, or none] | [TRIGGERED / NOT TRIGGERED] |
 | **HG-RT4** | RT1 and RT7 co-occur | [ranking row #s, or none] | [TRIGGERED / NOT TRIGGERED] |
+| **HG-RT5** | RT5 enables RT3 | [ranking row #s, or none] | [TRIGGERED / NOT TRIGGERED] |
+| **HG-RT6** | All CX questions rated "author would struggle" | [CX#s] | [TRIGGERED / NOT TRIGGERED] |
+| **HG-RT7** | Testimony: RT11 with no qualification | [ranking row #, or N/A if not testimony] | [TRIGGERED / NOT TRIGGERED / N/A] |
 
 To let another reviewer re-check the gates, send this memo. To let them re-judge the tiers, add `Argument_State.md` and the Manuscript Snapshot.
 

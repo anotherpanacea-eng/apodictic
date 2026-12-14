@@ -32,11 +32,11 @@ The author merged APODICTIC's findings with other reviewers' and handed the Red 
 3. **Gate evidence the reader can recompute (`argument-red-team.md` §5 Step 5 and §9, about 15 lines).**
    - Step 5 records a sixth field per vulnerability: **Target**, `C0` or a subclaim ID from `Argument_State.md`. Same column in both ranking tables. Cross-examination questions are numbered (CX1, CX2 …) and keep their difficulty rating.
    - The memo header quotes C0 verbatim from `Argument_State.md` §1.
-   - The Hard Gate Report becomes a fixed four-row table, always present: Gate · Condition · Inputs (ranking row numbers, CX number) · Result (TRIGGERED / NOT TRIGGERED). The §10.4 "Hard gates triggered" line stays.
+   - The Hard Gate Report becomes a fixed table with every §8 gate (HG-RT1 to HG-RT7), always present: Gate · Condition · Inputs (ranking row numbers, CX number) · Result (TRIGGERED / NOT TRIGGERED). The §10.4 "Hard gates triggered" line stays.
    - One sentence for hand-off: "To let another reviewer re-check the gates, send this memo. To let them re-judge the tiers, add `Argument_State.md` and the Manuscript Snapshot."
 4. **Say what is mechanical (about 8 lines).**
    - `argument-audits/SKILL.md`: a **Mechanical check** column in the protocol table. AGD: `validate.py argument-agd`. The others: none (judgment).
-   - `argument-red-team.md` §8: three lines. Judgment: adversary profile, vulnerabilities, tiers, Distinguish class. Arithmetic anyone can recompute from the memo: counts and HG-RT1 to HG-RT4. Checked by script: nothing in this audit.
+   - `argument-red-team.md` §8: three lines. Judgment: adversary profile, vulnerabilities, tiers, Distinguish class. Arithmetic anyone can recompute from the memo: counts, HG-RT1 to HG-RT4 and HG-RT6; HG-RT5 and HG-RT7 rest on a judgment but name their rows. Checked by script: nothing in this audit.
 5. **README (2 sentences)** under the editorial-letter step: audits keep local scales; each maps onto Must-Fix / Should-Fix / Could-Fix in the ledger; pointer to the propagation table. The Results Guide stays severity-free (its firewall bans these tokens).
 6. **LICENSE dedup (2 lines).** Make root `LICENSE` byte-identical to `plugins/apodictic/LICENSE`, and have `build-codex.mjs:696` copy the plugin file.
 7. One `changelog.d/` fragment.
@@ -59,7 +59,7 @@ The author merged APODICTIC's findings with other reviewers' and handed the Red 
 A manual Red Team run on `evals/fixtures/argument-benchmark/policy-brief-uncompared/broken/fixture.md` (Dialectical Clarity first, to populate `Argument_State.md`), read by hand and recorded in the build PR:
 
 1. Every ranking row has a Tier, a Ledger value and a Target; Manageable rows read Could-Fix and Cosmetic rows carry no ledger value.
-2. All four gates appear in the Hard Gate Report, and recomputing each from the memo alone gives the recorded result.
+2. All seven gates appear in the Hard Gate Report, and recomputing each from the memo alone gives the recorded result.
 3. `validate.sh --check-all` green (the prose and table edits touch no validator, but the registry and dashboards read skill files).
 4. `unzip -p` on a locally built Codex archive shows the same LICENSE as `plugins/apodictic/LICENSE`.
 
