@@ -345,4 +345,16 @@ Never silently downgrade. The user should always know when they're getting a sub
 
 ---
 
+## §8. Supplied Intake (Blind and Batch Runs)
+
+If the writer supplies a `[Project]_Intake_Answers.md` file (or pastes its contents before starting) using either heading set (the fiction Contract Schema / Key Intake Answers or the argument intake block in `nonfiction-argument-engine/SKILL.md` §1), run in non-interactive supplied-intake mode:
+
+- **No intake questions.** Ask no router or contract intake questions. Still draft the contract from the text, and mark every field **author-supplied** or **inferred, not author-confirmed**.
+- **Confirmations stay explicit.** A `generative` register, AT6 (address), or an AT4 "be heard" purpose counts as confirmed only when the file states it. Otherwise apply the asserted default (and advancing-a-claim purpose) and label it **inferred, not author-confirmed**.
+- **Uncertainty interview skipped.** Do not ask the uncertainty interview; put its queries into the contract as unresolved questions.
+- **Execution mode.** Take the §2b default for the stated goal unless the file names a mode.
+- **Hard Prerequisites never block.** Run a Hard Prerequisite only if the file says to. Otherwise treat it as declined and take path (b): downgrade, record the blind-spot disclosure, and say so in the letter.
+
+---
+
 *This file is a runtime reference. Design rationale is in `intake-router-design.md`.*

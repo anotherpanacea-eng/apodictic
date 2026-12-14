@@ -1,6 +1,6 @@
 # Supplied intake for blind and batch runs — spec (apodictic)
 
-**Status:** **Spec, admitted 2026-12-13 (owner); owner questions resolved 2026-12-13; not built.** Card AP-BLIND.
+**Status:** **Built 2026-12-14, acceptance pending.** Card AP-BLIND.
 **Estimate:** one prose PR, about 40 lines across five files. No validator, schema or new artifact type; the answers file reuses the contract's own headings.
 **Provenance:** an author's report of 2026-12-11 after a 2.16.0 run on a book-length argument (private email; summarized here, not quoted), plus defect 2 of the AP-ANP acceptance run of 2026-12-10 (intake and contract still fiction-only). Line references are to `main` at `2cb03a7`.
 

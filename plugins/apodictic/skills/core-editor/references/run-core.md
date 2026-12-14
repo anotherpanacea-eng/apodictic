@@ -64,6 +64,8 @@ State what the book is explicitly NOT arguing. This prevents the system from "co
 
 ### Hypothesis-Driven Intake Questions
 
+**Argument-shaped runs:** Use the argument intake block in `nonfiction-argument-engine/SKILL.md` §1 instead of the Contract Schema fields above and Questions 1-21 below; the missing fiction fields are never a finding.
+
 Ask with explicit hypotheses. Format: *"My hypothesis is [X]. Is this accurate?"*
 
 **Intent and Audience:**

@@ -693,9 +693,8 @@ function main() {
     stampGeneratedReadme(tempPluginDir, canonicalVersion);
     stampGeneratedManifest(tempPluginDir, canonicalManifest, canonicalVersion);
     generateWrapperSkills(tempPluginDir, wrapperMappings, canonicalVersion);
-    for (const file of ["LICENSE", "PRIVACY.md"]) {
-      fs.copyFileSync(abs(file), path.join(tempPluginDir, file));
-    }
+    fs.copyFileSync(abs("plugins/apodictic/LICENSE"), path.join(tempPluginDir, "LICENSE"));
+    fs.copyFileSync(abs("PRIVACY.md"), path.join(tempPluginDir, "PRIVACY.md"));
     writeWorkspaceRootFiles(tempWorkspace, tempPluginDir);
     validateGeneratedWorkspace(
       tempWorkspace,

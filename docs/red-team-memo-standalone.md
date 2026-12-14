@@ -1,6 +1,6 @@
 # Red Team memo readable on its own — spec (apodictic)
 
-**Status:** **Spec, admitted 2026-12-13 (owner); owner questions resolved as proposed 2026-12-13; not built.** Card AP-RTM.
+**Status:** **Built 2026-12-14, acceptance pending.** Card AP-RTM.
 **Estimate:** one prose PR, about 45 lines across five files. No validator, schema, gate or CI change.
 **Provenance:** an author's report of 2026-12-11 after a 2.16.0 run on a book-length argument (private email; summarized here, not quoted). Line references are to `main` at `2cb03a7`.
 

@@ -141,6 +141,21 @@ the fragment `core-editor/references/nonfiction-intake-routing.md`:
   initialize Argument_State §1 and the typed C0 directly
 - Identify the Hard Prerequisite tier requirement (high-stakes signal → Field Recon first)
 
+Draft this block from the text and confirm it with the writer in place of the fiction Contract Schema and Questions 1-21 in `core-editor/references/run-core.md` (the missing fiction fields are never a finding):
+
+```
+FORM / AT: [op-ed, policy brief, ... ; AT code]
+AUDIENCE: [who must be moved, and their starting posture]
+STAKES: [ordinary / high-stakes]
+CENTRAL CLAIM (C0): [one sentence, drafted from the text]
+PURPOSE: [advance a claim / address (AT6) / be heard (AT4)]
+REGISTER: [asserted / generative (lens or exploratory)]
+NOT ARGUING: [the anti-claim]
+NON-NEGOTIABLES / KNOWN PROBLEMS / DRAFT STAGE
+```
+
+`PURPOSE` and `REGISTER` are where the existing confirmations above are recorded.
+
 ### 2. Audit Activation (Pre-Pass)
 
 Load `core-editor/references/argument-audits-routing.md` to resolve which argument-cluster
