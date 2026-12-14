@@ -65,6 +65,8 @@ Vocabulary per the Central Question & Promise Map (`genre-reader-audits/referenc
 
 ## Key Intake Answers
 
+*On an argument-shaped run, use the argument intake block in `nonfiction-argument-engine/SKILL.md` §1 instead of the fiction Contract Schema and subsections below; missing fiction fields are never a finding.*
+
 ### Protagonist and Engine
 - **Protagonist:** 
 - **Surface want:** 
