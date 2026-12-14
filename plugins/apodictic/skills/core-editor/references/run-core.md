@@ -11,7 +11,7 @@
 
 If the user arrived via the `/start` intake router, the router has already classified: `artifact`, `goal`, `concern`, `constraints`, and `operator`. Treat these as pre-filled intake values, skip redundant questions, and calibrate the intake below. See `references/intake-router-runtime.md` for runtime routing behavior.
 
-If the user arrived via a direct request (without the router's prefill), run intake from scratch as described below.
+For a direct request, run intake from scratch unless the project includes `[Project]_Intake_Answers.md` or the writer pasted the answers. With supplied intake, follow `intake-router-runtime.md` §8 throughout the run. Still draft the contract and take the usual snapshot. Use the answers in place of the confirmation and question steps below.
 
 ### Draft-Then-Validate Workflow
 
@@ -63,6 +63,8 @@ State what the book is explicitly NOT arguing. This prevents the system from "co
 - Anti-idea: "The body never lies" / "Desire is always authentic"
 
 ### Hypothesis-Driven Intake Questions
+
+**Argument-shaped runs:** Use the argument intake block in `nonfiction-argument-engine/SKILL.md` §1 instead of the Contract Schema fields above and Questions 1-21 below; the missing fiction fields are never a finding.
 
 Ask with explicit hypotheses. Format: *"My hypothesis is [X]. Is this accurate?"*
 
@@ -227,7 +229,7 @@ Each evaluative pass runs as an independent subagent that receives the full manu
 6. **Pre-Pass Prerequisite Resolution (Phase 6 Wave 3 / wired in v1.7.9).** Before pass dispatch, walk `references/pass-dependencies.md §4a` for any audit at **Hard Prerequisite** or **Pre-DE Prerequisite** tier, given the resolved contract:
    - **Pre-DE Prerequisite audits** (currently Citation Verifier for high-stakes argument-shaped runs) run BEFORE the Development Edit begins. Their output (e.g., `Citation_Ledger.md`) is consumed by argument-cluster passes but is not part of the pass dependency graph. Dispatch the audit per its reference file's pre-DE handoff protocol; persist its output artifact to the project root.
    - **Hard Prerequisite audits** (currently Field Reconnaissance for high-stakes argument-shaped runs) run BEFORE any Tier 2 evaluative pass. Their output (e.g., `Field_Reconnaissance_Report.md`) materially changes what the passes evaluate against — they must complete and append to the Findings Ledger before dispatch step 7 begins.
-   - **Decline path** (per `pass-dependencies.md §4c` + `argument-audits-routing.md` §Prerequisite tiers). If the user declines either tier, present the explicit fork: (a) terminate the run with the tier's "cannot proceed" advisory, OR (b) downgrade to Auto-recommend before synthesis with a body-of-letter blind-spot disclosure recorded at synthesis (per `run-synthesis.md §Step 3 Blind Spot / Absence Inventory`). Silent omission is forbidden at these tiers. Record the resolution in the Audit Invocation Log with rationale (`prerequisite-declined; downgrade-with-disclosure` or `prerequisite-declined; run-terminated`).
+   - **Decline path** (per `pass-dependencies.md §4c` + `argument-audits-routing.md` §Prerequisite tiers). With supplied intake, take (b) for a declined Hard Prerequisite. For a Pre-DE Prerequisite, run it as usual unless the answers decline it, then honor the stated disposition or take (b). In interactive intake, offer the fork: (a) terminate the run with the tier's "cannot proceed" advisory, OR (b) downgrade to Auto-recommend before synthesis with a body-of-letter blind-spot disclosure recorded at synthesis (per `run-synthesis.md §Step 3 Blind Spot / Absence Inventory`). Silent omission is forbidden at these tiers. Record the resolution in the Audit Invocation Log with rationale (`prerequisite-declined; downgrade-with-disclosure` or `prerequisite-declined; run-terminated`).
    - **Tier resolution invariant.** The Pre-Pass Prerequisite Resolution step honors the §4f Audit Tier Precedence Rule: when an audit is surfaced through multiple paths, the highest tier wins. A finding-trigger at Auto-recommend before synthesis cannot promote an audit to Hard Prerequisite — Hard Prerequisite is reserved for router-triggered prerequisite policy on argument-shaped runs with high-stakes signal (per `pass-dependencies.md §4a` argument-shaped routing definition + high-stakes signal definition).
 
 **If single-agent mode:**

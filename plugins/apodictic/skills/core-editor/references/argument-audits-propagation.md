@@ -15,9 +15,7 @@ finding; these rows never authorize post-lock softening.
 Propagation Table). The `audit-signal-propagation` validator loads both the main §4e table in
 `pass-dependencies.md` and this fragment when checking argument-shaped runs.*
 
-*The content below is byte-identical to the rows that appeared in `pass-dependencies.md §4e`
-before the Phase A carve. The §4e before/after diff at `evals/fixtures/argument-carve/4e-before-after.diff`
-confirms this — only location changed.*
+*The original §4e extraction is recorded in `evals/fixtures/argument-carve/4e-before-after.diff`.*
 
 ---
 
@@ -34,6 +32,8 @@ confirms this — only location changed.*
 | Argument Red Team | RT-flag at Fatal severity | Must-Fix | Adversary can defeat the argument entirely | `craft/argument-red-team.md` §Severity Scale | — |
 | Argument Red Team | RT-flag at Major severity | Should-Fix | Real vulnerability; argument needs reinforcement | `craft/argument-red-team.md` §Severity Scale | — |
 | Argument Red Team | RT-flag at Manageable severity | Could-Fix | Limited blast radius | `craft/argument-red-team.md` §Severity Scale | — |
+| Argument Red Team | RT-flag at Cosmetic severity | No ledger entry | Note only; do not inflate | `craft/argument-red-team.md` §3 | none |
+| Argument Red Team | Any HG-RT gate triggered | Must-Fix on the C0 finding | Escalates the C0 finding regardless of other findings | `craft/argument-red-team.md` §8 | Escalates C0 |
 | Argument Persuasion | PS-flag fortification failure (audience-posture mismatch) | Should-Fix | Pattern across ≥2 audience postures | `craft/argument-persuasion.md` §PS signals | — |
 | Argument Persuasion | PS-flag at hard-rule violation | Must-Fix | Hard rule fires (e.g., concession-without-cost convergence) | `craft/argument-persuasion.md` §7 Hard Rules | — |
 | Argument Evidence | AE10 (Verification Hotspot Cluster) | Must-Fix | Always; per Hard Gate #1 (Evidence Ledger escalates) | `craft/argument-evidence.md` §Hard Gates | — |

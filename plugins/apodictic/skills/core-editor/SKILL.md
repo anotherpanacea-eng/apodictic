@@ -66,6 +66,7 @@ Pass execution is concern-driven, not hardwired to a single fixed sequence.
 ### 1. Intake (always runs)
 Draft-then-validate contract from text analysis. Hypothesis-driven questions. Output: `[Project]_Contract_[runlabel].md`.
 If router output is available (`artifact`, `goal`, `concern`, `constraints`, `operator`), treat those fields as pre-filled and skip redundant intake questions.
+If `[Project]_Intake_Answers.md` is supplied (or pasted), skip intake questions and follow `references/intake-router-runtime.md` §8 (Supplied Intake).
 
 ### 2. Synthesis
 Load `references/run-synthesis.md`. Root cause analysis (max 5), triage (Must-Fix / Should-Fix / Could-Fix), adversarial self-check, adversarial reader stress test, editorial letter. After writing: mechanical section validation, then evidence spot-check (5 claims verified against manuscript).

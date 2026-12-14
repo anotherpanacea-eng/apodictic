@@ -20,14 +20,14 @@ Paths beginning `references/` or `scripts/` in these protocols resolve from
 this skill directory. Paths naming another skill resolve from the shared
 `skills/` directory; `../` links resolve from this skill directory.
 
-| Request / command alias | Task | Protocol |
-| --- | --- | --- |
-| `dialectical` | **Dialectical Clarity** — argument structure, rhetorical fairness | `references/craft/dialectical-clarity.md` |
-| `argument-red-team` | **Argument Red Team** — Hostile-reader simulation | `references/craft/argument-red-team.md` |
-| `argument-persuasion` | **Argument Persuasion** — Audience matrix & framing | `references/craft/argument-persuasion.md` |
-| `argument-evidence` | **Argument Evidence Deep-Dive** — Provenance & testimony calibration | `references/craft/argument-evidence.md` |
-| `adversarial-evidence-review` | **Adversarial Evidence Review** — Evidence survivability under structured adversarial protocols | `references/craft/adversarial-evidence-review.md` |
-| `argument-agd` | **AGD Move Audit** — Functional assuring, guarding, and discounting move audit | `references/craft/argument-agd-audit.md` |
+| Request / command alias | Task | Protocol | Mechanical check |
+| --- | --- | --- | --- |
+| `dialectical` | **Dialectical Clarity** — argument structure, rhetorical fairness | `references/craft/dialectical-clarity.md` | none (judgment) |
+| `argument-red-team` | **Argument Red Team** — Hostile-reader simulation | `references/craft/argument-red-team.md` | none (judgment) |
+| `argument-persuasion` | **Argument Persuasion** — Audience matrix & framing | `references/craft/argument-persuasion.md` | none (judgment) |
+| `argument-evidence` | **Argument Evidence Deep-Dive** — Provenance & testimony calibration | `references/craft/argument-evidence.md` | none (judgment) |
+| `adversarial-evidence-review` | **Adversarial Evidence Review** — Evidence survivability under structured adversarial protocols | `references/craft/adversarial-evidence-review.md` | none (judgment) |
+| `argument-agd` | **AGD Move Audit** — Functional assuring, guarding, and discounting move audit | `references/craft/argument-agd-audit.md` | `validate.py argument-agd` |
 
 ## Prerequisites and handoffs
 
