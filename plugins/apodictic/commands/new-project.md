@@ -15,7 +15,7 @@ Load `../skills/core-editor/SKILL.md`. Create the project scaffolding per `../sk
    - `Diagnostic_State.meta.json` from `../skills/core-editor/references/diagnostic-state-meta-template.json`
    - `README.md` with project manifest header and empty run archive table (see `../skills/core-editor/references/output-structure.md` §Project Manifest)
 
-   - **Series volume.** If the writer says the book is part of a series, ask the three series questions from `../skills/core-editor/references/intake-router-runtime.md` §If Artifact = `series`. If the project root is not already inside a series folder, offer to create `{Series_Title}/` and put the project root in it. Create `Series_State.md` in that series folder from `../skills/core-editor/references/series-state-template.md` if none exists (never overwrite one). Write the sidecar's `series` block (`source: "new-project"`) and top-level `volume`, and offer once to fill the Prior Books Brief. Spec: `docs/series-context.md`.
+   - **Series volume.** If the writer says the book is part of a series, run `../skills/core-editor/references/intake-router-runtime.md` §Series setup. Because the project is new, you may also offer to create `{Series_Title}/` with `Series_State.md` (from `../skills/core-editor/references/series-state-template.md`, never overwriting one) and put the new project root inside it.
 
 4. **Run Intake Protocol:** If a manuscript is provided, read it and generate a DRAFT Contract Schema by inferring genre, reader promise, controlling idea, and structural features from the text. Present the draft to the author — misalignments between inferred contract and author intent are diagnostically valuable.
 

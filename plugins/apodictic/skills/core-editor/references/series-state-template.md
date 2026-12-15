@@ -6,13 +6,13 @@
 
 ## Prior Books Brief
 
-*What a reader of the earlier books knows on page one of the current book. The writer can fill any part of it in a few minutes; the framework adds rows when it analyzes an earlier volume. Partial is fine: a missing item means "not recorded", never "not established". Write `\|` for a pipe inside a cell.*
+*What a reader of the earlier books knows on page one of the current book. The writer can fill any part of it in a few minutes; the framework adds rows when it analyzes an earlier volume. Partial is fine: a missing row means "not recorded", never "not established". Name other forms of a reference in the Reference cell in plain words ("Mara Teague, also Mara or the Teague girl"). Write `\|` for a pipe inside a cell.*
 
-*Passes read it (`run-core.md` §Pass 1: Reader Experience). A reference matches a row when it equals the Item or one of its aliases (after " / "), case-insensitively, as a whole word or phrase; nothing partial or fuzzy. A row that names no specific thing ("everything in book 1") matches nothing. Rows for the current book or a later one are ignored.*
+*Passes read it (`run-core.md` §Pass 1: Reader Experience). A row covers a reference only when it names it and its knowledge explains what the scene relies on. Rows for the current book or a later one are ignored.*
 
-| Book | Kind | Item (aliases after " / ") | What the reader knows | Source |
-|---|---|---|---|---|
-| | [character / event / place / rule / thread / term] | | | [writer / analyzed (run folder)] |
+| Book | Reference | What readers already know |
+|---|---|---|
+| | | |
 
 ---
 

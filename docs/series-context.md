@@ -1,6 +1,6 @@
 # Series context that survives a run (proposed spec)
 
-**Status:** Increment 1 built (AP-SER-1); Increment 2 (AP-SER-2) proposed, not built. Fleet cards AP-SER-1 and AP-SER-2 (goal AP-G7), both admitted by the owner 2026-12-15. Spec v2, revised after a fresh-reviewer spec pass (2026-12-15).
+**Status:** Increment 1 built (AP-SER-1); Increment 2 (AP-SER-2) proposed, not built. Fleet cards AP-SER-1 and AP-SER-2 (goal AP-G7), both admitted by the owner 2026-12-15. Spec v3: revised after a fresh-reviewer spec pass, then after the Astra 6.3 outside review of PR #494 (both 2026-12-15).
 <!-- built-when: plugins/apodictic/skills/core-editor/references/series-state-template.md contains "## Prior Books Brief" -->
 
 **Done bars (from the cards):**
@@ -30,8 +30,7 @@ What already exists and is reused:
 "series": {
   "title": "The Salt Roads",
   "volumes_planned": 3,
-  "standalone_promise": "works-with-context",
-  "source": "router"
+  "standalone_promise": "works-with-context"
 }
 ```
 
@@ -40,11 +39,10 @@ What already exists and is reused:
 | `title` | yes | Non-empty string. |
 | `standalone_promise` | yes | One of:<br>`works`: each book must read alone.<br>`works-with-context`: a new reader can follow with light recaps.<br>`requires-series`: the book assumes the earlier books.<br>`unstated`.<br>The first three are the Series & Composite Novel audit's words, so the audit and the contract speak one language. |
 | `volumes_planned` | no | `null`, or an integer of at least 1 and at least `volume`. Book 4 of 3 fails. |
-| `source` | no | One of `router`, `new-project`, `supplied-intake`, `author`. Provenance only. |
 
 - **Unknown keys fail** (closed object), so a misspelled key such as `standalone_promis` is an error.
 - **The volume's position** stays in the existing top-level `volume`. The registry already copies that field.
-- **Where `Series_State.md` lives** follows the existing layout: the volume project root's parent folder. When the project is registered, `/new-project` writes that parent folder into the registry entry's `series_root`, relative to the workspace root. The sidecar stores no path, which avoids two path conventions for one fact. `registry_check` is unchanged (it doesn't drift-check `series_root`).
+- **Where `Series_State.md` lives** follows the existing layout (the volume project root's parent folder), but it is read only when its Series Profile title matches the series title or the writer confirms the folder (§2 step 3). A parent folder may be a general workspace holding other projects, so a bare parent-folder assumption could read another project's notes. The sidecar stores no path. When `/new-project` creates the series folder it writes it into the registry entry's `series_root`, relative to the workspace root; `registry_check` is unchanged.
 
 **Validation** is a new branch in the existing `structured-findings` validator. The validator walks only arrays today (`structured_findings.py:91-138`, `apodictic_artifacts.py:192-200`), so a schema property alone would check nothing. When `series` is present, `validate_sidecar_obj` will:
 
@@ -66,22 +64,19 @@ This protects a contract that later passes read. It is a branch in an existing v
 
 **The meta template** gets a `$comment_series` string describing the block. It gets no live `series` key, so standalone books stay unchanged and `--check-all`'s structured-findings run on the template (`validate_canonical.py:447-451`) stays green.
 
-### 2. Who writes it
+### 2. One setup procedure
 
-- **`/start` series route, option A** (`intake-router-runtime.md` §If Artifact = `series`). After "Work on one book", and before re-asking Q1, ask three short questions:
-  1. The series title.
-  2. Which book this is, and how many are planned, if known.
-  3. "Should a reader who starts with this book be able to follow it?" Answers: the three promises, plus "not sure" (`unstated`).
+`intake-router-runtime.md` §Series setup is the single procedure, and every entry point invokes it:
+1. **Ask** the three questions: the series title; which book this is, and how many are planned; and "Should a reader who starts with this book be able to follow it?" (the four promises). Supplied intake asks nothing. These questions never go into the intake interview, where a promise question would duplicate the contract (`intake_interview.py` I2).
+2. **Write** the `series` block and `volume`, creating or updating the sidecar, before the Contract is saved and hashed (`run-core.md:111-120`). Never add the SERIES line after the hash is stored; the run's own drift check would fire (`run-core.md:334`).
+3. **Find the series state** under the title-match rule above. Otherwise the Brief is unavailable, which is noted, not an error. Never move an existing project.
+4. **Offer the Brief once** when it has no rows for earlier books.
 
-  Write `series` and `volume` when the sidecar is created, with `source: "router"`. These questions belong to `/start`. They never go into the intake interview, where a promise question would duplicate the contract (`intake_interview.py` I2).
-- **`/new-project`** step 3. When the writer says the book is part of a series:
-  - Ask the same three questions.
-  - Create or confirm the series folder layout. If the project root is not already inside a series folder, offer to create `{Series_Title}/` and put the volume folder in it.
-  - Create `Series_State.md` there from the template if none exists. Never overwrite an existing one.
-  - Write the block and `volume`.
-  - At step 7, use the same `volume` in the registry entry and set `series_root`.
-- **Supplied intake** (`[Project]_Intake_Answers.md`, `intake-router-runtime.md` §8). Read the same three answers when present, with `source: "supplied-intake"`. When they are absent, write nothing.
-- **Contract step.** The draft contract or the writer's corrections may show that the book is a series volume while the sidecar has no `series` block. In that case, ask the three questions and write the block **before** the Contract is saved and hashed (`run-core.md:111-120`). Never write it silently. Never add the SERIES line after the hash is stored: that would fire the run's own drift check (`run-core.md:334`). If the block is added later in a run, the line waits for the next run's contract.
+Entry points:
+- **`/start` option A.** The answers ride in the router output as optional `series` and `volume` fields (`intake-router-design.md` §Router output format; `commands/start.md` step 11). That way a re-asked Q1 that reclassifies the artifact as `full_draft` doesn't lose them. The receiving workflow runs the procedure.
+- **`/new-project`.** It runs the procedure. Because the project is new, it may also create `{Series_Title}/` with `Series_State.md` and put the project root inside it.
+- **Supplied intake.** It runs steps 2 and 3 when the answers name a series.
+- **The Contract step.** It runs the procedure when the draft reveals a series volume that has no block.
 
 ### 3. The Contract shows it
 
@@ -95,95 +90,31 @@ The Contract Statement paragraph names the promise in one sentence. For the Seri
 
 ### 4. The Prior Books Brief
 
-`series-state-template.md` gains a section at the top, before the Series Profile:
+`series-state-template.md` gains a short section at the top: three columns, **Book | Reference | What readers already know**. The writer can fill it without analyzing the earlier books. Other forms of a name go in the Reference cell in plain words. A missing row means "not recorded", never "not established". The framework adds rows when it analyzes an earlier volume. The Brief is a summary of what readers remember, not a continuity ledger.
 
-```markdown
-## Prior Books Brief
-
-*What a reader of the earlier books knows on page one of the current book. The writer can fill any
-part of it in a few minutes. The framework adds rows when it analyzes an earlier volume or when the
-writer answers a prior-book question. Partial is fine: a missing item means "not recorded", never
-"not established". Write `\|` for a pipe inside a cell.*
-
-| Book | Kind | Item (aliases after " / ") | What the reader knows | Source |
-|---|---|---|---|---|
-| 1 | character | Mara Teague / Mara / Teague | Smuggler; lost her brother at the salt flats; owes Ivo a debt | writer |
-| 1 | event | The Burning of Lenk / Lenk | The harbour fire that ends book 1; Mara set it | writer |
-| 1 | rule | Salt-binding | Costs the binder a memory each time | analyzed (runs/2026-11-02_core-de) |
-
-## Open Prior-Book Questions
-
-| Asked from | Reference | Where | Status |
-|---|---|---|---|
-```
-
-- **Book** is an integer. **Kind** is one of `character`, `event`, `place`, `rule`, `thread`, `term`. **Source** is `writer`, `analyzed (<run folder>)` or `answer (<run folder> IQ-NN)`. The Open Prior-Book Questions table is used by Increment 2 (§8).
-- **Matching rule.** A reference matches a row when it equals the Item or one of its aliases, case-insensitively, as a whole word or phrase. There is no partial or fuzzy match.
-  - A row whose Item is not a specific name ("everything in book 1", "the backstory") matches nothing, and the run says so once in the Pass 1 artifact.
-  - Rows whose Book is the current volume or later are ignored.
-- The Brief summarizes what a reader remembers. It is not a continuity ledger. The ledgers below it stay with the Series Continuity audit and keep their meaning.
-
-When `/start` or `/new-project` sets up a series volume and the Brief has no rows for earlier books, offer once: "Want to jot down what readers of the earlier books already know? A few lines is enough, and it keeps the passes from flagging those references as confusing." Accept a skip.
+**Coverage rule.** A row covers a reference only when it names the reference **and** its knowledge explains what the scene relies on. Knowing Mara is a smuggler does not explain why she is now queen, and a shared surname is not the same character. Rows for the current book or a later one are ignored.
 
 ### 5. Passes read it
 
-- **Loading.** When the sidecar has a `series` block, the run loads the Prior Books Brief from the parent folder's `Series_State.md` alongside the Contract, in every mode. The Brief is short by design. A missing file or an empty Brief is noted in the Pass 1 artifact. It is not an error.
-- **Pass 1 (Reader Experience).** Pass 1 may be about to tag an Orientation Failure on a name, event or term the text does not explain. It checks the Brief first. A matching reference is logged as `[PRIOR-BOOK: <item>]` in the reader experience log and is **not** counted in `complexity_signals.orientation_failures`. There are two exceptions:
-  - When `standalone_promise` is `works`, the reference still counts, because a book that must read alone owes the reader that orientation.
-  - When it is `works-with-context`, a match with no recap at its first appearance is also logged as `[PRIOR-BOOK, NO RECAP]` for the Series & Composite Novel audit. It is not counted as an Orientation Failure.
-- **Series & Composite Novel audit.** Its per-part standalone assessment takes the sidecar promise as the volume's stated contract and uses the Brief's rows to name what a new reader is missing. Its procedure gains one line saying where the promise comes from. The audit itself does not change.
-- **Series Continuity audit.** Its "Subsequent Volumes" procedure may run against a `Series_State.md` that holds only a Brief, with no analyzed earlier volume. It then checks the current volume against the Brief's rows only, and says so in its output.
+- **Pass 1** checks the Brief before tagging an Orientation Failure, then applies the volume's promise:
+  - `requires-series`: a covered reference is logged `[PRIOR-BOOK: <item>]` and not counted.
+  - `works-with-context`: a covered reference is not counted when the book gives a new reader enough at its first appearance. Otherwise it is still an Orientation Failure, tagged `[PRIOR-BOOK, NO RECAP]`.
+  - `works` and `unstated`: it counts as before, tagged `[PRIOR-BOOK]`. Under `unstated` the writer has promised nothing, so nothing is excused.
+- **Series & Composite Novel audit.** It takes the sidecar promise as the volume's stated contract and reads the tags.
+- **Series Continuity audit.** It initializes `Series_State.md` only when the file is absent, and it never drops the Brief. It picks one of three starting points:
+  - **First Volume:** no analyzed volume and no Brief rows.
+  - **Brief-Only Comparison:** Brief rows but no analyzed earlier volume. It compares the current volume against the Brief's statements. A Brief row stands in for the establishing-volume citation. A judgment that needs the earlier book's text is not raised; it is listed for the writer as "Unverified against book N".
+  - **Subsequent Volumes:** an earlier volume has been analyzed.
 
-**Why this is calibration and not suppression.** A reference the earlier books already established is not a disorientation for the reader the promise names, so it was never an Orientation Failure for that reader. The reference is still logged, with its item and book. Its first-appearance recap is still assessed under `works-with-context`, and under `works` nothing changes. The Brief is the writer's own record, written before the run, and the same matching rule applies to every reference. That is the same move the intake interview makes when it tells a pass to assess a braid as intended (`intake-interview.md` §The firewall).
+**Calibration, not suppression.** The only references that stop counting are covered ones, under a promise that says readers of the earlier books are the audience. Every reference stays in the log. Under `works` and `unstated`, nothing changes.
 
-## Increment 2 (AP-SER-2): misfits become questions
+## Increment 2 (AP-SER-2): misfits become questions (intended behaviour; mechanism to its own review)
 
-### 6. Possible prior-book references are marked, and still count
-
-In a series volume, Passes 1, 8 and 10 mark a reference that the text does not explain **and** that matches no Brief row as `[PRIOR-BOOK?: <item>]`:
-- **Pass 1:** names, events and terms the reader is assumed to know.
-- **Pass 8 (Reveal Economy):** a reveal or payoff whose setup is not in this book.
-- **Pass 10 (Entity Tracking):** an entity whose first mention treats it as known.
-
-The mark is added to the pass's normal output. Nothing is held back. Every marked reference still produces exactly what it produces today: an Orientation Failure counted in `orientation_failures`, or the pass's usual finding. Only an answer (§7) or a Brief row changes how it is read. An unanswered mark, a skipped interview or a non-interactive host leaves today's behaviour intact.
-
-### 7. Asked through the existing intake interview
-
-- **Pass 1 marks** are asked at the after-Tier-1 seam.
-- **Pass 8 and Pass 10 marks** come from Tier 2, after that seam. They are written to the Open Prior-Book Questions table instead (§8) and asked at the next run's seam.
-
-Each question is an `apodictic.intake_query.v1` block with `kind: "other-detected-ambiguity"`, grounded by `source_note` (the pass and location of the reference):
-
-```json
-{
-  "schema": "apodictic.intake_query.v1",
-  "id": "IQ-03",
-  "kind": "other-detected-ambiguity",
-  "ambiguity_ref": "",
-  "source_note": "Pass 1, ch. 2: 'after Lenk' is used without explanation ([PRIOR-BOOK?: Lenk]).",
-  "current_inference": "Refers to an event from an earlier book.",
-  "confidence": "LOW",
-  "question": "Is 'Lenk' something readers know from an earlier book? If so, which book, and what do they know?",
-  "answer": "Book 1. The harbour fire at the end; Mara set it.",
-  "treat_as_intended": "Pass 1 reads 'Lenk' as a prior-book reference from book 1 and assesses its first appearance against the standalone promise."
-}
-```
-
-- **Cap and grouping.** One query per distinct item, not one per occurrence. At most **five** prior-book queries per run, choosing the items that appear most often. The rest go to the Open Prior-Book Questions table for the next run.
-- **Wording.** `treat_as_intended` always uses the form "<Pass> reads '<item>' as a prior-book reference from book N and assesses …". That says how to read the reference, and it never names a flag to drop. The spec's example passes the existing validator's I3 and I4 checks. This was checked on a scratch fixture during spec review.
-- **Seam order for series volumes.** At the after-Tier-1 seam, the prior-book questions run **before** the escalation check. Each answer that names an earlier book lowers `complexity_signals.orientation_failures` by that reference's occurrences, and the sidecar is rewritten before `escalation-check` reads it. An unanswered mark keeps counting. So the escalation check never sees a count lowered by anything other than the writer's own answers or Brief rows. Without answers, the count is today's.
-
-No validator changes: the kind, the grounding and I4 already fit. The build adds one I4 regression fixture with the bad phrasing ("Pass 1 drops the flag on 'Lenk'") so the wording rule stays enforced.
-
-**Why not `control_questions`.** AP-SER-2's card says "reuse control_questions". But the synthesis Control Questions are exactly seven revision-governing questions, mechanically checked by `decision-layer-check` (`run-synthesis.md:218-222`). They also come after the passes have already scored the references. The intake interview is the existing author-question flow that runs before the scoring, which is what this feature needs. This spec uses it instead and flags the swap for review.
-
-### 8. Answers write back, so nobody asks twice
-
-- **An answer naming an earlier book** adds a Brief row with `Source: answer (<run folder> IQ-NN)`. Any matching Open Prior-Book Questions row is marked `answered`.
-- **An answer naming the current or a later book** is treated as "new here".
-- **"New here":** nothing is added to the Brief. The reference is assessed as an ordinary in-book reference, which is today's behaviour. The open row is marked `new here`, so the item is not asked again.
-- **Before generating a query,** the run checks the Brief and the Open Prior-Book Questions table. An item already in the Brief is read as in §5. An item marked `new here` is not asked again. Pass 8 and 10 rows still `open` are asked at this run's seam, within the cap.
-- **Memory across runs.** `Series_State.md` is the memory across runs and volumes, so no new sidecar field is needed. Two volumes answering the same item in parallel can add two Brief rows. The next run reads both, and neither deletes the other. Merging them is the writer's call.
+- **Marking.** In a series volume, Passes 1, 8 and 10 mark a reference that the text doesn't explain and no Brief row covers as `[PRIOR-BOOK?: <item>]`. The mark is added to the pass's normal output. Every marked reference still counts or produces its usual finding. Only an answer or a Brief row changes how it is read, so a skipped question changes nothing.
+- **Asking.** Marks reach the writer as questions through the existing intake interview at the after-Tier-1 seam, as `apodictic.intake_query.v1` blocks with `kind: "other-detected-ambiguity"`, grounded by `source_note`. The `treat_as_intended` field says how to read the reference and never names a flag to drop. The interview runs before the escalation check, so only the writer's answers can lower the count.
+- **Writing back.** An answer naming an earlier book adds a Brief row. An answer of "new here", or one naming the current or a later book, adds nothing, and the item is not asked again.
+- **Not `control_questions`.** AP-SER-2's card says "reuse control_questions". The synthesis Control Questions are exactly seven revision-governing questions checked by `decision-layer-check` (`run-synthesis.md:218-222`), and they come after scoring. The intake interview is the existing author-question flow that runs before scoring.
+- **For its own spec review:** a cap and grouping rule for many marks (book 3 can produce dozens), and how marks from Passes 8 and 10 (Tier 2, after the seam) carry to the next run.
 
 ## Not in scope
 
@@ -194,22 +125,20 @@ No validator changes: the kind, the grounding and I4 already fit. The build adds
 ## Hostile cases for the build review
 
 1. `series` with `volume` of `0`, `"2"` or `true`: fails.
-2. `standalone_promise: "standalone"`, a missing `title`, `title: "  "`, `series: {}`, `series: null`, or an unknown key: fails.
+2. `standalone_promise: "standalone"`, a missing or blank `title`, `series: {}`, `series: null`, or an unknown key (including the removed `source`): fails.
 3. `volumes_planned` of `0`, `-1`, `2.5`, `true`, or less than `volume`: fails.
-4. A volume folder with no `Series_State.md` in its parent folder: Pass 1 notes the missing Brief and runs as today. No error.
-5. A Brief row "everything in book 1": matches nothing, noted once.
-6. Under `works`, a Brief-listed reference with no recap: still an Orientation Failure.
-7. A Brief row for the current or a later book: ignored.
-8. A `treat_as_intended` saying the flag on an item is dropped: I4 fails it (the regression fixture).
-9. Thirty marked items in book 3: five questions; the rest go to the Open Prior-Book Questions table.
-10. The interview is skipped on an interactive host: every mark still counts, as today.
+4. A parent folder whose `Series_State.md` belongs to another series, or a general workspace: the title doesn't match, so the Brief is unavailable and nothing is read.
+5. A Brief row that names Mara but not why she is queen: it doesn't cover the coronation reference, which still counts.
+6. Under `works` or `unstated`, a covered reference: still an Orientation Failure.
+7. A writer starting with book two, a filled Brief, and no analyzed book one: Series Continuity runs Brief-Only Comparison, keeps the Brief, and raises no judgment that needs book one's text.
+8. `/start` option A, then a re-asked Q1 classifying `full_draft`: `series` and `volume` still reach the receiving workflow through the router output.
 
 ## Build order
 
 **Increment 1, in one PR:**
 - the schema property, the `structured_findings.py` branch and the five fixtures;
 - the meta template `$comment_series`;
-- the router and `/new-project` steps;
+- the one setup procedure, the router output fields, and the `/new-project` pointer;
 - the Contract line;
 - the Brief section;
 - the Pass 1 and two audit reading rules;
@@ -218,4 +147,4 @@ No validator changes: the kind, the grounding and I4 already fit. The build adds
 
 Run `validate.py --check-all`, `build-codex.mjs --self-check` and `build-antigravity.mjs --self-check`.
 
-**Increment 2, in a second PR on top,** after Increment 1's outside review. It flips the status to built, with `built-when` moved to "contains `## Open Prior-Book Questions` and run-core.md contains `[PRIOR-BOOK?`".
+**Increment 2** gets its own spec review of the mechanism listed above, then a second PR.

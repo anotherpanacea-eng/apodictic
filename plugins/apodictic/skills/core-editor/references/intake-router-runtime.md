@@ -108,7 +108,16 @@ Options change based on the Artifact answer.
 | B | Check continuity across volumes | Series Continuity Audit |
 | C | Plan the series arc or the next volume | Pre-Writing Pathway (series-aware mode) |
 
-**Option A records the series.** Before re-asking Q1, ask three short questions: the series title; which book this is (and how many are planned, if known); and "Should a reader who starts with this book be able to follow it?" with the answers *yes, on its own* (`works`), *yes, with light recaps* (`works-with-context`), *no, it assumes the earlier books* (`requires-series`) and *not sure* (`unstated`). Write the answers to the volume's sidecar as the `series` block (`source: "router"`) and set the top-level `volume`, when the sidecar is created. If the Prior Books Brief in the series folder's `Series_State.md` has no rows for earlier books, offer once to jot down what readers of those books already know; accept a skip. These questions belong here, never in the after-Tier-1 intake interview. Block contract and Brief format: `docs/series-context.md`, `series-state-template.md`.
+**Option A records the series.** Before re-asking Q1, ask the three series questions in §Series setup and carry the answers in the router output as `series` and `volume` (`intake-router-design.md` §Router output format), so they survive the re-asked Q1. The receiving workflow runs §Series setup with them.
+
+### Series setup
+
+The one procedure every entry point uses (`/start` option A, `/new-project`, supplied intake, and the Contract step when the draft reveals a series volume). Spec: `docs/series-context.md`.
+
+1. **Ask** (skip any question already answered): the series title; which book this is, and how many are planned if known; and "Should a reader who starts with this book be able to follow it?": *yes, on its own* (`works`), *yes, with light recaps* (`works-with-context`), *no, it assumes the earlier books* (`requires-series`), *not sure* (`unstated`). These questions belong here, never in the after-Tier-1 intake interview. Supplied intake asks nothing: use the answers if the file gives them, otherwise skip setup.
+2. **Write** the sidecar's `series` block and top-level `volume`, creating or updating the sidecar, **before** the Contract is saved and hashed.
+3. **Find the series state.** Use `Series_State.md` in the project root's parent folder only when its Series Profile **Title:** matches the series title (case-insensitive) or the writer confirms that folder is this series' folder. Otherwise the Brief is unavailable: say so, and offer to create `Series_State.md` there only if the writer confirms the parent folder holds this series and nothing else. Never move an existing project. (`/new-project` may create the series folder when it creates the project; see that command.)
+4. **Offer the Brief once.** If the Brief has no rows for earlier books, offer: "Want to jot down what readers of the earlier books already know? A few lines is enough, and it keeps the passes from flagging those references as confusing." Accept a skip.
 
 ---
 
@@ -355,7 +364,7 @@ If the writer supplies a `[Project]_Intake_Answers.md` file (or pastes its conte
 - **Argument confirmations.** Resolve REGISTER and PURPOSE independently. Use generative only when stated and eligible under argument intake, including its high-stakes rule. Otherwise use asserted. A stated AT6 address or AT4 purpose of being heard confirms that purpose. Otherwise use advancing a claim. Mark defaults as inferred and explicit answers as author-supplied.
 - **Uncertainty interview.** Record its queries as unresolved questions in the contract. At the post-Tier-1 checkpoint, verify the existing contract hash before appending new questions and refresh it after the append.
 - **Execution mode.** Take the §2b default for the stated goal unless the file names a mode. Carry the choice into preflight without a confirmation prompt. A later suggested switch requires explicit consent, so keep the selected mode in its absence.
-- **Series.** If the answers name a series, the book's position and its standalone promise, write the sidecar `series` block (`source: "supplied-intake"`) and `volume` before the Contract is hashed. If they don't, write nothing and ask nothing.
+- **Series.** If the answers name a series, the book's position and its standalone promise, run §Series setup steps 2 and 3 (no questions). If they don't, skip it.
 - **Hard Prerequisites.** Run one only if the answers request it. Otherwise take path (b) in `pass-dependencies.md` §4c, log the downgrade to Auto-recommend before synthesis, and continue. For skipped Field Reconnaissance, state “literature-counterevidence not surveyed” in the body of the letter and explain how it limits confidence.
 
 ---
