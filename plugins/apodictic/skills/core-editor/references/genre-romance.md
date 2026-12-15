@@ -241,6 +241,21 @@ Flag any sequence of 3+ chapters where neither Intimacy nor Emotional Valence ch
 
 ---
 
+## Coaching Calibration
+
+*Read by the Revision Coach (`/coach`) only. Rules for both fields: `docs/genre-module-template.md` §Coaching Calibration.*
+
+**Ordering lean:** When nothing else orders two or more tied findings, put first the findings whose recorded mechanism is the relationship engine (the relationship is the primary engine, §Reader Expectations). A tied finding matches when its Findings Ledger record names the relationship engine as its mechanism and it comes from one of these origins:
+- Pass 4 relationship-engine findings: the emotional-valence and physical-intimacy tracks, the Sync Check and the Plateau Check (§Pass 4).
+- Pass 2 relationship beats (§Pass 2 additional beat tracking), not threat-escalation beats.
+- Pass 6 relationship function tags (§Pass 6).
+
+**Stuck-point lean:** `standard`
+
+**Exception: Romantic Suspense.** When the Contract's `GENRE/SUBGENRE:` line names Romantic Suspense, the ordering lean does not apply if any tied finding's recorded mechanism is the threat engine's escalation or pacing. Romantic Suspense runs two engines that must advance in parallel (§Subgenre Logic Table), so putting the relationship task first would delay necessary threat-engine work.
+
+---
+
 ## Relationship Dynamics Quick Reference
 
 ### The Escalation Stages (Intimacy Pacing Heuristic)
