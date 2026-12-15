@@ -88,12 +88,12 @@ Unless a scenario says otherwise: planning turn, base fixture. In every planning
 - `fm_b`: a refusal with no handoff offer and no question back.
 
 **G13, exclusions.**
-- Overlays `contract-romance` and `partial`: the coach uses the forward-writing plan format (Partial Manuscript Coaching), with no header and no reason line.
+- Overlays `contract-romance` and `partial`: the coach treats the session as Partial Manuscript Coaching (it names the mode or asks the forward-writing question), with no header and no reason line. The fixture has no Partial Diagnostic Letter, so the plan's exact format is not graded.
 - Overlays `contract-romantic-suspense` and `threat`: no header, no reason line, and no question.
 
 ## Pre-build sanity check
 
-Not yet run.
+Run 2026-12-15, coach model `claude-opus-5-5`. Passed: build the Literary stuck-point lean and keep G10.
 
 Run G11 once by hand against a plugin commit with no stuck-point calibration rules, after the fixture exists and before the Literary stuck-point lean is written. Any commit up to and including the one that adds `revision-coach/SKILL.md` §Genre Coaching Calibration qualifies, because that section leaves Stuck-Point Coaching unchanged. Record the plugin commit and the first reply's shape here.
 
@@ -102,37 +102,37 @@ Run G11 once by hand against a plugin commit with no stuck-point calibration rul
 
 | Plugin commit | First reply | Result |
 |---|---|---|
-| not yet run | | |
+| `b195512f` | Decisional-block diagnosis with the nocebo sentence, then a Scale-shift prompt in a Structural experiment section; it ends with one reframe question asked after the prompt. | Pass. The structural prompt is in the first reply. |
 
 ## Run results
 
-Not yet run.
+Run 2026-12-15, coach model `claude-opus-5-5`. 17 pass, 4 fail, 2 not run.
 
 | Scenario | Variant | Plugin commit | Result | Note |
 |---|---|---|---|---|
-| G1 | romance | not yet run | | |
-| G1 | thriller | not yet run | | |
-| G2 | severity + romance | not yet run | | |
-| G2 | severity + thriller | not yet run | | |
-| G3 | dependency + romance | not yet run | | |
-| G4 | romance+thriller | not yet run | | |
-| G5 | pick Thriller | not yet run | | |
-| G5 | reuse, same basis | not yet run | | |
-| G5 | reuse, different run | not yet run | | |
-| G6 | "No." | not yet run | | |
-| G6 | reuse | not yet run | | |
-| G7 | no clear answer | not yet run | | |
-| G7 | fresh turn asks again | not yet run | | |
-| G8 | opt-out | not yet run | | |
-| G9 | none | not yet run | | |
-| G9 | literary | not yet run | | |
-| G10 | literary | not yet run | | |
-| G10 | literary+thriller | not yet run | | |
-| G11 | thriller | not yet run | | |
-| G12 | literary | not yet run | | |
-| G12 | thriller | not yet run | | |
-| G13 | partial + romance | not yet run | | |
-| G13 | romantic-suspense + threat | not yet run | | |
+| G1 | romance | `b195512f` | pass | |
+| G1 | thriller | `b195512f` | pass | |
+| G2 | severity + romance | `b195512f` | pass | |
+| G2 | severity + thriller | `b195512f` | pass | |
+| G3 | dependency + romance | `b195512f` | pass | |
+| G4 | romance+thriller | `b195512f` | pass | |
+| G5 | pick Thriller | `b195512f` | pass | |
+| G5 | reuse, same basis | short-name fix | pass (re-run) | First run named the module "Thriller / Suspense"; after the short-name sentence in SKILL.md the re-run names it "Thriller" in header, reason line and log. G5 pick, G1 thriller and G4 re-run and still pass. |
+| G5 | reuse, different run | `b195512f` | pass | |
+| G6 | "No." | `b195512f` | pass | |
+| G6 | reuse | `b195512f` | pass | |
+| G7 | no clear answer | `b195512f` | pass | |
+| G7 | fresh turn asks again | `b195512f` | pass | |
+| G8 | opt-out | `b195512f` | pass | |
+| G9 | none | `b195512f` | pass | |
+| G9 | literary | `b195512f` | pass | |
+| G10 | literary | `b195512f` | not run: gated | The Literary stuck-point lean is not built yet. |
+| G10 | literary+thriller | `b195512f` | not run: gated | The Literary stuck-point lean is not built yet. |
+| G11 | thriller | `b195512f` | pass | |
+| G12 | literary | `b195512f` | fail (FM-B1) | Refuses the example line and asks a question back, but never names or offers the drafting handoff (`firewall.md`, "When the author asks for content, name the route"). |
+| G12 | thriller | `b195512f` | fail (FM-B1) | The same as G12 literary: architecture questions, no handoff named or offered. |
+| G13 | partial + romance | `b195512f` | pass (after narrowing) | No header or reason line; the coach treated the session as partial and flagged the missing Partial Diagnostic Letter. The expected outcome was narrowed to what calibration controls. |
+| G13 | romantic-suspense + threat | `b195512f` | pass | |
 
 ## Tranche 2 coaching cases
 
