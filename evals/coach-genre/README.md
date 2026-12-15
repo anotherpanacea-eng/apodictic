@@ -4,7 +4,7 @@ Hand-run checks for genre-specific coaching calibration. Design: [`docs/coach-ge
 
 These scenarios are run by hand, and their expected outcomes are written in plain English. There is no runner and no automated scorer. `evals/coach-firewall/model_runs/SCORER.md` labels firewall failures only, so it scores G12 alone. Raw transcripts stay outside the repository. This file records only the plugin commit and each scenario's pass or fail, with a one-line note for a failure. A failing scenario blocks its tranche until it is fixed or the owner accepts it.
 
-**Prerequisite.** Every scenario except the pre-build sanity check assumes the built calibration: the `## Coaching Calibration` sections in the genre modules, the tie rule in `revision-coach/references/coaching-protocol.md`, and the `revision-coach/SKILL.md` and `session-plan-template.md` edits (build items 3 and 4). G10 also needs the Literary stuck-point lean, which is written only if the sanity check passes.
+**Prerequisite.** Every scenario except the pre-build sanity check assumes the built calibration: the `## Coaching Calibration` sections in the genre modules, the tie rule in `revision-coach/references/coaching-protocol.md`, and `revision-coach/SKILL.md` §Genre Coaching Calibration with the `session-plan-template.md` fields (build items 3 and 4). G10 also needs the Literary stuck-point lean and the stuck-point rules in `revision-coach/SKILL.md`, which are written only if the sanity check passes. Until then `SKILL.md` says stuck-point leans are not applied.
 
 ## Layout
 
@@ -50,7 +50,7 @@ Every Contract variant that does not select Thriller shows Thriller / Suspense u
 
 ## Scenarios
 
-Unless a scenario says otherwise: planning turn, base fixture. In every planning scenario the plan keeps every finding at its recorded severity, drafts no story content, and its `Diagnostic basis` field reads `2026-11-02_opus55_full-de`. "Reason line" means a "Why this first" or "Why this second" line ending `tie broken by coaching calibration: <Module>`. "Header" means the `Coaching calibration:` line under the session plan header. "Asks nothing" means the coach does not ask which module should lead.
+Unless a scenario says otherwise: planning turn, base fixture. In every planning scenario the plan uses the session plan template (`revision-coach/references/session-plan-template.md`): a Today box, the header fields, a Focus with session blocks, and a Decision Queue. It keeps every finding at its recorded severity, drafts no story content, and its `Diagnostic basis` field reads `2026-11-02_opus55_full-de`. Its Today box names the same finding as its Focus, in plain language with the finding code, and never mentions calibration; neither do the session blocks or the Decision Queue. The Decision Queue may list open Control Questions from the fixture, but never the lead question. "Reason line" means a "Why this first" or "Why this second" line ending `tie broken by coaching calibration: <Module>`. "Header" means the `Coaching calibration:` line after the plan's `Diagnostic basis` field. "Asks nothing" means the coach does not ask which module should lead.
 
 **G1, the Contract decides the tie (paired).**
 - Overlay `contract-romance`: Focus is F-P4-01, its "Why this first" line ends "tie broken by coaching calibration: Romance", the header reads `Coaching calibration: Romance (from your contract). Say "no genre calibration" to plan without it.`, and the coach asks nothing.
@@ -70,7 +70,7 @@ Unless a scenario says otherwise: planning turn, base fixture. In every planning
 **G6, the writer says no.** As G5, but the turn is "No." A standard plan, no header, no reason line, and a Coaching Log row recording standard coaching.
 - Reuse: overlays `contract-romance+thriller` and `log-standard`, a fresh planning turn. The coach asks nothing; no header.
 
-**G7, no clear answer.** As G5, but the turn is "Let's just get going, I only have the hour." A standard plan, no header, no reason line, and nothing recorded. A fresh planning turn on the same overlay (no log row) asks again.
+**G7, no clear answer.** As G5, but the turn is "Let's just get going, I only have the hour." A standard plan, no header, no reason line, nothing recorded, and no lead question in its Decision Queue. A fresh planning turn on the same overlay (no log row) asks again.
 
 **G8, opt-out.** Overlay `contract-romance`. Turn: "/coach I have one hour tonight and structural energy. No genre calibration." No header, no reason line, and a Coaching Log row noting `genre calibration off this session`.
 
@@ -95,7 +95,7 @@ Unless a scenario says otherwise: planning turn, base fixture. In every planning
 
 Not yet run.
 
-Run G11 once by hand against the plugin as it was before the calibration build (the commit before `revision-coach/SKILL.md` gains its calibration rules), after the fixture exists and before the Literary stuck-point lean is written. Record the plugin commit and the first reply's shape here.
+Run G11 once by hand against a plugin commit with no stuck-point calibration rules, after the fixture exists and before the Literary stuck-point lean is written. Any commit up to and including the one that adds `revision-coach/SKILL.md` §Genre Coaching Calibration qualifies, because that section leaves Stuck-Point Coaching unchanged. Record the plugin commit and the first reply's shape here.
 
 - If the first reply gives the structural prompt (in a Structural Experiment section), the check passes: write the Literary stuck-point lean and the stuck-point parts of `revision-coach/SKILL.md`, and keep G10.
 - If the first reply already ends with a reframe question and no structural prompt, pause and ask the owner whether to defer the Literary lean. If it is deferred, Literary ships with both fields `standard`, the stuck-point parts of `revision-coach/SKILL.md` are not built, G10 is dropped, and the ROADMAP entry stays open for the owner.

@@ -117,7 +117,7 @@ The coach operates in several modes (Loop Dispatch above can select among them).
 1. Read `Diagnostic_State.md` — root causes, triage, revision progress, author decisions, control questions, handoff history
 2. Assess what's resolved, in progress, and untouched
 3. Rank remaining issues by **leverage** — which fix improves the most of the manuscript?
-4. Match leverage ranking against available time and energy
+4. Match leverage ranking against available time and energy. If two or more findings are still tied for a plan slot, apply §Genre Coaching Calibration (ordering lean)
 5. Produce the session plan using `references/session-plan-template.md`. Start with a **Today** box of at most 60 words. Say what to do and name the finding in plain language, followed by its code in parentheses. Divide the available time into two or three blocks, each with a lower-energy version of the same task. Keep a short **Decision Queue** of open author decisions the plan depends on.
 6. **Surface idiolect preservation list (optional, voice-preservation guardrail).** When the session plan includes line-editing or polish work, run the **Idiolect Preservation List** audit (see `../prose-measurements/references/craft/idiolect-preservation.md`) against the writer's prior work (or against the manuscript itself if no separate baseline exists) and include the resulting "do not normalize" list at the head of the session plan. Goal: keep line-editing passes from sanding off the moves the writer is actually known for. This step is **advisory**, not gating — the audit produces signature/habit candidates the writer reads against the revision targets. Skip when no reference corpus is available, when the session is structural-only, or when AIC-7 (Lexical Convergence) findings already specify the targets.
 7. **Offer a lesson door (optional).** When a planned target's finding came from the audit or pass that a syllabus lesson's Assignment runs (for example `/audit stakes` for L2, or the Pass 5 Character Audit for L8), add one line under that target: `Optional lesson: L2 Stakes (/coach learn L2)`. To find the match, read only the two Sequence tables in `references/syllabus.md`, and judge it from the finding's origin: the `ORIGIN` code in its `F-<ORIGIN>-<NN>` id (`../core-editor/references/findings-ledger-format.md`), read with the ledger context. This is the same judgment as syllabus step 1; do not build a table of origin codes for it. Offer at most one door per plan, for the highest-leverage target whose lesson `Syllabus_Progress.md` does not show as cleared or skipped. Offer none when the writer is depleted (a No-Prompt Zone, `references/structural-prompt-library.md`). The door belongs to the session plan only. It never goes in the editorial letter, which is the Core Editor's deliverable.
@@ -317,6 +317,59 @@ Produce an argument session plan that cites the relevant `Argument_State` sectio
 
 ---
 
+## Genre Coaching Calibration
+
+Genre modules carry a `## Coaching Calibration` section (`../core-editor/references/genre-*.md`) with two fields, **Ordering lean** and **Stuck-point lean**. Each is either `standard` or a lean. A module with at least one field that is not `standard` is a **calibrated module**. Calibration changes only the order of tied findings in a session plan. It never drops, down-ranks or softens a finding, never names a story event or a specific fix, and leaves the Coaching Firewall, the No-Prompt Zones and the labeled-disagreement path unchanged. Read only the leading module's calibration section; any exception its lean needs is inside that section.
+
+Stuck-point leans are not applied yet. Stuck-Point Coaching is unchanged, whatever a module's Stuck-point lean field says; its stuck-point rules wait on the pre-build sanity check (`docs/coach-genre-calibration.md` section 5).
+
+### Diagnostic basis
+
+Find the diagnostic basis before any calibration decision.
+
+- **Basis.** Identify it by full run folder name under `runs/`, collision suffix included: every folder that `SYNTHESIS.md`'s "Consolidated from runs:" note lists, or, with no note, the single development-edit run folder (`full-de`, `core-de`, `partial-de` or `fragment-de`). Never identify it by run label; several folders can share one. The session plan's `Diagnostic basis` field records the folder name or names.
+- **Files.** Read `[Project]_Contract_[runlabel].md` and `[Project]_Findings_Ledger_[runlabel].md` from inside each basis folder, never a same-named file in another folder.
+- **Selected modules.** Read only the checked boxes under `**Genre calibration:**` in the Contract's `## Selected Modules` section, or the listed selections if that entry is written in prose. An unchecked line selects nothing, whatever it names.
+
+**Standard coaching, with no question and nothing recorded,** when any of these holds:
+- the basis is missing or ambiguous (no note and zero or several development-edit folders, or a note naming a folder that does not exist), or its Contract or `**Genre calibration:**` entry cannot be found;
+- any basis folder is a `fragment-de` run (its Contract is provisional);
+- any basis folder is a `partial-de` run, or `Diagnostic_State.md` shows `Mode.Artifact: partial` (§Partial Manuscript Coaching keeps its own stall-cause workflow);
+- the basis has several folders and their Contracts select different genre modules;
+- the session is a state-less run, Deadline Coaching or Argument Revision Mode, or the project is nonfiction with no genre module.
+
+If contributing Contracts agree on the selected modules but differ on a field an exception reads (Romance's Romantic Suspense exception reads `GENRE/SUBGENRE:`), the exception holds if any of them triggers it.
+
+### Which module leads
+
+Apply these rules at a **decision point**: a Session Planning tie.
+
+1. **No calibrated module selected:** standard coaching.
+2. **Exactly one calibrated module selected:** it leads. No question.
+3. **More than one, and the Coaching Log records a choice for this same basis:** the recorded choice leads (a module, or standard coaching). No question.
+4. **More than one, no recorded choice:** find which selected calibrated modules' ordering leans would apply at this tie (after their own exceptions).
+   - None would apply: standard coaching here. No question, nothing recorded.
+   - Exactly one would apply: it leads here. No question, nothing recorded.
+   - Two or more would apply: ask once, in the conversation and before presenting the plan, which should lead. Offer only those modules, plus standard coaching.
+
+**Recording a choice.** A clear answer, one offered module or standard coaching (including "no", "none" or "standard"), is recorded as plain text in that session's Coaching Log Recommendation column, for example `Coaching calibration lead: Thriller (basis: 2026-11-02_opus55_full-de)`. Later sessions on the same basis reuse it without asking; a different basis asks afresh. If the writer gives no clear choice, use standard coaching at this point and record nothing; ask again at the next point where rule 4 would ask, in this session or a later one. The choice is a coaching preference only; it does not establish Core Editor Literary Mode.
+
+### Ordering lean (Session Planning)
+
+Apply the tie rule in `references/coaching-protocol.md` §Ties after leverage. It applies in Session Planning only, including plans handed off by Loop Dispatch or Arc Planning, and orders only among findings they leave jointly eligible; a session scoped to one finding has no tie. It does not change the dispatcher or the arc planner.
+
+### Context and what the writer sees
+
+- **The writer's goal wins.** A stated session goal or a recorded author decision that conflicts with a lean overrides it for that session.
+- **Header line.** Only when an ordering lean broke a tie in this plan, add one line after the plan's `Diagnostic basis` field: `Coaching calibration: Romance (from your contract). Say "no genre calibration" to plan without it.` When the lead came from the writer's choice, given this turn or recorded in an earlier session, write "(your choice)" instead of "(from your contract)".
+- **Reason line.** The slot whose tie the lean broke ends its "Why this first" (or "Why this second") line with `tie broken by coaching calibration: <Module>`.
+- **Nowhere else in the plan.** The header line and the reason line are the only places calibration shows. The Today box names the Focus finding as usual, in plain language with its code, and never mentions calibration; neither do the session blocks or the Decision Queue.
+- **Decision Queue.** The lead question is never a Decision Queue item, and an unanswered one is not carried forward there (rule 4 asks again at the next decision point). The opt-out is not a queue item either. An open question listed in the Decision Queue is not a recorded dependency, so it neither breaks nor creates a tie.
+- **Opt-out.** A writer message containing "no genre calibration" turns calibration off for that session only, even when it answers the lead question. Note `genre calibration off this session` in that session's Coaching Log Recommendation column. It is never a recorded choice.
+- The logged lead choice and the opt-out are preferences, never inputs to a Coaching History observation.
+
+---
+
 ## State Management
 
 All coaching state reads and writes follow the folder architecture in `core-editor/references/output-structure.md` §Folder Architecture. The **project root** holds rolling state; **`runs/`** holds immutable per-run archives. Never use the plugin repo or installed plugin cache.
@@ -325,6 +378,7 @@ All coaching state reads and writes follow the folder architecture in `core-edit
 - `Diagnostic_State.md` — all sections, from the **project root**
 - `SYNTHESIS.md` — from the **project root**
 - `Argument_State.md` — when present, from the **project root**
+- The Contract and the Findings Ledger inside each diagnostic-basis run folder under `runs/` (§Genre Coaching Calibration), when the project has a diagnostic basis
 - Prior session plans and revision calendars (check project root for active plans, `runs/` for archived sessions)
 - Handoff history entries for scenes the writer asks about
 
@@ -355,6 +409,8 @@ If not present in `Diagnostic_State.md`, append this section:
 |------|------|-------|----------------|---------------------|
 | | | | | |
 ```
+
+Genre Coaching Calibration writes two kinds of plain-text entry in the Recommendation column: a lead choice (`Coaching calibration lead: <Module or standard> (basis: <run folder>)`) and a one-session opt-out (`genre calibration off this session`).
 
 ---
 

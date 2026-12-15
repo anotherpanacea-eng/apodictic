@@ -18,13 +18,16 @@ Use for Session Planning and Momentum Tracking modes.
 **Project:** [Project name]
 **Available time:** [stated time]
 **Energy level:** [structural / mixed / polish]
-**Diagnostic basis:** [run label of the DE synthesis being coached from]
+**Diagnostic basis:** [full run folder name under runs/, collision suffix included (for example 2026-11-02_opus55_full-de); for a consolidated SYNTHESIS.md, every folder its "Consolidated from runs:" note lists. Never a run label.]
+Coaching calibration: [Module] (from your contract). Say "no genre calibration" to plan without it.
+
+[Include the Coaching calibration line only when a genre ordering lean broke a tie in this plan (SKILL.md §Genre Coaching Calibration); write "(your choice)" instead of "(from your contract)" when the writer chose the lead. Otherwise leave it out. Calibration shows only in this line and in a "Why this first" or "Why this second" line, never in the Today box, the session blocks or the Decision Queue.]
 
 ---
 
 ## Focus: [Root cause or issue in plain language]
 
-**Why this first:** [One sentence — what this unlocks, what depends on it, why it has the highest leverage]
+**Why this first:** [One sentence — what this unlocks, what depends on it, why it has the highest leverage. Only when a genre ordering lean broke a tie for this slot, end it with: tie broken by coaching calibration: [Module]]
 
 **Scope:** [Specific scenes, chapters, or sections — not the whole manuscript]
 
@@ -61,7 +64,7 @@ Use for Session Planning and Momentum Tracking modes.
 
 ## If Time Remains: [Second priority]
 
-**Why this second:** [One sentence]
+**Why this second:** [One sentence. Only when a genre ordering lean broke a tie for this slot, end it with: tie broken by coaching calibration: [Module]]
 
 **Scope:** [Specific scenes/chapters]
 
