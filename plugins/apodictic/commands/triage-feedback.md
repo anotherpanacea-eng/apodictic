@@ -15,7 +15,7 @@ Load `../skills/revision-coach/SKILL.md` and follow `../skills/revision-coach/re
 
 2. **Feedback provided or pointed to** → Intake. Capture each note as an `apodictic.feedback_item.v1` block (`source`, `claim`; `assessment: pending`, `triage: monitor`) in `[Project]_Feedback_Triage_[runlabel].md`.
 
-3. **Then:** validate each claim (route to Core Editor targeted passes) → map validated claims to ledger findings → resolve every `conflicts_with` pair (never leave both sides actionable) → set `triage` and produce the prioritized list → hand the act-now set to Session Planning (`/coach`).
+3. **Then:** validate each claim (route to Core Editor targeted passes) → map validated claims to ledger findings (`maps_to`; when a validated claim contradicts a finding's mechanism, offer the author a finding disposition, never apply it) → resolve every `conflicts_with` pair (never leave both sides actionable) → set `triage` and produce the prioritized list → hand the act-now set to Session Planning (`/coach`).
 
 4. **Decline reconciliation (engine dispositions):** when an item is triaged `decline` **and** its `evidence_refs` cite a ledger `F-…` id, offer to record an engine finding disposition — `{disposition: declined, source: triage, reason: <item claim + assessment>}` — via the dual-writer path (`../skills/core-editor/references/state-lifecycle.md` §Finding Dispositions): write the pinned `<!-- declined: F-… — <reason> -->` marker in this triage artifact and (non-governed) the sidecar record directly / (governed) let it fold at the next `revision_round` clear. The author decides; the offer is the mechanism. An FB-item decline with no ledger id (external feedback about no engine finding) records nothing — dispositions attach to ledger findings only.
 

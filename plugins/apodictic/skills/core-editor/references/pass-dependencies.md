@@ -119,18 +119,20 @@ The user can decline. If they accept, resolve the full pass set and continue.
 
 User-facing groupings that organize output. Writers see 8 blocks, not 12 passes. The editorial letter groups findings by macro block within each severity tier (primary sort: severity; secondary grouping: macro block).
 
-| Macro Block | Internal Passes | User Question |
-|-------------|----------------|---------------|
-| Structure Map | 0 + 2 | "Is the structure working?" |
-| Reader Dynamics | 1 + 3 | "Does the pacing hold?" |
-| Character Architecture | 5 + 7 | "Are my characters landing?" |
-| Emotional Dynamics | 4 | "Are the emotional beats earning their weight?" |
-| Scene Delivery | 6 | "Are the scenes doing their jobs?" |
-| Reveal Economy | 8 | "Is the information flow right?" |
-| Theme & Continuity | 9 + 10 | "Does it cohere?" |
-| Submission Readiness | 11 | "Is this ready?" |
+| Macro Block | Internal Passes | User Question | Argument Question |
+|-------------|----------------|---------------|-------------------|
+| Structure Map | 0 + 2 | "Is the structure working?" | "Is the argument's structure working?" |
+| Reader Dynamics | 1 + 3 | "Does the pacing hold?" | "Does the reader keep hold of the claim?" |
+| Character Architecture | 5 + 7 | "Are my characters landing?" | "Are the commitments and burdens carried through?" |
+| Emotional Dynamics | 4 | "Are the emotional beats earning their weight?" | "Are the appeals earning their weight?" |
+| Scene Delivery | 6 | "Are the scenes doing their jobs?" | "Is each section doing its job?" |
+| Reveal Economy | 8 | "Is the information flow right?" | "Is the information flow right?" |
+| Theme & Continuity | 9 + 10 | "Does it cohere?" | "Does it cohere?" |
+| Submission Readiness | 11 | "Is this ready?" | "Is this ready?" |
 
 Pass 7 (POV & Voice) belongs to Character Architecture because voice is a character concern. Pass 4 (Emotional Value Tracking) has its own block — it was previously subordinated to Character Architecture, but emotional dynamics is a distinct diagnostic dimension.
+
+An argument-shaped run (the Nonfiction Argument Engine) uses the Argument Question in pass headers and the letter; every other run uses the User Question.
 
 **§3 is the single source of truth for the macro map** (blocks, pass→block map, User Questions); `pass-header` parses this table.
 

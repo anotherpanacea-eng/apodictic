@@ -678,6 +678,23 @@ def _parse_section3(pd_text):
     return pass_to_block, block_to_question, blocks
 
 
+def _parse_section3_argument(pd_text):
+    """{macro_block: argument question} from §3's optional 4th column (argument-shaped runs)."""
+    out, in_s3 = {}, False
+    for ln in pd_text.split("\n"):
+        if re.match(r"^##\s+§3\b", ln) or re.match(r"^##\s+§3\.", ln):
+            in_s3 = True
+            continue
+        if in_s3 and re.match(r"^##\s", ln):
+            break
+        if not in_s3 or not ln.lstrip().startswith("|"):
+            continue
+        cells = [c.strip() for c in ln.split("|")]
+        if len(cells) >= 6 and cells[4] and cells[1] != "Macro Block" and not set(cells[4]) <= set("-: "):
+            out[cells[1]] = cells[4].strip('"').strip("'")
+    return out
+
+
 def pass_header(artifact_path, pd_path=None):
     """Validate a Core DE pass artifact's §3-sourced header (H1/H2/H3)."""
     if not pd_path:
@@ -694,6 +711,7 @@ def pass_header(artifact_path, pd_path=None):
                    "pass-header cannot validate without §3." % pd_path]
 
     pass_to_block, block_to_question, blocks = _parse_section3(_read(pd_path))
+    arg_questions = _parse_section3_argument(_read(pd_path))
     if not blocks:
         return 2, ["ERROR: could not parse §3 Macro Block Definitions from '%s' — no blocks "
                    "extracted. pass-header cannot validate." % pd_path]
@@ -759,7 +777,7 @@ def pass_header(artifact_path, pd_path=None):
             errors += 1
         # H2 — Writer question matches §3's User Question for the declared block.
         expected_q = block_to_question.get(block)
-        if expected_q is not None and question != expected_q:
+        if expected_q is not None and question not in (expected_q, arg_questions.get(block)):
             lines.append("ERROR: '%s' — Writer question '%s' does not match §3's User Question "
                          "for block '%s', which is '%s' (H2). Values are read from §3, never "
                          "authored." % (artifact_path, question, block, expected_q))

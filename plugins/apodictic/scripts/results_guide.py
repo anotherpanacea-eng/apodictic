@@ -141,7 +141,8 @@ def section3_questions(pd_text):
         return None
     if not blocks:
         return None
-    return {q for q in block_to_question.values() if q}
+    return {q for q in block_to_question.values() if q} | {
+        q for q in config_checks._parse_section3_argument(pd_text or "").values() if q}
 
 
 # ---------------------------------------------------------------- the arm

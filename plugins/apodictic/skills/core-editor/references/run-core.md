@@ -106,7 +106,7 @@ Ask with explicit hypotheses. Format: *"My hypothesis is [X]. Is this accurate?"
 24. Known problems?
 25. Willing to cut 10-20%? Change POV, tense, order?
 
-If router output already answered any of these, do not ask again unless clarification is required.
+If router output already answered any of these, do not ask again unless clarification is required. An argument-shaped run asks the argument intake block (`nonfiction-argument-engine/SKILL.md` §1) instead of questions 1-25, and its contract carries those fields in place of the fiction schema, controlling idea and genre modules.
 
 ### Output: Contract Document
 
@@ -183,7 +183,7 @@ The parent orchestrator dispatches **one subagent** that runs all passes sequent
 
 ### Sequential Mode
 
-Each pass runs as an independent subagent that receives the full manuscript, contract, and accumulated Findings Ledger. Passes run in order — each subagent is dispatched after the previous one returns and its ledger entry is persisted to disk. Every pass sees the full manuscript and the full analytical history.
+Each pass runs as an independent subagent that receives the full manuscript (the run's snapshot instead when `last_session.draft_source` is `"snapshot"`), contract, and accumulated Findings Ledger. Passes run in order — each subagent is dispatched after the previous one returns and its ledger entry is persisted to disk. Every pass sees the full manuscript and the full analytical history.
 
 **When to use:** The default mode when operating in a standard-context window (<1M tokens) with manuscripts under ~100,000 words. Also the fallback for large-context models when the estimated single-agent load exceeds 600K tokens (manuscripts roughly >200K words). *See §Quality-Risk Mode Selection for triggers that may escalate sequential to swarm.*
 
@@ -266,7 +266,7 @@ Each evaluative pass runs as an independent subagent that receives the full manu
 **Pass-artifact header (first line of every Core DE pass artifact).** Emit one blockquote line at the very top of each pass artifact:
 
 ```
-> **Macro block:** <one of the 8, from §3> · **Writer question:** <the §3 User Question for this pass> · **Legacy pass id:** Pass <N>
+> **Macro block:** <one of the 8, from §3> · **Writer question:** <the §3 User Question for this pass; the Argument Question on an argument-shaped run> · **Legacy pass id:** Pass <N>
 ```
 
 The three values are **read from `references/pass-dependencies.md §3` (Macro Block Definitions), never authored** — §3 is the single source of truth for the 8 blocks, the pass→block map, and each block's User Question. The block is the pass's **own canonical §3 block by pass id**, even in a concern-driven run that pulls a dependency pass outside its usual block (e.g., Pass 0/1 in a Characters-concern run still declares Structure Map / Reader Dynamics — the map is by pass, not by run). This makes a directly-opened file legible without framework knowledge. `python scripts/validate.py pass-header <pass_artifact> [pass-dependencies.md]` checks it (H1 present — a header-less legacy artifact WARNs, not ERRORs; H2 block ∈ the 8 + block↔pass + question all agree with §3; H3 non-empty). Canonical example: `references/example-pass-artifact-header.md`.

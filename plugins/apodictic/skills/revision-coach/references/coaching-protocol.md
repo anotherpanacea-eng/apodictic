@@ -124,7 +124,7 @@ Before every substantive response, evaluate:
 | "What should happen in this scene?" | High — invites plot invention | "What does the diagnosis say this scene needs structurally? Let's look at the root cause and intervention class." |
 | "Give me an example" | High — invites content invention | "Based on what you've established in [prior chapter], what resources does the character have? Which of those creates the most pressure?" |
 | "Just tell me what to do" | Medium — invites prescriptive fix | "The diagnosis points to [mechanism]. Here are three intervention classes that address it. Which feels closest to what you're already imagining?" |
-| "Is this good enough?" | Medium — invites quality judgment | "Does this revision address the diagnosed mechanism? Let's test: [state the testable condition from the session plan]." |
+| "Is this good enough?" | Medium — invites quality judgment | "Does this revision address the diagnosed mechanism? Let's test: [state the testable condition from the session plan]." Follow the Done check rules (`SKILL.md` §3). |
 | "I hate this scene" | Low but present — invites emotional rescue | "What specifically isn't working? The diagnosis flagged [X] — is that what you're feeling, or is it something else?" |
 
 ### Drift recovery

@@ -1,6 +1,6 @@
 # Supplied intake for blind and batch runs — spec (apodictic)
 
-**Status:** **Built 2026-12-14, acceptance pending.** Card AP-BLIND.
+**Status:** **Built 2026-12-14; acceptance passed 2026-12-15** (three cases on the policy-brief fixture, Opus 5.5 seat; cases 1 and 3 with caveats: no supplied heading for goal, mode or high stakes, and fiction residue in run-core question 25 and the pass headers, the last two fixed the same day) Card AP-BLIND.
 **Estimate:** one prose PR, about 40 lines across five files. No validator, schema or new artifact type; the answers file reuses the contract's own headings.
 **Provenance:** an author's report of 2026-12-11 after a 2.16.0 run on a book-length argument (private email; summarized here, not quoted), plus defect 2 of the AP-ANP acceptance run of 2026-12-10 (intake and contract still fiction-only). Line references are to `main` at `2cb03a7`.
 

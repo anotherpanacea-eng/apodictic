@@ -1,6 +1,6 @@
 # Bind a resumed run to its draft — spec (apodictic)
 
-**Status:** **Built 2026-12-06, narrowed fix, acceptance pending** (desk-checked only; Acceptance check not yet run or recorded) (owner admitted it 2026-12-06 after the investigation below). `commands/start.md` Step 0.5 item 1.
+**Status:** **Built 2026-12-06, narrowed fix; acceptance passed 2026-12-10** (four cases; the runlabel-to-folder, message-wording and step-order gaps it found were fixed 2026-12-15: `last_session.run_folder`, `draft_source`, and a reworded `contract-check` warning) (owner admitted it 2026-12-06 after the investigation below). `commands/start.md` Step 0.5 item 1.
 **Estimate:** the narrowed fix was about 6 lines in `commands/start.md`. No script, schema or sidecar field.
 **Provenance:** deferred finding 10 of the external Codex framework review of 2026-10-16 (private document; summarized here, not quoted). Burndown card OCA-9. Line references are to `main` after the 2026-10-26 train (#398).
 
@@ -27,7 +27,7 @@ The card asked for the current resume flow to be tried on a realistic example be
 | Case | What the current checks do | User-facing result |
 |---|---|---|
 | Manuscript edited between sessions, contract not | `contract-check`: `OK: Contract unchanged.` `lifecycle-node`: `diagnosing`. Nothing compares the draft with the run's snapshot. | **Missed.** Resume dispatches the remaining passes, and each pass "receives the full manuscript" (`run-core.md:184`), which is now the revised draft. Pass 0/1 artifacts and the snapshot describe the old text, later passes the new one, and synthesis merges them with no notice. |
-| A newer run folder whose contract is not the recorded one | The newest-contract glob picks it; `contract-check` prints `WARNING: Contract has been modified since intake.` | **Caught, with a misleading message.** The writer is told the contract changed when it did not. It fails safe: Step 0.5 drops to a re-ground. |
+| A newer run folder whose contract is not the recorded one | The newest-contract glob picks it; `contract-check` prints `WARNING: Contract has been modified since intake.` (reworded 2026-12-15 to say the contract does not match the recorded hash and may belong to another run) | **Caught, with a misleading message.** The writer is told the contract changed when it did not. It fails safe: Step 0.5 drops to a re-ground. |
 | Draft unchanged | All checks pass. | Correct resume. |
 | Node `revising` or `diagnosed` with a revised draft | No passes remain; the round-trip offer (`start.md:58`) already handles a revised draft by re-anchoring. | Covered today. |
 

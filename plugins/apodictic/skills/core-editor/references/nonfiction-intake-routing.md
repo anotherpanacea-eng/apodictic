@@ -83,7 +83,7 @@ If the manuscript is Franklin Classification 3:
 |---|---|
 | Op-ed / persuasive essay / open letter | Dialectical Clarity |
 | Solidarity address / commemoration / pledge / dedication (writer-confirmed) | Dialectical Clarity as AT6 with an `ADDRESS` C0; offer Red Team on cash-out points only |
-| Policy brief / recommendation memo / white paper | Dialectical Clarity; offer Red Team next |
+| Policy brief / recommendation memo / white paper | Dialectical Clarity kernel (full audit on request); offer Red Team next |
 | Testimony | Dialectical Clarity; offer Red Team next |
 | Academic argument / review essay / legal brief | Dialectical Clarity |
 | Lens essay / exploratory essay / aphoristic sequence / blog-native serial essay | Dialectical Clarity with `register=generative`; offer Red Team on cash-out points only |

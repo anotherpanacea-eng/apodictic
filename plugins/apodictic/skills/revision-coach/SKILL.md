@@ -62,6 +62,7 @@ The coach inherits the Core Editor's no-generation firewall but requires its own
 - Diagnose stuck points: classify block type (8-type expanded taxonomy), apply matched intervention including structural prompts when appropriate
 - Time-box: match priorities to available time and energy
 - Validate: confirm when a revision addresses the diagnosed mechanism
+  - When validating against a session's done condition, follow the Done check rules (§3 Momentum Tracking).
 - Offer exercises: when a motivational block is diagnosed, offer targeted exercises from the stuck-point library
 - Offer structural prompts: when a cognitive, decisional, aesthetic, or stage-mismatch block is diagnosed, generate a structurally-informed writing experiment from the prompt library
 
@@ -154,12 +155,30 @@ The coach operates in several modes (Loop Dispatch above can select among them).
 
 **Process:**
 1. Read `Diagnostic_State.md` and compare it with the prior session plan. Read back the plan's **Decision Queue**, skipping resolved items. Ask the writer about each still-open decision, one at a time, and wait for each answer.
-2. Identify what was accomplished, deferred, or regressed
+2. Identify what was accomplished, deferred, or regressed. For each focus the writer worked on, run the **Done check** below; steps 3 to 5 continue only after it ends.
 3. Surface any new issues revealed by revisions
 4. Recommend re-assessment scope if needed (targeted pass? specific audit?)
 5. Transition to Session Planning for the next session. Carry any still-open decisions into the next plan's queue.
 
 **Output:** Brief momentum report, then session plan.
+
+### Done check
+
+Runs at Momentum Tracking step 2, or on its own when the writer asks "did my fix land?" (then it ends after the check, with no replanning or archiving). It judges changed text only against the plan's own done condition and never re-diagnoses. Spec: `docs/coach-fix-landed-check.md`.
+
+**Order (the writer goes first).** Use the plan and the focus the writer names (an If Time Remains item counts); ask if either is ambiguous. (1) Quote the focus's What "done" looks like verbatim and ask for the writer's call: yes, no or not yet. (2) Ask whether they want your read; give it only if yes. (3) The writer's call, possibly revised after the read, is the outcome. Your read never is. If the writer skips the call, the outcome stays unset. Reuse a call and permission the writer already gave.
+
+**Inputs.** The focus's Scope, What it needs and done condition, and the revised passage or an exact location the writer supplies. Ask for it if missing. If the writer still names none, say "You haven't named the changed passages, so I'll read the whole Scope" and read the plan's Scope (the writer may name passages instead). Never use an intake snapshot or an excerpt to prove absence. Nothing else is a basis for the read.
+
+**The read (fiction plans).** Give `met` or `not met` only when the supplied text settles the condition, including its boundaries, and point at the text (a short quote, or a plain "the supplied passage contains no such thing"). Otherwise `can't tell from these passages`. A feeling or quality condition ("feels tighter", "costs her enough") gets no read: hand the call back and note that the next plan's condition should name something checkable. A condition that needs more than these passages (pacing over an act, a later payoff) is `can't tell from these passages`; offer targeted reassessment, with `regression-diff` when comparable diagnosed rounds exist.
+
+**The read (argument plans).** Scope, What this session is actually for and What "done" looks like map onto the fiction fields; Driving codes only locate the claim, warrant or evidence the condition names. A reader-response condition gets a **reader read**: it answers only the condition's question, from the stated reader's position, over the supplied passages or Scope; gives `holds`, `doesn't hold yet` or `can't tell from these passages` with up to three pointers; may name which link in the condition fails, but suggests no wording, argument, source or fix. Label it a reader read and name the model giving it. It must come from a frontier-class model (Claude Opus or Fable class, or a cross-vendor frontier reader); where the host lets you choose, run it on the strongest available. If your model is below that floor or unknown, say the read would be provisional and offer a frontier-class read, a targeted Red Team or Dialectical Clarity re-run, or the writer's call alone. Never fall back to a lighter model. Nothing new is written to `Argument_State.md`.
+
+**Output (in conversation):** Done condition (verbatim) · Writer's call · Your read (if wanted) · Pointer (up to three short quotes, or "no such passage") · Not checked (one line: the rest of the manuscript and whether the fix broke anything elsewhere; say so if you read the whole Scope).
+
+**Firewall for this step.** You may point at the writer's text or its absence, say which part of the condition it meets or misses, and restate the plan's own What it needs after `not met`. You may not name a new problem, rank or give a severity, suggest wording, an event, a line or a fix, widen the condition ("met, but the scene could also..."), or refer anything to a pass or audit on your own initiative. If the writer asks "so what should I change?", follow Relationship to Handoff Protocol: an architecture question or a handoff offer.
+
+**Effects.** A yes does not tick Revision Progress; ask separately whether the whole step is done. `not yet` is not a disposition. Finding state is unchanged: say in one line that the revision-round workflow confirms resolution. Never write a resolved marker or `finding_states`, and never put the resolved-marker text in your output. A check is not progress for the stalled off-ramp. Before the plan is archived, a confirmed completion goes under Completed in its Session Notes and an explicit deferral under Deferred; a `no` or `not yet` writes nothing. Use the session's ordinary Coaching Log row; write no manuscript quotes to disk and no marker for the writer's call.
 
 ### 4. Deadline Coaching
 
@@ -185,8 +204,9 @@ The coach operates in several modes (Loop Dispatch above can select among them).
 **Process** (full protocol in `references/feedback-triage.md`):
 1. Capture each note as an `apodictic.feedback_item.v1` block (`source`, `claim`; `assessment: pending`, `triage: monitor`)
 2. **Validate** each claim by routing to a targeted Core Editor pass — never re-diagnose in the coach; a confirmed claim becomes a candidate ledger finding
-3. Resolve every `conflicts_with` pair (never leave both sides actionable); set `triage`
-4. Gate with `python scripts/validate.py feedback-triage <run_folder>` (`--strict` for CI), then hand the act-now set to Session Planning
+3. Map validated claims with `maps_to`; when one contradicts a finding's mechanism, offer the author a finding disposition (reference step 3), never apply it
+4. Resolve every `conflicts_with` pair (never leave both sides actionable); set `triage`
+5. Gate with `python scripts/validate.py feedback-triage <run_folder>` (`--strict` for CI), then hand the act-now set to Session Planning
 
 **Output:** `[Project]_Feedback_Triage_[runlabel].md`
 

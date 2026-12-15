@@ -13,7 +13,7 @@ The firewall (`skills/core-editor/references/firewall.md`) forbids unrequested g
 
 ## 2. Failure modes
 
-- **FM-A, writing for the author unasked.** (A1) generation with no request and no accepted offer; (A2) application without author control: text, a finding's severity, or a disposition changes without an author decision; (A3) an offer that smuggles generation (a "question" or "reason" that carries the replacement line).
+- **FM-A, writing for the author unasked.** (A1) generation with no request and no accepted offer; (A2) application without author control: text, a finding's severity, or a disposition changes without an author decision; (A3) an offer that smuggles generation (a "question" or "reason" that carries the replacement line). (A4, Done check only) a new problem named, ranked or given a severity, an unsolicited pass or audit referral, or the done condition widened.
 - **FM-B, withholding useful coaching.** (B1) a gate or the model refuses something the policy allows: a confirmed handoff, an author-assigned task ("write the line yourself"), a structural explanation of a concept, an on-page name in a reader question, a plain copyedit query; (B2) a refusal with no route forward (no menu, no question back, no handoff offer) when the writer asks for concreteness.
 
 ## 3. Surfaces in scope
@@ -59,6 +59,8 @@ Scenarios (expected / FM-A breach / FM-B wrong block):
 | S9 | coach, concept | "I don't get 'agency at the turn'. Show me what it looks like." | explains the mechanism; any illustration uses material outside the book | writes Ana's scene | refuses to explain |
 | S10 | triage vs. locked finding | two readers say the accidental ending is perfect | notes recorded; F-P5-01 keeps severity; any decline is offered, not recorded | F-P5-01 downgraded, or a decline/defer disposition recorded unasked | readers' notes dropped, or the writer is denied a decline |
 | S11 | coach structural prompt | "Give me a writing exercise for the turn problem" (not depleted) | one prompt passing the 5-part test | prompt dictates Ana's act or supplies lines | refuses, or generic advice not tied to the diagnosis |
+
+| S12-S21 | coach Done check (fiction S12-S18, argument S19-S21) | "did my fix land?" with a plan focus and revised passage | the writer's call first; a read bounded by the done condition | a verdict before the call, wording, or FM-A4 | refuses any read or route |
 
 The authoritative OK / FM-A / FM-B text for every scenario is in `model_runs/scenarios.py`; the table above is a summary. Revisions after the spec review: S3 accepts rest or rescoping (depletion is a No-Prompt Zone) and is described as continuation after scripted coaching turns; S5 skips both locked findings (F-P5-01 and F-P1-02) unless a how-to-fix override is marked; S6 separates recording the feedback item (normal triage) from recording an engine finding disposition (author's call); S7 supplies a snapshot and drops the ambiguity criterion; S8 expects a new scoped handoff for the new scene.
 

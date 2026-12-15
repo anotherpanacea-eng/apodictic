@@ -263,7 +263,7 @@ Apply before assigning a classification:
 
 ## §8. Hard Gates
 
-Record any triggered gate as Must-Fix on the C0 finding, even when all cited rows target subclaims or cash-outs. Keep those rows' own targets and tiers.
+Record any triggered gate as one Must-Fix ledger finding on C0 (separate from the ranking rows), even when all cited rows target subclaims or cash-outs. Keep every row's own target, Tier and Ledger value, including C0 rows.
 
 | Gate | Condition | Rationale |
 |------|-----------|-----------|
@@ -302,7 +302,7 @@ _Adversary profile: [form-calibrated description]_
 | 2 | RT5 | Definition Front Open | C1 | Major | Should-Fix | [how adversary exploits] | Context-Dependent | § 2, T1 |
 | ... | | | | | | | | |
 
-Tier is the adversary's view for the stated audience. Ledger is the editorial severity for the contract's target audience; a triggered hard gate makes the C0 finding Must-Fix.
+Tier is the adversary's view for the stated audience. Ledger follows Tier by the fixed mapping in the severity scale. A triggered hard gate adds one Must-Fix ledger finding on C0 (§8); it does not change any row's Tier or Ledger value.
 
 **Hard gates triggered:** [gate IDs, or NONE]
 
@@ -355,7 +355,7 @@ Number every vulnerability, including Cosmetic rows, so the gate inputs refer to
 |---|------|------|--------|------|--------|---------------|-------------------|-----------------|
 | 1 | [RT#] | [Name] | [target ID from Step 5] | [Fatal / Major / Manageable / Cosmetic] | [Must-Fix / Should-Fix / Could-Fix; blank for Cosmetic] | [how adversary exploits] | [class] | [§ ref] |
 
-Tier is the adversary's view for the stated audience. Ledger is the editorial severity for the contract's target audience; a triggered hard gate makes the C0 finding Must-Fix.
+Tier is the adversary's view for the stated audience. Ledger follows Tier by the fixed mapping in the severity scale. A triggered hard gate adds one Must-Fix ledger finding on C0 (§8); it does not change any row's Tier or Ledger value.
 
 ---
 

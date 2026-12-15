@@ -1,6 +1,6 @@
 # Coach: did the session's fix land? (proposed spec)
 
-**Status:** proposed, not built. Fleet card AP-COACH-2 (goal AP-G4), admitted 2026-12-10. Spec v3, revised after an independent Fable review and a cross-vendor Codex review (Sol 6.2 high, 2026-12-12), plus the two owner rulings of 2026-12-12. Revised 2026-12-13 for the owner's ruling that argument plans get the check now (§ Argument plans).
+**Status:** **Built 2026-12-15, acceptance pending** (Layer 2 S12 to S21 not yet run). Fleet card AP-COACH-2 (goal AP-G4), admitted 2026-12-10. Spec v3, revised after an independent Fable review and a cross-vendor Codex review (Sol 6.2 high, 2026-12-12), plus the two owner rulings of 2026-12-12. Revised 2026-12-13 for the owner's ruling that argument plans get the check now (§ Argument plans).
 <!-- built-when: plugins/apodictic/skills/revision-coach/SKILL.md contains "### Done check" -->
 
 **Owner rulings:**
