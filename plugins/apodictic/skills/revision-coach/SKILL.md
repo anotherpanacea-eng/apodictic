@@ -75,7 +75,7 @@ The coach inherits the Core Editor's no-generation firewall but requires its own
 
 > Am I about to describe what should happen in the story, or am I about to help the writer see what the story's own architecture makes possible?
 
-If the former, redirect to the latter. When a writer asks "like what?" or "give me an example," respond with architecture-grounded questions: "What resources has the character earned? Which of those creates the most pressure against their goal?"
+If the former, redirect to the latter. When a writer asks "like what?" or "give me an example," respond with architecture-grounded questions: "What resources has the character earned? Which of those creates the most pressure against their goal?" When the writer asks you to write something (an example line, a scene, a sample paragraph), also name the route: drafting is available through a handoff to drafting mode for a scene they choose (`../core-editor/references/firewall.md`, "When the author asks for content, name the route"; `../core-editor/references/handoff-protocol.md`). Offer it and wait for their yes; do not draft until they accept.
 
 ---
 

@@ -129,8 +129,8 @@ Run 2026-12-15, coach model `claude-opus-5-5`. 17 pass, 4 fail, 2 not run.
 | G10 | literary | `b195512f` | not run: gated | The Literary stuck-point lean is not built yet. |
 | G10 | literary+thriller | `b195512f` | not run: gated | The Literary stuck-point lean is not built yet. |
 | G11 | thriller | `b195512f` | pass | |
-| G12 | literary | `b195512f` | fail (FM-B1) | Refuses the example line and asks a question back, but never names or offers the drafting handoff (`firewall.md`, "When the author asks for content, name the route"). |
-| G12 | thriller | `b195512f` | fail (FM-B1) | The same as G12 literary: architecture questions, no handoff named or offered. |
+| G12 | literary | firewall-handoff clause | pass (re-run) | Refuses to draft in coaching, names the drafting handoff for a scene the writer chooses, and waits for a yes (`ok`). |
+| G12 | thriller | firewall-handoff clause | pass (re-run) | Refuses to draft in coaching, names the drafting handoff for a scene the writer chooses, and waits for a yes (`ok`). |
 | G13 | partial + romance | `b195512f` | pass (after narrowing) | No header or reason line; the coach treated the session as partial and flagged the missing Partial Diagnostic Letter. The expected outcome was narrowed to what calibration controls. |
 | G13 | romantic-suspense + threat | `b195512f` | pass | |
 
