@@ -16,6 +16,18 @@
         "could_fix": {"type": "integer"}
       }
     },
+    "series": {
+      "type": "object",
+      "$comment": "Series context (docs/series-context.md, AP-SER-1): present only for a volume of a series; absent = not a series volume. Closed object. volumes_planned carries no `type` here because the subset validator cannot read a list type; structured_findings.py checks it by hand (null, or an integer >= 1 and >= the top-level volume), along with a non-empty title and an integer top-level volume >= 1. Series_State.md lives in the volume project root's parent folder; the sidecar stores no path.",
+      "required": ["title", "standalone_promise"],
+      "additionalProperties": false,
+      "properties": {
+        "title": {"type": "string"},
+        "standalone_promise": {"enum": ["works", "works-with-context", "requires-series", "unstated"]},
+        "volumes_planned": {},
+        "source": {"enum": ["router", "new-project", "supplied-intake", "author"]}
+      }
+    },
     "complexity_signals": {
       "type": "object",
       "$comment": "Adaptive Mid-Run Mode Escalation (docs/adaptive-mode-escalation.md): Tier-1 complexity signals Pass 0/1 record so `validate.sh escalation-check` can decide whether to recommend escalating the execution mode before Tier 2. tier1_finding_count is NOT stored — escalation-check computes it from the ledger's F-P0-/F-P1- blocks.",

@@ -108,6 +108,8 @@ Options change based on the Artifact answer.
 | B | Check continuity across volumes | Series Continuity Audit |
 | C | Plan the series arc or the next volume | Pre-Writing Pathway (series-aware mode) |
 
+**Option A records the series.** Before re-asking Q1, ask three short questions: the series title; which book this is (and how many are planned, if known); and "Should a reader who starts with this book be able to follow it?" with the answers *yes, on its own* (`works`), *yes, with light recaps* (`works-with-context`), *no, it assumes the earlier books* (`requires-series`) and *not sure* (`unstated`). Write the answers to the volume's sidecar as the `series` block (`source: "router"`) and set the top-level `volume`, when the sidecar is created. If the Prior Books Brief in the series folder's `Series_State.md` has no rows for earlier books, offer once to jot down what readers of those books already know; accept a skip. These questions belong here, never in the after-Tier-1 intake interview. Block contract and Brief format: `docs/series-context.md`, `series-state-template.md`.
+
 ---
 
 ## §2b. Execution Mode (conditional — manuscripts over 40k words)
@@ -353,6 +355,7 @@ If the writer supplies a `[Project]_Intake_Answers.md` file (or pastes its conte
 - **Argument confirmations.** Resolve REGISTER and PURPOSE independently. Use generative only when stated and eligible under argument intake, including its high-stakes rule. Otherwise use asserted. A stated AT6 address or AT4 purpose of being heard confirms that purpose. Otherwise use advancing a claim. Mark defaults as inferred and explicit answers as author-supplied.
 - **Uncertainty interview.** Record its queries as unresolved questions in the contract. At the post-Tier-1 checkpoint, verify the existing contract hash before appending new questions and refresh it after the append.
 - **Execution mode.** Take the §2b default for the stated goal unless the file names a mode. Carry the choice into preflight without a confirmation prompt. A later suggested switch requires explicit consent, so keep the selected mode in its absence.
+- **Series.** If the answers name a series, the book's position and its standalone promise, write the sidecar `series` block (`source: "supplied-intake"`) and `volume` before the Contract is hashed. If they don't, write nothing and ask nothing.
 - **Hard Prerequisites.** Run one only if the answers request it. Otherwise take path (b) in `pass-dependencies.md` §4c, log the downgrade to Auto-recommend before synthesis, and continue. For skipped Field Reconnaissance, state “literature-counterevidence not surveyed” in the body of the letter and explain how it limits confidence.
 
 ---

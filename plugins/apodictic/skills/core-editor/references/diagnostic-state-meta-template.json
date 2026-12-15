@@ -4,6 +4,7 @@
   "project": "",
   "volume": 1,
   "mode": "diagnostic",
+  "$comment_series": "Series context (docs/series-context.md): a volume of a series adds an optional `series` object, {title, standalone_promise (works | works-with-context | requires-series | unstated), volumes_planned (null or integer >= volume), source (router | new-project | supplied-intake | author)}, written by /start's series route, /new-project or the Contract step before the Contract is hashed. The top-level `volume` above is the book's position. Absent = not a series volume; leave it out for a standalone book. Series_State.md (with its Prior Books Brief) lives in the volume project root's parent folder. Audited by validate.sh structured-findings.",
   "active_scene_scope": null,
 
   "last_session": {

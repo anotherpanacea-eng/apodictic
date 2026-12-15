@@ -334,6 +334,10 @@ For web serial and newsletter fiction writers. Hook debt tracking, recap burden 
 
 For co-authoring teams or author-editor pairs working through a diagnostic together. Priority conflict resolution, sign-off workflow, change ledger. Build only if demand materializes.
 
+### Series Context — **Built (Increment 1)**
+
+A later volume of a series used to run as if it were standalone: `/start`'s series answer was never recorded, so Pass 1 counted every reference to an earlier book as an Orientation Failure. **Increment 1 (AP-SER-1, built):** an optional `series` block in the volume sidecar (title, standalone promise *works / works-with-context / requires-series / unstated*, planned volumes), written by `/start`'s series route, `/new-project` or the Contract step before the hash; a `SERIES:` Contract line; a writer-fillable **Prior Books Brief** at the top of `Series_State.md` that Pass 1 and the two series audits read. Validated by a branch in `structured-findings` (no new suite). **Increment 2 (AP-SER-2, planned):** unexplained references become `[PRIOR-BOOK?]` marks that still count until the writer answers them through the after-Tier-1 intake interview; answers write back to the Brief. Spec: [`docs/series-context.md`](docs/series-context.md).
+
 ---
 
 ## Project Addressability & State-Driven Routing

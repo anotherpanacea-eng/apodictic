@@ -228,6 +228,8 @@ Classify each finding:
 
 ### Subsequent Volumes
 
+*If `Series_State.md` holds only a Prior Books Brief (no analyzed earlier volume), check the current volume against the Brief's rows only, and say so in the audit output.*
+
 1. Load existing `Series_State.md`
 2. Run Pass 10 and Pass 8 on the current volume
 3. For each channel (CS, WR, UT, HC, RL):
