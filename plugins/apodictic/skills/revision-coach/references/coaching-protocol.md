@@ -24,6 +24,10 @@ When presenting priorities, state the leverage rationale in one sentence:
 
 Never present a ranked list without rationale. The writer should understand *why* this is the highest-leverage use of their time, not just that the coach says so.
 
+### Ties after leverage (genre coaching calibration)
+
+This applies only in Session Planning, and only when `SKILL.md` §Genre Coaching Calibration names a leading genre module for this decision point; otherwise skip it. Apply the leading module's ordering lean (its `## Coaching Calibration` section) only after leverage and time-and-energy matching leave two or more eligible findings tied for the same plan slot (Focus, or If Time Remains) within the same severity tier. Recorded dependencies, recorded root-cause order and locked author decisions still hold; a finding they place first is not tied. Match each tied finding on its recorded mechanism and pass origin in the Findings Ledger of the diagnostic basis. If a tied finding's ledger record is missing, or is ambiguous because two contributing runs of a consolidated basis use the same finding ID, or if the lean matches none or all of the tied findings, do nothing and do not mention calibration. Otherwise move the matching findings ahead of the non-matching ones, leave the order inside each group to standard judgment, and end that slot's "Why this first" (or "Why this second") line with `tie broken by coaching calibration: <Module>`. The lean never drops, down-ranks or softens a finding.
+
 ---
 
 ## Time-Energy Matching

@@ -1,6 +1,6 @@
 # Coach: genre-specific coaching calibration (proposed spec)
 
-**Status:** proposed, not built. Fleet card AP-COACH-3 (goal AP-G4), admitted 2026-12-10. Spec v8: v7 after Fable and five Codex reviews, trimmed after a Gemini Neon review (2026-12-15). Roadmap: `ROADMAP.md` → Coaching Deepening → Genre-Specific Coaching Calibration, the last item there without a Built mark.
+**Status:** tranche 1 in build (2026-12-15): the template section, the Romance, Thriller and Literary `## Coaching Calibration` sections, the `coaching-protocol.md` tie paragraph and the `evals/coach-genre/` fixture and scenarios. Pending: the `revision-coach/SKILL.md` and `session-plan-template.md` edits (build items 3 and 4, held until AP-COACH-1 lands), the pre-build sanity check and the Literary stuck-point lean it gates, the scenario runs, and tranche 2 (horror, SFF, mystery). Fleet card AP-COACH-3 (goal AP-G4), admitted 2026-12-10. Spec v8: v7 after Fable and five Codex reviews, trimmed after a Gemini Neon review (2026-12-15). Roadmap: `ROADMAP.md` → Coaching Deepening → Genre-Specific Coaching Calibration, the last item there without a Built mark.
 <!-- built-when: plugins/apodictic/skills/revision-coach/SKILL.md contains "Coaching calibration:" -->
 
 **Done bar (from the card):** a short spec for genre-tuned session planning that reuses the genre module system and stays context sensitive.

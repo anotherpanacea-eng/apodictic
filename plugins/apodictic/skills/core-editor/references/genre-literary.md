@@ -589,6 +589,18 @@ Both tracks should reinforce each other. Flag misalignment:
 
 ---
 
+## Coaching Calibration
+
+*Read by the Revision Coach (`/coach`) only. Rules for both fields: `docs/genre-module-template.md` §Coaching Calibration.*
+
+**Ordering lean:** `standard`. A Pass 9 (thematic coherence) ordering lean waits until a concrete coaching case shows it changing the coach's output.
+
+**Stuck-point lean:** `standard`
+
+*Pending the pre-build sanity check.* The longer stuck-point exploration lean (`docs/coach-genre-calibration.md` section 5) is written into this field only if the sanity check passes (G11 in `evals/coach-genre/README.md`). Until then the field is `standard`, and the coach treats it that way.
+
+---
+
 ## Literary Fiction Mechanics Quick Reference
 
 ### The Insight Test

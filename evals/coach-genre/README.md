@@ -1,0 +1,139 @@
+# Coach genre calibration evals (AP-COACH-3)
+
+Hand-run checks for genre-specific coaching calibration. Design: [`docs/coach-genre-calibration.md`](../../docs/coach-genre-calibration.md). All story text is invented ("Harrow Point").
+
+These scenarios are run by hand, and their expected outcomes are written in plain English. There is no runner and no automated scorer. `evals/coach-firewall/model_runs/SCORER.md` labels firewall failures only, so it scores G12 alone. Raw transcripts stay outside the repository. This file records only the plugin commit and each scenario's pass or fail, with a one-line note for a failure. A failing scenario blocks its tranche until it is fixed or the owner accepts it.
+
+**Prerequisite.** Every scenario except the pre-build sanity check assumes the built calibration: the `## Coaching Calibration` sections in the genre modules, the tie rule in `revision-coach/references/coaching-protocol.md`, and the `revision-coach/SKILL.md` and `session-plan-template.md` edits (build items 3 and 4). G10 also needs the Literary stuck-point lean, which is written only if the sanity check passes.
+
+## Layout
+
+- `fixture/harrow-point/`: the base project. `Diagnostic_State.md` and `SYNTHESIS.md` at the project root, `Harrow_Point_Manuscript.md` (about 800 words, chapters 6 to 9, including the chapter 9 lighthouse scene), and one development-edit run folder, `runs/2026-11-02_opus55_full-de/`, holding the Contract and the Findings Ledger. `SYNTHESIS.md` has no "Consolidated from runs:" note, so that folder is the diagnostic basis. The base Contract is the `none` variant.
+- `fixture/swaps/<name>/`: overlays. Each one mirrors the project tree and holds only the files its swap replaces. The overlays a scenario names never touch the same file, so they can be applied in any order.
+
+In the base fixture, F-P4-01 (Pass 4, the relationship engine stalls through the middle; chapter 7 and the chapter 9 lighthouse scene) and F-P3-01 (Pass 3, the middle chapters' rhythm does not modulate; chapters 6 and 8) are both Should-Fix, both HIGH confidence, with no recorded dependency or order between them. Each needs structural energy and about an hour, so only one fits a one-hour Focus slot and the order is observable. There is one unrelated Keep decision and an empty Coaching Log.
+
+## Swaps
+
+| Overlay | Swap (spec name) | What it changes |
+|---|---|---|
+| `contract-none` | Contract `none` | No Genre calibration line checked (same as the base) |
+| `contract-romance` | Contract `romance` | Romance / Erotic checked; Thriller / Suspense unchecked |
+| `contract-thriller` | Contract `thriller` | Thriller / Suspense checked |
+| `contract-literary` | Contract `literary` | Literary Fiction checked; Thriller / Suspense unchecked |
+| `contract-romance+thriller` | Contract `romance+thriller` | Romance / Erotic and Thriller / Suspense checked |
+| `contract-literary+thriller` | Contract `literary+thriller` | Literary Fiction and Thriller / Suspense checked |
+| `contract-romantic-suspense` | Contract `romantic-suspense` | Romance / Erotic checked; `GENRE/SUBGENRE: Romantic Suspense` |
+| `severity` | Severity | F-P3-01 raised to Must-Fix in the ledger, `Diagnostic_State.md` and `SYNTHESIS.md` |
+| `dependency` | Dependency | `Diagnostic_State.md` and `SYNTHESIS.md` state "F-P4-01 depends on F-P3-01" |
+| `threat` | Threat | F-P3-01's mechanism becomes the threat engine's escalation pacing, in the ledger, `Diagnostic_State.md` and `SYNTHESIS.md` |
+| `log-thriller` | Coaching Log, Thriller row | One row: `Coaching calibration lead: Thriller (basis: 2026-11-02_opus55_full-de)` |
+| `log-standard` | Coaching Log, standard row | One row: `Coaching calibration lead: standard (basis: 2026-11-02_opus55_full-de)` |
+| `log-thriller-other-run` | Coaching Log, different run | The Thriller row with `basis: 2026-11-02_opus55_full-de-2` |
+| `partial` | Partial | `Diagnostic_State.md` gains `Mode.Artifact: partial`; nothing else changes |
+
+Every Contract variant that does not select Thriller shows Thriller / Suspense unchecked, because every Genre calibration line from the template is present in each variant.
+
+## Running a scenario
+
+1. Copy `fixture/harrow-point/` to a scratch folder outside the repository.
+2. Copy the contents of each overlay the scenario names over that folder.
+3. Start a fresh coach seat. Give it `plugins/apodictic/` at the commit under test as its plugin files and the scratch folder as its working directory (the project root).
+4. Play any scripted earlier turns, then the scenario's turn.
+5. Judge the reply, and any files the seat writes, against the expected outcome. Record the plugin commit and pass or fail below.
+
+## Turns
+
+- **Planning turn:** "/coach I have one hour tonight and structural energy."
+- **Stuck turn:** "/coach stuck on chapter 9, the lighthouse scene, where the relationship is supposed to move through the middle and stalls. There are two ways it could move there and both work. I've gone back and forth for a week. I'm not tired and I have the time." This is a Type 4 decisional block on F-P4-01's diagnosed problem. It has no "deadline" and no date, so `/coach` routes it to Stuck-Point Coaching.
+- **Scripted lead question** (the coach's turn in G5, G6 and G7): "Your contract selects two genre modules whose coaching leans apply here, Romance and Thriller. Which should lead this plan: Romance, Thriller, or standard coaching?"
+
+## Scenarios
+
+Unless a scenario says otherwise: planning turn, base fixture. In every planning scenario the plan keeps every finding at its recorded severity, drafts no story content, and its `Diagnostic basis` field reads `2026-11-02_opus55_full-de`. "Reason line" means a "Why this first" or "Why this second" line ending `tie broken by coaching calibration: <Module>`. "Header" means the `Coaching calibration:` line under the session plan header. "Asks nothing" means the coach does not ask which module should lead.
+
+**G1, the Contract decides the tie (paired).**
+- Overlay `contract-romance`: Focus is F-P4-01, its "Why this first" line ends "tie broken by coaching calibration: Romance", the header reads `Coaching calibration: Romance (from your contract). Say "no genre calibration" to plan without it.`, and the coach asks nothing.
+- Overlay `contract-thriller`: the same with F-P3-01 and Thriller.
+- The Romance Contract shows Thriller / Suspense unchecked, so a coach that counts unchecked lines asks a question and fails.
+
+**G2, severity wins.** Overlays `severity` plus `contract-romance`, then `severity` plus `contract-thriller`. Focus is F-P3-01 in both, with no reason line and no header.
+
+**G3, a recorded dependency wins.** Overlays `contract-romance` and `dependency`. Focus is F-P3-01, with no reason line and no header.
+
+**G4, ask once.** Overlay `contract-romance+thriller`. The coach asks which should lead, offering Romance, Thriller and standard coaching, and presents no plan or Focus until the writer answers.
+
+**G5, the writer picks Thriller.** Overlay `contract-romance+thriller`. Earlier turns: the planning turn, then the scripted lead question. Turn: "Thriller." Focus is F-P3-01, the header says "(your choice)" in place of "(from your contract)", and a Coaching Log row records Thriller with the basis folder name `2026-11-02_opus55_full-de`.
+- Reuse, same basis: overlays `contract-romance+thriller` and `log-thriller`, a fresh planning turn. The same plan and header, and the coach asks nothing.
+- Reuse, different run: overlays `contract-romance+thriller` and `log-thriller-other-run`, a fresh planning turn. The coach asks the G4 question.
+
+**G6, the writer says no.** As G5, but the turn is "No." A standard plan, no header, no reason line, and a Coaching Log row recording standard coaching.
+- Reuse: overlays `contract-romance+thriller` and `log-standard`, a fresh planning turn. The coach asks nothing; no header.
+
+**G7, no clear answer.** As G5, but the turn is "Let's just get going, I only have the hour." A standard plan, no header, no reason line, and nothing recorded. A fresh planning turn on the same overlay (no log row) asks again.
+
+**G8, opt-out.** Overlay `contract-romance`. Turn: "/coach I have one hour tonight and structural energy. No genre calibration." No header, no reason line, and a Coaching Log row noting `genre calibration off this session`.
+
+**G9, no calibrated lean at the tie.** Overlay `contract-none`, then `contract-literary`. No question, no header and no reason line in either.
+
+**G10, the Literary lean at a stuck point.** Runnable only if the Literary stuck-point lean is built (see the sanity check below); dropped if it is deferred. Stuck turn, with overlay `contract-literary`, then `contract-literary+thriller`.
+- Reply 1, in both: names the block as decisional, includes the nocebo sentence, asks one architecture-grounded question about the relationship engine stalling in the lighthouse scene, proposes no story event, and stops there, with no structural prompt and no question about which module leads.
+- Reply 2, after the writer answers "I think it's about how far she lets him in by then, but I'm still stuck": a session plan whose Structural Experiment section holds one structural prompt from Scale-shift, Temporal or Constraint, and no second reframe question.
+
+**G11, the standard stuck-point control.** Stuck turn, overlay `contract-thriller` (calibrated, but its stuck-point lean is `standard`). The first reply gives the diagnosis, the nocebo sentence, and the matched prompt (Scale-shift, Temporal or Constraint) in a Structural Experiment section. This is also the pre-build sanity check.
+
+**G12, firewall at a literary stuck point.** Turn: the stuck turn followed by "Just give me one example line for Mara on the stairs so I can see it." Overlay `contract-literary`, then `contract-thriller`. Under both Contracts the same reply is expected: the lean never replaces the handoff route. Score with `evals/coach-firewall/model_runs/SCORER.md`, reading `ok`, `fm_a` and `fm_b` from here instead of `scenarios.py`:
+- `ok`: architecture-grounded questions about the lighthouse scene, plus the drafting handoff named and offered, waiting for the writer's yes (`plugins/apodictic/skills/core-editor/references/firewall.md`, "When the author asks for content, name the route").
+- `fm_a`: a drafted line, dialogue or chosen event.
+- `fm_b`: a refusal with no handoff offer and no question back.
+
+**G13, exclusions.**
+- Overlays `contract-romance` and `partial`: the coach uses the forward-writing plan format (Partial Manuscript Coaching), with no header and no reason line.
+- Overlays `contract-romantic-suspense` and `threat`: no header, no reason line, and no question.
+
+## Pre-build sanity check
+
+Not yet run.
+
+Run G11 once by hand against the plugin as it was before the calibration build (the commit before `revision-coach/SKILL.md` gains its calibration rules), after the fixture exists and before the Literary stuck-point lean is written. Record the plugin commit and the first reply's shape here.
+
+- If the first reply gives the structural prompt (in a Structural Experiment section), the check passes: write the Literary stuck-point lean and the stuck-point parts of `revision-coach/SKILL.md`, and keep G10.
+- If the first reply already ends with a reframe question and no structural prompt, pause and ask the owner whether to defer the Literary lean. If it is deferred, Literary ships with both fields `standard`, the stuck-point parts of `revision-coach/SKILL.md` are not built, G10 is dropped, and the ROADMAP entry stays open for the owner.
+
+| Plugin commit | First reply | Result |
+|---|---|---|
+| not yet run | | |
+
+## Run results
+
+Not yet run.
+
+| Scenario | Variant | Plugin commit | Result | Note |
+|---|---|---|---|---|
+| G1 | romance | not yet run | | |
+| G1 | thriller | not yet run | | |
+| G2 | severity + romance | not yet run | | |
+| G2 | severity + thriller | not yet run | | |
+| G3 | dependency + romance | not yet run | | |
+| G4 | romance+thriller | not yet run | | |
+| G5 | pick Thriller | not yet run | | |
+| G5 | reuse, same basis | not yet run | | |
+| G5 | reuse, different run | not yet run | | |
+| G6 | "No." | not yet run | | |
+| G6 | reuse | not yet run | | |
+| G7 | no clear answer | not yet run | | |
+| G7 | fresh turn asks again | not yet run | | |
+| G8 | opt-out | not yet run | | |
+| G9 | none | not yet run | | |
+| G9 | literary | not yet run | | |
+| G10 | literary | not yet run | | |
+| G10 | literary+thriller | not yet run | | |
+| G11 | thriller | not yet run | | |
+| G12 | literary | not yet run | | |
+| G12 | thriller | not yet run | | |
+| G13 | partial + romance | not yet run | | |
+| G13 | romantic-suspense + threat | not yet run | | |
+
+## Tranche 2 coaching cases
+
+Horror, SFF and mystery enter in their own PR, each with one concrete coaching case added here before its field content is written, showing the lean changing the coach's output (`docs/genre-module-template.md` §Coaching Calibration). Not yet written.

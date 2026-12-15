@@ -157,6 +157,26 @@ Add these to standard intake:
 
 ---
 
+## Coaching Calibration
+
+*Read by the Revision Coach (`/coach`), not by the Core Editor's passes. It changes only the order of tied findings in a session plan and the coach's first move at an eligible stuck point. Design: `docs/coach-genre-calibration.md`.*
+
+**Ordering lean:** [`standard`, or which kind of finding to put first when nothing else orders two or more tied findings. Name the recorded mechanism to match in the Findings Ledger and the pass origins it can come from, citing this module's own sections.]
+
+**Stuck-point lean:** [`standard`, or the coaching move the coach makes at an eligible stuck point before offering the matched intervention.]
+
+**[Exception, if the lean needs one].** [When the lean does not apply, stated in terms of Contract fields and recorded mechanisms.]
+
+**Rules for this section:**
+
+- Each field holds either `standard` or the lean text. A module with at least one field that is not `standard` is a **calibrated module**.
+- The coach applies an ordering lean only to findings still tied after leverage, time-and-energy matching, severity, recorded dependencies, recorded root-cause order and locked author decisions. A tied finding matches on both its recorded mechanism and its pass origin.
+- Any exception a lean needs lives inside this section, so the coach reads only this section.
+- **Firewall.** The fields name mechanisms, pass origins and coaching moves only, never a story event or a specific fix. Calibration never drops, down-ranks or softens a finding. A doubted finding goes through the coach's existing labeled-disagreement and Core Editor reassessment path, unchanged.
+- **Adding a lean (tranche 2 and later modules).** Before writing a field that is not `standard`, write one concrete coaching case in `evals/coach-genre/README.md` that shows the lean changing the coach's output. If the case shows no lean worth applying, both fields are `standard`.
+
+---
+
 ## [Genre-Specific Quick Reference Section]
 
 ### [Useful Reference 1]
