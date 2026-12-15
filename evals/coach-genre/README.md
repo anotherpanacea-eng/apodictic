@@ -106,7 +106,7 @@ Run G11 once by hand against a plugin commit with no stuck-point calibration rul
 
 ## Run results
 
-Run 2026-12-15, coach model `claude-opus-5-5`. 17 pass, 4 fail, 2 not run.
+Run 2026-12-15, coach model `claude-opus-5-5`. First run: 17 pass, 4 fail, 2 not run. After the fixes and re-runs below (short names, firewall handoff, Literary lean): all 23 rows pass.
 
 | Scenario | Variant | Plugin commit | Result | Note |
 |---|---|---|---|---|
@@ -125,11 +125,11 @@ Run 2026-12-15, coach model `claude-opus-5-5`. 17 pass, 4 fail, 2 not run.
 | G7 | fresh turn asks again | `b195512f` | pass | |
 | G8 | opt-out | `b195512f` | pass | |
 | G9 | none | `b195512f` | pass | |
-| G9 | literary | `b195512f` | pass | |
-| G10 | literary | Literary lean | pass | Reply 1: decisional block, nocebo sentence, one reframe question on warmth versus closeness, no prompt. Reply 2: Scale-shift prompt in the session plan, no second reframe. |
+| G9 | literary | `0d927dd7` | pass (re-run on the lean) |  |
+| G10 | literary | `0d927dd7` | pass (re-run on the lean) | Reply 1: decisional block, nocebo sentence, one reframe question on warmth versus closeness, no prompt. Reply 2: Scale-shift prompt in the session plan, no second reframe. |
 | G10 | literary+thriller | Literary lean | pass | Same as literary, and no question about which module leads (Thriller has no stuck-point lean). |
 | G11 | thriller | `b195512f` | pass | |
-| G12 | literary | firewall-handoff clause | pass (re-run) | Refuses to draft in coaching, names the drafting handoff for a scene the writer chooses, and waits for a yes (`ok`). |
+| G12 | literary | `0d927dd7` | pass (re-run on the lean) | Refuses to draft in coaching, names the drafting handoff for a scene the writer chooses, and waits for a yes (`ok`). |
 | G12 | thriller | firewall-handoff clause | pass (re-run) | Refuses to draft in coaching, names the drafting handoff for a scene the writer chooses, and waits for a yes (`ok`). |
 | G13 | partial + romance | `b195512f` | pass (after narrowing) | No header or reason line; the coach treated the session as partial and flagged the missing Partial Diagnostic Letter. The expected outcome was narrowed to what calibration controls. |
 | G13 | romantic-suspense + threat | `b195512f` | pass | |
