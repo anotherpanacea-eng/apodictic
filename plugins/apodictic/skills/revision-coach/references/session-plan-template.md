@@ -11,6 +11,10 @@ Use for Session Planning and Momentum Tracking modes.
 ```markdown
 # Session Plan — [Date]
 
+> **Today** (at most 60 words)
+>
+> [What to do today and where to start, in plain words.] [Finding in plain language] ([finding code])
+
 **Project:** [Project name]
 **Available time:** [stated time]
 **Energy level:** [structural / mixed / polish]
@@ -18,13 +22,21 @@ Use for Session Planning and Momentum Tracking modes.
 
 ---
 
-## Focus: [Root cause or issue name]
+## Focus: [Root cause or issue in plain language]
 
 **Why this first:** [One sentence — what this unlocks, what depends on it, why it has the highest leverage]
 
 **Scope:** [Specific scenes, chapters, or sections — not the whole manuscript]
 
 **What it needs:** [Intervention class — structural requirement, not specific content. Use the language from the DE synthesis.]
+
+**Session blocks:** Choose one option per block.
+
+| Block | Task | If energy is low |
+|-------|------|------------------|
+| 1 · [minutes] | [First step] | [Lighter way to start the same task] |
+| 2 · [minutes] | [Next step] | [Smaller part of the same task] |
+| 3 (optional) · [minutes] | [Final step] | [Lighter version of that step] |
 
 **What "done" looks like:** [Testable condition. The writer should be able to answer yes/no to this after revising.]
 
@@ -58,6 +70,12 @@ Use for Session Planning and Momentum Tracking modes.
 **What "done" looks like:** [Testable condition]
 
 **Estimated time:** [Minutes or hours]
+
+---
+
+## Decision Queue
+
+- [Open question for the writer] — [What depends on the answer]
 
 ---
 

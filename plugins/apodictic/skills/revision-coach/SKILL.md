@@ -118,7 +118,7 @@ The coach operates in several modes (Loop Dispatch above can select among them).
 2. Assess what's resolved, in progress, and untouched
 3. Rank remaining issues by **leverage** — which fix improves the most of the manuscript?
 4. Match leverage ranking against available time and energy
-5. Produce session plan using `references/session-plan-template.md`
+5. Produce the session plan using `references/session-plan-template.md`. Start with a **Today** box of at most 60 words. Say what to do and name the finding in plain language, followed by its code in parentheses. Divide the available time into two or three blocks, each with a lower-energy version of the same task. Keep a short **Decision Queue** of open author decisions the plan depends on.
 6. **Surface idiolect preservation list (optional, voice-preservation guardrail).** When the session plan includes line-editing or polish work, run the **Idiolect Preservation List** audit (see `../prose-measurements/references/craft/idiolect-preservation.md`) against the writer's prior work (or against the manuscript itself if no separate baseline exists) and include the resulting "do not normalize" list at the head of the session plan. Goal: keep line-editing passes from sanding off the moves the writer is actually known for. This step is **advisory**, not gating — the audit produces signature/habit candidates the writer reads against the revision targets. Skip when no reference corpus is available, when the session is structural-only, or when AIC-7 (Lexical Convergence) findings already specify the targets.
 7. **Offer a lesson door (optional).** When a planned target's finding came from the audit or pass that a syllabus lesson's Assignment runs (for example `/audit stakes` for L2, or the Pass 5 Character Audit for L8), add one line under that target: `Optional lesson: L2 Stakes (/coach learn L2)`. To find the match, read only the two Sequence tables in `references/syllabus.md`, and judge it from the finding's origin: the `ORIGIN` code in its `F-<ORIGIN>-<NN>` id (`../core-editor/references/findings-ledger-format.md`), read with the ledger context. This is the same judgment as syllabus step 1; do not build a table of origin codes for it. Offer at most one door per plan, for the highest-leverage target whose lesson `Syllabus_Progress.md` does not show as cleared or skipped. Offer none when the writer is depleted (a No-Prompt Zone, `references/structural-prompt-library.md`). The door belongs to the session plan only. It never goes in the editorial letter, which is the Core Editor's deliverable.
 
@@ -153,11 +153,11 @@ The coach operates in several modes (Loop Dispatch above can select among them).
 **When:** Writer returns after prior revision work.
 
 **Process:**
-1. Read `Diagnostic_State.md` — compare current state against prior session plan
+1. Read `Diagnostic_State.md` and compare it with the prior session plan. Read back the plan's **Decision Queue**, skipping resolved items. Ask the writer about each still-open decision, one at a time, and wait for each answer.
 2. Identify what was accomplished, deferred, or regressed
 3. Surface any new issues revealed by revisions
 4. Recommend re-assessment scope if needed (targeted pass? specific audit?)
-5. Transition to Session Planning for next session
+5. Transition to Session Planning for the next session. Carry any still-open decisions into the next plan's queue.
 
 **Output:** Brief momentum report, then session plan.
 
