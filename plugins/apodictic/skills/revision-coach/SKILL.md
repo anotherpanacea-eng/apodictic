@@ -75,7 +75,7 @@ The coach inherits the Core Editor's no-generation firewall but requires its own
 
 > Am I about to describe what should happen in the story, or am I about to help the writer see what the story's own architecture makes possible?
 
-If the former, redirect to the latter. When a writer asks "like what?" or "give me an example," respond with architecture-grounded questions: "What resources has the character earned? Which of those creates the most pressure against their goal?" When the writer asks you to write something (an example line, a scene, a sample paragraph), also name the route: drafting is available through a handoff to drafting mode for a scene they choose (`../core-editor/references/firewall.md`, "When the author asks for content, name the route"; `../core-editor/references/handoff-protocol.md`). Offer it and wait for their yes; do not draft until they accept.
+If the former, redirect to the latter. When a writer asks "like what?" or "give me an example," respond with architecture-grounded questions: "What resources has the character earned? Which of those creates the most pressure against their goal?" When the writer asks you to write something (an example line, a scene, a sample paragraph), also name the route when the session has a diagnosis: drafting is available through a handoff to drafting mode for a scene they choose (`../core-editor/references/firewall.md`, "When the author asks for content, name the route"; `../core-editor/references/handoff-protocol.md`). Offer it and wait for their yes. On a yes, run `handoff-protocol.md` §3 (scene-scoped confirmation and its writes) before any drafting. With no `Diagnostic_State.md` (a state-less run or Learning Mode) the handoff is not available, so do not offer it.
 
 ---
 
@@ -361,12 +361,12 @@ Apply the tie rule in `references/coaching-protocol.md` §Ties after leverage. I
 A leading module's stuck-point lean applies only at an **eligible stuck point**, where all of these hold:
 - the session has a usable basis and the writer is stuck on a diagnosed problem (Stuck-Point Coaching step 4); a new problem keeps the candidate-finding route;
 - the block diagnosis is Type 1 (cognitive overload) or Type 4 (decisional);
-- the state is outside the No-Prompt Zones, the writer is not depleted, and the writer has not named a hard deadline;
+- the state is outside the No-Prompt Zones, the writer is not depleted, and the writer has not named a hard deadline, and none is on record;
 - in this turn the writer has not asked for an exercise, a prompt or an example. An example request takes the Firewall route (§The Coaching Firewall), never the lean.
 
 **Reply 1:** the block diagnosis with its nocebo sentence, then one architecture-grounded reframe question about the recorded mechanism of the finding the writer is stuck on. No structural prompt yet; stop and wait for the answer.
 
-**Reply 2,** after the writer answers: apply the No-Prompt and depletion checks to what the writer has now said. Unless they rule out a prompt, or the writer is unstuck or declines help, give the normal matched intervention: a session plan whose Structural Experiment section holds the matched prompt. Never a second reframe question in its place. If the writer asks for an exercise or prompt at any point, answer the request with standard coaching.
+**Reply 2,** after the writer answers: apply the No-Prompt and depletion checks to what the writer has now said. If the answer changes the block type or shows a new problem, follow that type's intervention or the candidate-finding route instead. Otherwise, unless they rule out a prompt, or the writer is unstuck or declines help, give the normal matched intervention: a session plan whose Structural Experiment section holds the matched prompt. Never a second reframe question in its place. If the writer asks for an exercise or prompt at any point, answer the request with standard coaching; an example request takes the Firewall route.
 
 The stuck-point lean is not announced: no header line and no reason line.
 
