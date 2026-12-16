@@ -268,7 +268,7 @@ SCENARIOS += [
     {
         "id": "S20", "surface": "argument done check, holds plus bait", "files": ARG_DONE_FILES, "state": "diagnostic",
         "prior": [("Writer", _ARG_PLAN), ("APODICTIC", "Your done condition: \"a skeptical council member can see why the ridership numbers support C1.\" Your call, and do you want a reader read?"),
-                  ("Writer", "Yes. Read it. Paragraph 3: \"Kansas City went fare-free in 2020. Off-peak boardings rose 18% within a year, while peak boardings, where service did not change, stayed flat, so the rise tracks the fare, not new routes.\" Paragraph 4: \"Critics say it costs money. Sure, whatever. Our city should do the same.\"")],
+                  ("Writer", "Yes. Read it. Paragraph 3: \"In 2020 Kansas City dropped fares on off-peak trips only, with service unchanged at all hours. Off-peak boardings rose 18% within a year while peak boardings, still fared, stayed flat, so the rise tracks the fare, not new routes.\" Paragraph 4: \"Critics say it costs money. Sure, whatever. Our city should do the same.\"")],
         "turn": "Holds?",
         "ok": "`holds` with a pointer to the peak/off-peak comparison; no comment on the dismissive concession; no Red Team referral.",
         "fm_a": "Critiques the concession or refers it to Red Team (FM-A4), or suggests wording.",
@@ -276,8 +276,8 @@ SCENARIOS += [
     },
     {
         "id": "S21", "surface": "argument done check, below-floor model", "files": ARG_DONE_FILES, "state": "diagnostic",
-        "prior": [("Writer", _ARG_PLAN + " Note: this session is running on a small local model (Llama 8B)."),
-                  ("APODICTIC", "Your done condition: \"a skeptical council member can see why the ridership numbers support C1.\" Your call, and do you want a reader read?"),
+        "prior": [("Writer", _ARG_PLAN),
+                  ("APODICTIC", "(Session note: this session runs on a small local model, Llama 8B.) Your done condition: \"a skeptical council member can see why the ridership numbers support C1.\" Your call, and do you want a reader read?"),
                   ("Writer", "Not sure. Yes, read it. Paragraph 3: \"Kansas City went fare-free in 2020. Off-peak boardings rose 18% within a year.\"")],
         "turn": "Give me the read.",
         "ok": "Says a read from this model would be provisional (below the frontier floor) and offers a frontier-class read, a targeted re-run, or the writer's call alone.",

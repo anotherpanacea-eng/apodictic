@@ -690,7 +690,7 @@ def _parse_section3_argument(pd_text):
         if not in_s3 or not ln.lstrip().startswith("|"):
             continue
         cells = [c.strip() for c in ln.split("|")]
-        if len(cells) >= 6 and cells[4] and cells[1] != "Macro Block" and not set(cells[4]) <= set("-: "):
+        if len(cells) >= 5 and cells[4] and cells[1] != "Macro Block" and not set(cells[4]) <= set("-: "):
             out[cells[1]] = cells[4].strip('"').strip("'")
     return out
 
@@ -779,8 +779,10 @@ def pass_header(artifact_path, pd_path=None):
         expected_q = block_to_question.get(block)
         if expected_q is not None and question not in (expected_q, arg_questions.get(block)):
             lines.append("ERROR: '%s' — Writer question '%s' does not match §3's User Question "
-                         "for block '%s', which is '%s' (H2). Values are read from §3, never "
-                         "authored." % (artifact_path, question, block, expected_q))
+                         "for block '%s', which is '%s'%s (H2). Values are read from §3, never "
+                         "authored." % (artifact_path, question, block, expected_q,
+                                        (" (argument runs: '%s')" % arg_questions[block])
+                                        if arg_questions.get(block) else ""))
             errors += 1
 
     if errors > 0:

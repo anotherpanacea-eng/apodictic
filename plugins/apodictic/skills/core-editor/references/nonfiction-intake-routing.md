@@ -79,6 +79,8 @@ If the manuscript is Franklin Classification 3:
 
 ### Default activation by form
 
+In a full argument run, "Dialectical Clarity" in this table means the kernel (Steps 1–4), which runs by default; the full audit runs on request.
+
 | Form | Default route |
 |---|---|
 | Op-ed / persuasive essay / open letter | Dialectical Clarity |

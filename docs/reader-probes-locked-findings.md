@@ -1,6 +1,6 @@
 # Reader probes of locked findings — spec (apodictic)
 
-**Status:** **Built 2026-12-06; acceptance passed 2026-12-10** (both walk-throughs and the hostile case; the `maps_to` and decline-vs-monitor gaps it found were fixed in the feedback-triage prose 2026-12-15) (admitted spec 2026-10-29, owner, as written; build approved 2026-12-05). `B5` and `how-to-fix` removed from `reader_instrument.py`; `locked-finding` source kind; reference, command, triage step 3 and design doc updated.
+**Status:** **Built 2026-12-06; acceptance run 2026-12-10 with gaps** (both walk-throughs and the hostile case held; the `maps_to` and decline-vs-monitor gaps it found were fixed in the feedback-triage prose 2026-12-15; re-check pending) (admitted spec 2026-10-29, owner, as written; build approved 2026-12-05). `B5` and `how-to-fix` removed from `reader_instrument.py`; `locked-finding` source kind; reference, command, triage step 3 and design doc updated.
 **Estimate:** one small PR. The validator change is a net deletion.
 **Provenance:** deferred finding 2 of the external Codex framework review of 2026-10-16 (private document; summarized here, not quoted). Burndown card OCA-9. Line references are to `main` after the 2026-10-26 train (#398).
 

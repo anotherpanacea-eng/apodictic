@@ -17,7 +17,7 @@ For a direct request, run intake from scratch unless the project includes `[Proj
 
 **Step 1:** Read manuscript and generate DRAFT Contract Schema from text analysis alone.
 
-> **Persist the manuscript snapshot (core-de / full-de runs).** As part of reading the manuscript, write a frozen copy to the run folder — `[Project]_Manuscript_Snapshot_[runlabel].md` — taken from the **assembled** manuscript text (if it was pasted across several messages, or supplied as a file, snapshot the assembled whole the contract is drafted against, not the raw fragments). **Normalize line endings to LF and ensure a single trailing newline; make no other change** — this is a verbatim copy, never an edit — and record its line count. This snapshot is the immutable left-hand side the Annotated-Manuscript deliverable anchors against and proves non-mutation over (see `references/annotated-manuscript.md` §The three artifacts; the run-end offer in `run-synthesis.md §Annotated Manuscript + Crosslinked Letter` consumes it). Taking it **now**, at intake, matters because the manuscript is reliably in context here — after many passes a long run's context may be compacted, so run-end re-reading is less reliable. **Skip it for partial-de / fragment-de runs** (they don't offer the marked-up copy). A mid-run manuscript revision requires a new runlabel + a fresh snapshot (the stale-`sha256` rule then fails an old manifest loudly). An aborted or downgraded run that never writes an editorial letter simply leaves the snapshot unused — a benign provenance copy no gate references.
+> **Persist the manuscript snapshot (core-de / full-de runs).** As part of reading the manuscript, write a frozen copy to the run folder — `[Project]_Manuscript_Snapshot_[runlabel].md` — taken from the **assembled** manuscript text (if it was pasted across several messages, or supplied as a file, snapshot the assembled whole the contract is drafted against, not the raw fragments). **Normalize line endings to LF and ensure a single trailing newline; make no other change** — this is a verbatim copy, never an edit — and record its line count. This snapshot is the immutable left-hand side the Annotated-Manuscript deliverable anchors against and proves non-mutation over (see `references/annotated-manuscript.md` §The three artifacts; the run-end offer in `run-synthesis.md §Annotated Manuscript + Crosslinked Letter` consumes it). Taking it **now**, at intake, matters because the manuscript is reliably in context here — after many passes a long run's context may be compacted, so run-end re-reading is less reliable. **Skip it for partial-de / fragment-de runs** (they don't offer the marked-up copy). A mid-run manuscript revision requires a new run folder + a fresh snapshot (the stale-`sha256` rule then fails an old manifest loudly). An aborted or downgraded run that never writes an editorial letter simply leaves the snapshot unused — a benign provenance copy no gate references.
 
 **Step 2:** Present draft to author: *"This is what I infer from the text. Please correct any misalignments."* Author corrections reveal where text may not communicate intent.
 
@@ -66,7 +66,7 @@ State what the book is explicitly NOT arguing. This prevents the system from "co
 
 ### Hypothesis-Driven Intake Questions
 
-**Argument-shaped runs:** Use the argument intake block in `nonfiction-argument-engine/SKILL.md` §1 instead of the Contract Schema fields above and Questions 1-21 below; the missing fiction fields are never a finding.
+**Argument-shaped runs:** Use the argument intake block in `nonfiction-argument-engine/SKILL.md` §1 instead of the Contract Schema fields above and Questions 1-25 below, and its contract carries those fields in place of the controlling idea and genre modules; the missing fiction fields are never a finding.
 
 Ask with explicit hypotheses. Format: *"My hypothesis is [X]. Is this accurate?"*
 
@@ -108,7 +108,7 @@ Ask with explicit hypotheses. Format: *"My hypothesis is [X]. Is this accurate?"
 24. Known problems?
 25. Willing to cut 10-20%? Change POV, tense, order?
 
-If router output already answered any of these, do not ask again unless clarification is required. An argument-shaped run asks the argument intake block (`nonfiction-argument-engine/SKILL.md` §1) instead of questions 1-25, and its contract carries those fields in place of the fiction schema, controlling idea and genre modules.
+If router output already answered any of these, do not ask again unless clarification is required.
 
 ### Output: Contract Document
 
@@ -119,7 +119,7 @@ Generate `[Project]_Contract_[runlabel].md` (naming per `output-structure.md`; `
 - Selected genre modules and specialized audits
 - Confirmed non-negotiables
 
-After saving the contract, compute its SHA-256 hash (via `python scripts/validate.py contract-hash <contract_file>` if the script is available, otherwise `shasum -a 256 <contract_file>`) and store the hash in `Diagnostic_State.meta.json` under `contract_hash`. This enables contract drift detection during pre-pass re-grounding.
+After saving the contract, compute its SHA-256 hash (via `python scripts/validate.py contract-hash <contract_file>` if the script is available, otherwise `shasum -a 256 <contract_file>`) and store the hash in `Diagnostic_State.meta.json` under `contract_hash`, and set `last_session.run_folder` to this run's folder name (and `last_session.draft_source` to `""`). This enables contract drift detection during pre-pass re-grounding.
 
 ### Audit Activation at Contract
 
@@ -185,7 +185,7 @@ The parent orchestrator dispatches **one subagent** that runs all passes sequent
 
 ### Sequential Mode
 
-Each pass runs as an independent subagent that receives the full manuscript (the run's snapshot instead when `last_session.draft_source` is `"snapshot"`), contract, and accumulated Findings Ledger. Passes run in order — each subagent is dispatched after the previous one returns and its ledger entry is persisted to disk. Every pass sees the full manuscript and the full analytical history.
+Each pass runs as an independent subagent that receives the full manuscript, contract, and accumulated Findings Ledger. Passes run in order — each subagent is dispatched after the previous one returns and its ledger entry is persisted to disk. Every pass sees the full manuscript and the full analytical history.
 
 **When to use:** The default mode when operating in a standard-context window (<1M tokens) with manuscripts under ~100,000 words. Also the fallback for large-context models when the estimated single-agent load exceeds 600K tokens (manuscripts roughly >200K words). *See §Quality-Risk Mode Selection for triggers that may escalate sequential to swarm.*
 
@@ -260,6 +260,8 @@ Each evaluative pass runs as an independent subagent that receives the full manu
 | Pass specification | All passes provided upfront | One pass per subagent | One pass per subagent | One pass per subagent |
 | Accumulated Findings Ledger | In context (growing) + on disk | All prior passes (from disk) | All prior passes (from disk) | Triage only (passes 2/5/8 get same ledger) |
 | Focus map | No | No | Yes (for later passes) | No |
+
+In every mode, when `last_session.draft_source` is `"snapshot"` (the writer chose to finish the run on its snapshot, `start.md` Step 0.5), the manuscript a pass receives is the run's snapshot.
 
 **What each pass subagent returns:**
 - Its pass artifact (analysis output), written to disk — **beginning with the §3-sourced pass header** (see below)

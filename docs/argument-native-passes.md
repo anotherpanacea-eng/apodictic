@@ -1,6 +1,6 @@
 # Native argument readings of the baseline passes — spec (apodictic)
 
-**Status:** **Built 2026-12-06; acceptance passed 2026-12-10** (policy-brief and address fixtures, Opus 5.5 seat; one caveat, fiction pass-header questions, fixed 2026-12-15 with the §3 Argument Question column and the argument intake skip rule) (admitted spec 2026-10-29, owner, as written; owner questions resolved as proposed). Argument readings in `nonfiction-argument-engine/SKILL.md` §3, pointer in `run-core.md` §Pass Resolution, kernel row in `argument-audits-routing.md` §4a.
+**Status:** **Built 2026-12-06; acceptance run 2026-12-10 with gaps** (policy-brief and address fixtures, Opus 5.5 seat: no fiction findings, but fiction pass-header questions and fiction intake reached the run; fixes built 2026-12-15, the §3 Argument Question column and the argument intake skip rule; re-check pending) (admitted spec 2026-10-29, owner, as written; owner questions resolved as proposed). Argument readings in `nonfiction-argument-engine/SKILL.md` §3, pointer in `run-core.md` §Pass Resolution, kernel row in `argument-audits-routing.md` §4a.
 **Estimate:** one prose-and-routing PR, about 30 lines across three files. No new pass, validator or schema.
 **Provenance:** deferred finding 3 of the external Codex framework review of 2026-10-16 (private document; summarized here, not quoted). Burndown card OCA-9. Line references are to `main` after the 2026-10-26 train (#398).
 

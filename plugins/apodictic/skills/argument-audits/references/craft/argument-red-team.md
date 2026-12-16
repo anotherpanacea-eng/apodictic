@@ -263,7 +263,7 @@ Apply before assigning a classification:
 
 ## §8. Hard Gates
 
-Record any triggered gate as one Must-Fix ledger finding on C0 (separate from the ranking rows), even when all cited rows target subclaims or cash-outs. Keep every row's own target, Tier and Ledger value, including C0 rows.
+Record triggered gates as one Must-Fix ledger finding on C0, combined if several gates trigger (separate from the ranking rows), even when all cited rows target subclaims or cash-outs. Keep every row's own target, Tier and Ledger value, including C0 rows.
 
 | Gate | Condition | Rationale |
 |------|-----------|-----------|

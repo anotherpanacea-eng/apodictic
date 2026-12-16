@@ -132,7 +132,7 @@ User-facing groupings that organize output. Writers see 8 blocks, not 12 passes.
 
 Pass 7 (POV & Voice) belongs to Character Architecture because voice is a character concern. Pass 4 (Emotional Value Tracking) has its own block — it was previously subordinated to Character Architecture, but emotional dynamics is a distinct diagnostic dimension.
 
-An argument-shaped run (the Nonfiction Argument Engine) uses the Argument Question in pass headers and the letter; every other run uses the User Question.
+An argument-shaped run (the Nonfiction Argument Engine) uses the Argument Question in pass headers, the letter and the Results Guide; every other run uses the User Question.
 
 **§3 is the single source of truth for the macro map** (blocks, pass→block map, User Questions); `pass-header` parses this table.
 

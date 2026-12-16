@@ -13,7 +13,9 @@
     "tier": "",
     "execution_mode": "",
     "passes_completed": [],
-    "runlabel": ""
+    "runlabel": "",
+    "run_folder": "",
+    "draft_source": ""
   },
 
   "root_causes": [],

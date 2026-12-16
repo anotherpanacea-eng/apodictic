@@ -141,7 +141,7 @@ the fragment `core-editor/references/nonfiction-intake-routing.md`:
   initialize Argument_State §1 and the typed C0 directly
 - Identify the Hard Prerequisite tier requirement (high-stakes signal → Field Recon first)
 
-Draft this block from the text in place of the fiction Contract Schema and Questions 1-21 in `core-editor/references/run-core.md` (the missing fiction fields are never a finding). With supplied intake, use the written confirmations and defaults in `core-editor/references/intake-router-runtime.md` §8 for the triage above. Otherwise confirm the draft with the writer.
+Draft this block from the text in place of the fiction Contract Schema and Questions 1-25 in `core-editor/references/run-core.md` (the missing fiction fields are never a finding). With supplied intake, use the written confirmations and defaults in `core-editor/references/intake-router-runtime.md` §8 for the triage above. Otherwise confirm the draft with the writer.
 
 ```
 FORM / AT: [op-ed, policy brief, ... ; AT code]
