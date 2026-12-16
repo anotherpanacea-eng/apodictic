@@ -116,6 +116,8 @@ def validate_sidecar_obj(obj, label="<sidecar>"):
     if isinstance(obj.get("findings"), list):
         errs.extend(_duplicate_id_errors(
             [el.get("id") for el in obj["findings"] if isinstance(el, dict)], "%s.findings" % label))
+    if "series" in obj:
+        errs.extend(_series_errors(obj, sidecar_schema, label))
     # Cross-field rule (not expressible in schema): a non-empty findings[] REQUIRES
     # a triage_summary whose counts equal the findings[] severity tally.
     findings = obj.get("findings")
@@ -134,6 +136,36 @@ def validate_sidecar_obj(obj, label="<sidecar>"):
                 if got != want:
                     errs.append("%s: triage_summary.%s=%s but findings[] tally for that "
                                 "severity is %d" % (label, key, triage.get(key), want))
+    return errs
+
+
+def _is_int(val):
+    return isinstance(val, int) and not isinstance(val, bool)
+
+
+def _series_errors(obj, sidecar_schema, label):
+    """The optional `series` block (docs/series-context.md). The array walk above never visits
+    non-array properties, so the block is validated here against its schema property, plus the
+    rules the subset validator cannot express."""
+    series = obj.get("series")
+    where = "%s.series" % label
+    if not isinstance(series, dict):
+        return ["%s: must be an object or absent" % where]
+    errs = art.validate_obj(series, sidecar_schema.get("properties", {}).get("series"), where)
+    title = series.get("title")
+    if isinstance(title, str) and not title.strip():
+        errs.append("%s: 'title' must not be empty" % where)
+    volume = obj.get("volume")
+    if not (_is_int(volume) and volume >= 1):
+        errs.append("%s: a series volume needs a top-level 'volume' integer >= 1 (got %r)"
+                    % (label, volume))
+    planned = series.get("volumes_planned")
+    if planned is not None:
+        if not (_is_int(planned) and planned >= 1):
+            errs.append("%s: 'volumes_planned' must be null or an integer >= 1 (got %r)"
+                        % (where, planned))
+        elif _is_int(volume) and planned < volume:
+            errs.append("%s: 'volumes_planned'=%d is less than volume %d" % (where, planned, volume))
     return errs
 
 

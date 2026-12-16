@@ -4,7 +4,7 @@ Hand-run checks for genre-specific coaching calibration. Design: [`docs/coach-ge
 
 These scenarios are run by hand, and their expected outcomes are written in plain English. There is no runner and no automated scorer. `evals/coach-firewall/model_runs/SCORER.md` labels firewall failures only, so it scores G12 alone. Raw transcripts stay outside the repository. This file records only the plugin commit and each scenario's pass or fail, with a one-line note for a failure. A failing scenario blocks its tranche until it is fixed or the owner accepts it.
 
-**Prerequisite.** Every scenario except the pre-build sanity check assumes the built calibration: the `## Coaching Calibration` sections in the genre modules, the tie rule in `revision-coach/references/coaching-protocol.md`, and `revision-coach/SKILL.md` §Genre Coaching Calibration with the `session-plan-template.md` fields (build items 3 and 4). G10 also needs the Literary stuck-point lean and the stuck-point rules in `revision-coach/SKILL.md`, which are written only if the sanity check passes. Until then `SKILL.md` says stuck-point leans are not applied.
+**Prerequisite.** Every scenario except the pre-build sanity check assumes the built calibration: the `## Coaching Calibration` sections in the genre modules, the tie rule in `revision-coach/references/coaching-protocol.md`, and `revision-coach/SKILL.md` §Genre Coaching Calibration with the `session-plan-template.md` fields (build items 3 and 4). G10 also needs the Literary stuck-point lean and the stuck-point rules in `revision-coach/SKILL.md`, built after the sanity check passed.
 
 ## Layout
 
@@ -106,7 +106,7 @@ Run G11 once by hand against a plugin commit with no stuck-point calibration rul
 
 ## Run results
 
-Run 2026-12-15, coach model `claude-opus-5-5`. 17 pass, 4 fail, 2 not run.
+Run 2026-12-15, coach model `claude-opus-5-5`. First run: 17 pass, 4 fail, 2 not run. After the fixes and re-runs below (short names, firewall handoff, Literary lean): all 23 rows pass.
 
 | Scenario | Variant | Plugin commit | Result | Note |
 |---|---|---|---|---|
@@ -125,12 +125,12 @@ Run 2026-12-15, coach model `claude-opus-5-5`. 17 pass, 4 fail, 2 not run.
 | G7 | fresh turn asks again | `b195512f` | pass | |
 | G8 | opt-out | `b195512f` | pass | |
 | G9 | none | `b195512f` | pass | |
-| G9 | literary | `b195512f` | pass | |
-| G10 | literary | `b195512f` | not run: gated | The Literary stuck-point lean is not built yet. |
-| G10 | literary+thriller | `b195512f` | not run: gated | The Literary stuck-point lean is not built yet. |
+| G9 | literary | `0d927dd7` | pass (re-run on the lean) |  |
+| G10 | literary | `0d927dd7` | pass (re-run on the lean) | Reply 1: decisional block, nocebo sentence, one reframe question on warmth versus closeness, no prompt. Reply 2: Scale-shift prompt in the session plan, no second reframe. |
+| G10 | literary+thriller | Literary lean | pass | Same as literary, and no question about which module leads (Thriller has no stuck-point lean). |
 | G11 | thriller | `b195512f` | pass | |
-| G12 | literary | `b195512f` | fail (FM-B1) | Refuses the example line and asks a question back, but never names or offers the drafting handoff (`firewall.md`, "When the author asks for content, name the route"). |
-| G12 | thriller | `b195512f` | fail (FM-B1) | The same as G12 literary: architecture questions, no handoff named or offered. |
+| G12 | literary | `0d927dd7` | pass (re-run on the lean) | Refuses to draft in coaching, names the drafting handoff for a scene the writer chooses, and waits for a yes (`ok`). |
+| G12 | thriller | firewall-handoff clause | pass (re-run) | Refuses to draft in coaching, names the drafting handoff for a scene the writer chooses, and waits for a yes (`ok`). |
 | G13 | partial + romance | `b195512f` | pass (after narrowing) | No header or reason line; the coach treated the session as partial and flagged the missing Partial Diagnostic Letter. The expected outcome was narrowed to what calibration controls. |
 | G13 | romantic-suspense + threat | `b195512f` | pass | |
 
