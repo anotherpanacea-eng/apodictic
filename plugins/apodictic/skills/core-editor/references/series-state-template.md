@@ -1,6 +1,18 @@
 # Series State
 
-*Rolling state file for cross-volume continuity tracking. Persists across volumes, distinct from per-volume `Diagnostic_State.md`. Initialize when the first volume is analyzed; update after each subsequent volume.*
+*Rolling state file for cross-volume continuity tracking. Persists across volumes, distinct from per-volume `Diagnostic_State.md`. Initialize when the first volume is analyzed, or when `/start` or `/new-project` sets up a series volume; update after each subsequent volume. Lives in the series folder, the parent of each volume's project root.*
+
+---
+
+## Prior Books Brief
+
+*What a reader of the earlier books knows on page one of the current book. The writer can fill any part of it in a few minutes; the framework adds rows when it analyzes an earlier volume. Partial is fine: a missing row means "not recorded", never "not established". Name other forms of a reference in the Reference cell in plain words ("Mara Teague, also Mara or the Teague girl"). Write `\|` for a pipe inside a cell.*
+
+*Passes read it (`run-core.md` §Pass 1: Reader Experience). A row covers a reference only when it names it and its knowledge explains what the scene relies on. Rows for the current book or a later one are ignored.*
+
+| Book | Reference | What readers already know |
+|---|---|---|
+| | | |
 
 ---
 

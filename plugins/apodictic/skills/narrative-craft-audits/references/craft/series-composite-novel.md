@@ -43,6 +43,8 @@ For each part, assess whether it could work as a standalone piece:
 - Ending provides closure (even if questions remain for series)
 - Emotional arc completes within the part
 
+**Stated promise.** For a volume of a series, the stated standalone promise is the sidecar's `series.standalone_promise`, shown on the Contract's `SERIES:` line (`works` / `works-with-context` / `requires-series` / `unstated`). Assess the volume against it, and use the Prior Books Brief in `Series_State.md` to name what a new reader is missing. Pass 1's `[PRIOR-BOOK, NO RECAP]` tags list first appearances without a recap.
+
 **Note:** Not all parts MUST work standalone. But if a part requires prior/subsequent parts to make sense, that's a structural choice with consequences. Flag it; don't assume it's wrong.
 
 ### Part Ending Calibration

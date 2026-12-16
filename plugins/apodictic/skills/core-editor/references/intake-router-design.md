@@ -139,7 +139,11 @@ forks:      { engine?:   nonfiction-argument | nonfiction-narrative | nonfiction
               intake?:   team }
 overlays:   [ai, editor, facilitator, risk, hybrid, swarm]   # 0..n, composable
 gap_flags:  [any forks/overlays acknowledged as gaps]
+series?:    { title, standalone_promise, volumes_planned }   # only after the series route's option A
+volume?:    [book number, with series]
 ```
+
+`series` and `volume` are present only when the series route's option A asked the series questions (`intake-router-runtime.md` §Series setup). The receiving workflow writes them to the sidecar before the Contract is hashed, so a re-asked Q1 that reclassifies the artifact as `full_draft` does not lose them.
 
 The shape mirrors the fork/overlay algebra: `base_route` is the resolved Table A selection, `forks` carries the workflow/engine/intake selectors, and `overlays` is the composable list from Table B. This replaces the prior flat `constraints: [...]` + `operator: [...]` lists (whose elements had incompatible routing semantics) and folds the bespoke `nonfiction_route` field into `forks.engine`. Downstream workflows (run-core.md, pre-writing-pathway) accept this output and skip redundant intake questions.
 
