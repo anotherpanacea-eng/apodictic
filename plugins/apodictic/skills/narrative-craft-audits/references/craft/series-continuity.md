@@ -37,7 +37,7 @@ Before running this audit, the following must exist:
 
 1. **Pass 10 output for the current volume** (entity tracking, world rule ledger)
 2. **Pass 8 output for the current volume** (reveal economy, thread inventory)
-3. **Series_State.md** — the rolling series-level state artifact. If this is the first volume analyzed, initialize from `references/series-state-template.md`. If prior volumes have been analyzed, load the existing state file.
+3. **Series_State.md** — the rolling series-level state artifact. Initialize from `references/series-state-template.md` **only when the file is absent**; otherwise load it, and never overwrite or drop a writer's Prior Books Brief.
 
 ---
 
@@ -215,9 +215,15 @@ Classify each finding:
 
 ## Procedure
 
+Pick the starting point by what the state file holds:
+
+- **No analyzed volume and no Brief rows** → First Volume Analyzed.
+- **Brief rows but no analyzed earlier volume** (a writer starting with book two or later) → Brief-Only Comparison.
+- **An analyzed earlier volume** → Subsequent Volumes (Brief rows, if any, are read too).
+
 ### First Volume Analyzed
 
-1. Initialize `Series_State.md` from template
+1. Initialize `Series_State.md` from template if it is absent
 2. Run Pass 10 (entity tracking) and Pass 8 (reveal economy) on the volume
 3. Populate Series_State.md:
    - Character State Ledger (end-of-volume states)
@@ -225,6 +231,16 @@ Classify each finding:
    - Thread Inventory (threads introduced, their signal strength and current state)
    - Hope Ladder (ending assessment)
 4. No continuity flags — first volume establishes baseline
+
+### Brief-Only Comparison
+
+The earlier books were never analyzed, so the only record of them is what the writer wrote in the Prior Books Brief.
+
+1. Load `Series_State.md`; keep the Brief exactly as written.
+2. Run Pass 10 and Pass 8 on the current volume.
+3. Compare the current volume against the Brief's statements only. A contradiction between the current volume and a Brief row is reported with the current volume's scene/page references and the Brief row it contradicts; the Brief row stands in for the establishing-volume citation. A flag that would need the earlier book's text to verify (a consequence-level or silent-retcon judgment) is not raised: list it under "Unverified against book N" for the writer, with the current-volume evidence.
+4. Populate the ledgers with the current volume's end state, leaving the Brief untouched.
+5. Say in the audit output that the comparison used the writer's Brief, not analyzed earlier volumes.
 
 ### Subsequent Volumes
 

@@ -79,6 +79,8 @@ For series projects, each volume gets its own project folder. A parent series fo
 
 `Series_State.md` lives at the series root, not duplicated inside each volume.
 
+A series volume's sidecar carries a `series` block (title, standalone promise, planned volumes) and its position in the top-level `volume`. `Series_State.md` opens with a **Prior Books Brief** that the writer can fill without analyzing earlier volumes; passes read it. See `docs/series-context.md`.
+
 ### Run Folder Naming
 
 ```

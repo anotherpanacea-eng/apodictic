@@ -595,9 +595,9 @@ Both tracks should reinforce each other. Flag misalignment:
 
 **Ordering lean:** `standard`. A Pass 9 (thematic coherence) ordering lean waits until a concrete coaching case shows it changing the coach's output.
 
-**Stuck-point lean:** `standard`
+**Stuck-point lean:** At an eligible stuck point, ask one architecture-grounded reframe question and wait for the writer's answer before offering the matched intervention. Follow the existing prompt limits, No-Prompt Zones, and Firewall.
 
-*Pending the pre-build sanity check.* The longer stuck-point exploration lean (`docs/coach-genre-calibration.md` section 5) is written into this field only if the sanity check passes (G11 in `evals/coach-genre/README.md`). Until then the field is `standard`, and the coach treats it that way.
+In literary fiction meaning-making is the critical path (§Priority Pass: Pass 9), so one question about the recorded mechanism comes before the structural prompt. Which stuck points are eligible, and what the second reply holds, is in `revision-coach/SKILL.md` §Genre Coaching Calibration.
 
 ---
 

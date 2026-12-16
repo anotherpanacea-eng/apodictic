@@ -42,6 +42,8 @@ FORMAT: [novel / novella / collection / composite novel]
 
 **For composite works:** Note whether text has unified arc or functions as discrete pieces.
 
+**For a series volume** (the sidecar has a `series` block): add the `SERIES:` line from `contract-template.md` §Series volume. If the draft contract or the writer's corrections show a series volume but the sidecar has no `series` block, or the router output carries `series`, run `intake-router-runtime.md` §Series setup **before** the Contract is saved and hashed; never add the line after the hash is stored (the run's own drift check would fire). Load the Prior Books Brief, when §Series setup step 3 found one, alongside the Contract in every execution mode; an unavailable or empty Brief is noted in the Pass 1 artifact, not an error. Spec: `docs/series-context.md`.
+
 **For narrative nonfiction** (constraint resolves to narrative nonfiction per `nonfiction-intake-routing.md`): additionally draft the optional narrative-nonfiction block — `CENTRAL QUESTION:` (what the reader wants answered) and `PROMISE TYPE: [Reveal / Explain / Verdict / Portrait / Lesson]` (what kind of answer the piece offers) — and confirm both with the author in Step 2 alongside the rest of the draft schema. Field definitions and vocabulary: `contract-template.md` §Contract Schema (narrative-nonfiction block), grounded in the Central Question & Promise Map (`genre-reader-audits/references/genre/narrative-nonfiction.md` §Step 2). LC/E lead-contract codes are audit-time diagnostics and reach the run only as Findings-Ledger entries, never as contract fields.
 
 ### Controlling Idea
@@ -444,6 +446,12 @@ Read as a naive reader. Track emotional and cognitive response only.
 
 **Orientation Failures:** "Where am I? When? Who's speaking? What changed?"
 → Maps to craft/anchoring fixes
+
+**Series volumes: check the Prior Books Brief first.** Before tagging an Orientation Failure on a name, event or term the text does not explain, check the Brief. A row **covers** the reference only when it names it and its "What readers already know" explains what this scene relies on (knowing Mara is a smuggler does not explain why she is now queen; a shared surname is not the same character). Then, by the volume's standalone promise:
+- `requires-series`: a covered reference is logged as `[PRIOR-BOOK: <item>]` and not counted as an Orientation Failure; the earlier books' reader, the one this promise names, is not disoriented by it.
+- `works-with-context`: a covered reference is not counted when the book gives a new reader enough at its first appearance to follow the scene; when it doesn't, it is still an Orientation Failure, tagged `[PRIOR-BOOK, NO RECAP]`.
+- `works` or `unstated`: it counts as an Orientation Failure as before, tagged `[PRIOR-BOOK]` so the Series & Composite Novel audit can see it.
+The reference stays in the log in every case; the Brief changes how a covered reference is read, never whether an uncovered one is raised.
 
 **Belief Failures:** "I don't believe this decision / reaction / coincidence."
 → Maps to motivation/pressure/cost fixes
