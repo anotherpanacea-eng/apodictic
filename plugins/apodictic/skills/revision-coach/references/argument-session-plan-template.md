@@ -41,8 +41,7 @@ Use when the writer is revising from `Argument_State.md`.
 
 **What this session is actually for:** [Structural requirement, not wording]
 
-**What "done" looks like:** [Yes/no condition]
-Where feasible, make the condition checkable within the revised passage while leaving the choice of wording to the writer; a reader-response condition names the reader.
+**What "done" looks like:** [Yes/no condition, checkable in the revised passage where feasible; wording stays the writer's; a reader-response condition names the reader]
 
 **Estimated time:** [Minutes or hours]
 
@@ -77,8 +76,7 @@ Where feasible, make the condition checkable within the revised passage while le
 
 **Scope:** [Specific section or claim path]
 
-**What "done" looks like:** [Yes/no condition]
-Where feasible, make the condition checkable within the revised passage while leaving the choice of wording to the writer; a reader-response condition names the reader.
+**What "done" looks like:** [Yes/no condition, checkable in the revised passage where feasible; wording stays the writer's; a reader-response condition names the reader]
 
 ---
 

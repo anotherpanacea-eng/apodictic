@@ -33,7 +33,7 @@ Propagation Table). The `audit-signal-propagation` validator loads both the main
 | Argument Red Team | RT-flag at Major severity | Should-Fix | Real vulnerability; argument needs reinforcement | `craft/argument-red-team.md` §Severity Scale | — |
 | Argument Red Team | RT-flag at Manageable severity | Could-Fix | Limited blast radius | `craft/argument-red-team.md` §Severity Scale | — |
 | Argument Red Team | RT-flag at Cosmetic severity | No ledger entry | Note only; do not inflate | `craft/argument-red-team.md` §3 | none |
-| Argument Red Team | Any HG-RT gate triggered | One Must-Fix ledger finding on C0 | Added beside the ranking rows, whose own tiers stay as ranked | `craft/argument-red-team.md` §8 | Escalates C0 |
+| Argument Red Team | Any HG-RT gate triggered | A Must-Fix ledger finding on C0 | A Must-Fix C0 ranking row counts; otherwise one finding is added beside the rows, whose tiers stay as ranked | `craft/argument-red-team.md` §8 | Escalates C0 |
 | Argument Persuasion | PS-flag fortification failure (audience-posture mismatch) | Should-Fix | Pattern across ≥2 audience postures | `craft/argument-persuasion.md` §PS signals | — |
 | Argument Persuasion | PS-flag at hard-rule violation | Must-Fix | Hard rule fires (e.g., concession-without-cost convergence) | `craft/argument-persuasion.md` §7 Hard Rules | — |
 | Argument Evidence | AE10 (Verification Hotspot Cluster) | Must-Fix | Always; per Hard Gate #1 (Evidence Ledger escalates) | `craft/argument-evidence.md` §Hard Gates | — |

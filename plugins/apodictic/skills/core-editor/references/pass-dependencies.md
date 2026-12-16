@@ -121,7 +121,7 @@ User-facing groupings that organize output. Writers see 8 blocks, not 12 passes.
 
 | Macro Block | Internal Passes | User Question | Argument Question |
 |-------------|----------------|---------------|-------------------|
-| Structure Map | 0 + 2 | "Is the structure working?" | "Is the argument's structure working?" |
+| Structure Map | 0 + 2 | "Is the structure working?" | "Is the argument structure working?" |
 | Reader Dynamics | 1 + 3 | "Does the pacing hold?" | "Does the reader keep hold of the claim?" |
 | Character Architecture | 5 + 7 | "Are my characters landing?" | "Are the commitments and burdens carried through?" |
 | Emotional Dynamics | 4 | "Are the emotional beats earning their weight?" | "Are the appeals earning their weight?" |

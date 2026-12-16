@@ -313,7 +313,7 @@ Alongside `Diagnostic_State.md`, maintain a sidecar file `Diagnostic_State.meta.
 
 **What to update:**
 - `mode` and `active_scene_scope` — on every mode transition (diagnostic ↔ execution)
-- `last_session` — after each session (date, focus, tier, execution_mode, passes_completed, runlabel, run_folder; optional `draft_source: "snapshot"` when the writer chose to finish a run on its snapshot, see `start.md` Step 0.5)
+- `last_session` — after each session (date, focus, tier, execution_mode, passes_completed, runlabel; `run_folder` is set at intake and a later session leaves it unchanged)
 - `root_causes` — after synthesis (list of root cause names, max 5)
 - `triage_summary` — after synthesis (counts of must-fix, should-fix, could-fix). Required whenever `findings[]` is populated; its counts must equal the `findings[]` severity tally (`python validate.py structured-findings`).
 - `findings` — after Triage/synthesis, mirror the synthesis-bound (Must-Fix/Should-Fix) ledger findings here as `apodictic.finding.v1` objects (the same locks recorded in the Findings Ledger; see `findings-ledger-format.md`). Leave `[]` only when there are no such findings.

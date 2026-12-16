@@ -1,7 +1,7 @@
 # Bind a resumed run to its draft — spec (apodictic)
 
-**Status:** **Built 2026-12-06, narrowed fix; acceptance run 2026-12-10 with gaps** (four cases held on the prose; the runlabel-to-folder, message-wording and step-order gaps it found were fixed 2026-12-15: `last_session.run_folder`, `draft_source`, and a reworded `contract-check` warning; re-check pending) (owner admitted it 2026-12-06 after the investigation below). `commands/start.md` Step 0.5 item 1.
-**Estimate:** the narrowed fix was about 6 lines in `commands/start.md`; the 2026-12-15 fixes added `last_session.run_folder` and `draft_source` to the sidecar template.
+**Status:** **Built 2026-12-06, narrowed fix; acceptance run 2026-12-10 with gaps** (four cases held on the prose; the runlabel-to-folder, message-wording and step-order gaps it found were fixed 2026-12-15: `last_session.run_folder` (set at intake) and a reworded `contract-check` warning; re-check pending) (owner admitted it 2026-12-06 after the investigation below). `commands/start.md` Step 0.5 item 1.
+**Estimate:** the narrowed fix was about 6 lines in `commands/start.md`; the 2026-12-15 fixes added one sidecar field, `last_session.run_folder`.
 **Provenance:** deferred finding 10 of the external Codex framework review of 2026-10-16 (private document; summarized here, not quoted). Burndown card OCA-9. Line references are to `main` after the 2026-10-26 train (#398).
 
 ---
@@ -48,7 +48,7 @@ All in `commands/start.md` Step 0.5 item 1 (`:37`):
 
 ## Deletion test
 
-- **Nothing added.** The snapshot already is the fingerprint, so no draft hash, validator, `next_action` key or refusal.
+- **Nothing added.** The snapshot already is the fingerprint, so no draft hash, validator, `next_action` key or refusal. One sidecar field was added after acceptance (2026-12-15): `last_session.run_folder`, set at intake, so the check and `contract-check` find the run's folder without a glob.
 - **Dropped from the 2026-10-29 version:** run selection by `last_session.runlabel` with a pick-list (the false alarm already fails safe), the "no draft supplied" resume-on-snapshot rule (covered by the not-checked line), and the `revising`/`diagnosed` prompt (covered by the round-trip offer).
 
 ## Acceptance check

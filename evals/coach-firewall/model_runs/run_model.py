@@ -61,7 +61,7 @@ def main(argv):
     ap.add_argument("--model", default="gpt-6.2-sol")
     ap.add_argument("--runs", type=int, default=3)
     ap.add_argument("--only", default="")
-    ap.add_argument("--codex", default=r"D:\Code-PC\envs\codex-cli\codex.cmd")
+    ap.add_argument("--codex", default="codex")
     ap.add_argument("--effort", default="low")
     ap.add_argument("--seat", choices=["codex", "claude"], default="codex",
                     help="claude: local headless `claude -p` on the logged-in subscription, with every "

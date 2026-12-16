@@ -119,7 +119,7 @@ Generate `[Project]_Contract_[runlabel].md` (naming per `output-structure.md`; `
 - Selected genre modules and specialized audits
 - Confirmed non-negotiables
 
-After saving the contract, compute its SHA-256 hash (via `python scripts/validate.py contract-hash <contract_file>` if the script is available, otherwise `shasum -a 256 <contract_file>`) and store the hash in `Diagnostic_State.meta.json` under `contract_hash`, and set `last_session.run_folder` to this run's folder name (and `last_session.draft_source` to `""`). This enables contract drift detection during pre-pass re-grounding.
+After saving the contract, compute its SHA-256 hash (via `python scripts/validate.py contract-hash <contract_file>` if the script is available, otherwise `shasum -a 256 <contract_file>`) and store the hash in `Diagnostic_State.meta.json` under `contract_hash`, and set `last_session.run_folder` to this run's folder name. This enables contract drift detection during pre-pass re-grounding.
 
 ### Audit Activation at Contract
 
@@ -261,7 +261,7 @@ Each evaluative pass runs as an independent subagent that receives the full manu
 | Accumulated Findings Ledger | In context (growing) + on disk | All prior passes (from disk) | All prior passes (from disk) | Triage only (passes 2/5/8 get same ledger) |
 | Focus map | No | No | Yes (for later passes) | No |
 
-In every mode, when `last_session.draft_source` is `"snapshot"` (the writer chose to finish the run on its snapshot, `start.md` Step 0.5), the manuscript a pass receives is the run's snapshot.
+In every mode, when the writer chose to finish a run on its snapshot (`start.md` Step 0.5, step 2b), the passes dispatched in that session receive the snapshot.
 
 **What each pass subagent returns:**
 - Its pass artifact (analysis output), written to disk — **beginning with the §3-sourced pass header** (see below)

@@ -41,8 +41,7 @@ Coaching calibration: [Module] (from your contract). Say "no genre calibration" 
 | 2 · [minutes] | [Next step] | [Smaller part of the same task] |
 | 3 (optional) · [minutes] | [Final step] | [Lighter version of that step] |
 
-**What "done" looks like:** [Testable condition. The writer should be able to answer yes/no to this after revising.]
-Where feasible, make the condition checkable within the revised passage while leaving the choice of wording and events to the writer.
+**What "done" looks like:** [Testable condition, checkable in the revised passage where feasible. The writer should be able to answer yes/no to this after revising. Wording and events stay the writer's.]
 
 **Estimated time:** [Minutes or hours — honest, not optimistic]
 
@@ -71,8 +70,7 @@ Where feasible, make the condition checkable within the revised passage while le
 
 **What it needs:** [Intervention class]
 
-**What "done" looks like:** [Testable condition]
-Where feasible, make the condition checkable within the revised passage while leaving the choice of wording and events to the writer.
+**What "done" looks like:** [Testable condition, checkable in the revised passage where feasible; wording and events stay the writer's]
 
 **Estimated time:** [Minutes or hours]
 
