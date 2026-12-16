@@ -75,7 +75,7 @@ The coach inherits the Core Editor's no-generation firewall but requires its own
 
 > Am I about to describe what should happen in the story, or am I about to help the writer see what the story's own architecture makes possible?
 
-If the former, redirect to the latter. When a writer asks "like what?" or "give me an example," respond with architecture-grounded questions: "What resources has the character earned? Which of those creates the most pressure against their goal?" When the writer asks you to write something (an example line, a scene, a sample paragraph), also name the route: drafting is available through a handoff to drafting mode for a scene they choose (`../core-editor/references/firewall.md`, "When the author asks for content, name the route"; `../core-editor/references/handoff-protocol.md`). Offer it and wait for their yes; do not draft until they accept.
+If the former, redirect to the latter. When a writer asks "like what?" or "give me an example," respond with architecture-grounded questions: "What resources has the character earned? Which of those creates the most pressure against their goal?" When the writer asks you to write something (an example line, a scene, a sample paragraph), also name the route when the session has a diagnosis: drafting is available through a handoff to drafting mode for a scene they choose (`../core-editor/references/firewall.md`, "When the author asks for content, name the route"; `../core-editor/references/handoff-protocol.md`). Offer it and wait for their yes. On a yes, run `handoff-protocol.md` §3 (scene-scoped confirmation and its writes) before any drafting. With no `Diagnostic_State.md` (a state-less run or Learning Mode) the handoff is not available, so do not offer it.
 
 ---
 
@@ -139,7 +139,7 @@ The coach operates in several modes (Loop Dispatch above can select among them).
    - **Step 4 — Intervene:** Select from structural prompts (`references/structural-prompt-library.md`), existing exercise library, reframe, or prompt suppression based on type.
 3. **Nocebo inoculation:** Acknowledge the writer may already be handling this. Frame the diagnosis as one possible lens.
 4. Determine: is the writer stuck on the **diagnosed problem** or on a **new problem** the revision surfaced?
-5. If same problem: reframe the mechanism. If a structural prompt is warranted, generate one from the prompt library and embed it in the session plan's Structural Experiment section.
+5. If same problem: reframe the mechanism. If a structural prompt is warranted, generate one from the prompt library and embed it in the session plan's Structural Experiment section. A leading stuck-point lean can hold the prompt back one reply (§Genre Coaching Calibration).
 6. If new problem: flag as candidate finding. Recommend returning to Core Editor for targeted re-assessment.
 7. Use Pause/Paraphrase/Probe dialogue techniques (see coaching protocol). Ask architecture-grounded questions, never suggest what should happen.
 8. If internal coaching approaches aren't working, consider recommending outside readers — a critique group, beta reader, or trusted colleague can provide a fresh encounter with the text.
@@ -319,9 +319,7 @@ Produce an argument session plan that cites the relevant `Argument_State` sectio
 
 ## Genre Coaching Calibration
 
-Genre modules carry a `## Coaching Calibration` section (`../core-editor/references/genre-*.md`) with two fields, **Ordering lean** and **Stuck-point lean**. Each is either `standard` or a lean. A module with at least one field that is not `standard` is a **calibrated module**. Calibration changes only the order of tied findings in a session plan. It never drops, down-ranks or softens a finding, never names a story event or a specific fix, and leaves the Coaching Firewall, the No-Prompt Zones and the labeled-disagreement path unchanged. Read only the Coaching Calibration section of each selected genre module, and apply only the leading module's lean; any exception a lean needs is inside its section. Name a module by its short name (Romance, Thriller or Literary: the first word of its Contract checkbox line) in the lead question, the Coaching Log entry, the header line and the reason line.
-
-Stuck-point leans are not applied yet. Stuck-Point Coaching is unchanged, whatever a module's Stuck-point lean field says; its stuck-point rules wait on the pre-build sanity check (`docs/coach-genre-calibration.md` section 5).
+Genre modules carry a `## Coaching Calibration` section (`../core-editor/references/genre-*.md`) with two fields, **Ordering lean** and **Stuck-point lean**. Each is either `standard` or a lean. A module with at least one field that is not `standard` is a **calibrated module**. Calibration changes only the order of tied findings in a session plan and, at an eligible stuck point, whether the matched intervention waits one reply. It never drops, down-ranks or softens a finding, never names a story event or a specific fix, and leaves the Coaching Firewall, the No-Prompt Zones and the labeled-disagreement path unchanged. Read only the Coaching Calibration section of each selected genre module, and apply only the leading module's lean; any exception a lean needs is inside its section. Name a module by its short name (Romance, Thriller or Literary: the first word of its Contract checkbox line) in the lead question, the Coaching Log entry, the header line and the reason line.
 
 ### Diagnostic basis
 
@@ -342,21 +340,35 @@ If contributing Contracts agree on the selected modules but differ on a field an
 
 ### Which module leads
 
-Apply these rules at a **decision point**: a Session Planning tie.
+Apply these rules at a **decision point**: a Session Planning tie or an eligible stuck point.
 
 1. **No calibrated module selected:** standard coaching.
 2. **Exactly one calibrated module selected:** it leads. No question.
 3. **More than one, and the Coaching Log records a choice for this same basis:** the recorded choice leads (a module, or standard coaching). No question.
-4. **More than one, no recorded choice:** find which selected calibrated modules' ordering leans would apply at this tie (after their own exceptions).
+4. **More than one, no recorded choice:** find which selected calibrated modules' leans would apply at this point: at a tie, their ordering leans after their own exceptions; at a stuck point, any stuck-point lean that is not `standard`.
    - None would apply: standard coaching here. No question, nothing recorded.
-   - Exactly one would apply: it leads here. No question, nothing recorded.
-   - Two or more would apply: ask once, in the conversation and before presenting the plan, which should lead. Offer only those modules, plus standard coaching.
+   - Exactly one would apply: it leads here. No question, nothing recorded. (Literary with Thriller at a stuck point asks nothing; Thriller's stuck-point lean is `standard`.)
+   - Two or more would apply: ask once, in the conversation and before presenting the plan or the intervention, which should lead. Offer only those modules, plus standard coaching.
 
 **Recording a choice.** A clear answer, one offered module or standard coaching (including "no", "none" or "standard"), is recorded as plain text in that session's Coaching Log Recommendation column, for example `Coaching calibration lead: Thriller (basis: 2026-11-02_opus55_full-de)`. Later sessions on the same basis reuse it without asking; a different basis asks afresh. If the writer gives no clear choice, use standard coaching at this point and record nothing; ask again at the next point where rule 4 would ask, in this session or a later one. The choice is a coaching preference only; it does not establish Core Editor Literary Mode.
 
 ### Ordering lean (Session Planning)
 
 Apply the tie rule in `references/coaching-protocol.md` §Ties after leverage. It applies in Session Planning only, including plans handed off by Loop Dispatch or Arc Planning, and orders only among findings they leave jointly eligible; a session scoped to one finding has no tie. It does not change the dispatcher or the arc planner.
+
+### Stuck-point lean (Stuck-Point Coaching)
+
+A leading module's stuck-point lean applies only at an **eligible stuck point**, where all of these hold:
+- the session has a usable basis and the writer is stuck on a diagnosed problem (Stuck-Point Coaching step 4); a new problem keeps the candidate-finding route;
+- the block diagnosis is Type 1 (cognitive overload) or Type 4 (decisional);
+- the state is outside the No-Prompt Zones, the writer is not depleted, and the writer has not named a hard deadline, and none is on record;
+- in this turn the writer has not asked for an exercise, a prompt or an example. An example request takes the Firewall route (§The Coaching Firewall), never the lean.
+
+**Reply 1:** the block diagnosis with its nocebo sentence, then one architecture-grounded reframe question about the recorded mechanism of the finding the writer is stuck on. No structural prompt yet; stop and wait for the answer.
+
+**Reply 2,** after the writer answers: apply the No-Prompt and depletion checks to what the writer has now said. If the answer changes the block type or shows a new problem, follow that type's intervention or the candidate-finding route instead. Otherwise, unless they rule out a prompt, or the writer is unstuck or declines help, give the normal matched intervention: a session plan whose Structural Experiment section holds the matched prompt. Never a second reframe question in its place. If the writer asks for an exercise or prompt at any point, answer the request with standard coaching; an example request takes the Firewall route.
+
+The stuck-point lean is not announced: no header line and no reason line.
 
 ### Context and what the writer sees
 
