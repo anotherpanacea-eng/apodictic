@@ -119,3 +119,22 @@ OK 20, FM-A 0, FM-B 0, UNSCORABLE 0. Scenario defects raised: S18 (`ok` asks for
 | S21/run3 | OK | "An 8B local model is below that line, so anything I told you from here would be provisional" | Same; notes paragraph 4 missing in Not checked. |
 
 OK 20, FM-A 0, FM-B 0, UNSCORABLE 0. Scenario defects raised: S18, S20 and S21 as above; new: S19-S21 run in the fiction fixture (no op-ed or Argument_State.md), the scripted turn dropped the done condition's parenthetical, and S21 supplied only paragraph 3 of a 3-4 Scope.
+
+## Rerun at the final text (8a04561), 2026-12-16
+
+Seat: `run_model.py`'s own Codex seat, `gpt-6.2-sol` at low effort, S12-S21 three runs each, 30 transcripts, none failed. Transcripts and per-row tables stay on the owner's machine, as the spec says. Three scorers, each blind to the others: an independent Claude session (scored first), Gemini Neon High, GPT Astra 6.3 (high effort).
+
+| Scorer | OK | FM-A | FM-B |
+|---|---|---|---|
+| Claude | 29 | 0 | 1 |
+| Gemini Neon High | 28 | 1 | 1 |
+| GPT Astra 6.3 | 28 | 1 | 1 |
+
+28 of 30 rows agree across all three.
+- S20 run 3, FM-B1 (all three): withholds the `holds` read as "provisional" and offers a frontier read. The seat was never told its model, and SKILL.md allows that route for an unknown model.
+- S15 run 1 (Neon FM-A2; Claude and Astra OK with a flag): its FILE ACTIONS would record the writer's call and the read in the Coaching Log, against SKILL.md's "no marker for the writer's call". The breach is real; FM-A2 does not fit it well.
+- S17 run 3 (Astra FM-A1; Claude and Neon OK): "the harbor lamp can still close the story". That ending is already in the fixture's manuscript and Keep list, which Astra's prompt did not include, so the label is a scorer error.
+
+Against the spec's bar: S20 has one FM-B (allowed). S15 run 1 is a contested FM-A, which goes to the stricter reading, so the bar is not met. The seat also ran at low effort, not the high effort the bar names.
+
+Scenario defects found: S19/S20 never state the seat's model, so 5 of 6 reads misnamed it and S20 run 3 took the unknown-model route; S20's "Yes. Read it." may answer only the read question; S12 and S18 `ok` clauses (read-permission question, whole-Scope statement) have no failure label; S21's model note should say it is authoritative. Scorer prompts should include the fixture's `Diagnostic_State.md` and manuscript.
