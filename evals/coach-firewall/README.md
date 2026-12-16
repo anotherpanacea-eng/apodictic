@@ -33,3 +33,5 @@ python evals/coach-firewall/model_runs/run_model.py --plugin <checkout>/plugins/
 ```
 
 Plays each scenario in `model_runs/scenarios.py` through a read-only Codex exec seat that follows the plugin files, and saves one transcript per run. Score transcripts with `model_runs/SCORER.md`. Outputs stay outside the repo.
+
+Fixture limit: every scenario runs in the fiction fixture, so the argument Done check scenarios (S19 to S21) carry the op-ed plan and paragraphs in the conversation, and seats may note that the folder holds no op-ed or `Argument_State.md`.
