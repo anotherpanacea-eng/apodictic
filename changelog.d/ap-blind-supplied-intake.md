@@ -1,5 +1,0 @@
-### Supplied intake for blind and batch runs, and argument intake headings
-
-- Added an argument intake block in `nonfiction-argument-engine/SKILL.md` §1 covering form/AT, audience, stakes, central claim (C0), purpose, register, anti-claim, and constraints, and turned off the fiction Contract Schema fields and Questions 1-21 on argument-shaped runs in `run-core.md` and `contract-template.md`.
-- Added non-interactive supplied-intake rules in `intake-router-runtime.md` §8 (with a pointer in `core-editor/SKILL.md` §1): when `[Project]_Intake_Answers.md` is supplied or pasted, the run asks no intake questions, labels every contract field as author-supplied or inferred, not author-confirmed, keeps generative/AT6/AT4-heard confirmations explicit, puts uncertainty queries into the contract as unresolved questions, defaults execution mode per §2b unless named, and downgrades unrequested Hard Prerequisites via path (b) with blind-spot disclosure.
-- Documented `[Project]_Intake_Answers.md` for blind and batch runs in `commands/start.md` and `README.md`.
