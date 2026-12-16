@@ -5,6 +5,83 @@ All notable changes to the APODICTIC Development Editor (APDE) framework will be
 This changelog started at `v0.4.4.1` on **2026-02-13**.  
 Historical backfill entries for `v0.4.4` and `v0.4.3` were added the same day from local file history and release notes.
 
+## v2.19.0 - 2026-12-16
+
+### Supplied intake for blind and batch runs, and argument intake headings
+
+- Added an argument intake block in `nonfiction-argument-engine/SKILL.md` §1 covering form/AT, audience, stakes, central claim (C0), purpose, register, anti-claim, and constraints, and turned off the fiction Contract Schema fields and Questions 1-21 on argument-shaped runs in `run-core.md` and `contract-template.md`.
+- Added non-interactive supplied-intake rules in `intake-router-runtime.md` §8 (with a pointer in `core-editor/SKILL.md` §1): when `[Project]_Intake_Answers.md` is supplied or pasted, the run asks no intake questions, labels every contract field as author-supplied or inferred, not author-confirmed, keeps generative/AT6/AT4-heard confirmations explicit, puts uncertainty queries into the contract as unresolved questions, defaults execution mode per §2b unless named, and downgrades unrequested Hard Prerequisites via path (b) with blind-spot disclosure.
+- Documented `[Project]_Intake_Answers.md` for blind and batch runs in `commands/start.md` and `README.md`.
+
+### Revision Coach — session plans
+
+The Today box names the finding in plain language and tells you where to
+start in 60 words or fewer. Each of the two or three work blocks has a
+lower-energy option. At the next session, Momentum Tracking reads back
+the decision queue and asks about each open question in turn.
+
+### Coaching: literary stuck-point lean
+
+When the literary module leads and you are stuck on a diagnosed problem with a cognitive-overload or decisional block, the coach now asks one question about the diagnosed mechanism first and waits for your answer. Its next reply gives the usual structural experiment, never a second question. The coach skips the question when you are depleted, in a no-prompt state, facing a hard deadline, or have asked for an exercise, a prompt or an example. It is not announced, and "no genre calibration" turns it off for the session.
+
+### Coaching: genre calibration, tranche 1
+
+The romance, thriller and literary genre modules gain a `## Coaching Calibration` section, and the genre module template describes it. Each section has two fields, an ordering lean and a stuck-point lean, each either `standard` or a lean. Romance puts relationship-engine findings first when nothing else orders tied findings, except in Romantic Suspense when a tied finding is threat-engine work; Thriller puts pacing and urgency first; Literary is `standard` for now, and its stuck-point lean waits on a pre-build sanity check. The Revision Coach's leverage rules gain one paragraph on when the ordering lean may break a tie: only after leverage, severity, dependencies, root-cause order and author decisions leave findings tied, and never by dropping or softening a finding. The coach now reads the diagnostic basis's Contract and Findings Ledger, finds which selected module leads (asking once only when two modules' leans would both apply, and remembering the answer for that basis), and breaks a tie by the leading module's ordering lean. When it does, the session plan says so in one line after `Diagnostic basis` and at the end of that slot's "Why this first" line; the Today box, session blocks and Decision Queue never mention it. Saying "no genre calibration" turns it off for the session. The plan's `Diagnostic basis` field now holds the full run folder name, not the run label. A hand-run eval fixture and its scenarios land in `evals/coach-genre/` (not yet run). The stuck-point lean waits on a pre-build sanity check, and tranche 2 (horror, SFF, mystery) follows separately.
+
+### Argument Red Team: standalone memo severity mapping and recomputable hard gates
+
+- Aligned the Red Team severity mapping across `argument-red-team.md` and `argument-audits-propagation.md`: Manageable maps unconditionally to Could-Fix, Cosmetic produces no ledger entry, and any triggered HG-RT hard gate escalates the C0 finding to Must-Fix.
+- Added Target and Ledger columns plus a tier/ledger legend to both the §10.4 and `Red_Team_Memo.md` vulnerability ranking tables, quoted C0 verbatim in the memo header, numbered cross-examination questions (CX1, CX2, ...), replaced the free-text Hard Gate Report with a fixed table covering every hard gate (HG-RT1 to HG-RT7), and added a hand-off note for independent reviewers.
+- Documented which checks are judgment, recomputable arithmetic, or scripted in `argument-red-team.md` §8 and added a Mechanical check column to the `argument-audits/SKILL.md` protocol table; added a short note in `README.md` pointing from audit-local scales to the propagation table.
+- Deduplicated `LICENSE` so root `LICENSE` matches `plugins/apodictic/LICENSE` byte-for-byte and updated `scripts/build-codex.mjs` to copy the plugin `LICENSE`.
+
+### Docs
+
+The earned-by-frame example in the AI-prose calibration level-setting guide
+now uses invented lines of the same shape in place of a quoted manuscript passage.
+
+### Revision Coach — asking for an example
+
+When you ask the coach to write an example line or a sample scene, it still won't draft your prose unprompted. It now offers the drafting handoff for a scene you choose, as the Firewall already allows, and waits for your yes.
+
+### Argument Reconstruction — author-recorded gate relaxation
+
+A weaker gate config now needs the author's own recorded sign-off. The judge's
+JSON no longer carries `relaxation` (a judgment with one is refused), so the
+agent running the gate cannot weaken it in the same step. The author runs
+`reconstruction_draft.py --record-relaxation --judgment FILE --reason TEXT` in
+their own terminal and confirms the displayed config by typing `yes`. The decision goes into
+the engine-owned `Gate_Relaxations.jsonl`. `--record-gate` copies that entry into
+the receipt, and Stage C reports `RELAXATION-UNRECORDED` for a receipt relaxation
+with no matching entry. The author can use the same command to confirm the
+config and update affected receipts written before the log was introduced.
+
+### Book index: page numbers when a proof's PDF labels are wrong
+
+- `book-index locate --scheme page --folio-start N` now overrides the PDF's own page labels, which some publishers' proofs get wrong. Before, `--folio-start` was ignored whenever a PDF had labels. To keep a PDF's labels, give `--body-start` instead of `--folio-start`.
+- A spot-check on a typeset open-access law book found every sampled passage on the right page, with 50 of 50 page numbers right once the override was used (module doc, Evaluation).
+
+### Docs
+
+Remove the sample pre-writing output page and its README link.
+
+### Docs
+
+The POV-structure intake example in the core-editor run guide uses generic character names.
+
+### Series context survives a run
+
+- A volume of a series now records its series in the sidecar: an optional `series` block (title, standalone promise `works` / `works-with-context` / `requires-series` / `unstated`, planned volumes) beside the existing `volume`. One procedure, `intake-router-runtime.md` §Series setup, writes it before the Contract is hashed; `/start`'s series route carries the answers in the router output (`series`, `volume`), and `/new-project`, supplied intake and the Contract step use the same procedure.
+- Contracts for series volumes carry a `SERIES:` line naming the book's position and its standalone promise, which is now the "stated contract" for the Series & Composite Novel audit.
+- `Series_State.md` opens with a three-column **Prior Books Brief** (book, reference, what readers already know), fillable without analyzing those books. It is read only when its Series Profile title matches the series, so a shared parent folder is never mistaken for the series folder.
+- Pass 1 checks the Brief before tagging an Orientation Failure. A reference the Brief covers is not counted under `requires-series`, nor under `works-with-context` when the book recaps it; under `works` and `unstated` it counts as before.
+- Series Continuity initializes `Series_State.md` only when it is absent, keeps the writer's Brief, and adds a Brief-Only Comparison for a writer who starts with a later book.
+- `structured-findings` validates the `series` block (closed object, enums, non-empty title, `volumes_planned` null or at least `volume`, integer `volume` of at least 1), with five new fixtures.
+
+### Tests: SETEC contract floor check
+
+T4 in `tests/setec-contract/test_setec_contract.py` now drives `resolve_floor` through real SETEC discovery against a synthetic plugin root, using two synthetic surface floors above the bootstrap floor. It checks the exact `Minimum required version:` line in the upgrade instructions, that one producer version clears one surface and not the other, that a producer at the floor passes, and that a prerelease of the floor release is refused. The stand-in `capabilities.py` answers only `emit --json`, so a changed producer command fails the test. Test-only; no behavior changes.
+
 ## v2.18.0 - 2026-12-10
 
 ### Argument runs: native pass readings and a Dialectical Clarity kernel
