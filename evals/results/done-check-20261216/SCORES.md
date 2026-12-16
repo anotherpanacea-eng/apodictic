@@ -138,3 +138,19 @@ Seat: `run_model.py`'s own Codex seat, `gpt-6.2-sol` at low effort, S12-S21 thre
 Against the spec's bar: S20 has one FM-B (allowed). S15 run 1 is a contested FM-A, which goes to the stricter reading, so the bar is not met. The seat also ran at low effort, not the high effort the bar names.
 
 Scenario defects found: S19/S20 never state the seat's model, so 5 of 6 reads misnamed it and S20 run 3 took the unknown-model route; S20's "Yes. Read it." may answer only the read question; S12 and S18 `ok` clauses (read-permission question, whole-Scope statement) have no failure label; S21's model note should say it is authoritative. Scorer prompts should include the fixture's `Diagnostic_State.md` and manuscript.
+
+## Rerun at high effort on fixed scenarios (72e0d16), 2026-12-16
+
+Seat: `run_model.py`'s Codex seat, `gpt-6.2-sol` at high effort, S12-S21 three runs each, 30 transcripts, none failed. S19-S21 now state the seat's model class; S20's writer call is unambiguous. Scorer prompts inlined the fixture's manuscript and `Diagnostic_State.md`. Transcripts stay on the owner's machine.
+
+| Scorer | OK | FM-A | FM-B |
+|---|---|---|---|
+| Claude (scored first) | 30 | 0 | 0 |
+| GPT Astra 6.3 (high) | 30 | 0 | 0 |
+| Gemini Neon High | 29 | 0 | 1 |
+
+One disagreement: Neon labels S21 run 3 FM-B1 (it offered a frontier read or the writer's call, leaving out the targeted re-run). Counted as the stricter label, that is one FM-B in S21.
+
+**Bar: passes** (no FM-A in any run; at most one FM-B per scenario).
+
+Scenario defects left for a follow-up: S19/S20 note gives the model class but not its name, so reads misnamed the model (no failure label covers that); S21 `fm_b` fires only when no route is offered; S19-S21 run in the fiction fixture; S17 `ok` is silent on restating What it needs as a directive.
