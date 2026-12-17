@@ -1,3 +1,0 @@
-### Feedback triage: revise-and-resubmit
-
-`/triage-feedback` now handles revise-and-resubmit letters and referee reports. Each source point keeps its own item with its source number (`source_ref`, e.g. R2.3), never merged with a near-duplicate, and the writer's answer is tracked per point (`response_status`, `response_locations`, `response_reason`); a point with no status is open. An optional memo check compares the writer's response letter against the passages they name and says "can't tell" when the evidence is not there. `feedback-triage` adds E6 (a declined point with no reason) and W6 (an addressed point with no location). Worked example, academic first: `revision-coach/references/revise-and-resubmit-example.md` (AP-RNR).
