@@ -13,7 +13,7 @@
 
 ## Why
 
-The writer's hardest stretch is between the letter and the rewrite: choosing among plausible fixes and finding out late that a small cut broke something twelve chapters on. APODICTIC has already mapped the book. Today it uses that map to explain the diagnosis and, after the writer revises, to check ripple effects (`state-lifecycle.md` Revision Round Protocol; `regression-diff`). Nothing lets the writer ask *before* rewriting: "If I cut Chapters 3 and 4, what do I lose?" The Compression audit (`compression-audit.md`) already asks what can be removed; what is new here is comparing alternatives the writer supplies before committing to one.
+The writer's hardest stretch is between the letter and the rewrite: choosing among plausible fixes and finding out late that a small cut broke something twelve chapters on. APODICTIC has already mapped the book. Today it uses that map to explain the diagnosis and, after the writer revises, to check ripple effects (`state-lifecycle.md` Revision Round Protocol; `regression-diff`). No mode lets the writer compare their own alternatives *before* rewriting: "If I cut Chapters 3 and 4, what do I lose?" The Compression audit (`compression-audit.md`) already asks what can be removed; what is new here is comparing alternatives the writer supplies before committing to one.
 
 The writer supplies the creative decision; the tool supplies knowledge of the manuscript. That is inside the Firewall by construction.
 
@@ -21,7 +21,7 @@ The writer supplies the creative decision; the tool supplies knowledge of the ma
 
 - **Pass 0 reverse outline** (`core-editor/references/reverse-outline-template.md`): what happens, what the reader learns, transitions, per scene.
 - **Setup–Payoff Ledger** (`docs/setup-payoff-ledger.md`, `SP-NN` / `PO-NN` ids) and the **Reader-Contract Reverse Outline** (`docs/reader-contract-outline.md`), which tie promises to the scenes that set them up and pay them off.
-- **Findings Ledger**, **Protected Elements** and **Control Questions** in every letter (`run-synthesis.md` Step 8).
+- **Findings Ledger** and **Protected Elements** in fiction letters (`run-synthesis.md` Step 8); Protected Elements are a prose list without ids, and argument letters may skip Control Questions.
 - **Retcon Planning Door A** (`docs/retcon-planning.md`): once a writer *commits* to a late decision, it derives setup debt and a blast radius. It needs a decided target and builds a State Card and Retcon Plan, which is more than a quick "what if".
 
 ## The mode
@@ -38,7 +38,7 @@ Up to three options per request, each named by the writer.
 **Read set:** the coach's existing diagnostic basis (`revision-coach/SKILL.md` § Diagnostic basis), which may span more than one run folder: the Pass 0 outline, Setup–Payoff Ledger (if present), Reader-Contract outline (if present), Findings Ledger, decision-layer material, and the letter's Protected Elements. Active dispositions and locked Keep/Cut decisions are respected. Never the whole manuscript by default. Cite ids where they exist and prose labels otherwise (Protected Elements have no ids, and ledger anchors may be coarse); a relationship that is absent or ambiguous is reported as unknown, never inferred as present.
 
 **Output, per option (said in the conversation; saved only if the writer asks):**
-- **What the change touches:** a short table of affected relationships, each with its id and location: a setup left without its payoff or a payoff left without setup; a reader fact presupposed later; a Protected Element that loses support; an open finding the change would address or worsen.
+- **What the change touches:** a short table of affected relationships, each with its id where one exists (otherwise a prose label) and location: a setup left without its payoff or a payoff left without setup; a reader fact presupposed later; a Protected Element that loses support; an open finding the change would address or worsen.
 - **What the outline cannot tell:** for example whether a surviving scene establishes the promise on its own, or whether the new rhythm is better. These need the passages read.
 - **Smallest next check:** the two or three passages to read, by location. The writer may ask the coach to read just those.
 
