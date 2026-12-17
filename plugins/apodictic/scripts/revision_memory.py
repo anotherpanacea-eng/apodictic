@@ -110,6 +110,12 @@ def run_names(root):
     return sorted(d for d in os.listdir(runs) if os.path.isdir(os.path.join(runs, d))) if os.path.isdir(runs) else []
 
 
+def draft_runs(root):
+    """Run folders that hold a manuscript snapshot, in date order: the drafts, numbered from 1."""
+    return [n for n in run_names(root)
+            if glob.glob(os.path.join(root, "runs", n, "*_Manuscript_Snapshot_*.md"))]
+
+
 def run_name(root, run):
     """A run argument (a folder name under runs/, or a path ending in one) -> its folder name, or None."""
     if not isinstance(run, str):
@@ -302,7 +308,7 @@ def compute_matches(entries, run, data):
             shared = bool(old_tokens & rd._mech_tokens(f["mechanism"]))
             if quote and count == 1 and f.get("evidence_quote") == quote:
                 grade = "exact"
-            elif quote and count == 1 and f["chapter"] == q_chapter and shared:
+            elif quote and count == 1 and q_chapter != "unplaced" and f["chapter"] == q_chapter and shared:
                 grade = "anchored"
             elif f["chapter"] == struct_chapter and shared:
                 grade = "structural"
@@ -340,9 +346,13 @@ def match_events(entries, run, data):
             for r in compute_matches(entries, run, data)]
 
 
-def usable(events):
-    """Event objects with no per-line M1 error; only these feed the fold, M2-M5, render and --record."""
-    return [ev for _n, ev, err in events if err is None and isinstance(ev, dict) and not _line_errors(ev, "")]
+def usable(events, root=None):
+    """Event objects with no per-line M1 error. With root, also drop author events that fail M2:
+    an unattested decision never changes what the writer is shown (render, match, view, --record)."""
+    good = [ev for _n, ev, err in events if err is None and isinstance(ev, dict) and not _line_errors(ev, "")]
+    if root is None:
+        return good
+    return [ev for ev in good if ev.get("event") not in AUTHOR_EVENTS or not _m2(root, ev, "")]
 
 
 def load_events(path):
@@ -398,8 +408,8 @@ def render(root, run):
     path = memory_path(root)
     if not path:
         return ""
-    entries = fold(usable(load_events(path)))
-    names = run_names(root)
+    entries = fold(usable(load_events(path), root))
+    names = draft_runs(root)
     draft = {name: i + 1 for i, name in enumerate(names)}
     lines, data = [], load_run(root, run)
     now = {f["id"]: f for f in data["findings"]}
@@ -414,7 +424,11 @@ def render(root, run):
         locus = _locus(seen)
         if row["state"] in REVISIT_STATES:
             if row["state"] == "finding-changed":
-                reason = "The note on this has changed since you decided."
+                new, old = now.get(row["matched_id"], {}), entry["finding"]
+                moved = ["%s from %s to %s" % (k, old.get(k), new.get(k)) for k in ("severity", "confidence")
+                         if new and new.get(k) != old.get(k)]
+                reason = ("The note on this has changed since you decided: %s." % "; ".join(moved) if moved
+                          else "The note on this now describes a different problem than the one you decided.")
             elif row["state"] == "trigger-fired":
                 reason = "%s (%s)." % (_REVISIT_REASON["trigger-fired"], entry.get("trigger"))
             else:
@@ -424,6 +438,10 @@ def render(root, run):
         elif row["grade"] in ("exact", "anchored"):
             lines.append("- %s: %s (%s). Evidence unchanged. <!-- memory: %s %s -->"
                          % (locus, _phrase(entry), made, row["memory_id"], row["matched_id"]))
+        elif row["grade"] == "structural" and entry["kept_run"] == run:  # the author confirmed the match
+            check = ", chapter-level; not checked against the text" if not entry["finding"].get("evidence_quote") else ""
+            lines.append("- %s: %s (%s; you confirmed it for this draft%s). <!-- memory: %s %s -->"
+                         % (locus, _phrase(entry), made, check, row["memory_id"], row["matched_id"]))
         elif row["grade"] == "structural":
             check = " (chapter-level; not checked against the text)" if not entry["finding"].get("evidence_quote") else ""
             lines.append("- %s: possibly the decision from %s: %s%s. Confirm it or set it aside. <!-- memory-possible: %s %s -->"
@@ -441,12 +459,12 @@ def view(root):
     path = memory_path(root)
     if not path:
         return "No revision memory in this project.\n"
-    events = usable(load_events(path))
+    events = usable(load_events(path), root)
     entries, last = fold(events), {}
     for ev in events:
         if ev.get("event") == "match":
             last[ev["memory_id"]] = ev
-    draft = {name: i + 1 for i, name in enumerate(run_names(root))}
+    draft = {name: i + 1 for i, name in enumerate(draft_runs(root))}
     lines = ["# Revision memory", "", "Forget one with `forget <project> RM-NN`, or all with `forget <project> --all`.", "",
              "| Entry | Where | Decision | Made on | Last checked | Match | Evidence |",
              "|---|---|---|---|---|---|---|"]
@@ -483,7 +501,7 @@ def _line_errors(ev, where):
         if key in ev and not isinstance(ev[key], dict) and key != "decision_ref":
             errs.append("%s: '%s' must be an object" % (where, key))
     kind = ev.get("event")
-    if kind not in EVENT_FIELDS:
+    if not isinstance(kind, str) or kind not in EVENT_FIELDS:
         return errs
     required, optional = EVENT_FIELDS[kind]
     allowed = required | optional | {"schema", "memory_id", "event", "ts"}
@@ -502,7 +520,7 @@ def _m1(events):
         line = _line_errors(ev, where)
         errs += line
         kind, mid = ev.get("event"), ev.get("memory_id")
-        if kind not in EVENT_FIELDS or line:
+        if line or kind not in EVENT_FIELDS:
             continue
         if kind == "decide":
             decision = ev.get("decision")
@@ -538,9 +556,14 @@ def _m2(root, ev, where):
     marker = ref.get("marker")
     if text is None:
         errs.append("M2 %s: decision_ref artifact %r does not resolve" % (where, ref.get("artifact")))
-    elif not isinstance(marker, str) or ev.get("memory_id", "") not in marker.split() or \
-            not re.search(r"<!--\s*%s\s*-->" % re.escape(marker), text):
+    elif not isinstance(marker, str) or not re.search(r"<!--\s*%s\s*-->" % re.escape(marker), text):
         errs.append("M2 %s: marker %r not found in %s" % (where, marker, ref.get("artifact")))
+    else:
+        kind = ev.get("event")
+        want = {"decide": ev.get("decision"), "rebind": "keep"}.get(kind, kind)
+        run = (ev.get("finding") or {}).get("run") if kind == "decide" else ev.get("run")
+        if marker.split()[1:3] != [ev.get("memory_id"), want] or ref.get("run") != run:
+            errs.append("M2 %s: marker %r is not this %s %s on %s" % (where, marker, want, ev.get("memory_id"), run))
     return errs
 
 
@@ -559,6 +582,8 @@ def _m3(root, ev, where):
     if not isinstance(record, dict):
         return ["M3 %s: no disposition record %s in %r" % (where, ref.get("id"), ref.get("file"))]
     errs = []
+    if record.get("source") != "author":
+        errs.append("M3 %s: the disposition record for %s was not the author's" % (where, ref.get("id")))
     if ref.get("id") != (ev.get("finding") or {}).get("id"):
         errs.append("M3 %s: disposition_ref names %s, the finding is %s" % (where, ref.get("id"), (ev.get("finding") or {}).get("id")))
     if record.get("disposition") != DISPOSITION_OF.get(ev.get("decision")):
@@ -584,17 +609,13 @@ def _m4(root, ev, where, cache):
     if saw is None or any(finding.get(k) != saw.get(k) for k in keys):
         errs.append("M4 %s: the stored finding is not %s as runs/%s's ledger has it"
                     % (where, finding.get("id"), finding.get("run")))
-    if fp.get("snapshot_sha256") != _sha(snapshot):
-        errs.append("M4 %s: snapshot_sha256 does not match runs/%s" % (where, name))
     quote = finding.get("evidence_quote")
-    if bool(quote) != (fp.get("anchor") == "quote"):
-        errs.append("M4 %s: anchor %r does not fit the finding's quote" % (where, fp.get("anchor")))
-    elif quote:
-        count, _c, para = quote_state(snapshot, quote)
-        if count != 1:
-            errs.append("M4 %s: quote occurs %d times in runs/%s" % (where, count, name))
-        elif fp.get("paragraph_sha256") != para:
-            errs.append("M4 %s: paragraph_sha256 does not recompute" % where)
+    if saw is not None and quote and saw.get("evidence_quote") and quote != saw["evidence_quote"]:
+        errs.append("M4 %s: the stored quote is not the ledger's" % where)
+    if quote and quote_state(snapshot, quote)[0] != 1:
+        errs.append("M4 %s: quote occurs %d times in runs/%s" % (where, quote_state(snapshot, quote)[0], name))
+    elif fp != fingerprint(snapshot, finding):
+        errs.append("M4 %s: fingerprint does not recompute from runs/%s" % (where, name))
     return errs
 
 
@@ -627,8 +648,11 @@ def validate(root, strict=False):
     last_match, answered = {}, set()
     for n, ev in good:
         where, kind = "line %d" % n, ev.get("event")
+        unattested = False
         if kind in AUTHOR_EVENTS:
-            warns += _m2(root, ev, where)
+            m2 = _m2(root, ev, where)
+            warns += m2
+            unattested = bool(m2)
             answered.add((ev.get("memory_id"), ev.get("run")))
         if kind == "decide":
             warns += _m3(root, ev, where)
@@ -651,7 +675,8 @@ def validate(root, strict=False):
                                     _dumps({k: want[k] for k in got}) if want else "no active entry"))
                 last_match[ev.get("memory_id")] = (ev.get("run"), ev.get("state"))
             continue
-        so_far.append(ev)
+        if not unattested:  # the same effective memory match and render use
+            so_far.append(ev)
     for mid, (run, state) in sorted(last_match.items()):
         if state not in REVISIT_STATES or (mid, run) in answered:
             continue
@@ -685,8 +710,13 @@ def forget(root, target):
         os.remove(path)
         pattern = r"RM-[0-9]{2,}"
     else:
-        kept = [line for line in (_read(path) or "").split("\n")
-                if line.strip() and not _forgets(line, target)]
+        text = _read(path)
+        if text is None:
+            return 1, ["forget: cannot read %s; nothing was changed" % os.path.basename(path)]
+        runs = {_field(line, "run") for line in text.split("\n") if _forgets(line, target)}
+        # match events are recomputable; drop those runs' matches so the survivors re-match cleanly
+        kept = [line for line in text.split("\n") if line.strip() and not _forgets(line, target)
+                and not (_field(line, "event") == "match" and _field(line, "run") in runs)]
         with open(path, "w", encoding="utf-8", newline="\n") as fh:
             fh.write("".join(line + "\n" for line in kept))
         pattern = re.escape(target)
@@ -697,6 +727,14 @@ def forget(root, target):
             with open(md, "w", encoding="utf-8", newline="\n") as fh:
                 fh.write(marker.sub("", text))
     return 0, ["forget: %s removed" % ("all of memory" if target == "--all" else target)]
+
+
+def _field(line, key):
+    try:
+        value = json.loads(line).get(key)
+    except (json.JSONDecodeError, AttributeError):
+        return None
+    return value if isinstance(value, str) else None
 
 
 def _forgets(line, target):
@@ -745,7 +783,7 @@ def record(root, run_arg, ask=input, out=print, now=None):
         stems = [os.path.basename(p).split("_Findings_Ledger_")[0]
                  for p in glob.glob(os.path.join(root, "runs", run, "*_Findings_Ledger_*.md"))]
         path = os.path.join(root, "%s_Revision_Memory.jsonl" % (stems[0] if stems else "Project"))
-    events = usable(load_events(path))
+    events = usable(load_events(path), root)
     entries = fold(events)
     stamp = (now or datetime.datetime.now(datetime.timezone.utc)).strftime("%Y-%m-%dT%H-%M")
     next_id = max([_rm_key(m)[0] for m in entries if _RM_RE.match(m)] + [0]) + 1
@@ -772,16 +810,17 @@ def record(root, run_arg, ask=input, out=print, now=None):
         if answer == "d" and correctable:
             plan.append({"mid": row["memory_id"], "kind": "unbind", "label": row["matched_id"], "row": row})
         elif answer in ("keep", "reopen"):
+            if answer == "keep":
+                settled.add(row["matched_id"])
             plan.append({"mid": row["memory_id"], "kind": answer, "label": row["matched_id"] or "-", "row": row})
     for row in possible:
         entry, f = entries[row["memory_id"]], by_id[row["matched_id"]]
         out("%s (%s, %s) may be %s %s [%s]: %s" % (row["memory_id"], entry["decision"], _locus(entry["finding"]),
                                                   f["id"], f["chapter"], f["severity"], f["mechanism"]))
         answer = ask("  same problem (s) / different problem (d) / Enter to skip: ").strip().lower()[:1]
-        if answer == "s":
+        if answer == "s":  # confirming rebinds the decision to this draft, so it is not asked again
             settled.add(f["id"])
-            if row["grade"] == "structural":  # confirming a possibility rebinds it to this draft
-                plan.append({"mid": row["memory_id"], "kind": "keep", "label": f["id"], "row": row})
+            plan.append({"mid": row["memory_id"], "kind": "keep", "label": f["id"], "row": row})
         elif answer == "d":
             plan.append({"mid": row["memory_id"], "kind": "unbind", "label": f["id"], "row": row})
         else:
@@ -1077,6 +1116,7 @@ def run_self_test():
         edit_memory(hostile, lambda evs: evs[0]["decision_ref"].update(marker="decision: RM-01 decide author 1999-01-01T00-00"))
         code, lines = validate(hostile, strict=True)
         chk("a9_missing_marker_fails_M2", code == 1 and any("M2 line 1: marker" in ln for ln in lines))
+        chk("a9_unattested_decision_is_not_applied", "memory: RM-01" not in render(hostile, r2))
         before, stdin = _read(memory_path(hostile)), sys.stdin
         sys.stdin = io.StringIO("r\nyes\n")  # an agent piping answers is not an author at a terminal
         try:
@@ -1123,6 +1163,13 @@ def run_self_test():
         chk("a13_forget", "RM-02" not in (_read(memory_path(gone_entry)) or "") and
             "RM-02" not in (_read(os.path.join(gone_entry, "Diagnostic_State.md")) or "") and
             "RM-02" not in render(gone_entry, r3) and code == 0)
+
+        broken = fresh_copy(base, "unreadable")
+        with open(memory_path(broken), "ab") as fh:
+            fh.write(b"\xff\xfe not utf-8\n")
+        before = open(memory_path(broken), "rb").read()
+        chk("a13_forget_never_empties_an_unreadable_file", forget(broken, "RM-02")[0] == 1
+            and open(memory_path(broken), "rb").read() == before)
 
         # 14: pressure lint.
         hostile = fresh_copy(base, "pressure")
@@ -1175,7 +1222,7 @@ def main(argv):
         if not path:
             print("match: no memory file; nothing to match")
             return 0
-        events = match_events(fold(usable(load_events(path))),
+        events = match_events(fold(usable(load_events(path), root)),
                               run, load_run(root, run))
         for ev in events:
             print(_dumps(ev))

@@ -4,7 +4,7 @@ How a coaching session and `/start` use a project's revision memory (`[Project]_
 
 ## What the model may and may not do
 
-- **Read only.** The model runs `match`, `render` and `view`, and reads their output. It never writes, edits or deletes a line of the memory file, and never writes a `<!-- decision: RM-NN ... -->` marker.
+- **No author events from the model.** The model runs `match`, `render` and `view`. The one write it may make is `match --write` at Revision Round Intake: match events are mechanical, and the validator recomputes them (M5) instead of trusting them. The model never writes a decide, keep, reopen or correction, never edits or deletes a line of the memory file, and never writes a `<!-- decision: RM-NN ... -->` marker.
 - **The author records.** Every decision, "keep", "reopen", "same problem" and "different problem" is recorded by the author running `revision-memory --record <project_root> <run>` in their own terminal and typing `yes`. On a surface with no author terminal, say that the decision cannot be recorded here and that it waits for a surface where the author can run the command. Never fall back to a marker.
 - **Propose nothing.** After the author has answered a finding in conversation, the coach may ask "Do you want to record a decision on this?" and give the command. It never pre-fills a kind, and never suggests `rejected` or `deferred`.
 - **The ledger is unchanged.** A remembered decision changes how a finding is shown, never its severity, confidence or lifecycle state.
