@@ -203,8 +203,72 @@
   },
   "commands": [
     {
+      "command": "/start",
+      "category": "entry",
+      "surface": "front",
+      "status": "primary",
+      "routerEquivalent": null,
+      "writerQuestion": "I have a manuscript or argument — what should I do with it?",
+      "description": "Recommended entry point. Routes to the right workflow in 2–3 questions — for fiction and argument-shaped nonfiction."
+    },
+    {
+      "command": "/ready",
+      "category": "diagnostic",
+      "surface": "front",
+      "status": "first_class_shortcut",
+      "routerEquivalent": "/start → full_draft + submit",
+      "writerQuestion": "Is this ready to submit?",
+      "description": "Submission readiness check — full diagnostic + verdict + query/synopsis assessment."
+    },
+    {
+      "command": "/coach",
+      "category": "focused",
+      "surface": "front",
+      "status": "first_class_shortcut",
+      "routerEquivalent": "/start → full_draft + coach",
+      "writerQuestion": "I have a diagnosis — how do I revise?",
+      "description": "Post-diagnostic revision coaching: session planning, stuck-point help, momentum tracking, deadline management."
+    },
+    {
+      "command": "/pre-writing",
+      "category": "setup",
+      "surface": "front",
+      "status": "first_class_shortcut",
+      "routerEquivalent": "/start → idea + draft",
+      "writerQuestion": "I have an idea but no manuscript yet.",
+      "description": "Guide from idea to draftable structure (no manuscript required)."
+    },
+    {
+      "command": "/triage-feedback",
+      "category": "focused",
+      "surface": "front",
+      "status": "first_class_shortcut",
+      "routerEquivalent": null,
+      "writerQuestion": "Sort and prioritize beta-reader / editor feedback.",
+      "description": "Sort, cluster, and prioritize beta-reader and editor feedback."
+    },
+    {
+      "command": "/projects",
+      "category": "setup",
+      "surface": "front",
+      "status": "first_class_shortcut",
+      "routerEquivalent": null,
+      "writerQuestion": "List, resume, and tidy my editing projects.",
+      "description": "List, resume, and tidy editing projects from saved diagnostic state."
+    },
+    {
+      "command": "/apodictic",
+      "category": "entry",
+      "surface": "front",
+      "status": "first_class_shortcut",
+      "routerEquivalent": null,
+      "writerQuestion": "What can this plugin do? Where do I start?",
+      "description": "Capability index and orientation — what the plugin does and where to begin."
+    },
+    {
       "command": "/reconstruct",
       "category": "focused",
+      "surface": "more",
       "status": "first_class_shortcut",
       "routerEquivalent": null,
       "writerQuestion": "How do I draft from only the claims and relationships I approved?",
@@ -213,38 +277,16 @@
     {
       "command": "/adjudicate",
       "category": "focused",
+      "surface": "more",
       "status": "first_class_shortcut",
       "routerEquivalent": null,
       "writerQuestion": "Which claims and relationships do I authorize for reconstruction?",
       "description": "Record explicit author decisions and resume an existing claim graph; semantic exclusion screening remains pending."
     },
     {
-      "command": "/start",
-      "category": "entry",
-      "status": "primary",
-      "routerEquivalent": null,
-      "writerQuestion": "I have a manuscript or argument — what should I do with it?",
-      "description": "Recommended entry point. Routes to the right workflow in 2–3 questions — for fiction and argument-shaped nonfiction."
-    },
-    {
-      "command": "/apodictic",
-      "category": "entry",
-      "status": "first_class_shortcut",
-      "routerEquivalent": null,
-      "writerQuestion": "What can this plugin do? Where do I start?",
-      "description": "Capability index and orientation — what the plugin does and where to begin."
-    },
-    {
-      "command": "/ready",
-      "category": "diagnostic",
-      "status": "first_class_shortcut",
-      "routerEquivalent": "/start → full_draft + submit",
-      "writerQuestion": "Is this ready to submit?",
-      "description": "Submission readiness check — full diagnostic + verdict + query/synopsis assessment."
-    },
-    {
       "command": "/audit",
       "category": "focused",
+      "surface": "more",
       "status": "first_class_shortcut",
       "routerEquivalent": null,
       "writerQuestion": "Run a specific deep-dive analysis — including argument audits (dialectical, argument-decision).",
@@ -253,22 +295,16 @@
     {
       "command": "/research",
       "category": "focused",
+      "surface": "more",
       "status": "first_class_shortcut",
       "routerEquivalent": null,
       "writerQuestion": "I need internet-assisted verification.",
       "description": "Run a research mode (comp validation, fact-check, genre currency, representation context)."
     },
     {
-      "command": "/coach",
-      "category": "focused",
-      "status": "first_class_shortcut",
-      "routerEquivalent": "/start → full_draft + coach",
-      "writerQuestion": "I have a diagnosis — how do I revise?",
-      "description": "Post-diagnostic revision coaching: session planning, stuck-point help, momentum tracking, deadline management."
-    },
-    {
       "command": "/plot-coach",
       "category": "focused",
+      "surface": "more",
       "status": "first_class_shortcut",
       "routerEquivalent": null,
       "writerQuestion": "Is my plot structure working?",
@@ -277,6 +313,7 @@
     {
       "command": "/legal-risk",
       "category": "focused",
+      "surface": "more",
       "status": "first_class_shortcut",
       "routerEquivalent": null,
       "writerQuestion": "Flag legal exposure (defamation, privacy, rights) for a lawyer's review.",
@@ -285,6 +322,7 @@
     {
       "command": "/world-bible",
       "category": "focused",
+      "surface": "more",
       "status": "first_class_shortcut",
       "routerEquivalent": null,
       "writerQuestion": "Check my worldbuilding bible for self-contradiction (rules, magic costs, geography/timeline).",
@@ -293,6 +331,7 @@
     {
       "command": "/book-index",
       "category": "focused",
+      "surface": "more",
       "status": "first_class_shortcut",
       "routerEquivalent": null,
       "writerQuestion": "Draft a back-of-book index for my nonfiction book that I only have to approve.",
@@ -301,50 +340,29 @@
     {
       "command": "/copyedit",
       "category": "focused",
+      "surface": "more",
       "status": "first_class_shortcut",
       "routerEquivalent": null,
       "writerQuestion": "Copyedit my manuscript without flattening my voice.",
       "description": "Build a style sheet and voice ledger, then raise copyedit queries and suggested fixes the author picks; nothing is applied, and every voiced form the author keeps stays."
     },
     {
-      "command": "/triage-feedback",
-      "category": "focused",
-      "status": "first_class_shortcut",
-      "routerEquivalent": null,
-      "writerQuestion": "Sort and prioritize beta-reader / editor feedback.",
-      "description": "Sort, cluster, and prioritize beta-reader and editor feedback."
-    },
-    {
       "command": "/reader-questions",
       "category": "focused",
+      "surface": "more",
       "status": "first_class_shortcut",
       "routerEquivalent": null,
       "writerQuestion": "Turn my diagnosis into targeted beta-reader questions.",
       "description": "Generate targeted beta-reader questions from a diagnosis."
     },
     {
-      "command": "/pre-writing",
-      "category": "setup",
-      "status": "first_class_shortcut",
-      "routerEquivalent": "/start → idea + draft",
-      "writerQuestion": "I have an idea but no manuscript yet.",
-      "description": "Guide from idea to draftable structure (no manuscript required)."
-    },
-    {
       "command": "/new-project",
       "category": "setup",
+      "surface": "more",
       "status": "first_class_shortcut",
       "routerEquivalent": null,
       "writerQuestion": "Set up a new editing project.",
       "description": "Initialize a new project with contract and diagnostic state."
-    },
-    {
-      "command": "/projects",
-      "category": "setup",
-      "status": "first_class_shortcut",
-      "routerEquivalent": null,
-      "writerQuestion": "List, resume, and tidy my editing projects.",
-      "description": "List, resume, and tidy editing projects from saved diagnostic state."
     }
   ],
   "passes": {

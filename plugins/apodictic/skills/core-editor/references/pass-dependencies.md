@@ -73,7 +73,7 @@ The Findings Ledger is not a pass. It has no tier. It is appended to by every pa
 | Emotional dynamics / interiority | 0, 1, 4 | Emotional Dynamics |
 | General diagnostic ("what's wrong?") | 0, 1, 2, 5, 8 | **Baseline (see §2a)** |
 | Full diagnostic ("everything") | all passes | Full |
-| Submission readiness | all + 11 | Submission Readiness |
+| Submission readiness | baseline (0, 1, 2, 5, 8), synthesis, 11, compression test | Submission Readiness |
 
 ### §2a-partial. Partial manuscript pass behavior
 

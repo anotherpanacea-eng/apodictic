@@ -1,0 +1,3 @@
+### Routing: no swarm upsell at /ready
+
+`/ready` and the router no longer recommend the expensive independent-lens (swarm) read because a writer is submitting. Submission runs default to the standard read; swarm is offered, with its cost, only when a long book does not fit one read on the host or a manuscript-specific trigger (many POVs, prior underdiagnosis) fires, and runs only on the writer's pick or request. A request to look at named chapters goes to targeted diagnosis instead of hybrid, a generic "is this ready?" gets one scope question, and every surface now describes the same `/ready` work: baseline passes, synthesis, Pass 11 and the compression test (AP-COST).

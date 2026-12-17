@@ -70,36 +70,34 @@ The plugin assumes its user is an adult working on a creative or argumentative p
 - **Legal Risk Register** — Flags possible defamation, privacy, and rights exposure for counsel to review. It flags, never adjudicates — not legal advice
 - **Feedback Triage & Beta-Reader Instrument** — Sort, cluster, and prioritize beta-reader/editor feedback, and turn a diagnosis into targeted beta-reader questions
 - **Projects** — Addressable, resumable editing projects (`/projects`, state-driven resume), with Retcon Planning and State Cards
-- **Revision Coaching** — Post-diagnostic coaching: session planning, stuck-point help, momentum tracking, deadline management
+- **Revision Coaching** — Post-diagnostic coaching: session planning, stuck-point help, momentum tracking, deadline management, and Try a Revision (what a proposed cut or move would leave hanging)
 - **Manuscript-structure visualizations** and **Diagnostic-Vocabulary / Editor-Scaffolding** operator modes
 
 ### Commands
 
 **Start here:**
 - `/start` — I have a manuscript or argument — what should I do with it?
+- `/ready` — Is this ready to submit?
+- `/coach` — I have a diagnosis — how do I revise?
+- `/pre-writing` — I have an idea but no manuscript yet.
+- `/triage-feedback` — Sort and prioritize beta-reader / editor feedback.
+- `/projects` — List, resume, and tidy my editing projects.
 - `/apodictic` — What can this plugin do? Where do I start?
 
-**Diagnostic workflows:**
-- `/ready` — Is this ready to submit?
-
-**Focused tools:**
-- `/reconstruct` — How do I draft from only the claims and relationships I approved?
-- `/adjudicate` — Which claims and relationships do I authorize for reconstruction?
+**More tools** (run these by name when you need them):
 - `/audit` — Run a specific deep-dive analysis — including argument audits (dialectical, argument-decision).
 - `/research` — I need internet-assisted verification.
-- `/coach` — I have a diagnosis — how do I revise?
 - `/plot-coach` — Is my plot structure working?
 - `/legal-risk` — Flag legal exposure (defamation, privacy, rights) for a lawyer's review.
 - `/world-bible` — Check my worldbuilding bible for self-contradiction (rules, magic costs, geography/timeline).
 - `/book-index` — Draft a back-of-book index for my nonfiction book that I only have to approve.
 - `/copyedit` — Copyedit my manuscript without flattening my voice.
-- `/triage-feedback` — Sort and prioritize beta-reader / editor feedback.
 - `/reader-questions` — Turn my diagnosis into targeted beta-reader questions.
-
-**Setup:**
-- `/pre-writing` — I have an idea but no manuscript yet.
 - `/new-project` — Set up a new editing project.
-- `/projects` — List, resume, and tidy my editing projects.
+
+**Argument drafting (advanced):**
+- `/adjudicate` records your approvals on an existing reconstruction graph.
+- `/reconstruct` drafts from the approved material.
 
 ### Selection Guide
 
@@ -133,7 +131,7 @@ Answer "an argument-shaped piece" and the router sends op-eds, policy briefs, te
 ```
 /ready
 ```
-The full "is this ready?" workflow. Runs Core DE → Synthesis → Pass 11 → Compression Test and produces a unified readiness assessment with verdict, market reality check, opening conversion gate, SR code inventory, and query/synopsis diagnostic. For deadline-constrained writers, say "I'm on a deadline" during intake to get Submission Triage (single-pass go/no-go) instead.
+The full "is this ready?" workflow. Runs the baseline Core DE passes (0, 1, 2, 5, 8) → Synthesis → Pass 11 → Compression Test, in the standard read. Swarm runs only if you choose it: you can ask for it, and it is recommended (with its cost) when the book has six or more points of view, a past run came out thin, or the book is too long for one read on your host, and produces a unified readiness assessment with verdict, market reality check, opening conversion gate, SR code inventory, and query/synopsis diagnostic. For deadline-constrained writers, say "I'm on a deadline" during intake to get Submission Triage (single-pass go/no-go) instead.
 
 ### Quick Diagnosis
 ```
@@ -173,15 +171,16 @@ Internet-enabled research to validate comps, check facts, verify genre currency,
 
 APODICTIC selects its execution mode based on the available context window. On models with ≥1M token context (e.g., Claude Opus 5.5), the default is **single-agent mode**: one subagent runs all passes sequentially in a single context, with the full manuscript in view throughout. This is the fastest and most token-efficient option, viable for manuscripts up to roughly 200,000 words.
 
-For a **final-round verification pass**, request **swarm mode**: each pass runs as an independent subagent loading the full manuscript. The gain is **architectural isolation** — each pass genuinely cannot see prior analysis until reconciliation, which eliminates anchoring bias — at approximately **5x the token cost**. Best reserved for final submission prep: an earlier validation reported ~2× findings, but a 2026-06 N=1 re-test on long fiction did not reproduce a depth advantage, so swarm's dependable value is verification isolation, not everyday yield.
+You can request **swarm mode**: each pass runs as an independent subagent loading the full manuscript. The gain is **architectural isolation** (each pass cannot see prior analysis until reconciliation) at approximately **5x the token cost**. An earlier validation reported ~2× findings, but a 2026-06 N=1 re-test on long fiction did not reproduce a recall advantage, so APODICTIC never recommends it just because you are submitting.
 
 On standard-context models (<1M tokens), APODICTIC falls back to per-pass subagent dispatch with three tiers: **sequential** (each pass gets the full manuscript), **hybrid** (later passes get targeted excerpts via a focus map, ~2–3x cost), and **swarm** (parallel independent subagents, ~5x cost).
 
 **When to consider each mode:**
 
 - **Single-agent** (default on large-context models): Most manuscripts, quick diagnostics, budget-constrained runs.
-- **Swarm**: Final-round diagnostics before submission, or when prior runs produced findings that echo rather than complicate each other.
-- **Sequential / Hybrid**: Automatic on standard-context models; not typically needed on large-context models unless you prefer per-pass isolation.
+- **Swarm**: When you ask for it, when a long book does not fit one read on a standard-context host, or when prior runs produced findings that echo rather than complicate each other.
+- **Sequential**: The standard read on standard-context models.
+- **Hybrid**: Only when you ask for it by name.
 
 To invoke swarm: tell the editor "run this in swarm mode" at intake.
 
