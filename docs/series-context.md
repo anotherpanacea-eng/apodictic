@@ -1,7 +1,7 @@
 # Series context that survives a run (proposed spec)
 
-**Status:** Increment 1 built (AP-SER-1); Increment 2 (AP-SER-2) mechanism spec v2 (2026-12-17), not built. Fleet cards AP-SER-1 and AP-SER-2 (goal AP-G7), both admitted by the owner 2026-12-15. Spec v3: revised after a fresh-reviewer spec pass, then after the Astra 6.3 outside review of PR #494 (both 2026-12-15).
-<!-- built-when: plugins/apodictic/skills/core-editor/references/series-state-template.md contains "## Prior Books Brief" -->
+**Status:** Increment 1 built (AP-SER-1); Increment 2 (AP-SER-2) built (spec v2, 2026-12-17). Fleet cards AP-SER-1 and AP-SER-2 (goal AP-G7), both admitted by the owner 2026-12-15. Spec v3: revised after a fresh-reviewer spec pass, then after the Astra 6.3 outside review of PR #494 (both 2026-12-15).
+<!-- built-when: plugins/apodictic/skills/core-editor/references/series-state-template.md contains "## Prior Books Brief" (Increment 1) and "### Prior-book questions" (Increment 2) -->
 
 **Done bars (from the cards):**
 - **AP-SER-1.** `/start`'s series route and `/new-project` write a `series` block to `Diagnostic_State.meta.json`. The Contract shows the series position and the standalone promise. `Series_State.md` gains a short **Prior Books Brief**, usable without analyzing earlier volumes. Passes read it. `validate.sh --check-all` is green.

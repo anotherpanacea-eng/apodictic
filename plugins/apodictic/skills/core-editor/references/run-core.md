@@ -310,6 +310,10 @@ A recorded **cost-floor cap** (see §Cost-Floor Override (Budget Cap)) does **no
 
 See `docs/adaptive-mode-escalation.md` for the trigger / recommendation matrix and the `complexity_signals` contract.
 
+### Series volumes: settle prior-book marks before the escalation check
+
+In a series volume after the first, run these steps **before** the Mid-Run Escalation Check above reads `complexity_signals`, on every host: (1) the manuscript check on earlier volumes the writer supplied or named; (2) on an interactive host, the prior-book questions in the intake interview below; (3) **one recount**: Pass 1 re-applies its Brief rule to its `[PRIOR-BOOK?]` marks and rewrites `complexity_signals.orientation_failures`. Steps 1 and 3 run on non-interactive hosts and when no question was answered. Counts move only through Brief rows. Procedure: `intake-interview.md` §Series volumes.
+
 ### Uncertainty-Resolution Intake Interview (Optional, interactive hosts only)
 
 At this same after-Tier-1 seam — and **only** on an interactive-input-capable host — you may run a narrow disambiguation loop for any structural ambiguity Pass 0/1 *detected but could not settle from the text* ("is the non-linear ordering in Ch 4-6 a deliberate braid, or drift?"). It is **distinct** from the mechanical, count-triggered Escalation Check above: it is a model-judgment loop (generate targeted questions, interpret free-text answers), and it borrows only the *seam*, not the mechanics.
@@ -453,6 +457,8 @@ Read as a naive reader. Track emotional and cognitive response only.
 - `works` or `unstated`: it counts as an Orientation Failure as before, tagged `[PRIOR-BOOK]` so the Series & Composite Novel audit can see it.
 The reference stays in the log in every case; the Brief changes how a covered reference is read, never whether an uncovered one is raised.
 
+**Series volumes after the first: mark what the Brief doesn't cover.** When the sidecar has a `series` block and `volume` is greater than 1, a reference the text doesn't explain and no Brief row covers gets `[PRIOR-BOOK?: <reference>: <assumed knowledge>]` beside its Orientation Failure, with its first significant location and an occurrence count. The mark names the particular knowledge the scene assumes ("Mara: why she is now queen"), not the name alone; one reference can carry several marks. The mark changes no count. The after-Tier-1 seam turns marks into Brief rows or questions (`intake-interview.md` §Series volumes); spec `docs/series-context.md` Increment 2.
+
 **Belief Failures:** "I don't believe this decision / reaction / coincidence."
 → Maps to motivation/pressure/cost fixes
 
@@ -558,6 +564,8 @@ Track information flow.
 3. Does the story change what was "true" vs. recontextualize?
 
 **Output:** Reveal ledger, fairness flags.
+
+**Series volumes after the first:** a reveal or payoff that leans on knowledge the text never sets up and no Prior Books Brief row covers gets the same `[PRIOR-BOOK?: <reference>: <assumed knowledge>]` mark as Pass 1, beside its usual finding. Pass 8 runs after the intake-interview seam, so its marks are not asked now: at the end of the run they are written as `open` rows in `Series_State.md` §Prior-book questions (only when §Series setup step 3 verified that file) and asked in the next run's interview (`intake-interview.md` §Series volumes). The mark changes no finding.
 
 **`evidence_quote` (conditional).** When a finding is about one precise reveal, signpost, or withholding sentence, copy that complete single-line sentence verbatim as `evidence_quote` and keep the intended `evidence_refs`. Omit it for structural timing, missing clues, dropped threads, and multi-line evidence. The quote outranks the refs for placement, so copy the sentence you mean the note to sit on. See `findings-ledger-format.md` §"When to populate `evidence_quote`".
 
