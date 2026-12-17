@@ -942,7 +942,7 @@ def _gate_folder(references):
 
 
 def _risk_cost(references):
-    _line('== canonical clean contract (quality-risk-triggers: no Q3-Q5 fires; hostile Q3 POV-count arm) ==')
+    _line('== canonical clean contract (quality-risk-triggers: no Q3-Q4 fires; hostile Q3 POV-count arm) ==')
     failed = 0
     if (references / 'example-quality-risk-contract.md').is_file():
         result = run_validator('quality-risk-triggers', references / 'example-quality-risk-contract.md')
@@ -960,7 +960,7 @@ def _risk_cost(references):
     else:
         _line(f'ERROR: {references}/example-quality-risk-contract.md not found'); failed = 1
     _line()
-    _line('== canonical cost-floor cap (clean over contract+preflight; hostile CF2 token-strip / CF4 goal=submit / CF1 marker-strip arms) ==')
+    _line('== canonical cost-floor cap (clean over contract+preflight; hostile CF2 token-strip / CF4 Q3 / CF1 marker-strip arms) ==')
     if (references / 'example-cost-floor-contract.md').is_file() and (references / 'example-cost-floor-preflight.md').is_file():
         result = run_validator('cost-floor', references / 'example-cost-floor-contract.md', references / 'example-cost-floor-preflight.md')
         failed |= _relay(result)
@@ -976,15 +976,15 @@ def _risk_cost(references):
                 _line('cost-floor (hostile CF2 token-strip arm): PASS')
             else:
                 _line('cost-floor (hostile CF2 token-strip arm): FAIL (exited non-zero but CF2 not named)'); failed = 1
-            path = temp / 'submit'
-            _write(path, contract.read_text(encoding='utf-8') + '\nGOAL: submit\n')
+            path = temp / 'pov'
+            _write(path, contract.read_text(encoding='utf-8').replace('POV count: 1', 'POV count: 7'))
             result = run_validator('cost-floor', path, preflight)
             if result.returncode == 0:
-                _line('cost-floor (hostile CF4 goal=submit arm): FAIL (expected Q5 demotion to fire and exit non-zero)'); failed = 1
-            elif 'Q5' in _text(result):
-                _line('cost-floor (hostile CF4 goal=submit arm): PASS')
+                _line('cost-floor (hostile CF4 Q3 arm): FAIL (expected Q3 demotion to fire and exit non-zero)'); failed = 1
+            elif 'Q3' in _text(result):
+                _line('cost-floor (hostile CF4 Q3 arm): PASS')
             else:
-                _line('cost-floor (hostile CF4 goal=submit arm): FAIL (exited non-zero but Q5 not named)'); failed = 1
+                _line('cost-floor (hostile CF4 Q3 arm): FAIL (exited non-zero but Q3 not named)'); failed = 1
             path = temp / 'marker-strip'
             _without_lines(contract, path, 'override: cost-floor-')
             output = _captured(run_validator('cost-floor', path, preflight))

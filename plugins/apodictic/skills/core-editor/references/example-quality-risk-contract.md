@@ -4,7 +4,7 @@
 Canonical CLEAN Contract worked example (core-editor workflow; schema in
 core-editor/references/contract-template.md). This is the release-gate target for the
 `quality-risk-triggers` validator (run-core.md §Quality-Risk Mode Selection): pre-pass
-triggers Q3-Q5 raise an escalation to swarm before a diagnostic run (Q1 and Q2 are retired;
+triggers Q3 and Q4 raise an escalation to swarm before a diagnostic run (Q1, Q2 and Q5 are retired;
 hybrid is never auto-selected). A well-formed, low-risk manuscript contract must raise NONE of
 them and exit 0 ("No quality-risk triggers fired. Token-fit recommendation applies.").
 
@@ -17,8 +17,7 @@ Why each trigger stays silent (see run-core.md for the authoritative rules):
   Q3 many POVs — a single close-third narrator.
   Q4 prior under-diagnosed round — a first diagnostic round: no prior-run sidecar flag and no
      note that an earlier pass came back too shallow.
-  Q5 pre-send stakes — the goal is a mid-draft developmental pass, not a pre-send readiness gate:
-     no submit goal, no eleventh-pass readiness stage.
+  (Q5, pre-send stakes, was retired 2026-12-17: a submit goal no longer escalates.)
 -->
 
 ## Contract Schema

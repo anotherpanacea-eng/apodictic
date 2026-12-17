@@ -1,6 +1,6 @@
 ---
 description: Plan revision sessions from diagnostic state
-argument-hint: [time] or [deadline DATE] or [stuck SCENE] or [learn LESSON] or [brain break] or no argument
+argument-hint: [time] or [deadline DATE] or [stuck SCENE] or [what if I cut/move ...] or [learn LESSON] or [brain break] or no argument
 ---
 
 Post-diagnostic revision coaching. Helps plan revision sessions, work through stuck points, track momentum, and manage deadlines.
@@ -17,6 +17,8 @@ Load `../skills/revision-coach/SKILL.md`. Follow the coaching protocol in `../sk
 
 2. **Argument includes "deadline" or a date** → Deadline Coaching. Ask for available hours/week if not provided. Produce revision calendar.
 
+2b. **The writer asks what a proposed cut, move or reordering would put at risk** ("what if I cut…", "what would I lose if…", "compare these two orders") → Try a Revision (`../skills/revision-coach/SKILL.md` §11). Check this before rules 3 and 4, which would otherwise take a named scene or a returning writer. Writes nothing.
+
 3. **Argument includes "stuck" or names a specific scene/problem** → Stuck-Point Coaching. Read handoff history for context.
 
 4. **Prior session plan exists and writer is returning** → Momentum Tracking. Compare current state against prior plan, then transition to Session Planning.
@@ -31,7 +33,7 @@ Load `../skills/revision-coach/SKILL.md`. Follow the coaching protocol in `../sk
 - On session completion, archive the plan: create `runs/YYYY-MM-DD_{model}_coaching/` and move the completed session plan there, along with any revision calendars or momentum reports
 - Update `Diagnostic_State.md` coaching log at the project root
 - Learning Mode writes only `Syllabus_Progress.md` (at the project root, or the folder the writer names); it skips the other steps in this list
-- A state-less Stuck-Point run writes nothing and skips every step in this list. So does a brain break the writer asked for
+- A state-less Stuck-Point run writes nothing and skips every step in this list. So does a brain break the writer asked for, and so does Try a Revision
 - Append row to `README.md` run archive table
 - Never write to the plugin repo
 

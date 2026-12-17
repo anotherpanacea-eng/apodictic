@@ -192,7 +192,7 @@ The triage is the fast path; the full Submission Readiness Workflow is the thoro
 
 | | Triage | Full SR Workflow |
 |---|---|---|
-| Passes run | 1 | All + Pass 11 |
+| Passes run | 1 | Baseline (0, 1, 2, 5, 8), synthesis, Pass 11, compression test |
 | SR codes available | 7 of 15 (reader-experience detectable) | All 15 |
 | Generates query/synopsis | No | Yes (annotated reference materials) |
 | Stress tests | None | 10 (5 query, 5 synopsis) |
