@@ -37,6 +37,7 @@
     {"schema": "apodictic.style_label.v1", "validators": ["style-explanation"], "canonical_gate": "example-author-style-explanation.md", "closed_keys": false},
     {"schema": "apodictic.content_note.v1", "validators": ["content-advisory"], "canonical_gate": "example-content-advisory.md", "closed_keys": false},
     {"schema": "apodictic.coaching_observation.v1", "validators": ["coaching-history"], "canonical_gate": "example-coaching-history", "closed_keys": true},
+    {"schema": "apodictic.revision_decision.v1", "validators": ["revision-memory"], "canonical_gate": "example-revision-memory", "closed_keys": true},
     {"schema": "apodictic.divergence.v1", "validators": ["persona-divergence"], "canonical_gate": "example-persona-divergence-map.md", "closed_keys": false},
     {"schema": "apodictic.persona.v1", "validators": ["persona-divergence"], "canonical_gate": "example-persona-divergence-map.md", "closed_keys": false},
     {"schema": "apodictic.world_fact.v1", "validators": ["world-bible"], "canonical_gate": "example-worldbuilding-bible.md", "closed_keys": false},

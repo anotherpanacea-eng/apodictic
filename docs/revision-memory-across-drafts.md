@@ -1,6 +1,6 @@
 # Revision memory across drafts: remember what the author decided (spec)
 
-**Status:** **Draft, 2026-12-06. Unbuilt; not admitted for build.** The owner approved writing this design spec on 2026-11-06 (fleet card RVM-1), using synthetic and public examples only. Build admission is a separate owner decision, and implementation waits until AP-RUN (desktop first run) ships. When built, the build PR flips this line (`AGENTS.md` § Review practices).
+**Status:** **Increment 1 built 2026-12-17 (plugin side); increments 2 and 3 not built.** The owner approved writing this design spec on 2026-11-06 (fleet card RVM-1), using synthetic and public examples only. On 2026-12-17 the owner admitted the card and split it: the plugin side builds now, and the desktop side (the author's click in the decision UI, increment 3) waits until AP-RUN (desktop first run) ships. Increment 1 is the schema, `scripts/revision_memory.py` (`validate.sh revision-memory`), the synthetic Ferry fixture in `--check-all`, and the letter's "Decided earlier" section; § As built (increment 1) records where the build settled details the spec left open.
 **Card:** RVM-1, "Revision memory across drafts: remember accepted, rejected, modified and deferred findings." Related: FQ-7 (copyeditor usefulness test, shares the pilot's decision-time measure) and VD-8 (own-voice reviser pairs, retired 2026-12-05; nothing here feeds it).
 **Provenance:** the card note; the AP-COACH-FIREWALL audit of 2026-12-06, finding D10 (nothing records that the author decided); line references are to branch `claude/project-thread-2b5sxq` at `e8a35ba4`. **Reconciled 2026-12-13** against `main` at `2cb03a7c`: every repo file and line reference in "What exists today" still resolves, and the changes since are folded below (resume binding built; the reconstruction gate's author record; D10 still open). The design itself is unchanged except § Attestation strength, one pilot measure, and owner question 7.
 **Proposed implementation surface:** one schema (`apodictic.revision_decision.v1`), one validator (`scripts/revision_memory.py`, `validate.sh revision-memory`), one project file (`[Project]_Revision_Memory.jsonl`), a "Decided earlier" section in the letter and coach, and one synthetic two-draft fixture.
@@ -215,13 +215,38 @@ The card proposes 20 projects and 200 episodes. An **episode** is one revision-r
 - No cross-project or cross-writer memory, and no sharing between collaborators.
 - No coaching-history patterns from memory unless the writer has opted in there.
 - No training data, no telemetry.
-- No build before AP-RUN ships and the owner admits a build.
+- No desktop build before AP-RUN ships. (Owner, 2026-12-17: the plugin side, increments 1 and 2, builds now; the desktop click and the TypeScript port, increment 3, wait for AP-RUN.)
 
-## Increments (when admitted)
+## Increments (admitted 2026-12-17)
 
-1. Schema, `revision_memory.py` (M1-M5, W1, `forget`, plus `--record`, since question 7 chose author action), the Ferry fixture in `--check-all`, and the "Decided earlier" letter section.
-2. Coach and `/start` integration: revisit offers, rebind, unbind, the memory view, and the W2 lint.
-3. The TypeScript port in the desktop engine, against the same fixture.
+1. Schema, `revision_memory.py` (M1-M5, W1, `forget`, plus `--record`, since question 7 chose author action), the Ferry fixture in `--check-all`, and the "Decided earlier" letter section. **Built 2026-12-17**, with W2 pulled forward (§ As built).
+2. Coach and `/start` integration: revisit offers, unbind and "same one" promotion, the memory view, and arm 8. Plugin side; admitted 2026-12-17. Script side built (§ As built, increment 2); coach and `/start` wording waits on #493 and #497.
+3. The TypeScript port in the desktop engine, against the same fixture, with the author's click writing the event. Waits for AP-RUN.
+
+## As built (increment 1)
+
+Built 2026-12-17 on the plugin side. Where the spec left a detail open, the build settled it this way:
+
+- **Commands.** `revision_memory.py <project_root> [--strict]` validates; `match <project_root> <run> [--write]` grades every active entry against a filed run and prints (or appends) `match` events; `render <project_root> <run>` prints the letter's "Decided earlier" section; `--record <project_root> <run>` is the author's terminal step; `forget <project_root> RM-NN|--all`. All are reachable as `validate.sh revision-memory ...`.
+- **`--record` is the only writer of author events.** It refuses unless stdin is a terminal, asks the author for each kind and note, shows the list, and writes nothing until the author types `yes`. It also takes "keep" or "reopen" for a pending revisit offer, writing `rebind` or `reopen`. A rejected or deferred decision needs the author's `finding_disposition.v1` record for that run (the run folder's filed sidecar, else the project sidecar); `--record` does not write dispositions, so the coach's existing path stays the one disposition writer. Each event carries `recorded_via: terminal` and a marker line appended to the project's `Diagnostic_State.md`, which M2 checks.
+- **Schema details.** `disposition_ref` is `{file, id}`: a sidecar path under the project root and the F-id in its `execution.finding_dispositions`. `match` events take the run date as `ts`, so the matcher's output is byte-identical across runs (arm 15). A `rebind` carries the new finding, and keeps the entry's quote when the new finding has none and the quote is still unique, so an author's "keep" does not lose the anchor.
+- **Grades and states.** A due ISO-date trigger (a real `YYYY-MM` or `YYYY-MM-DD` date) makes a deferred entry `trigger-fired` whether or not it matched this round, until the author answers "keep" on a run dated on or after the trigger; after that it stays quiet (§ Surfacing rule 4). "Keep" on an entry that matched nothing rebinds the decision as it was. A duplicated quote matches `structural` at best and makes no staleness claim (it is shown as a possibility). Severity, confidence and mechanism are compared before the quote, so `finding-changed` wins over `evidence-edited`.
+- **Effective memory.** An author event that fails M2 (no marker, wrong kind or run in its marker) is left out of the memory that `match`, `render`, `view` and `--record` use, so an unattested decision never changes what the writer is shown. An `anchored` match needs a real chapter; a draft with no chapter headings reaches `exact` or `structural` only. Drafts are numbered over run folders that hold a manuscript snapshot.
+- **Checks.** M1 is always an ERROR; M2 to M5, W1 and W2 warn by default and fail under `--strict` (the canonical run is strict). W2, the pressure lint, was pulled forward from increment 2 because the letter section ships now; it reads only the "Decided earlier" section of filed letters, with quoted manuscript text and comments removed. W1 counts a `<!-- revisit-offered: RM-NN -->` comment in any file of that run, or an author event for the entry on that run, as the offer.
+- **Recording.** A quote that is not unique in the draft being recorded is dropped from the stored finding, so the entry anchors at chapter or document level (reanchor's refusal). M4 also checks that the stored finding's id, origin, chapter, mechanism, severity and confidence are the ones in that run's ledger, so a hand-raised severity cannot silence later `finding-changed` offers.
+- **Forget and filed letters.** `forget` rewrites the memory file and removes the entry's markers from project-root files. Filed letters under `runs/` keep the text they were delivered with, since memory never writes into run folders. A forgotten id can be reused by a later decision. Forgetting an entry also drops the match events of the runs it was matched in, since the survivors' matches can change; rerun `match --write` for those runs.
+- **Acceptance arms.** `revision_memory.py --self-test` builds the Ferry project and runs arms 1-7 and 9-15; arm 9 also checks that `--record` with piped input writes nothing. Arm 8 (modified route in the session plan) needs the coach and moves to increment 2. The canonical Ferry fixture lives at `skills/core-editor/references/example-revision-memory/` and passes `--strict` in `--check-all`.
+
+## As built (increment 2, script side)
+
+Owner go-ahead 2026-12-17. Built so far:
+
+- **Author corrections in `--record`.** For an anchored or structural match the author answers "same problem" or "different problem". "Different" writes `unbind` for this run, and the finding is then offered for a fresh decision. "Same" on a structural possibility writes `rebind` (the one-click confirmation of owner question 6). An exact quote match is not asked, and nothing is asked again about an entry the author already answered for this draft. A wrong match that also carries a revisit offer takes "different problem" too.
+- **Memory view.** `revision_memory.py view <project_root>` prints every entry in plain words: where it is, the decision and note, the draft it was made on, and how the last check went. It reads only the memory file and the run folder names.
+
+- **Coach and `/start` protocol.** `skills/core-editor/references/revision-memory-protocol.md` holds the whole session behavior: the per-result table (stands, possibility, revisit offer, silent), the modified-route rule behind arm 8, the `/start` summary line and memory-view offer, and the read-only rule for the model.
+
+Both pointers are in: `commands/start.md` (the `revising`/`diagnosed` round-trip note) and `skills/revision-coach/SKILL.md` (Loop Dispatch inputs). Still to do: the arm 8 walk-through.
 
 ## Owner questions
 

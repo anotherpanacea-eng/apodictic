@@ -351,6 +351,8 @@ Discipline: Maximum 3 major strengths for manuscripts needing significant revisi
 
 Group related issues under a single heading when they share a root cause (e.g., four underdeveloped secondary characters become one section about the pattern, not four separate flags).
 
+**Decided earlier (revision rounds with a revision memory).** When the project root holds a `[Project]_Revision_Memory.jsonl`, run `python scripts/validate.py revision-memory render <project_root> <this run>` and paste its output, unedited, as the last subsection of §4, `### Decided earlier`. Each line is one prior author decision: an exact or anchored match with unchanged evidence ("Evidence unchanged"), a revisit offer (one neutral line, reopen or keep), or a possibility for the author to confirm. A finding listed there as decided earlier does not appear again as advice in §4, §4b or the revision checklist; it stays in the Findings Ledger at its own severity and confidence, and memory never changes them. Do not add argument, a fix menu or a severity word to these lines, and do not count, compare or write "still", "again" or "as noted before" (the W2 lint checks this section). Omit the subsection when the render prints nothing. The author records decisions afterward in their own terminal with `revision-memory --record` (`docs/revision-memory-across-drafts.md`); never write memory events yourself.
+
 **4b. Additional Observations from the Diagnostic Passes.** This section draws from the Findings Ledger — specifically from notable findings and cross-pass connections that didn't make it into §3 or §4 but that the author should know about. Brief prose paragraphs with cross-references to the pass artifacts.
 
 **Inclusion criteria:**

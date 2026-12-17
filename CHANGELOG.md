@@ -45,6 +45,11 @@ Momentum Tracking now checks each focus the writer worked on against the session
 
 The READMEs, `/apodictic` and the plugin description now lead with seven commands (`/start`, `/ready`, `/coach`, `/pre-writing`, `/triage-feedback`, `/projects`, `/apodictic`). The other eleven still work and are listed under "More tools", with `/adjudicate` and `/reconstruct` under "Argument drafting (advanced)". A new `surface` field in `release-registry.json` drives the split (AP-CMD).
 
+### Revision memory across drafts (RVM-1, plugin side)
+
+APODICTIC can now remember what the author decided about a finding (accepted, modified, rejected or deferred) and carry it to the next draft. Decisions live in one local project file, `[Project]_Revision_Memory.jsonl` (`apodictic.revision_decision.v1`). Only the author writes them, with `validate.sh revision-memory --record <project> <run>` in their own terminal and a typed `yes`. Each round, `revision-memory match` grades every decision against the new draft (exact, anchored, structural or none). It also notes when the evidence changed. The letter's new "Decided earlier" subsection lists settled points once instead of repeating the advice, and the ledger and severities stay unchanged. `forget RM-NN` or `forget --all` removes decisions. The `revision-memory` validator checks schema, author attestation, agreement with dispositions, fingerprints, recomputed matches, unoffered revisits and pressure language. A synthetic three-draft fixture runs in `--check-all`. The desktop click waits on AP-RUN.
+The author can also correct a match during `--record`, answering "same problem" or "different problem", and `revision-memory view` shows everything memory holds in plain words.
+
 ## v2.19.0 - 2026-12-16
 
 ### Supplied intake for blind and batch runs, and argument intake headings

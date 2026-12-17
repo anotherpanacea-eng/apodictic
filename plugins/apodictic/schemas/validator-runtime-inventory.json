@@ -237,6 +237,11 @@
       "omitted_capability": "coaching-history validation is unavailable in desktop: no signed, brokered leaf."
     },
     {
+      "id": "revision-memory",
+      "desktop_disposition": "not-yet-supported",
+      "omitted_capability": "revision-memory validation is unavailable in desktop: no signed, brokered leaf; the desktop engine gets its own port (RVM-1 increment 3, after AP-RUN)."
+    },
+    {
       "id": "style-explanation",
       "desktop_disposition": "not-yet-supported",
       "omitted_capability": "style-explanation validation is unavailable in desktop: no signed, brokered leaf."

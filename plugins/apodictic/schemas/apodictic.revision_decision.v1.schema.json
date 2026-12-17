@@ -1,0 +1,68 @@
+{
+  "$id": "apodictic.revision_decision.v1",
+  "$comment": "One line of a project's [Project]_Revision_Memory.jsonl (docs/revision-memory-across-drafts.md): an event about one remembered author decision RM-NN. The current memory is the fold of all lines in order. Closed keys, and deliberately NO severity override, confidence override or fix-text field, so memory cannot relieve severity or carry generated prose. The `finding` and `fingerprint` copies are the finding and evidence AS THE AUTHOR SAW THEM, never an override. Per-event required fields and cross-field rules (trigger iff deferred, disposition_ref iff rejected/deferred, note only on modified) live in revision_memory.py M1, the stdlib subset checker's split. The event vocabulary is closed but extendable: add an enum value here and a row to revision_memory.EVENT_FIELDS. Validated by scripts/revision_memory.py (validate.py revision-memory).",
+  "title": "APODICTIC revision-memory event (apodictic.revision_decision.v1)",
+  "type": "object",
+  "required": ["schema", "memory_id", "event", "ts"],
+  "additionalProperties": false,
+  "properties": {
+    "schema":      {"const": "apodictic.revision_decision.v1"},
+    "memory_id":   {"type": "string", "pattern": "^RM-[0-9]{2,}$"},
+    "event":       {"enum": ["decide", "match", "rebind", "reopen", "unbind"]},
+    "decision":    {"enum": ["accepted", "modified", "rejected", "deferred"]},
+    "decided_by":  {"const": "author"},
+    "recorded_via": {"enum": ["terminal", "desktop"], "$comment": "the author action that wrote the event (owner question 7): a typed yes at revision_memory.py --record, or the desktop engine's author click"},
+    "decision_ref": {
+      "type": "object",
+      "required": ["run", "artifact", "marker"],
+      "additionalProperties": false,
+      "properties": {
+        "run":      {"type": "string"},
+        "artifact": {"type": "string", "$comment": "path relative to the project root of the file that carries the marker"},
+        "marker":   {"type": "string", "$comment": "the marker body, e.g. 'decision: RM-03 decide author 2027-01-10T15-02'"}
+      }
+    },
+    "note":        {"type": "string", "maxLength": 280, "$comment": "the author's own words, modified decisions only"},
+    "trigger":     {"type": "string", "$comment": "required iff decision == deferred; an ISO date (YYYY-MM or YYYY-MM-DD) fires mechanically"},
+    "disposition_ref": {
+      "type": "object",
+      "required": ["file", "id"],
+      "additionalProperties": false,
+      "properties": {
+        "file": {"type": "string", "$comment": "sidecar path relative to the project root; the record is execution.finding_dispositions[id]"},
+        "id":   {"type": "string", "pattern": "^F-[A-Za-z0-9]+-[0-9]{2,}$"}
+      }
+    },
+    "finding": {
+      "type": "object",
+      "required": ["run", "id", "origin", "chapter", "mechanism", "severity", "confidence"],
+      "additionalProperties": false,
+      "properties": {
+        "run":            {"type": "string"},
+        "id":             {"type": "string", "pattern": "^F-[A-Za-z0-9]+-[0-9]{2,}$"},
+        "origin":         {"type": "string"},
+        "chapter":        {"type": "string"},
+        "mechanism":      {"type": "string"},
+        "severity":       {"enum": ["Must-Fix", "Should-Fix", "Could-Fix"]},
+        "confidence":     {"enum": ["HIGH", "MEDIUM", "LOW", "UNCERTAIN"]},
+        "evidence_quote": {"type": "string"}
+      }
+    },
+    "fingerprint": {
+      "type": "object",
+      "required": ["snapshot_sha256", "anchor"],
+      "additionalProperties": false,
+      "properties": {
+        "snapshot_sha256":  {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+        "anchor":           {"enum": ["quote", "chapter", "document"]},
+        "paragraph_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"}
+      }
+    },
+    "run":         {"type": "string", "$comment": "the run folder name (runs/<run>) a match, rebind, reopen or unbind is about"},
+    "matched_id":  {"type": "string", "$comment": "the new run's finding id, or empty when grade is none"},
+    "grade":       {"enum": ["exact", "anchored", "structural", "none"]},
+    "state":       {"enum": ["fresh", "evidence-edited", "evidence-gone", "finding-changed", "trigger-fired", "dormant"]},
+    "session":     {"type": "integer"},
+    "ts":          {"type": "string"}
+  }
+}
