@@ -261,7 +261,7 @@ Each evaluative pass runs as an independent subagent that receives the full manu
 | Accumulated Findings Ledger | In context (growing) + on disk | All prior passes (from disk) | All prior passes (from disk) | Triage only (passes 2/5/8 get same ledger) |
 | Focus map | No | No | Yes (for later passes) | No |
 
-In every mode, when the writer chose to finish a run on its snapshot (`start.md` Step 0.5, step 2b), the passes dispatched in that session receive the snapshot.
+In every mode, once the run folder holds its snapshot, every remaining pass of that run receives the snapshot, in any later session too (`start.md` Step 0.5, step 2b).
 
 **What each pass subagent returns:**
 - Its pass artifact (analysis output), written to disk — **beginning with the §3-sourced pass header** (see below)
