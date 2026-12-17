@@ -1,0 +1,64 @@
+# Try a revision first: what would this cut or move put at risk? (spec)
+
+**Status:** proposed, not built. Fleet card AP-WHATIF (goal AP-G6), admitted 2026-12-17. Source: deep question p52 (2026-12-17). It was the top pick of both Gemini Neon High ("blast-radius revision sandbox") and GPT Astra 6.3 High ("give the writer a working reverse outline").
+<!-- built-when: plugins/apodictic/skills/revision-coach/SKILL.md contains "### 11. Try a Revision" -->
+
+**Owner rulings:**
+- 2026-12-17: admitted "Try a revision first: check a proposed cut or move against the reverse outline and say what it would break".
+
+**Done bar (from the card):** the writer names a proposed structural change; the tool reads the existing reverse outline and ledgers and lists the setups, payoffs and findings the change puts at risk, without drafting prose; one worked example.
+
+**Build fields:** `tier: SIMPLE`, builder Claude (Opus class), cross-vendor review by Astra at high. Prompt and reference text plus one synthetic worked example. No schema, no validator in Increment 1.
+
+## Why
+
+The writer's hardest stretch is between the letter and the rewrite: choosing among plausible fixes and finding out late that a small cut broke something twelve chapters on. APODICTIC has already mapped the book. Today it uses that map to explain the diagnosis and, after the writer revises, to check ripple effects (`state-lifecycle.md` Revision Round Protocol; `regression-diff`). Nothing lets the writer ask *before* rewriting: "If I cut Chapters 3 and 4, what do I lose?"
+
+The writer supplies the creative decision; the tool supplies knowledge of the manuscript. That is inside the Firewall by construction.
+
+## What exists today
+
+- **Pass 0 reverse outline** (`core-editor/references/reverse-outline-template.md`): what happens, what the reader learns, transitions, per scene.
+- **Setup–Payoff Ledger** (`docs/setup-payoff-ledger.md`, `SP-NN` / `PO-NN` ids) and the **Reader-Contract Reverse Outline** (`docs/reader-contract-outline.md`), which tie promises to the scenes that set them up and pay them off.
+- **Findings Ledger**, **Protected Elements** and **Control Questions** in every letter (`run-synthesis.md` Step 8).
+- **Retcon Planning Door A** (`docs/retcon-planning.md`): once a writer *commits* to a late decision, it derives setup debt and a blast radius. It needs a decided target and builds a State Card and Retcon Plan, which is more than a quick "what if".
+
+## The mode
+
+A new revision-coach mode, **Try a Revision**, reached by `/coach` ("what if I cut…", "what would I lose if…", "compare these two orders") and offered at the end of a session plan.
+
+**Operations (Increment 1):**
+1. **Cut** one or more units (scene, chapter, section).
+2. **Move** a unit to a new position.
+3. **Compare** two orders the writer supplies.
+
+Up to three options per request, each named by the writer.
+
+**Read set:** the latest run's Pass 0 outline, Setup–Payoff Ledger (if present), Reader-Contract outline (if present), Findings Ledger, and the letter's Protected Elements and Author Decisions. Never the whole manuscript by default.
+
+**Output, per option (said in the conversation; saved only if the writer asks):**
+- **What the change touches:** a short table of affected relationships, each with its id and location: a setup left without its payoff or a payoff left without setup; a reader fact presupposed later; a Protected Element that loses support; an open finding the change would address or worsen.
+- **What the outline cannot tell:** for example whether a surviving scene establishes the promise on its own, or whether the new rhythm is better. These need the passages read.
+- **Smallest next check:** the two or three passages to read, by location. The writer may ask the coach to read just those.
+
+**Rules.**
+- **No "safe" verdict.** The output lists questions made newly relevant. Astra's check on the reader-contract example found that whether "either setup suffices" or "both are needed" is not recorded, and four of eleven arrangements change answer on that point. A green light would overclaim.
+- **No replacement content.** It never proposes events, scenes or lines to fill a gap; it may name the class of fix as the letter does.
+- **No state change.** It does not edit the ledger, finding states or dispositions. A writer who picks an option can carry it to Retcon Door A or into a session plan.
+- **Missing map.** If no Pass 0 outline exists, the coach says so and states what building one costs (a Pass 0 run) before doing it.
+
+## Argument version (owner question 1)
+
+For argument pieces the same question is "what becomes misleading if I remove this?": a qualification, warrant or concession dropped while the conclusion survives. Astra proposed checking a shorter version (summary, op-ed, testimony) against the full piece. The argument engine's claim graph supports it. Proposed for Increment 2.
+
+## Acceptance
+
+- One synthetic worked example (no real manuscript) in `revision-coach/references/`: a 12-scene outline with four setup–payoff pairs; a cut, a move and a compare, each listing the touched relationships and the unanswerable questions.
+- A hostile case: a move that places a payoff before its setup is reported as a question, not as an error.
+- A request with no outline gets the cost statement and no invented map.
+- `validate.sh --check-all` green.
+
+## Owner questions
+
+1. **Argument version.** Increment 2 (recommended), or in Increment 1?
+2. **Home.** A new coach mode (proposed), or a lighter "Door 0" inside Retcon Planning?
