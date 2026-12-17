@@ -16,7 +16,7 @@
 
 ### Prior-book questions
 
-*What isn't established: dependencies a pass marked `[PRIOR-BOOK?]` and the Brief doesn't cover. `open` items are asked first in the next run's intake interview, after a recheck against the current text; `not from an earlier book` means the writer said this dependency is new in that volume, so it is not asked again (a different dependency on the same reference still is). Location is where it was first found, not its identity. Written only when this file is this series' own (`intake-router-runtime.md` §Series setup step 3).*
+*What isn't established: dependencies a pass marked `[PRIOR-BOOK?]` and the Brief doesn't cover. `open` items are rechecked against the current text and compete for the next run's questions on consequence (carryover only breaks ties); `not from an earlier book` means the writer said this dependency is new in that volume, so it is not asked again (a different dependency on the same reference still is). Location is where it was first found, not its identity. Written only when this file is this series' own (`intake-router-runtime.md` §Series setup step 3).*
 
 | Book | Dependency | Status | First location | Pass |
 |---|---|---|---|---|

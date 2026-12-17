@@ -147,7 +147,7 @@ Questions go through the existing Uncertainty-Resolution Intake Interview at the
 
 **Not `control_questions`.** The card said to reuse them, but the synthesis Control Questions are exactly seven revision-governing questions checked by `decision-layer-check` (`run-synthesis.md:218-222`), asked after scoring. The intake interview is the author-question flow that runs before scoring.
 
-**One recount before escalation.** For a series volume, after the manuscript check and the interview (whichever ran, including runs with no answers and non-interactive runs that did a lookup), Pass 1 re-applies the §5 Brief rule once to its marked dependencies and rewrites `complexity_signals.orientation_failures` before `escalation-check` reads it. Counts move only through Brief rows, which is the Increment 1 rule.
+**One recount before escalation.** For a series volume, after the manuscript check and the interview (whichever ran, including runs with no answers and non-interactive runs that did a lookup), Pass 1 re-applies the §5 Brief rule once to its marked dependencies and rewrites `complexity_signals.orientation_failures` before `escalation-check` reads it. If Pass 1 didn't run, there is no recount and the signal stays absent, never zero. Counts move only through Brief rows, which is the Increment 1 rule.
 
 **Non-interactive hosts** skip the interview as today; the lookup and the recount still run. **Supplied intake** follows its existing rule (`intake-router-runtime.md` §8): unasked questions are recorded as unresolved questions in the Contract, with the hash verified before the append and refreshed after it. That holds on an interactive host running supplied intake too.
 
@@ -164,7 +164,7 @@ No new block type, schema property or validator branch: the interview validator 
 
 **One table** under the Brief, **Prior-book questions**: Book, Dependency, Status (`open` or `not from an earlier book`), First location, Pass. The Brief stays the record of established knowledge; this table holds only what isn't established. The editorial letter says in one sentence how many items are open and points to the table.
 
-**Before asking an item again,** recheck it against the current manuscript and the Brief: drop it if the text now explains it, a Brief row now covers it, or it no longer appears. Location is evidence for finding it, not its identity, so a moved scene keeps its item. `not from an earlier book` applies only to that same dependency in that volume; a new dependency on the same reference is asked on its own.
+**Reconcile before asking or writing.** Every fresh mark, including Pass 8's at the end of a run, is matched by dependency against this volume's rows and this run's answers; a `not from an earlier book` dependency is never reopened. **Before asking an item again,** recheck it against the current manuscript and the Brief: drop it if the text now explains it, a Brief row now covers it, or it no longer appears. Location is evidence for finding it, not its identity, so a moved scene keeps its item. `not from an earlier book` applies only to that same dependency in that volume; a new dependency on the same reference is asked on its own.
 
 ### 5. Hostile cases for the build review
 
@@ -179,6 +179,8 @@ No new block type, schema property or validator branch: the interview validator 
 9. A parent folder whose `Series_State.md` belongs to another series: nothing is written there; the run says its answers won't persist.
 10. A `requires-series` volume with four Orientation Failures, one settled by lookup and no interview: the recount gives three before the escalation check.
 11. A non-interactive host: lookup and recount run, no interview, items open.
+12. Pass 1 marks Mara's coronation, the writer answers "new in this book", then Pass 8 finds a payoff resting on the same coronation: no new `open` row and no question next run; the finding stands.
+13. A Theme & Continuity run (passes 0, 5, 9, 10): Pass 10's marks are looked up and asked, there is no recount, and `orientation_failures` stays absent (unevaluable), never zero.
 
 ### 6. Build
 
