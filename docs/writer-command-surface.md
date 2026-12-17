@@ -1,6 +1,6 @@
 # A shorter command list up front (spec)
 
-**Status:** proposed, not built. Fleet card AP-CMD (goal AP-G10), admitted 2026-12-17. Source: deep question p52 (2026-12-17), where all three answering models (Gemini Neon High, GPT Astra 6.3 High, Fable 5.2 High) independently said the visible surface is too large.
+**Status:** built 2026-12-17 (this PR). Fleet card AP-CMD (goal AP-G10), admitted 2026-12-17. Source: deep question p52 (2026-12-17), where all three answering models (Gemini Neon High, GPT Astra 6.3 High, Fable 5.2 High) independently said the visible surface is too large.
 <!-- built-when: release-registry.json has a surface field on every command -->
 
 **Owner rulings:**

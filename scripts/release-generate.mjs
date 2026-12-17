@@ -131,8 +131,14 @@ function buildPluginDescription(stats) {
     "For fiction: structural diagnosis, genre calibration, tag audits, plot architecture analysis, and pre-writing.",
     "Shared: revision coaching, partial manuscript diagnostic, fragment synthesis, and intake routing",
     `across ${counts.corePasses} core passes, ${stats.available} available audits (${stats.universal} universal, ${stats.craft} craft, ${stats.genre} genre, ${stats.tag} tag), ${counts.researchModes} research modes, ${counts.preWritingPathways} pre-writing pathway, and ${counts.intakeRouters} intake router.`,
-    "Includes contract-driven and finding-driven audit integration pipeline."
+    "Includes contract-driven and finding-driven audit integration pipeline.",
+    `Start with ${frontCommandNames()}.`
   ].join(" ");
+}
+
+function frontCommandNames() {
+  const names = (commands || []).filter((c) => c.surface === "front").map((c) => c.command);
+  return names.length > 1 ? `${names.slice(0, -1).join(", ")} or ${names[names.length - 1]}` : names.join("");
 }
 
 function buildCommandAuditList() {
@@ -182,16 +188,18 @@ function buildRootReadmeAuditsLine(stats) {
   return `- **${stats.available} available audits** (${stats.universal} universal, ${stats.craft} craft, ${stats.genre} genre, ${stats.tag} tag) including scene function, shelf positioning, emotional craft, prose-pattern and voice calibration, worldbuilding integration, force architecture, reception risk, and intimacy/consent coverage`;
 }
 
+// The front set (surface: "front") renders first, in registry order, under
+// "Start here:" (the README replace regexes anchor on that heading). Everything
+// else renders under "More tools", grouped by category; the argument-drafting
+// pair gets its own advanced group (docs/writer-command-surface.md).
+const ADVANCED_ARGUMENT = new Set(["/adjudicate", "/reconstruct"]);
+
 function buildGroupedCommandList() {
   if (!commands || !Array.isArray(commands)) return null;
 
-  const groups = {
-    entry: { heading: "Start here:", items: [] },
-    diagnostic: { heading: "Diagnostic workflows:", items: [] },
-    focused: { heading: "Focused tools:", items: [] },
-    setup: { heading: "Setup:", items: [] }
-  };
-
+  const front = [];
+  const more = { entry: [], diagnostic: [], focused: [], setup: [] };
+  const advanced = [];
   const aliases = [];
 
   for (const cmd of commands) {
@@ -199,16 +207,23 @@ function buildGroupedCommandList() {
       aliases.push(cmd);
       continue;
     }
-    const group = groups[cmd.category];
-    if (group) {
-      group.items.push(`- \`${cmd.command}\` — ${cmd.writerQuestion}`);
-    }
+    const line = `- \`${cmd.command}\` — ${cmd.writerQuestion}`;
+    if (cmd.surface === "front") front.push(line);
+    else if (ADVANCED_ARGUMENT.has(cmd.command)) advanced.push(line);
+    else if (more[cmd.category]) more[cmd.category].push(line);
   }
 
-  const sections = Object.values(groups)
-    .filter((g) => g.items.length > 0)
-    .map((g) => `**${g.heading}**\n${g.items.join("\n")}`)
-    .join("\n\n");
+  const moreLines = [...more.entry, ...more.diagnostic, ...more.focused, ...more.setup];
+  const parts = [`**Start here:**\n${front.join("\n")}`];
+  if (moreLines.length > 0) {
+    parts.push(`**More tools** (run these by name when you need them):\n${moreLines.join("\n")}`);
+  }
+  if (advanced.length > 0) {
+    parts.push(
+      `**Argument drafting (advanced):** \`/adjudicate\` records your approvals on an existing reconstruction graph; \`/reconstruct\` drafts from the approved material.\n${advanced.join("\n")}`
+    );
+  }
+  const sections = parts.join("\n\n");
 
   const aliasLines = aliases
     .map((a) => `\`${a.command}\` is a compatibility alias for \`${a.routerEquivalent}\`.`)

@@ -221,29 +221,27 @@ Not sure where to begin? Just `/start`. When in doubt, that's the front door.
 
 **Start here:**
 - `/start` — I have a manuscript or argument — what should I do with it?
+- `/ready` — Is this ready to submit?
+- `/coach` — I have a diagnosis — how do I revise?
+- `/pre-writing` — I have an idea but no manuscript yet.
+- `/triage-feedback` — Sort and prioritize beta-reader / editor feedback.
+- `/projects` — List, resume, and tidy my editing projects.
 - `/apodictic` — What can this plugin do? Where do I start?
 
-**Diagnostic workflows:**
-- `/ready` — Is this ready to submit?
-
-**Focused tools:**
-- `/reconstruct` — How do I draft from only the claims and relationships I approved?
-- `/adjudicate` — Which claims and relationships do I authorize for reconstruction?
+**More tools** (run these by name when you need them):
 - `/audit` — Run a specific deep-dive analysis — including argument audits (dialectical, argument-decision).
 - `/research` — I need internet-assisted verification.
-- `/coach` — I have a diagnosis — how do I revise?
 - `/plot-coach` — Is my plot structure working?
 - `/legal-risk` — Flag legal exposure (defamation, privacy, rights) for a lawyer's review.
 - `/world-bible` — Check my worldbuilding bible for self-contradiction (rules, magic costs, geography/timeline).
 - `/book-index` — Draft a back-of-book index for my nonfiction book that I only have to approve.
 - `/copyedit` — Copyedit my manuscript without flattening my voice.
-- `/triage-feedback` — Sort and prioritize beta-reader / editor feedback.
 - `/reader-questions` — Turn my diagnosis into targeted beta-reader questions.
-
-**Setup:**
-- `/pre-writing` — I have an idea but no manuscript yet.
 - `/new-project` — Set up a new editing project.
-- `/projects` — List, resume, and tidy my editing projects.
+
+**Argument drafting (advanced):** `/adjudicate` records your approvals on an existing reconstruction graph; `/reconstruct` drafts from the approved material.
+- `/reconstruct` — How do I draft from only the claims and relationships I approved?
+- `/adjudicate` — Which claims and relationships do I authorize for reconstruction?
 
 ## Key Terms
 
