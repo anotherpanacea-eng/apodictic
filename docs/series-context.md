@@ -1,6 +1,6 @@
 # Series context that survives a run (proposed spec)
 
-**Status:** Increment 1 built (AP-SER-1); Increment 2 (AP-SER-2) proposed, not built. Fleet cards AP-SER-1 and AP-SER-2 (goal AP-G7), both admitted by the owner 2026-12-15. Spec v3: revised after a fresh-reviewer spec pass, then after the Astra 6.3 outside review of PR #494 (both 2026-12-15).
+**Status:** Increment 1 built (AP-SER-1); Increment 2 (AP-SER-2) mechanism spec v1 (2026-12-17), not built. Fleet cards AP-SER-1 and AP-SER-2 (goal AP-G7), both admitted by the owner 2026-12-15. Spec v3: revised after a fresh-reviewer spec pass, then after the Astra 6.3 outside review of PR #494 (both 2026-12-15).
 <!-- built-when: plugins/apodictic/skills/core-editor/references/series-state-template.md contains "## Prior Books Brief" -->
 
 **Done bars (from the cards):**
@@ -108,13 +108,88 @@ The Contract Statement paragraph names the promise in one sentence. For the Seri
 
 **Calibration, not suppression.** The only references that stop counting are covered ones, under a promise that says readers of the earlier books are the audience. Every reference stays in the log. Under `works` and `unstated`, nothing changes.
 
-## Increment 2 (AP-SER-2): misfits become questions (intended behaviour; mechanism to its own review)
+## Increment 2 (AP-SER-2): misfits become questions
 
-- **Marking.** In a series volume, Passes 1, 8 and 10 mark a reference that the text doesn't explain and no Brief row covers as `[PRIOR-BOOK?: <item>]`. The mark is added to the pass's normal output. Every marked reference still counts or produces its usual finding. Only an answer or a Brief row changes how it is read, so a skipped question changes nothing.
-- **Asking.** Marks reach the writer as questions through the existing intake interview at the after-Tier-1 seam, as `apodictic.intake_query.v1` blocks with `kind: "other-detected-ambiguity"`, grounded by `source_note`. The `treat_as_intended` field says how to read the reference and never names a flag to drop. The interview runs before the escalation check, so only the writer's answers can lower the count.
-- **Writing back.** An answer naming an earlier book adds a Brief row. An answer of "new here", or one naming the current or a later book, adds nothing, and the item is not asked again.
-- **Not `control_questions`.** AP-SER-2's card says "reuse control_questions". The synthesis Control Questions are exactly seven revision-governing questions checked by `decision-layer-check` (`run-synthesis.md:218-222`), and they come after scoring. The intake interview is the existing author-question flow that runs before scoring.
-- **For its own spec review:** a cap and grouping rule for many marks (book 3 can produce dozens), and how marks from Passes 8 and 10 (Tier 2, after the seam) carry to the next run.
+Spec v1 for the mechanism, 2026-12-17. The owner approved the build on 2026-12-17 and added that some references are worth checking against the earlier manuscript before the writer is asked.
+
+### 1. Marking
+
+In a series volume, a pass marks a reference that the text doesn't explain **and** no Brief row covers (§5 coverage rule) as `[PRIOR-BOOK?: <item>]`:
+
+- **Pass 1** (Reader Orientation), on names, events and terms it would otherwise tag as an Orientation Failure.
+- **Pass 8** (Reveal Economy), on a reveal or payoff that leans on knowledge the text never sets up.
+- **Pass 10** (Entity Tracking, Full DE only), on an entity or state that first appears already established.
+
+The mark is added to the pass's normal output. It never replaces a tag or finding: under every promise, a marked reference counts and raises exactly what it would without the mark. Only a Brief row changes how a reference is read (§5), so an unanswered question changes nothing. `<item>` is the reference as the text names it, plus its first location (`Mara's coronation, ch 3`).
+
+Marks are made only in a series volume (the sidecar has a `series` block). A standalone book gets none.
+
+### 2. Before asking: the manuscript check
+
+Some marks can be settled from the earlier book's own text, which beats asking the writer to remember it. When the writer has an earlier volume's text on hand in this session (uploaded, or a file they point to), the framework looks up each marked **name or invented term** there before building questions:
+
+- **Found, and the passage explains what this scene relies on:** write a Brief row (Book, Reference, What readers already know) with the source in the cell, `(book 1 text, ch 12)`. That mark is settled; no question. The writer can edit the row like any other.
+- **Found, but the passage doesn't explain it** (Mara appears in book 1, the coronation doesn't): the mark goes to the writer, and the question quotes what was found in its `current_inference`.
+- **Not found:** the mark goes to the writer.
+
+Events, relationships and changes of state ("why is she queen now?") skip the lookup and go straight to the writer, because a text search cannot tell whether book 1 established them. The lookup is a targeted search for the term and a read of the passages around each hit; it is never a full analysis of the earlier book, which stays out of scope. With no earlier text on hand, every mark goes to the writer.
+
+### 3. Asking
+
+Questions go through the existing Uncertainty-Resolution Intake Interview at the after-Tier-1 seam (`intake-interview.md`), as ordinary `apodictic.intake_query.v1` blocks:
+
+- `kind: "other-detected-ambiguity"`.
+- **Grounding:** `source_note` names the pass and the mark (`Pass 1 [PRIOR-BOOK?: Mara's coronation, ch 3]`), which satisfies I3. When the mark sits on a structured finding, `ambiguity_ref` names it instead.
+- **Question form:** "Is <item> something readers know from an earlier book? If so, which book, and what do they know?"
+- **`treat_as_intended`** says how the answer is read, never what to drop, so I4 holds: "Pass 1 reads <item> through the Prior Books Brief row this answer adds; how it counts follows the volume's standalone promise."
+- **One question per distinct reference.** All its appearances are listed in the one question.
+- **Cap: 8 questions per run.** Order: Pass 1 marks that are Orientation Failures first, then by number of appearances. Marks past the cap are not asked this run (§5).
+
+**Order at the seam.** For a series volume the interview runs before the Mid-Run Escalation Check. After the answers are written back (§4), Pass 1 re-applies the §5 Brief rule to the marked references only and rewrites `complexity_signals.orientation_failures` before `escalation-check` reads it. Answers can move the count only through Brief rows, which is the Increment 1 rule, never by an answer alone.
+
+**Non-interactive hosts** skip the interview as today. Every mark goes to the open list (§5); counts stay as Pass 1 made them.
+
+**Not `control_questions`.** The card said to reuse them, but the synthesis Control Questions are exactly seven revision-governing questions checked by `decision-layer-check` (`run-synthesis.md:218-222`), asked after scoring. The intake interview is the author-question flow that runs before scoring.
+
+No new block type, schema property or validator branch: the interview validator already checks `kind`, grounding and suppression phrasing.
+
+### 4. Writing back
+
+Answers land in `Series_State.md` beside the Brief, so the next run doesn't ask again:
+
+- **An earlier book named:** a Brief row (Book, Reference, What readers already know), written from the answer.
+- **"New in this book"**, or the current or a later book named: no Brief row. The item goes on a short list under the Brief, **Checked: not from an earlier book** (Book, Reference), so later runs of this volume don't ask about it. Pass 1 then treats the reference exactly as in a standalone book.
+- **Skipped or unclear:** nothing is written; the mark stays open.
+
+The next run asks nothing about an item that has a Brief row or a "Checked" entry for this volume.
+
+### 5. Marks that aren't asked this run
+
+Marks past the cap, Pass 8 and Pass 10 marks (made after the seam), and every mark on a non-interactive host go to a third list under the Brief, **Open prior-book questions** (Book, Reference, Pass, First location). The editorial letter mentions how many are open, in one sentence, and points to the list. The next run's interview asks open items first, inside the same cap, after a fresh manuscript check. An open item is removed when it is answered, gets a Brief row, or no longer appears in the text.
+
+### 6. Hostile cases for the build review
+
+1. A standalone book (no `series` block): no marks, no questions, no Series_State writes.
+2. Under `works` or `unstated`, a mark answered "book 1": the Brief row is written and the reference still counts (Increment 1 rule).
+3. A `treat_as_intended` that says to drop or not count the reference: I4 fails.
+4. Forty marks in book 3: 8 questions, 32 open items, the letter's one sentence; the count of Orientation Failures is unchanged by the cap.
+5. A name found in the book 1 text whose passage doesn't explain the scene's need: no row; the question quotes the passage.
+6. An answer naming book 3 in book 2: no Brief row, a "Checked" entry, and the reference counts as in a standalone book.
+7. A second run: nothing with a Brief row or "Checked" entry is asked again; open items are asked first.
+8. A non-interactive host: no interview; marks go to the open list; counts unchanged.
+
+### 7. Build
+
+One PR, reference and template text only:
+- `run-core.md`: the Pass 1 and Pass 8 marking rules, and the seam order for series volumes.
+- `run-full.md`: the Pass 10 marking rule.
+- `intake-interview.md`: a short "Series volumes" section (§2 to §4).
+- `series-state-template.md`: the two lists under the Brief.
+- The editorial-letter rule for open items.
+- A worked `intake_query` example for a prior-book question in `example-intake-interview.md`, so the interview validator checks one.
+- A changelog fragment, a ROADMAP entry, and this spec's status flip.
+
+Run `validate.sh --check-all` and both build self-checks.
 
 ## Not in scope
 
@@ -147,4 +222,4 @@ The Contract Statement paragraph names the promise in one sentence. For the Seri
 
 Run `validate.py --check-all`, `build-codex.mjs --self-check` and `build-antigravity.mjs --self-check`.
 
-**Increment 2** gets its own spec review of the mechanism listed above, then a second PR.
+**Increment 2:** see its §7.
