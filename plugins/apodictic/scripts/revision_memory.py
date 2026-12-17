@@ -248,7 +248,8 @@ def fold(events):
             entries[mid] = {"memory_id": mid, "active": True, "decision": ev.get("decision"),
                             "note": ev.get("note"), "trigger": ev.get("trigger"),
                             "finding": ev.get("finding") or {}, "fingerprint": ev.get("fingerprint") or {},
-                            "decided_run": (ev.get("finding") or {}).get("run"), "unbound": {}, "kept_run": None, "kept_id": None}
+                            "decided_run": (ev.get("finding") or {}).get("run"), "unbound": {}, "kept_run": None, "kept": {},
+                            "decided_id": (ev.get("finding") or {}).get("id")}
         elif mid in entries:
             entry = entries[mid]
             if kind == "rebind":
@@ -257,7 +258,8 @@ def fold(events):
                 entry["kept_run"] = ev.get("run")
                 seen = ev.get("finding") or {}
                 # a keep with nothing matched copies the old finding; it confirms no finding of this run
-                entry["kept_id"] = seen.get("id") if seen.get("run") == ev.get("run") else None
+                if seen.get("run") == ev.get("run"):  # each draft keeps its own confirmed finding
+                    entry["kept"][ev.get("run")] = seen.get("id")
             elif kind == "reopen":
                 entry["active"] = False
             elif kind == "unbind":
@@ -287,6 +289,11 @@ def _trigger_due(entry, run):
     return date[:len(trigger)] >= trigger
 
 
+def _own(entry, run):
+    """The finding id the author paired with this entry on this run (kept there, or decided there)."""
+    return entry["kept"].get(run) or (entry["decided_id"] if entry["decided_run"] == run else None)
+
+
 def _rose(old, new, rank):
     return rank.get(new, 0) > rank.get(old, 0)
 
@@ -297,8 +304,7 @@ def compute_matches(entries, run, data):
     consumed, out = set(), []
     # a finding the author confirmed for one entry on this run is that entry's alone
     # (as is a finding decided on this run for the entry that decided it)
-    reserved = {e["kept_id"]: m for m, e in entries.items() if e["active"] and e["kept_run"] == run and e["kept_id"]}
-    reserved.update({e["finding"].get("id"): m for m, e in entries.items() if e["active"] and e["decided_run"] == run})
+    reserved = {_own(e, run): m for m, e in entries.items() if e["active"] and _own(e, run)}
     for mid in sorted((m for m, e in entries.items() if e["active"]), key=_rm_key):
         entry = entries[mid]
         old = entry["finding"]
@@ -310,7 +316,7 @@ def compute_matches(entries, run, data):
         for f in findings:
             if f["id"] in consumed or f["origin"] != old.get("origin") or reserved.get(f["id"], mid) != mid:
                 continue
-            if entry["decided_run"] == run and f["id"] != old.get("id"):
+            if entry["decided_run"] == run and f["id"] != entry["decided_id"]:
                 continue
             if f["id"] in entry["unbound"].get(run, ()):
                 continue
@@ -323,7 +329,7 @@ def compute_matches(entries, run, data):
                 grade = "structural"
             else:
                 continue
-            confirmed = entry["kept_run"] == run and entry["kept_id"] == f["id"]
+            confirmed = _own(entry, run) == f["id"]
             key = (not confirmed, GRADE_RANK[grade], f["nn"], f["id"])  # the author's own pairing first
             if best is None or key < best[0]:
                 best = (key, grade, f)
@@ -448,7 +454,7 @@ def render(root, run):
         elif row["grade"] in ("exact", "anchored"):
             lines.append("- %s: %s (%s). Evidence unchanged. <!-- memory: %s %s -->"
                          % (locus, _phrase(entry), made, row["memory_id"], row["matched_id"]))
-        elif row["grade"] == "structural" and (entry["kept_run"], entry["kept_id"]) == (run, row["matched_id"]):
+        elif row["grade"] == "structural" and _own(entry, run) == row["matched_id"]:
             # the author confirmed this very finding for this draft
             check = ", chapter-level; not checked against the text" if not entry["finding"].get("evidence_quote") else ""
             lines.append("- %s: %s (%s; you confirmed it for this draft%s). <!-- memory: %s %s -->"
@@ -803,9 +809,7 @@ def record(root, run_arg, ask=input, out=print, now=None):
     pending, possible, settled = [], [], set()
     for row in compute_matches(entries, run, data):
         entry = entries[row["memory_id"]]
-        if ((entry["kept_run"], entry["kept_id"]) == (run, row["matched_id"])
-                or (entry["decided_run"], entry["finding"].get("id")) == (run, row["matched_id"])
-                or row["matched_id"] in entry["unbound"].get(run, ())):
+        if _own(entry, run) == row["matched_id"] or row["matched_id"] in entry["unbound"].get(run, ()):
             settled.add(row["matched_id"])  # the author already answered for this draft
         elif row["state"] in REVISIT_STATES:
             pending.append(row)
@@ -813,7 +817,7 @@ def record(root, run_arg, ask=input, out=print, now=None):
             possible.append(row)  # the author can correct a match that is not an exact quote
         elif row["grade"] == "exact":
             settled.add(row["matched_id"])
-    decided_here = {e["finding"].get("id") for e in entries.values() if e["decided_run"] == run}
+    decided_here = {e["decided_id"] for e in entries.values() if e["decided_run"] == run}
     by_id = {f["id"]: f for f in data["findings"]}
     plan = []
     for row in pending:
