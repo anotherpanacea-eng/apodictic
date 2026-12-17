@@ -184,6 +184,8 @@ The bash Timeline validators had a documented capability ceiling. Items 1-3 are 
 
 **Existing run-folder-scoped Pass 10 outputs:** Remain valid. They were produced under the prior spec. New runs under the enhanced spec produce both the legacy run-folder artifact (Rule Ledger + Entity Table + chronology text) and the new structured `Timeline.md` at project root. The legacy chronology text continues to live in the run-folder artifact for human reference; the structured Timeline supersedes it as the canonical temporal record.
 
+**Series volumes after the first:** an entity or state that first appears already established, with no explanation in the text and no covering Prior Books Brief row, gets the `[PRIOR-BOOK?: <reference>: <assumed knowledge>]` mark defined in `run-core.md` §Pass 1. Pass 10 is a Tier 1 pass, so its marks reach the after-Tier-1 seam with Pass 1's (`intake-interview.md` §Series volumes). The mark changes no finding.
+
 **Cross-volume series continuity:** The Timeline artifact does not subsume `Series_State.md`. Cross-volume continuity remains the Series Continuity audit's territory. Per-volume Timeline artifacts integrate with — but do not subsume — series-level continuity tracking.
 
 ---

@@ -225,6 +225,8 @@ Examples:
 
 If the condition is not testable, the session plan is too vague.
 
+A reader-response condition (example 2) gets a bounded reader read from a frontier-class model under the Done check rules (`SKILL.md` §3), never a fix.
+
 ---
 
 ## Argument-Specific Stuck-Point Diagnosis
@@ -249,7 +251,7 @@ When the writer is blocked during argument revision, use the expanded 8-type tax
 
 **Signals:** "I revised this three times and it's not better." "I keep rewriting the same section." "I can't tell if this is done."
 
-**Coaching move:** Apply the session's testable completion condition. If no condition was set, set one now. The writer needs a yes/no test, not a feeling. If the condition passes, the section is done for now — move downstream. **Structural prompt:** Scale-shift — compress the corridor to test whether the revision changed the structural situation.
+**Coaching move:** Apply the session's testable completion condition by the Done check rules (`SKILL.md` §3). If no condition was set, set one now. The writer needs a yes/no test, not a feeling. If the condition passes, the section is done for now — move downstream. **Structural prompt:** Scale-shift — compress the corridor to test whether the revision changed the structural situation.
 
 **Decisional block (Type 4).** The writer sees multiple valid restructuring options for the argument and cannot choose between them.
 

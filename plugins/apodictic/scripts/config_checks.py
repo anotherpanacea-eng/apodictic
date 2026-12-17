@@ -639,17 +639,18 @@ _PH_ANCHOR_RE = re.compile(r"^\s*>\s*\*\*Macro block:\*\*")
 
 
 def _parse_section3(pd_text):
-    """Parse pass-dependencies.md §3 into (pass_to_block, block_to_question, blocks).
+    """Parse pass-dependencies.md §3 into (pass_to_block, block_to_question, blocks, block_to_arg_question).
 
     Returns:
       pass_to_block  : {pass_id_str: macro_block}
       block_to_question : {macro_block: user_question}
       blocks         : set of the macro-block names (the canonical 8)
+      block_to_arg_question : {macro_block: argument question} from the optional 4th column
     Only the §3 table is read (the "## §3" heading through the next "## " heading).
     """
     lines = pd_text.split("\n")
     in_s3 = False
-    pass_to_block, block_to_question, blocks = {}, {}, set()
+    pass_to_block, block_to_question, blocks, block_to_arg = {}, {}, set(), {}
     for ln in lines:
         if re.match(r"^##\s+§3\b", ln) or re.match(r"^##\s+§3\.", ln):
             in_s3 = True
@@ -673,9 +674,11 @@ def _parse_section3(pd_text):
         question = question.strip().strip('"').strip("'")
         blocks.add(block)
         block_to_question[block] = question
+        if len(cells) >= 5 and cells[4]:
+            block_to_arg[block] = cells[4].strip('"').strip("'")
         for pid in pass_ids:
             pass_to_block[pid] = block
-    return pass_to_block, block_to_question, blocks
+    return pass_to_block, block_to_question, blocks, block_to_arg
 
 
 def pass_header(artifact_path, pd_path=None):
@@ -693,7 +696,7 @@ def pass_header(artifact_path, pd_path=None):
         return 2, ["ERROR: pass-dependencies.md (§3 source of truth) not found at '%s'. "
                    "pass-header cannot validate without §3." % pd_path]
 
-    pass_to_block, block_to_question, blocks = _parse_section3(_read(pd_path))
+    pass_to_block, block_to_question, blocks, arg_questions = _parse_section3(_read(pd_path))
     if not blocks:
         return 2, ["ERROR: could not parse §3 Macro Block Definitions from '%s' — no blocks "
                    "extracted. pass-header cannot validate." % pd_path]
@@ -759,10 +762,12 @@ def pass_header(artifact_path, pd_path=None):
             errors += 1
         # H2 — Writer question matches §3's User Question for the declared block.
         expected_q = block_to_question.get(block)
-        if expected_q is not None and question != expected_q:
+        if expected_q is not None and question not in (expected_q, arg_questions.get(block)):
             lines.append("ERROR: '%s' — Writer question '%s' does not match §3's User Question "
-                         "for block '%s', which is '%s' (H2). Values are read from §3, never "
-                         "authored." % (artifact_path, question, block, expected_q))
+                         "for block '%s', which is '%s'%s (H2). Values are read from §3, never "
+                         "authored." % (artifact_path, question, block, expected_q,
+                                        (" (argument runs: '%s')" % arg_questions[block])
+                                        if arg_questions.get(block) else ""))
             errors += 1
 
     if errors > 0:
@@ -951,12 +956,12 @@ def run_self_test(which=None):
             # | Macro Block | Internal Passes | User Question |
             pd = wf("pass-dependencies.md",
                     "## §3. Macro Block Definitions\n\n"
-                    "| Macro Block | Internal Passes | User Question |\n"
-                    "|-------------|----------------|---------------|\n"
-                    "| Structure Map | 0 + 2 | \"Is the structure working?\" |\n"
-                    "| Character Architecture | 5 + 7 | \"Are my characters landing?\" |\n"
-                    "| Emotional Dynamics | 4 | \"Are the emotional beats earning their weight?\" |\n"
-                    "| Reveal Economy | 8 | \"Is the information flow right?\" |\n\n"
+                    "| Macro Block | Internal Passes | User Question | Argument Question |\n"
+                    "|-------------|----------------|---------------|-------------------|\n"
+                    "| Structure Map | 0 + 2 | \"Is the structure working?\" | \"Is the argument structure working?\" |\n"
+                    "| Character Architecture | 5 + 7 | \"Are my characters landing?\" | \"Are the commitments and burdens carried through?\" |\n"
+                    "| Emotional Dynamics | 4 | \"Are the emotional beats earning their weight?\" | \"Are the appeals earning their weight?\" |\n"
+                    "| Reveal Economy | 8 | \"Is the information flow right?\" | \"Is the information flow right?\" |\n\n"
                     "## §4. Audit Resolver\n")
             hdr = ("> **Macro block:** %s · **Writer question:** %s · "
                    "**Legacy pass id:** Pass %s\n\n# Body\ntext\n")
@@ -982,6 +987,12 @@ def run_self_test(which=None):
             # unmapped pass is present-but-wrong by the SSoT contract -> ERROR, not
             # WARN (R4: WARN marks absence, never a present-but-wrong value).
             notmapped = wf("notmapped.md", hdr % ("Structure Map", "Is the structure working?", "3"))
+            # Positive: an argument run's header carries the block's Argument Question.
+            posarg = wf("posarg.md", hdr % ("Structure Map", "Is the argument structure working?", "2"))
+            # H2 FAIL: another block's Argument Question.
+            wrongarg = wf("wrongarg.md", hdr % ("Structure Map", "Are the appeals earning their weight?", "2"))
+            expect("ph_pos_argument", pass_header(posarg, pd)[0], 0)
+            expect("ph_wrong_argument_question", pass_header(wrongarg, pd)[0], 1)
             expect("ph_pos", pass_header(pos, pd)[0], 0)
             expect("ph_pos_concern_driven", pass_header(posc, pd)[0], 0)
             expect("ph_missing_header_warns", pass_header(missing, pd)[0], 0)

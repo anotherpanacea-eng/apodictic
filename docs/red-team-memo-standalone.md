@@ -1,6 +1,6 @@
 # Red Team memo readable on its own — spec (apodictic)
 
-**Status:** **Built 2026-12-14, acceptance pending.** Card AP-RTM.
+**Status:** **Built 2026-12-14; acceptance passed 2026-12-15** (policy-brief fixture, Opus 5.5 seat; criteria 1 to 4 pass. The Ledger legend that read as escalating C0 rows was reworded: a triggered gate needs one Must-Fix finding on C0, which is an existing Must-Fix C0 row or one added finding, and leaves every row's tier as ranked.) Card AP-RTM.
 **Estimate:** one prose PR, about 45 lines across five files. No validator, schema, gate or CI change.
 **Provenance:** an author's report of 2026-12-11 after a 2.16.0 run on a book-length argument (private email; summarized here, not quoted). Line references are to `main` at `2cb03a7`.
 

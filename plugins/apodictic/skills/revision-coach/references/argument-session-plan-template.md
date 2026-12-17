@@ -41,7 +41,7 @@ Use when the writer is revising from `Argument_State.md`.
 
 **What this session is actually for:** [Structural requirement, not wording]
 
-**What "done" looks like:** [Yes/no condition]
+**What "done" looks like:** [Yes/no condition, checkable in the revised passage where feasible; wording stays the writer's; a reader-response condition names the reader]
 
 **Estimated time:** [Minutes or hours]
 
@@ -76,7 +76,7 @@ Use when the writer is revising from `Argument_State.md`.
 
 **Scope:** [Specific section or claim path]
 
-**What "done" looks like:** [Yes/no condition]
+**What "done" looks like:** [Yes/no condition, checkable in the revised passage where feasible; wording stays the writer's; a reader-response condition names the reader]
 
 ---
 

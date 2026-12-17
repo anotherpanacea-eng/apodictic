@@ -141,7 +141,7 @@ the fragment `core-editor/references/nonfiction-intake-routing.md`:
   initialize Argument_State §1 and the typed C0 directly
 - Identify the Hard Prerequisite tier requirement (high-stakes signal → Field Recon first)
 
-Draft this block from the text in place of the fiction Contract Schema and Questions 1-21 in `core-editor/references/run-core.md` (the missing fiction fields are never a finding). With supplied intake, use the written confirmations and defaults in `core-editor/references/intake-router-runtime.md` §8 for the triage above. Otherwise confirm the draft with the writer.
+Draft this block from the text in place of the fiction Contract Schema and Questions 1-25 in `core-editor/references/run-core.md` (the missing fiction fields are never a finding). With supplied intake, use the written confirmations and defaults in `core-editor/references/intake-router-runtime.md` §8 for the triage above. Otherwise confirm the draft with the writer.
 
 ```
 FORM / AT: [op-ed, policy brief, ... ; AT code]
@@ -188,7 +188,17 @@ its row goes into the pass's dispatch:
 The fiction terms in the run-core pass specs (scene, beat, inciting incident, midpoint,
 climax, want/fear/lie, who-knows-what) do not apply here, and their absence is never a
 finding. Under an `ADDRESS` C0 (§1) or a confirmed span function, Passes 2 and 5 do not
-impose a proposition ladder.
+impose a proposition ladder. Under an `ADDRESS` C0, Pass 1's orientation failures are where
+the reader loses who is addressed or what is asked.
+
+Run-core fields with no argument reading: record `complexity_signals.pov_count: 1` and
+`nonlinear_timeline: false`. Pass headers use §3's Argument Question
+(`core-editor/references/pass-dependencies.md`), not the fiction User Question.
+
+**Kernel timing and record.** Run the Dialectical Clarity kernel after Pass 2 and before
+synthesis. It writes `Argument_State.md` at the project root and appends one
+`## Audit: Dialectical Clarity Kernel (Steps 1–4)` section to the Findings Ledger; there is
+no separate kernel artifact.
 
 ### 4. Synthesis (Argument-DE Class)
 

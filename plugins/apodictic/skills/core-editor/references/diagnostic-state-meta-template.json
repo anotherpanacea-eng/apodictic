@@ -13,7 +13,8 @@
     "tier": "",
     "execution_mode": "",
     "passes_completed": [],
-    "runlabel": ""
+    "runlabel": "",
+    "run_folder": ""
   },
 
   "root_causes": [],

@@ -33,7 +33,7 @@ feature intentional?*
 | intake router (draft stage) | **defers** — never re-asks |
 | **— nothing —** *is this specific detected ambiguity intentional?* | **this interview's sole niche** |
 
-Because every question is a flavor of *intentional-vs-accidental*, there is **no contract-capture
+Because every question is about a detected ambiguity (most often *intentional-vs-accidental*; in a series volume, whether an earlier book established something, §Series volumes), there is **no contract-capture
 surface in it at all** — the closed `kind` enum (`timeline-order` / `pov-choice` / `tonal-shift` /
 `structural-device` / `register-straddle` / `other-detected-ambiguity`) cannot express a contract ask.
 
@@ -78,6 +78,23 @@ A `[Project]_Intake_Interview_[runlabel].md` of `apodictic.intake_query.v1` bloc
 - `source_note` — the prose escape hatch when the ambiguity has no id (a Pass-0 observation, an `### Unresolved Questions` bullet). Exactly one of `ambiguity_ref` / `source_note` grounds the query.
 - `current_inference` + `confidence` — what the framework currently believes, so the `answer` corrects a stated prior.
 - `treat_as_intended` — how the answer tells analysis to *treat* the feature; **never** "suppress the flag."
+
+## Series volumes
+
+In a series volume after the first (`series` block in the sidecar, `volume` greater than 1), Passes 1 and 10 (Tier 1) and Pass 8 mark references the text doesn't explain and no Prior Books Brief row covers as `[PRIOR-BOOK?: <reference>: <assumed knowledge>]`. Each mark is a **dependency**: the reference plus the particular knowledge the scene assumes. Spec: `docs/series-context.md` Increment 2. At this seam, before the Mid-Run Escalation Check:
+
+0. **Reconcile first.** Match every fresh mark against this volume's rows in §Prior-book questions and this run's answers, by dependency (location is only evidence). A dependency already marked `not from an earlier book` is never asked or reopened; the ordinary finding stands. One already `open` is the same item, not a new one. Rows for other volumes are left untouched.
+1. **Manuscript check, then ask.** When the writer supplied or named an earlier volume's text this session, look up each marked **name or invented term** there (never search sibling or parent folders). A passage that establishes the assumed knowledge becomes a Brief row with a chapter citation and a short paraphrase, `(book 1, ch 12)`, and no question. A passage that doesn't goes into the question's `current_inference` as a citation and paraphrase, never a quotation. Events, relationships and changes of state skip the lookup.
+2. **Questions** (interactive hosts): `kind: "other-detected-ambiguity"`; `source_note` names the pass, the dependency, its first location and occurrence count (use `ambiguity_ref` only when this run's ledger holds the finding; carried questions always use `source_note`). Ask: "Is <assumed knowledge> something readers know from an earlier book? If so, which book, and what do they know?" One question per dependency, **at most 8 per run**, most consequential first (counted Orientation Failures under the volume's promise, then occurrence count; carried items break ties). Before asking a carried `open` item, recheck it against the current text and the Brief and drop it if it is now explained, covered or gone. Marks made after this seam (Pass 8, or any later pass) are reconciled the same way (step 0) and only unmatched ones are carried, not asked.
+3. **Write back**, only to a `Series_State.md` that §Series setup step 3 verified (`intake-router-runtime.md`):
+   - an answer saying what readers know from an earlier book → a Brief row;
+   - a book number alone → the item stays `open` (the knowledge cell can't be filled honestly);
+   - new in this book, or the current or a later book named → `not from an earlier book` in §Prior-book questions, for that dependency in that volume only;
+   - skipped, unclear, past the cap, or carried → `open`.
+   With no verified file, keep all of it in this run's interview file and say once that it won't carry to the next run.
+4. **Recount once, if Pass 1 ran.** When Pass 1 produced an orientation count this run, it re-applies its Brief rule to its marks and rewrites `complexity_signals.orientation_failures`, on every host, with or without answers. When Pass 1 didn't run (a route such as Theme & Continuity, passes 0, 5, 9, 10), there is nothing to recount: leave that signal absent, so the escalation check reports it unevaluable. Never write a zero. Counts move only through Brief rows; an answer alone moves nothing.
+
+`treat_as_intended` reads, for example: "Pass 1 reads <reference> through the Prior Books Brief row this answer adds; how it counts follows the volume's standalone promise." Supplied intake records the unasked questions in the Contract (`intake-router-runtime.md` §8).
 
 ## Validation
 
