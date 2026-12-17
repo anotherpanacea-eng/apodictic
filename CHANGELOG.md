@@ -5,6 +5,46 @@ All notable changes to the APODICTIC Development Editor (APDE) framework will be
 This changelog started at `v0.4.4.1` on **2026-02-13**.  
 Historical backfill entries for `v0.4.4` and `v0.4.3` were added the same day from local file history and release notes.
 
+## v2.20.0 - 2026-12-17
+
+### Argument runs: no fiction framing in pass headers or intake
+
+Pass headers on an argument-shaped run use a new Argument Question column in `pass-dependencies.md` §3 ("Does the reader keep hold of the claim?" in place of "Does the pacing hold?"); `pass-header` accepts either. Argument runs ask the argument intake block instead of the fiction intake questions, the Dialectical Clarity kernel has a stated time and record, and it is listed among the auto-run audits.
+
+### Routing: no swarm upsell at /ready
+
+`/ready` and the router no longer recommend the expensive independent-lens (swarm) read because a writer is submitting. Submission runs default to the standard read; swarm is offered, with its cost, only when a long book does not fit one read on the host or a manuscript-specific trigger (many POVs, prior underdiagnosis) fires, and runs only on the writer's pick or request. A request to look at named chapters goes to targeted diagnosis instead of hybrid, a generic "is this ready?" gets one scope question, and every surface now describes the same `/ready` work: baseline passes, synthesis, Pass 11 and the compression test (AP-COST).
+
+### Coach: Done check
+
+Momentum Tracking now checks each focus the writer worked on against the session plan's own done condition. The writer gives their call first; the coach's read is optional, bounded by that condition, and never re-diagnoses or suggests a fix. Argument plans get a reader read from a frontier-class model for reader-response conditions. Ten new coach-firewall scenarios (S12 to S21) and an FM-A4 scorer label. Spec: `docs/coach-fix-landed-check.md`.
+
+### Feedback triage: revise-and-resubmit
+
+`/triage-feedback` now handles revise-and-resubmit letters and referee reports. Each source point keeps its own item with its source number (`source_ref`, e.g. R2.3), never merged with a near-duplicate, and the writer's answer is tracked per point (`response_status`, `response_locations`, `response_reason`); a point with no status is open. An optional memo check compares the writer's response letter against the passages they name and says "can't tell" when the evidence is not there. `feedback-triage` adds E6 (a declined point with no reason) and W6 (an addressed point with no location). Worked example, academic first: `revision-coach/references/revise-and-resubmit-example.md` (AP-RNR).
+
+### Revision coaching: Try a Revision
+
+`/coach` gains a Try a Revision mode. Name a cut, a move or two orders to compare, and the coach reads the existing reverse outline, Setup–Payoff Ledger, findings and Protected Elements and lists what each option would leave hanging, what the outline cannot tell, and which passages to read next. It gives no "safe" verdict, drafts nothing and writes nothing to the project. Worked example in `revision-coach/references/revision-preview.md` (AP-WHATIF).
+
+### Fixes from the acceptance runs
+
+- `/start` resume: the draft check finds the run folder by `last_session.run_folder` (new, set at intake) and replaces the resume prompt instead of stacking on it. A run's remaining passes always read its snapshot, in a later session too. `contract-check` no longer says the writer's contract changed when it found another run's contract.
+- Feedback triage: a validated item that contradicts a finding sets `maps_to`, stays `monitor` until the author answers, and declining only a reader's suggestion is `monitor`, not `decline`.
+- Red Team: a triggered hard gate needs one Must-Fix finding on C0. An existing Must-Fix row on C0 is that finding; otherwise one is added. Each ranking row keeps its tier as ranked.
+- Seven spec Status lines record their acceptance runs.
+
+### Series: references to earlier books become questions
+
+- In a series volume after the first, Passes 1, 10 and 8 mark a reference the text doesn't explain and the Prior Books Brief doesn't cover as `[PRIOR-BOOK?: <reference>: <assumed knowledge>]`. A mark changes no count or finding.
+- At the after-Tier-1 seam, before the escalation check: names and invented terms are looked up in an earlier volume the writer supplied or named; a passage that establishes the knowledge becomes a Brief row. The rest go to the writer through the intake interview (at most 8 questions a run, most consequential first), then Pass 1 recounts once. Counts move only through Brief rows.
+- Answers are written back to `Series_State.md` (a Brief row, or the new Prior-book questions table) only when that file is this series' own. Open items are rechecked next run and ranked with new ones by consequence; a dependency the writer said is new in this book is never reopened.
+- No new schema or validator; the canonical intake-interview example gains a prior-book question.
+
+### Commands: a shorter list up front
+
+The READMEs, `/apodictic` and the plugin description now lead with seven commands (`/start`, `/ready`, `/coach`, `/pre-writing`, `/triage-feedback`, `/projects`, `/apodictic`). The other eleven still work and are listed under "More tools", with `/adjudicate` and `/reconstruct` under "Argument drafting (advanced)". A new `surface` field in `release-registry.json` drives the split (AP-CMD).
+
 ## v2.19.0 - 2026-12-16
 
 ### Supplied intake for blind and batch runs, and argument intake headings
