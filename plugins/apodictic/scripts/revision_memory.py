@@ -13,6 +13,7 @@ Commands:
   revision_memory.py render <project_root> <run>                  the letter's "Decided earlier" section
   revision_memory.py --record <project_root> <run>                author records decisions (terminal,
                                                                   typed yes; the only decide writer)
+  revision_memory.py view <project_root>                          the writer's memory view
   revision_memory.py forget <project_root> (RM-NN | --all)        drop an entry, or all of memory
   revision_memory.py --self-test
 
@@ -430,6 +431,35 @@ def render(root, run):
     return "### Decided earlier\n\n" + "\n".join(lines) + "\n" if lines else ""
 
 
+_VIEW_WORDS = {"exact": "same quote", "anchored": "quote moved", "structural": "possible", "none": "not found",
+               "fresh": "unchanged", "evidence-edited": "paragraph changed", "evidence-gone": "quote gone",
+               "finding-changed": "the note changed", "trigger-fired": "your date has come", "dormant": "-"}
+
+
+def view(root):
+    """The writer's memory view: every remembered decision and where it stands (no coach-only copy)."""
+    path = memory_path(root)
+    if not path:
+        return "No revision memory in this project.\n"
+    events = usable(load_events(path))
+    entries, last = fold(events), {}
+    for ev in events:
+        if ev.get("event") == "match":
+            last[ev["memory_id"]] = ev
+    draft = {name: i + 1 for i, name in enumerate(run_names(root))}
+    lines = ["# Revision memory", "", "Forget one with `forget <project> RM-NN`, or all with `forget <project> --all`.", "",
+             "| Entry | Where | Decision | Made on | Last checked | Match | Evidence |",
+             "|---|---|---|---|---|---|---|"]
+    for mid in sorted(entries, key=_rm_key):
+        entry, ev = entries[mid], last.get(mid)
+        decision = _phrase(entry) if entry["active"] else "reopened; waiting for a new decision"
+        checked = (("draft %s" % draft.get(ev["run"], "?"), _VIEW_WORDS[ev["grade"]], _VIEW_WORDS[ev["state"]])
+                   if ev else ("not yet", "-", "-"))
+        cells = (mid, _locus(entry["finding"]), decision, "draft %s" % draft.get(entry["decided_run"], "?")) + checked
+        lines.append("| " + " | ".join(str(c).replace("|", "/") for c in cells) + " |")
+    return "\n".join(lines) + "\n"
+
+
 # ---------------------------------------------------------------- validation
 
 def _nested_errors(obj, where):
@@ -717,11 +747,13 @@ def record(root, run_arg, ask=input, out=print, now=None):
     entries = fold(events)
     stamp = (now or datetime.datetime.now(datetime.timezone.utc)).strftime("%Y-%m-%dT%H-%M")
     next_id = max([_rm_key(m)[0] for m in entries if _RM_RE.match(m)] + [0]) + 1
-    pending, settled = [], set()
+    pending, possible, settled = [], [], set()
     for row in compute_matches(entries, run, data):
         if row["state"] in REVISIT_STATES:
             pending.append(row)
-        elif row["grade"] in ("exact", "anchored"):
+        elif row["grade"] in ("anchored", "structural"):
+            possible.append(row)  # the author can correct a match that is not an exact quote
+        elif row["grade"] == "exact":
             settled.add(row["matched_id"])
     decided_here = {e["finding"].get("id") for e in entries.values() if e["decided_run"] == run}
     by_id = {f["id"]: f for f in data["findings"]}
@@ -733,6 +765,19 @@ def record(root, run_arg, ask=input, out=print, now=None):
         answer = ask("  keep / reopen / Enter to skip: ").strip().lower()
         if answer in ("keep", "reopen"):
             plan.append({"mid": row["memory_id"], "kind": answer, "label": row["matched_id"] or "-", "row": row})
+    for row in possible:
+        entry, f = entries[row["memory_id"]], by_id[row["matched_id"]]
+        out("%s (%s, %s) may be %s %s [%s]: %s" % (row["memory_id"], entry["decision"], _locus(entry["finding"]),
+                                                  f["id"], f["chapter"], f["severity"], f["mechanism"]))
+        answer = ask("  same problem (s) / different problem (d) / Enter to skip: ").strip().lower()[:1]
+        if answer == "s":
+            settled.add(f["id"])
+            if row["grade"] == "structural":  # confirming a possibility rebinds it to this draft
+                plan.append({"mid": row["memory_id"], "kind": "keep", "label": f["id"], "row": row})
+        elif answer == "d":
+            plan.append({"mid": row["memory_id"], "kind": "unbind", "label": f["id"], "row": row})
+        else:
+            settled.add(f["id"])
     for f in data["findings"]:
         if f["id"] in settled or f["id"] in decided_here:
             continue
@@ -788,6 +833,8 @@ def record(root, run_arg, ask=input, out=print, now=None):
             base.update(event="rebind", run=run, finding=seen, fingerprint=fingerprint(data["snapshot"], seen))
         elif kind == "reopen":
             base.update(event="reopen", run=run)
+        elif kind == "unbind":
+            base.update(event="unbind", run=run, matched_id=item["row"]["matched_id"])
         else:
             f = anchored(data["snapshot"], finding_copy(run, item["finding"]))
             base.update(event="decide", decision=kind, finding=f,
@@ -863,6 +910,25 @@ def write_run(root, run, draft, findings, project="Ferry"):
            "## Findings Ledger (synthetic Ferry fixture)\n\n" + blocks)
 
 
+def scripted_author(**answers):
+    """(ask, out) for --record: answers keyed by the RM or F id the prompt is about (F_P5_01 for
+    F-P5-01), a list for several prompts; anything unnamed is skipped, and the author types yes."""
+    seen = {"id": None}
+    queues = {k.replace("_", "-"): list(v) if isinstance(v, list) else [v] for k, v in answers.items()}
+
+    def out(*parts):
+        words = " ".join(str(p) for p in parts).split()
+        if words and re.match(r"^(RM|F)-", words[0]):
+            seen["id"] = words[0]
+
+    def ask(prompt):
+        if prompt.startswith("Author, type yes"):
+            return "yes"
+        queue = queues.get(seen["id"]) or []
+        return queue.pop(0) if queue else ""
+    return ask, out
+
+
 def build_ferry(root):
     """The synthetic three-draft Ferry project (spec § Acceptance checks); the canonical fixture."""
     for run, draft, findings in zip(_FERRY_RUNS, _FERRY_DRAFTS, _FERRY_LEDGERS):
@@ -877,8 +943,8 @@ def build_ferry(root):
             "F-P2-01": {"schema": "apodictic.finding_disposition.v1", "id": "F-P2-01", "disposition": "deferred",
                         "reason": "wait for the early readers", "source": "author", "session": 2,
                         "ts": "2027-01-10T15:04:00Z", "trigger": "2027-03-01"}}}}, indent=2) + "\n")
-    answers = iter(["r", "m", "Cutting the flashback instead of moving it.", "d", "yes"])
-    record(root, r1, ask=lambda _p: next(answers), out=lambda *_a: None,
+    ask, out = scripted_author(F_P5_01="r", F_P8_01=["m", "Cutting the flashback instead of moving it."], F_P2_01="d")
+    record(root, r1, ask=ask, out=out,
            now=datetime.datetime(2027, 1, 10, 15, 2, tzinfo=datetime.timezone.utc))
     path = memory_path(root)
     for run in _FERRY_RUNS[1:]:
@@ -945,13 +1011,32 @@ def run_self_test():
         section = render(edited, r3)
         chk("a4_edited_paragraph", got["RM-02"]["state"] == "evidence-edited" and
             section.count("revisit-offered: RM-02") == 1 and "memory: RM-02" not in section)
-        answers = iter(["keep", "keep", "", "", "yes"])  # RM-02 edited, RM-03's deferral date has come
-        record(edited, r3, ask=lambda _p: next(answers, ""), out=lambda *_a: None)
+        ask, out = scripted_author(RM_02="keep", RM_03="keep")  # RM-03's deferral date has come too
+        record(edited, r3, ask=ask, out=out)
         r4 = "2027-04-04_opus55_core-de"
         write_run(edited, r4, _read(snap), _FERRY_LEDGERS[2])
         got, section = rows(edited, r4), render(edited, r4)
         chk("a7_keep_then_quiet", got["RM-02"]["state"] == "fresh" and got["RM-03"]["state"] != "trigger-fired"
             and "revisit-offered" not in section)
+
+        # Author corrections (increment 2): "different problem" unbinds for this run and frees the
+        # finding for a fresh decision; "same problem" on a possibility rebinds it; the view lists all.
+        fix = fresh_copy(base, "correct")
+        ask, out = scripted_author(RM_02="d")  # RM-02's anchored match is a different problem
+        record(fix, r3, ask=ask, out=out)
+        got = rows(fix, r3)
+        chk("author_unbinds_a_wrong_match", got["RM-02"]["matched_id"] != "F-P8-01" and
+            "memory: RM-02" not in render(fix, r3) and validate(fix, strict=True)[0] == 0)
+        dup2 = fresh_copy(base, "confirm")
+        snap = glob.glob(os.path.join(dup2, "runs", r2, "*_Manuscript_Snapshot_*.md"))[0]
+        _write(snap, _read(snap) + "\n" + _Q_KEEP + "\n")
+        ask, out = scripted_author(RM_01="s")  # RM-01's duplicated-quote possibility is the same problem
+        record(dup2, r2, ask=ask, out=out)
+        events = usable(load_events(memory_path(dup2)))
+        chk("author_confirms_a_possibility", any(ev["event"] == "rebind" and ev["memory_id"] == "RM-01"
+                                                 and ev["finding"]["id"] == "F-P5-02" for ev in events))
+        listed = view(fix)
+        chk("view_lists_every_entry", all("| %s |" % m in listed for m in ("RM-01", "RM-02", "RM-03")))
 
         # 5: the quote is cut; the mechanism still matches structurally.
         gone = fresh_copy(base, "gone")
@@ -1047,7 +1132,7 @@ def run_self_test():
 # ---------------------------------------------------------------- CLI
 
 USAGE = ("Usage: revision_memory.py revision-memory <project_root> [--strict] | match <project_root> <run> [--write] "
-         "| render <project_root> <run> | --record <project_root> <run> | forget <project_root> (RM-NN|--all) "
+         "| render <project_root> <run> | view <project_root> | --record <project_root> <run> | forget <project_root> (RM-NN|--all) "
          "| --self-test")
 
 
@@ -1062,6 +1147,9 @@ def main(argv):
         return record(args[1], args[2])
     if args and args[0] == "forget" and len(args) == 3 and (args[2] == "--all" or _RM_RE.match(args[2])):
         code, lines = forget(args[1], args[2])
+    elif args and args[0] == "view" and len(args) == 2:
+        sys.stdout.write(view(args[1]))
+        return 0
     elif args and args[0] in ("match", "render") and len([a for a in args if a != "--write"]) == 3:
         root = args[1]
         run = run_name(root, args[2])

@@ -220,7 +220,7 @@ The card proposes 20 projects and 200 episodes. An **episode** is one revision-r
 ## Increments (admitted 2026-12-17)
 
 1. Schema, `revision_memory.py` (M1-M5, W1, `forget`, plus `--record`, since question 7 chose author action), the Ferry fixture in `--check-all`, and the "Decided earlier" letter section. **Built 2026-12-17**, with W2 pulled forward (§ As built).
-2. Coach and `/start` integration: revisit offers, unbind and "same one" promotion, the memory view, and arm 8. Plugin side; may build now.
+2. Coach and `/start` integration: revisit offers, unbind and "same one" promotion, the memory view, and arm 8. Plugin side; admitted 2026-12-17. Script side built (§ As built, increment 2); coach and `/start` wording waits on #493 and #497.
 3. The TypeScript port in the desktop engine, against the same fixture, with the author's click writing the event. Waits for AP-RUN.
 
 ## As built (increment 1)
@@ -235,6 +235,15 @@ Built 2026-12-17 on the plugin side. Where the spec left a detail open, the buil
 - **Recording.** A quote that is not unique in the draft being recorded is dropped from the stored finding, so the entry anchors at chapter or document level (reanchor's refusal). M4 also checks that the stored finding's id, origin, chapter, mechanism, severity and confidence are the ones in that run's ledger, so a hand-raised severity cannot silence later `finding-changed` offers.
 - **Forget and filed letters.** `forget` rewrites the memory file and removes the entry's markers from project-root files. Filed letters under `runs/` keep the text they were delivered with, since memory never writes into run folders. A forgotten id can be reused by a later decision.
 - **Acceptance arms.** `revision_memory.py --self-test` builds the Ferry project and runs arms 1-7 and 9-15; arm 9 also checks that `--record` with piped input writes nothing. Arm 8 (modified route in the session plan) needs the coach and moves to increment 2. The canonical Ferry fixture lives at `skills/core-editor/references/example-revision-memory/` and passes `--strict` in `--check-all`.
+
+## As built (increment 2, script side)
+
+Owner go-ahead 2026-12-17. Built so far:
+
+- **Author corrections in `--record`.** For an anchored or structural match the author answers "same problem" or "different problem". "Different" writes `unbind` for this run, and the finding is then offered for a fresh decision. "Same" on a structural possibility writes `rebind` (the one-click confirmation of owner question 6). An exact quote match is not asked.
+- **Memory view.** `revision_memory.py view <project_root>` prints every entry in plain words: where it is, the decision and note, the draft it was made on, and how the last check went. It reads only the memory file and the run folder names.
+
+Still to build: the coach and `/start` wording that makes the revisit offers in a session and shows the memory view, and acceptance arm 8. Those files are held by open PRs (#493 holds `commands/start.md`; #497 holds `commands/coach.md` and `skills/revision-coach/`), so they follow once those merge.
 
 ## Owner questions
 
