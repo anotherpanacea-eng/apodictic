@@ -248,13 +248,14 @@ def fold(events):
             entries[mid] = {"memory_id": mid, "active": True, "decision": ev.get("decision"),
                             "note": ev.get("note"), "trigger": ev.get("trigger"),
                             "finding": ev.get("finding") or {}, "fingerprint": ev.get("fingerprint") or {},
-                            "decided_run": (ev.get("finding") or {}).get("run"), "unbound": {}, "kept_run": None}
+                            "decided_run": (ev.get("finding") or {}).get("run"), "unbound": {}, "kept_run": None, "kept_id": None}
         elif mid in entries:
             entry = entries[mid]
             if kind == "rebind":
                 entry["finding"] = ev.get("finding") or {}
                 entry["fingerprint"] = ev.get("fingerprint") or {}
                 entry["kept_run"] = ev.get("run")
+                entry["kept_id"] = (ev.get("finding") or {}).get("id")
             elif kind == "reopen":
                 entry["active"] = False
             elif kind == "unbind":
@@ -438,7 +439,8 @@ def render(root, run):
         elif row["grade"] in ("exact", "anchored"):
             lines.append("- %s: %s (%s). Evidence unchanged. <!-- memory: %s %s -->"
                          % (locus, _phrase(entry), made, row["memory_id"], row["matched_id"]))
-        elif row["grade"] == "structural" and entry["kept_run"] == run:  # the author confirmed the match
+        elif row["grade"] == "structural" and (entry["kept_run"], entry["kept_id"]) == (run, row["matched_id"]):
+            # the author confirmed this very finding for this draft
             check = ", chapter-level; not checked against the text" if not entry["finding"].get("evidence_quote") else ""
             lines.append("- %s: %s (%s; you confirmed it for this draft%s). <!-- memory: %s %s -->"
                          % (locus, _phrase(entry), made, check, row["memory_id"], row["matched_id"]))
@@ -485,7 +487,7 @@ def view(root):
 def _nested_errors(obj, where):
     schema = art.load_schema(SCHEMA_ID)
     errs = [e for e in art.validate_obj(obj, schema, where)
-            if not any("'%s'" % f in e for f in ATTEST_FIELDS) or "unknown field" in e]
+            if not any(e.endswith("missing required field '%s'" % f) for f in ATTEST_FIELDS)]
     for key in ("decision_ref", "disposition_ref", "finding", "fingerprint"):
         if isinstance(obj.get(key), dict):
             errs += art.validate_obj(obj[key], schema["properties"][key], "%s.%s" % (where, key))
@@ -783,10 +785,12 @@ def record(root, run_arg, ask=input, out=print, now=None):
         stems = [os.path.basename(p).split("_Findings_Ledger_")[0]
                  for p in glob.glob(os.path.join(root, "runs", run, "*_Findings_Ledger_*.md"))]
         path = os.path.join(root, "%s_Revision_Memory.jsonl" % (stems[0] if stems else "Project"))
-    events = usable(load_events(path), root)
+    raw = load_events(path)
+    events = usable(raw, root)
     entries = fold(events)
     stamp = (now or datetime.datetime.now(datetime.timezone.utc)).strftime("%Y-%m-%dT%H-%M")
-    next_id = max([_rm_key(m)[0] for m in entries if _RM_RE.match(m)] + [0]) + 1
+    stored = [ev.get("memory_id") for _n, ev, _e in raw if isinstance(ev, dict)]  # unattested lines too
+    next_id = max([_rm_key(m)[0] for m in stored if isinstance(m, str) and _RM_RE.match(m)] + [0]) + 1
     pending, possible, settled = [], [], set()
     for row in compute_matches(entries, run, data):
         entry = entries[row["memory_id"]]

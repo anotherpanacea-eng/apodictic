@@ -16,7 +16,7 @@ Before choosing the session's work, run `revision-memory match <project_root> <l
 | Match result | What the coach does |
 |---|---|
 | `exact` or `anchored`, state `fresh` | The decision stands. Do not offer the finding as work. Do not re-argue it. |
-| `structural`, state `fresh` | A possibility only. Do not apply the decision and do not plan against it. Ask once: is this the same problem you decided in draft N, or a different one? Point to `--record` for the answer. |
+| `structural`, state `fresh` | If `revision-memory render` for this run lists it with "you confirmed it for this draft", the author already said it is the same problem: treat it like `exact`. Otherwise it is a possibility only. Do not apply the decision and do not plan against it. Ask once: is this the same problem you decided in draft N, or a different one? Point to `--record` for the answer. |
 | any grade, state `evidence-edited`, `evidence-gone`, `finding-changed` or `trigger-fired` | One revisit offer, once this session: one neutral line naming what changed, with two answers, reopen or keep. Until the author answers, treat the decision as not applied. |
 | `none`, state `dormant` | Say nothing about it in the session. It shows only in the memory view. |
 
