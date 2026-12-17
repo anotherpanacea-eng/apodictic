@@ -6,10 +6,11 @@
 **Owner rulings:**
 - 2026-11-10: hybrid runs are author opt-in only (PR #447). This spec extends the same rule to swarm for submission runs.
 - 2026-12-17: admitted "Cost honesty: stop steering writers into the expensive readiness mode and fix conflicting /ready cost copy".
+- 2026-12-17: the six-month reset moves to its own card (AP-AGE).
 
 **Done bar (from the card):** the router never escalates a cheap request into swarm or an expensive `/ready` without an explicit opt-in; one consistent cost description for `/ready` across docs; `validate.sh --check-all` green.
 
-**Build fields:** `tier: MEDIUM`, builder Claude (Opus class), cross-vendor review by Astra or Sol at high. Prose in five reference files plus one validator change with its self-tests.
+**Build fields:** `tier: MEDIUM`, builder Claude (Opus class), cross-vendor review by Astra or Sol at high. Prose in four reference files plus one validator change with its self-tests.
 
 ## Why
 
@@ -21,7 +22,6 @@ Two of the three writers who gave feedback hit cost or access limits (one could 
 2. **Declining needs an override, and a validator enforces it.** `config_checks.py quality-risk-triggers` fires Q5 on `GOAL: submit` and errors unless the contract carries `<!-- override: quality-risk-Q5 ... -->`; `cost-floor` CF4 errors on a budget cap below swarm without that marker. A writer who picks the standard read is recorded as overriding a quality rule.
 3. **"Targeted or excerpt-based read" maps to hybrid.** `intake-router-runtime.md` standard-context table: "User asks for a targeted or excerpt-based read → That is hybrid (`execution:hybrid`)". A writer saying "just look at the middle chapters" may be trying to spend less; hybrid is the mode that cost about 9x its estimate on 2026-11-09.
 4. **`/ready`'s pass set has two descriptions.** `submission-readiness.md` Phase 2 runs the five baseline passes (0, 1, 2, 5, 8), then synthesis, then Pass 11. `pass-dependencies.md` §2 maps "Submission readiness" to "all + 11".
-5. **Age alone forces a full re-read.** `state-lifecycle.md` §When to Reset to Full Analysis: "Previous diagnostic is >6 months old." A writer returning to an unchanged draft after a semester pays for a new read.
 
 ## The change
 
@@ -29,10 +29,10 @@ Two of the three writers who gave feedback hit cost or access limits (one could 
 2. **Validator.** `config_checks.py` `_fired_triggers` stops firing Q5; an existing `quality-risk-Q5` marker is accepted and ignored. Update the Q5 self-tests to assert "no fire on goal=submit". CF4 then needs no Q5 marker. Q3 and Q4 are unchanged.
 3. **Separate scope from execution.** The "targeted or excerpt-based read" row routes to targeted diagnosis (the concern-to-pass table in `pass-dependencies.md` §2) on the named material. Hybrid runs only when the writer asks for independent reads by name, as #447 intended.
 4. **One `/ready` pass set.** `pass-dependencies.md` §2 "Submission readiness" row changes to "baseline (0, 1, 2, 5, 8) + 11", matching `submission-readiness.md` and `ready.md`, which are what `/ready` actually runs. One cost line in `ready.md` and the plugin README: "A `/ready` run costs about one standard full read plus a short Pass 11; the independent-lens option multiplies that by roughly 5 to 8."
-5. **Age prompts a check, not a reset.** Replace the >6-months line with: "Previous diagnostic is >6 months old: run the draft check (`/start` resume) and ask whether the author's goals changed. Reset only if the draft or contract changed; otherwise carry the old findings forward, dated."
 
 ## Out of scope
 
+- The six-month full re-read in `state-lifecycle.md` §When to Reset to Full Analysis. Split to its own card, AP-AGE, on 2026-12-17.
 - Budget or single-pass toggles that skip disconfirmation and spot-check subagents (Neon High). Worth its own card if wanted.
 - A cheaper first read (Fable High's "Opening Read" of the first 10,000 words). Not admitted.
 - `preflight.sh` to Python (Neon High).
@@ -47,4 +47,3 @@ Two of the three writers who gave feedback hit cost or access limits (one could 
 ## Owner questions
 
 1. **Swarm wording at `/ready`.** Offer it in one line (recommended), or stop mentioning it at `/ready` and leave it to writers who ask?
-2. **The six-month reset (change 5).** It goes slightly past the card. Include it, or split it to its own card?

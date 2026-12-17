@@ -5,6 +5,7 @@
 
 **Owner rulings:**
 - 2026-12-17: admitted "Per-author local scorebook: which kinds of finding readers later confirmed or contradicted".
+- 2026-12-17: build after Revision Memory (`docs/revision-memory-across-drafts.md`) and read author decisions from its store.
 
 **Done bar (from the card):** a local file per author records, by finding type, how often later reader or editor feedback confirmed or contradicted it; letters can cite that record; no telemetry, nothing leaves the machine.
 
@@ -47,4 +48,3 @@ A writer reading a letter is asking "should I spend three months on this?" The t
 ## Owner questions
 
 1. **Threshold.** Cite a row at 5 outcomes (proposed), or higher?
-2. **Order against Revision Memory.** Both read author decisions. Build this first (it needs only triage and dispositions), or wait for Revision Memory and share its store?
