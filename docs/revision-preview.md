@@ -5,6 +5,7 @@
 
 **Owner rulings:**
 - 2026-12-17: admitted "Try a revision first: check a proposed cut or move against the reverse outline and say what it would break".
+- 2026-12-17: its own `/coach` mode (not a Retcon door); the argument version waits for Increment 2.
 
 **Done bar (from the card):** the writer names a proposed structural change; the tool reads the existing reverse outline and ledgers and lists the setups, payoffs and findings the change puts at risk, without drafting prose; one worked example.
 
@@ -47,9 +48,9 @@ Up to three options per request, each named by the writer.
 - **No state change.** It does not edit the ledger, finding states or dispositions. A writer who picks an option can carry it to Retcon Door A or into a session plan.
 - **Missing map.** If no Pass 0 outline exists, the coach says so and states what building one costs (a Pass 0 run) before doing it.
 
-## Argument version (owner question 1)
+## Argument version (Increment 2)
 
-For argument pieces the same question is "what becomes misleading if I remove this?": a qualification, warrant or concession dropped while the conclusion survives. Astra proposed checking a shorter version (summary, op-ed, testimony) against the full piece. The argument engine's claim graph supports it. Proposed for Increment 2.
+For argument pieces the same question is "what becomes misleading if I remove this?": a qualification, warrant or concession dropped while the conclusion survives. Astra proposed checking a shorter version (summary, op-ed, testimony) against the full piece. The argument engine's claim graph supports it. Deferred to Increment 2 by the owner, 2026-12-17.
 
 ## Acceptance
 
@@ -60,5 +61,4 @@ For argument pieces the same question is "what becomes misleading if I remove th
 
 ## Owner questions
 
-1. **Argument version.** Increment 2 (recommended), or in Increment 1?
-2. **Home.** A new coach mode (proposed), or a lighter "Door 0" inside Retcon Planning?
+None open. Both were answered 2026-12-17 (see Owner rulings).

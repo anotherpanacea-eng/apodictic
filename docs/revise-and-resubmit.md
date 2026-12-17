@@ -5,6 +5,7 @@
 
 **Owner rulings:**
 - 2026-12-17: admitted "Revise-and-resubmit helper: answer agent, editor or referee notes point by point". The card asks the spec to check overlap with `/triage-feedback` first.
+- 2026-12-17: the memo check reads the locations the writer names by default, may read more when the writer asks or the note needs it, and copes with vague notes; the worked fixture leads with an academic answering referees.
 
 **Done bar (from the card):** takes an R&R letter or referee reports, splits them into numbered points, maps each to findings and manuscript locations, and tracks response status (addressed, declined with reason, open); reuses feedback-triage structures.
 
@@ -27,18 +28,18 @@ So this is an extension of `/triage-feedback`, not a new command (consistent wit
 
 1. **R&R intake.** `/triage-feedback` gains an R&R entry ("I got a revise-and-resubmit" / "referee reports"). It keeps the `FB-NN` id and adds an optional `source_ref` field (`"R2.3"`, `"Agent ¶4"`) so the memo can cite the source numbering.
 2. **Response status.** An optional `response` object on each item: `status` (`addressed` / `partly` / `declined` / `open`), `locations` (where in the revised draft), `reason` (required when `declined`). Written only after the writer revises, never proposed by the tool.
-3. **Memo check.** The writer supplies their drafted response memo and the revised draft. For each item with a `response`, the tool reads the named locations and reports one of: *matches*, *doesn't match* (quote), *can't tell from these locations*. The same evidence rules as the coach's Done check (`docs/coach-fix-landed-check.md`): it checks the writer's claim, it does not re-diagnose, and it never drafts or edits the memo.
+3. **Memo check.** The writer supplies their drafted response memo and the revised draft. For each item with a `response`, the tool reads the named locations and reports one of: *matches*, *doesn't match* (quote), *can't tell from these locations*. When a note is vague ("tightened the middle") or names no location, the tool says *can't tell from these locations*, asks where to look, and offers a wider read with its cost; it reads more only if the writer agrees or names a broader span. The same evidence rules as the coach's Done check (`docs/coach-fix-landed-check.md`): it checks the writer's claim, it does not re-diagnose, and it never drafts or edits the memo.
 4. **Validator.** `feedback-triage` gains two checks: `declined` without `reason` is an ERROR; `addressed` without `locations` is a WARN. Self-tests for both.
 
 **Firewall.** The tool never writes the response memo or the revision. It can say which reviewer points conflict and which are already handled.
 
 ## Acceptance
 
-- Synthetic fixture: an agent R&R letter (6 points) and two referee reports (4 and 5 points, one pair in conflict), with a revised draft excerpt and a memo carrying one false claim. The check reports the false claim as *doesn't match* with a quote.
+- A vague memo item with no location gets *can't tell from these locations* and a request for where to look, not a whole-draft read.
+- Synthetic fixture, academic first: two referee reports (4 and 5 points, one pair in conflict) and an editor's decision letter, then a short agent R&R letter (6 points) as the fiction case, with a revised draft excerpt and a memo carrying one false claim. The check reports the false claim as *doesn't match* with a quote.
 - Old triage files without the new fields still validate.
 - `validate.sh --check-all` green.
 
 ## Owner questions
 
-1. **Memo check scope.** Read only the locations the writer names (recommended, cheap), or the whole revised draft when none are named?
-2. **Academic first?** Fable High suggests leading with academic referee reports (the argument engine's users). Lead with academic examples in the worked fixture, or fiction agent R&Rs?
+None open. Both were answered 2026-12-17 (see Owner rulings).
