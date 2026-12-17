@@ -295,6 +295,10 @@ def compute_matches(entries, run, data):
     """Deterministic, one-to-one, graded. -> [{memory_id, matched_id, grade, state}] in RM order."""
     snapshot, findings = data["snapshot"], data["findings"]
     consumed, out = set(), []
+    # a finding the author confirmed for one entry on this run is that entry's alone
+    # (as is a finding decided on this run for the entry that decided it)
+    reserved = {e["kept_id"]: m for m, e in entries.items() if e["active"] and e["kept_run"] == run and e["kept_id"]}
+    reserved.update({e["finding"].get("id"): m for m, e in entries.items() if e["active"] and e["decided_run"] == run})
     for mid in sorted((m for m, e in entries.items() if e["active"]), key=_rm_key):
         entry = entries[mid]
         old = entry["finding"]
@@ -304,7 +308,9 @@ def compute_matches(entries, run, data):
         struct_chapter = q_chapter or old.get("chapter")
         best = None
         for f in findings:
-            if f["id"] in consumed or f["origin"] != old.get("origin"):
+            if f["id"] in consumed or f["origin"] != old.get("origin") or reserved.get(f["id"], mid) != mid:
+                continue
+            if entry["decided_run"] == run and f["id"] != old.get("id"):
                 continue
             if f["id"] in entry["unbound"].get(run, ()):
                 continue
@@ -797,7 +803,8 @@ def record(root, run_arg, ask=input, out=print, now=None):
     pending, possible, settled = [], [], set()
     for row in compute_matches(entries, run, data):
         entry = entries[row["memory_id"]]
-        if ((entry["kept_run"], entry["kept_id"]) == (run, row["matched_id"]) or entry["decided_run"] == run
+        if ((entry["kept_run"], entry["kept_id"]) == (run, row["matched_id"])
+                or (entry["decided_run"], entry["finding"].get("id")) == (run, row["matched_id"])
                 or row["matched_id"] in entry["unbound"].get(run, ())):
             settled.add(row["matched_id"])  # the author already answered for this draft
         elif row["state"] in REVISIT_STATES:
