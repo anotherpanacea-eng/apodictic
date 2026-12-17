@@ -6,7 +6,7 @@
 **Owner rulings:**
 - 2026-11-10: hybrid runs are author opt-in only (PR #447). This spec extends the same rule to swarm for submission runs.
 - 2026-12-17: admitted "Cost honesty: stop steering writers into the expensive readiness mode and fix conflicting /ready cost copy".
-- 2026-12-17: the six-month reset moves to its own card (AP-AGE).
+- 2026-12-17: the six-month reset moves to its own card (AP-AGE), and `/ready` stops mentioning swarm (reasons below).
 
 **Done bar (from the card):** the router never escalates a cheap request into swarm or an expensive `/ready` without an explicit opt-in; one consistent cost description for `/ready` across docs; `validate.sh --check-all` green.
 
@@ -25,10 +25,17 @@ Two of the three writers who gave feedback hit cost or access limits (one could 
 
 ## The change
 
-1. **Retire Q5** the way Q1 and Q2 were retired (number kept so existing override markers stay valid). Goal = `submit` no longer escalates. The router's submit row becomes: "Default to A (standard read). Offer B in one line as final-round insurance at roughly 5x to 8x the cost; run it only if the writer picks it." Same in `ready.md:27` and the large-context table.
+1. **Retire Q5** the way Q1 and Q2 were retired (number kept so existing override markers stay valid). Goal = `submit` no longer escalates. The router's submit row becomes: "Run A (standard read). Do not offer B at `/ready`; run it only if the writer asks for independent reads by name." Same in `ready.md:27` and the large-context table. Swarm stays documented in `run-core.md` and the README's mode list.
 2. **Validator.** `config_checks.py` `_fired_triggers` stops firing Q5; an existing `quality-risk-Q5` marker is accepted and ignored. Update the Q5 self-tests to assert "no fire on goal=submit". CF4 then needs no Q5 marker. Q3 and Q4 are unchanged.
 3. **Separate scope from execution.** The "targeted or excerpt-based read" row routes to targeted diagnosis (the concern-to-pass table in `pass-dependencies.md` §2) on the named material. Hybrid runs only when the writer asks for independent reads by name, as #447 intended.
-4. **One `/ready` pass set.** `pass-dependencies.md` §2 "Submission readiness" row changes to "baseline (0, 1, 2, 5, 8) + 11", matching `submission-readiness.md` and `ready.md`, which are what `/ready` actually runs. One cost line in `ready.md` and the plugin README: "A `/ready` run costs about one standard full read plus a short Pass 11; the independent-lens option multiplies that by roughly 5 to 8."
+4. **One `/ready` pass set.** `pass-dependencies.md` §2 "Submission readiness" row changes to "baseline (0, 1, 2, 5, 8) + 11", matching `submission-readiness.md` and `ready.md`, which are what `/ready` actually runs. One cost line in `ready.md` and the plugin README: "A `/ready` run costs about one standard full read plus a short Pass 11." The README's mode list keeps swarm's own cost line (roughly 5x to 8x).
+
+## Why not mention swarm at `/ready`
+
+- **No measured benefit.** The only re-test (2026-06, N=1) cost about 8.5x and did not reproduce a recall advantage (`run-core.md` §Swarm Mode).
+- **The moment invites it.** A writer about to submit is anxious; "final-round insurance" read as a one-line offer then works as an upsell, and it implies the standard read is incomplete.
+- **Cost is the reported pain.** Two of the three writers who gave feedback hit cost or usage limits.
+- **Precedent.** Hybrid became author opt-in only on 2026-11-10 (#447) after a run cost about 9x its estimate. Swarm at `/ready` gets the same treatment: available by name, never suggested.
 
 ## Out of scope
 
@@ -46,4 +53,4 @@ Two of the three writers who gave feedback hit cost or access limits (one could 
 
 ## Owner questions
 
-1. **Swarm wording at `/ready`.** Offer it in one line (recommended), or stop mentioning it at `/ready` and leave it to writers who ask?
+None open. On 2026-12-17 the owner split the six-month reset out and asked for the case against mentioning swarm at `/ready`; see § Why not mention swarm at `/ready`.
