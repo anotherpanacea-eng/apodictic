@@ -246,7 +246,7 @@ Owner go-ahead 2026-12-17. Built so far:
 
 - **Coach and `/start` protocol.** `skills/core-editor/references/revision-memory-protocol.md` holds the whole session behavior: the per-result table (stands, possibility, revisit offer, silent), the modified-route rule behind arm 8, the `/start` summary line and memory-view offer, and the read-only rule for the model.
 
-Still to land: one pointer line each in `skills/revision-coach/SKILL.md` (Loop Dispatch) and `commands/start.md` (the `revising`/`diagnosed` rows), which open PRs hold (#497 and #493), and the arm 8 walk-through once the coach loads the protocol.
+The `commands/start.md` pointer (the `revising`/`diagnosed` round-trip note) is in. Still to land: the `skills/revision-coach/SKILL.md` pointer (Loop Dispatch), which rides with #497, and the arm 8 walk-through once the coach loads the protocol.
 
 ## Owner questions
 
