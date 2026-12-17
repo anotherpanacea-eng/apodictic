@@ -136,12 +136,12 @@ def section3_questions(pd_text):
     except ImportError:
         return None
     try:
-        _p2b, block_to_question, blocks = config_checks._parse_section3(pd_text or "")
+        _p2b, block_to_question, blocks, block_to_arg = config_checks._parse_section3(pd_text or "")
     except Exception:
         return None
     if not blocks:
         return None
-    return {q for q in block_to_question.values() if q}
+    return {q for q in block_to_question.values() if q} | {q for q in block_to_arg.values() if q}
 
 
 # ---------------------------------------------------------------- the arm
@@ -299,16 +299,18 @@ def run_self_test():
     # Two canonical §3 questions (BYTE-IDENTICAL to pass-dependencies.md §3, quotes stripped).
     Q_STRUCT = "Is the structure working?"
     Q_CHAR = "Are my characters landing?"
+    Q_ARG_STRUCT = "Is the argument structure working?"
+    Q_ARG_CHAR = "Are the commitments and burdens carried through?"
     # Minimal §3 table so section3_questions has a real SSoT to parse (reuses config_checks).
     PD = ("## §3. Macro Block Definitions\n\n"
-          "| Macro Block | Internal Passes | User Question |\n"
-          "|---|---|---|\n"
-          "| Structure Map | 0 + 2 | \"%s\" |\n"
-          "| Character Architecture | 5 + 7 | \"%s\" |\n"
-          "\n## §4. next\n" % (Q_STRUCT, Q_CHAR))
+          "| Macro Block | Internal Passes | User Question | Argument Question |\n"
+          "|---|---|---|---|\n"
+          "| Structure Map | 0 + 2 | \"%s\" | \"%s\" |\n"
+          "| Character Architecture | 5 + 7 | \"%s\" | \"%s\" |\n"
+          "\n## §4. next\n" % (Q_STRUCT, Q_ARG_STRUCT, Q_CHAR, Q_ARG_CHAR))
 
     check_case("section3_parses",
-               section3_questions(PD) == {Q_STRUCT, Q_CHAR})
+               section3_questions(PD) == {Q_STRUCT, Q_CHAR, Q_ARG_STRUCT, Q_ARG_CHAR})
     check_case("section3_degrades_on_junk", section3_questions("no table here") is None)
 
     def guide(sections, extra=""):

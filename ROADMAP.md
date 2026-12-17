@@ -12,12 +12,12 @@ Each live goal below has a stable goal ID (`AP-G1` to `AP-G12`, under its headin
 
 | # | Now | Waiting on |
 |---|-----|------------|
-| 1 | **Hosting exit.** Retire the Cloud Run site in favor of the desktop app (maintainer-private cutover checklist). | Engine tag, cutover go, user email |
-| 2 | **Desktop app installable by strangers.** In-app updater, clean-machine install test on Windows and Mac. | Updater signing key |
+| 1 | ~~**Hosting exit.**~~ Done: the Cloud Run site is retired (static site live 2026-11-05, Google Cloud torn down 2026-11-30). | — |
+| 2 | **Desktop app installable by strangers.** In-app updater shipped (alpha.6 onward, now alpha.8); open: clean-machine install tests on Windows and Mac, then Apple signing and notarization. | A clean machine for each OS |
 | 3 | ~~**Directory listing as the front door.**~~ Shipped: the README install table leads with the Claude plugin directory. | — |
 | 4 | **Trim before adding.** Keep this file to open work; cut CI gates that no longer protect a behavior. | — |
-| 5 | **One piece of external validation.** A blind sample ([V3](#v3--blind-demonstration)) before the editor panel. | A permissioned manuscript |
-| 6 | **Feature work, chosen by directory-user demand.** Candidates: [Multi-Party Intake](#multi-party-intake), [Genre & Audit Expansion](#genre--audit-expansion), [Coaching Deepening](#coaching-deepening). | Items 1–5 |
+| 5 | **One piece of external validation.** A blind sample ([V3](#v3--blind-demonstration)) before the editor panel; the editorial intervention benchmark pilot (spec stage) is the current route. | A permissioned manuscript |
+| 6 | **Feature work, chosen by directory-user demand.** In progress: [Coaching Deepening](#coaching-deepening) (session plans, done check, genre calibration), series support, and user-reported argument fixes (Red Team memo, supplied intake). Candidates: [Multi-Party Intake](#multi-party-intake), [Genre & Audit Expansion](#genre--audit-expansion). | — |
 
 **Backlog (no work planned):** [Model-Capacity Exploitation M2–M3](#model-capacity-exploitation), [Research / API Reliability Layer](#research--api-reliability-layer) follow-ons, [Episode Cadence](#episode-cadence), [Collaborative Revision Coaching](#collaborative-revision-coaching), [Corpus-Expansion Fixtures](#deferred-corpus-expansion-candidates), [Horizon Capacities](#horizon-capacities) Tier 2, and the argument and fiction benchmark panels (blocked on recruiting ≥3 editors).
 
@@ -260,6 +260,10 @@ Session Planning operates one session at a time; Loop Dispatch picks the single 
 
 **Honest posture (the Retcon pattern).** The Root-Cause mapping is **not machine-readable** (`finding.v1` carries only structured `severity`; the diagnostic-state root-cause map is prose), so the coach's dependency reasoning is **trusted, not gated**. The new `revision-arc` validator gates the PLAN's **provenance + self-consistency + firewall only**: **A1** schema + nested phase shape, **A2** provenance closure (every `finding_ref` resolves to a real Ledger finding), **A3 self-consistency ONLY** (each finding in exactly one phase; a Must-Fix finding the arc *itself* labels a structural root cause is not parked in the polish phase — explicitly **not** a true-causal-graph check), **A4** non-empty sequencing rationale; advisory **W1** firewall-drift and **W2** orphan (a Must-Fix Ledger finding absent from the arc). Validator count stays **derived** from `AGG_VALIDATORS`.
 
+### Done Check — **Built (2026-12-15)**
+
+Momentum Tracking checks each worked focus against the session plan's own done condition: the writer's call first, then an optional read bounded by that condition (a frontier-class reader read for argument plans), never a re-diagnosis. Prompt rules only, no validator. Spec: [`docs/coach-fix-landed-check.md`](docs/coach-fix-landed-check.md).
+
 ### Genre-Specific Coaching Calibration
 
 Adjust coaching behavior by genre: romance coaching emphasizes emotional-arc leverage; thriller coaching emphasizes pacing-first sequencing; literary coaching allows longer stuck-point exploration. Builds on the existing genre module system.
@@ -336,7 +340,7 @@ For co-authoring teams or author-editor pairs working through a diagnostic toget
 
 ### Series Context — **Built (Increment 1)**
 
-A later volume of a series used to run as if it were standalone: `/start`'s series answer was never recorded, so Pass 1 counted every reference to an earlier book as an Orientation Failure. **Increment 1 (AP-SER-1, built):** an optional `series` block in the volume sidecar (title, standalone promise *works / works-with-context / requires-series / unstated*, planned volumes), written by one series setup procedure before the Contract hash; a `SERIES:` Contract line; a writer-fillable **Prior Books Brief** at the top of `Series_State.md` that Pass 1 and the two series audits read. Validated by a branch in `structured-findings` (no new suite). **Increment 2 (AP-SER-2, planned):** unexplained references become `[PRIOR-BOOK?]` marks that still count until the writer answers them through the after-Tier-1 intake interview; answers write back to the Brief. Spec: [`docs/series-context.md`](docs/series-context.md).
+A later volume of a series used to run as if it were standalone: `/start`'s series answer was never recorded, so Pass 1 counted every reference to an earlier book as an Orientation Failure. **Increment 1 (AP-SER-1, built):** an optional `series` block in the volume sidecar (title, standalone promise *works / works-with-context / requires-series / unstated*, planned volumes), written by one series setup procedure before the Contract hash; a `SERIES:` Contract line; a writer-fillable **Prior Books Brief** at the top of `Series_State.md` that Pass 1 and the two series audits read. Validated by a branch in `structured-findings` (no new suite). **Increment 2 (AP-SER-2, built):** unexplained references become `[PRIOR-BOOK?]` marks that change no count; a manuscript check against earlier volumes the writer supplied, then up to 8 intake-interview questions, settle them before the escalation check, and answers write back to the Brief or a Prior-book questions table in a verified `Series_State.md`. Spec: [`docs/series-context.md`](docs/series-context.md).
 
 ---
 
@@ -483,7 +487,7 @@ Continuing the v0.5 vision: the plugin should be organized around writer questio
 
 ### What not to build (yet)
 
-- **Instrumentation.** APODICTIC-Gemini has a Cloud Run backend that could support event logging, but there's no current need for telemetry. Revisit when external users are active.
+- **Instrumentation.** No hosted backend remains (Cloud Run was torn down), and there's no current need for telemetry. Revisit when external users are active.
 - **Filename renames.** Keep pass-numbered filenames on disk. The Results Guide is the primary macro-block organizer. Bulk renames deferred unless usage shows writers navigate by detail files.
 - **Skill merges or renames.** The current six-skill architecture stays. Skill loading is invisible to users. Evaluate only if handoff pain surfaces.
 - **Editorial Letter renaming.** `Core_DE_Synthesis` and `Full_DE_Synthesis` work. Don't alias.

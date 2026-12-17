@@ -41,7 +41,7 @@ Coaching calibration: [Module] (from your contract). Say "no genre calibration" 
 | 2 · [minutes] | [Next step] | [Smaller part of the same task] |
 | 3 (optional) · [minutes] | [Final step] | [Lighter version of that step] |
 
-**What "done" looks like:** [Testable condition. The writer should be able to answer yes/no to this after revising.]
+**What "done" looks like:** [Testable condition, checkable in the revised passage where feasible. The writer should be able to answer yes/no to this after revising. Wording and events stay the writer's.]
 
 **Estimated time:** [Minutes or hours — honest, not optimistic]
 
@@ -70,7 +70,7 @@ Coaching calibration: [Module] (from your contract). Say "no genre calibration" 
 
 **What it needs:** [Intervention class]
 
-**What "done" looks like:** [Testable condition]
+**What "done" looks like:** [Testable condition, checkable in the revised passage where feasible; wording and events stay the writer's]
 
 **Estimated time:** [Minutes or hours]
 
