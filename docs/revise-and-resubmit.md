@@ -1,7 +1,7 @@
 # Revise-and-resubmit helper: answer agent, editor or referee notes point by point (spec)
 
 **Status:** proposed, not built. Fleet card AP-RNR (goal AP-G6), admitted 2026-12-17. Source: deep question p52 (2026-12-17). Proposed independently by Gemini Neon High ("R&R and peer-review response matrix") and Fable 5.2 High ("referee-response matrix"); Fable noted the one argument author in the feedback record is this user.
-<!-- built-when: plugins/apodictic/skills/revision-coach/references/feedback-triage.md contains "## Revise-and-resubmit" -->
+<!-- built-when: plugins/apodictic/skills/revision-coach/references/feedback-triage.md contains "## Revise-and-resubmit" (location hint; acceptance below decides) -->
 
 **Owner rulings:**
 - 2026-12-17: admitted "Revise-and-resubmit helper: answer agent, editor or referee notes point by point". The card asks the spec to check overlap with `/triage-feedback` first.
@@ -9,7 +9,7 @@
 
 **Done bar (from the card):** takes an R&R letter or referee reports, splits them into numbered points, maps each to findings and manuscript locations, and tracks response status (addressed, declined with reason, open); reuses feedback-triage structures.
 
-**Build fields:** `tier: MEDIUM`, builder Claude (Opus class), cross-vendor review by Astra at high. Prose in the feedback-triage reference, a small schema extension, and validator self-tests.
+**Build fields:** `tier: MEDIUM`, builder Claude (Opus class), cross-vendor review by Astra at high. Prose in the feedback-triage reference, four optional schema fields, and two checks in the existing validator.
 
 ## Overlap with `/triage-feedback` (checked)
 
@@ -26,17 +26,19 @@ So this is an extension of `/triage-feedback`, not a new command (consistent wit
 
 ## The change
 
-1. **R&R intake.** `/triage-feedback` gains an R&R entry ("I got a revise-and-resubmit" / "referee reports"). It keeps the `FB-NN` id and adds an optional `source_ref` field (`"R2.3"`, `"Agent ¶4"`) so the memo can cite the source numbering.
-2. **Response status.** An optional `response` object on each item: `status` (`addressed` / `partly` / `declined` / `open`), `locations` (where in the revised draft), `reason` (required when `declined`). Written only after the writer revises, never proposed by the tool.
-3. **Memo check.** The writer supplies their drafted response memo and the revised draft. For each item with a `response`, the tool reads the named locations and reports one of: *matches*, *doesn't match* (quote), *can't tell from these locations*. When a note is vague ("tightened the middle") or names no location, the tool says *can't tell from these locations*, asks where to look, and offers a wider read with its cost; it reads more only if the writer agrees or names a broader span. The same evidence rules as the coach's Done check (`docs/coach-fix-landed-check.md`): it checks the writer's claim, it does not re-diagnose, and it never drafts or edits the memo.
-4. **Validator.** `feedback-triage` gains two checks: `declined` without `reason` is an ERROR; `addressed` without `locations` is a WARN. Self-tests for both.
+1. **R&R intake.** `/triage-feedback` gains an R&R entry ("I got a revise-and-resubmit" / "referee reports"). It keeps the `FB-NN` id and adds `source_ref` (`"R2.3"`, `"Agent ¶4"`), required in R&R mode. In R&R mode the triage rule "group near-duplicate notes under one item" (`revision-coach/references/feedback-triage.md:33`) does not merge items: every source point keeps its own item, because each one needs its own answer. Related points cross-reference each other through `conflicts_with` or a shared `maps_to`. Each item records the original manuscript location and finding id where they can be found; where they cannot, the item says so.
+2. **Response fields, flat.** Three optional fields on each item: `response_status` (`addressed` / `partly` / `declined` / `open`), `response_locations` (where in the revised draft), `response_reason` (the reason the writer will give for a decline). Flat fields, because the artifact checker does not enforce enums inside nested objects (`apodictic_artifacts.py:223-263`). In R&R mode an item with no `response_status` counts as open, so a new letter starts as a full open list. The writer's decisions are recorded when made, including a decline with no revision. The tool never proposes a status.
+3. **Coming back to it.** The writer resumes the active triage file for that letter. Completed triage is archived unchanged (`commands/triage-feedback.md:24-27`); an R&R in progress is not archived until every point has a status, and a later round copies the open items into a new working file, leaving the archive as it was.
+4. **Memo check (optional, on request).** When the writer supplies a drafted response memo and revised passages, the tool checks the memo's checkable claims against the locations named. It reports *matches*, *doesn't match* (quote) or *can't tell from these locations*. Claims of absence ("I removed every mention") get *can't tell* unless the writer supplies the whole span. A vague note ("tightened the middle") gets *can't tell*, a question about where to look, and an offer of a wider read with its cost; it reads more only if the writer agrees. It checks the writer's claim, does not re-diagnose, and never drafts or edits the memo.
+5. **Validator.** The existing `feedback-triage` validator gains two checks: `declined` without `response_reason` is an ERROR; `addressed` or `partly` without `response_locations` is a WARN. One self-test case covers both, plus `partly`. The feedback-item schema is closed, so `source_ref` and the three response fields are added to it; AP-SCORE adds `bears_on` to the same schema, and each build keeps the other's fields.
 
-**Firewall.** The tool never writes the response memo or the revision. It can say which reviewer points conflict and which are already handled.
+**Firewall.** The tool never writes the response memo or the revision. It can say which reviewer points conflict and which are already handled. An addressed reviewer request is not evidence that an earlier finding was right; AP-SCORE counts only outcomes the writer confirms.
 
 ## Acceptance
 
-- A vague memo item with no location gets *can't tell from these locations* and a request for where to look, not a whole-draft read.
-- Synthetic fixture, academic first: two referee reports (4 and 5 points, one pair in conflict) and an editor's decision letter, then a short agent R&R letter (6 points) as the fiction case, with a revised draft excerpt and a memo carrying one false claim. The check reports the false claim as *doesn't match* with a quote.
+- Synthetic fixture, academic first: two referee reports (4 and 5 points, one pair in conflict, one near-duplicate pair) and an editor's decision letter, then a short agent R&R letter (6 points) as the fiction case. All 15 source points survive as separate items, including the near-duplicates.
+- A point declined with no revision is recorded with its reason; an item with no status reads as open.
+- Optional memo check on the same fixture: one false claim is reported as *doesn't match* with a quote; a vague item with no location gets *can't tell from these locations* and a question, not a whole-draft read.
 - Old triage files without the new fields still validate.
 - `validate.sh --check-all` green.
 

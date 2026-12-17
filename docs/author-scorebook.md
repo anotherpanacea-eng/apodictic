@@ -1,7 +1,7 @@
 # Author scorebook: which kinds of finding later held up for this writer (spec)
 
 **Status:** proposed, not built. Fleet card AP-SCORE (goal AP-G1), admitted 2026-12-17. Source: deep question p52 (2026-12-17), Fable 5.2 High's "best new idea": the tool keeps score on itself, in the writer's own folder.
-<!-- built-when: plugins/apodictic/scripts/scorebook.py -->
+<!-- built-when: plugins/apodictic/scripts/scorebook.py exists (location hint; acceptance below decides) -->
 
 **Owner rulings:**
 - 2026-12-17: admitted "Per-author local scorebook: which kinds of finding readers later confirmed or contradicted".
@@ -10,7 +10,7 @@
 
 **Done bar (from the card):** a local file per author records, by finding type, how often later reader or editor feedback confirmed or contradicted it; letters can cite that record; no telemetry, nothing leaves the machine.
 
-**Build fields:** `tier: MEDIUM`, builder Claude (Opus class), cross-vendor review by Astra at high. One schema, one small script that folds existing artifacts, prose in triage and synthesis. The validation goal (AP-G1) asks for evidence; this card gathers it per writer without telemetry.
+**Build fields:** `tier: MEDIUM`, builder Claude (Opus class), cross-vendor review by Astra at high. One optional field, one small script that folds Revision Memory records, prose in triage and synthesis. The validation goal (AP-G1) asks for evidence; this card gathers it per writer without telemetry.
 
 ## Why
 
@@ -26,24 +26,27 @@ A writer reading a letter is asking "should I spend three months on this?" The t
 
 ## The change
 
-1. **Outcome on feedback items.** One optional field on `feedback_item.v1`: `bears_on` with `finding` (id) and `verdict` (`confirms` / `contradicts`). Set by the writer during triage (the tool may propose; the writer confirms). This is the only new data entry. Existing `maps_to` + `assessment: validated` counts as `confirms` without re-entry.
-2. **The scorebook file.** `Author_Scorebook.md` at the author-root the writer designates (same convention as the voice profile; never auto-discovered, never global). One `apodictic.scorebook_row.v1` block per finding kind (origin code + mechanism family), with counts: `confirmed`, `contradicted`, `declined_then_confirmed`, `declined_then_contradicted`, and the projects and runs each count came from.
-3. **`scorebook.py fold <author_root>`** rebuilds the file from the projects' triage artifacts and disposition records. The file is a cache: delete it and fold again. `scorebook.py delete` removes it (Coaching History precedent).
-4. **Letters may cite it,** only when a row has at least 5 outcomes, in one line under the finding: "For your past work, findings of this kind held up 4 of 5 times when readers weighed in." Never used to change severity (Deficit Lock) and never shown below the threshold.
-5. **Text-free export (opt-in).** `scorebook.py export` writes the counts with no project names, quotes or titles, for a writer who chooses to send them to the maintainer. Nothing is sent by the tool.
+1. **Outcome on feedback items.** One optional field on `feedback_item.v1`: `bears_on` with `finding` (id) and `verdict` (`confirms` / `contradicts`). Set only by the writer during triage (the tool may propose; the writer confirms), and only for a finding that existed before the feedback arrived. This is the only new data entry. A `maps_to` link is not an outcome: it says the note concerns a finding, not that the finding held up (`feedback_triage.py` checks only that it resolves), and `assessment` records whether APODICTIC confirmed the reader, the reverse direction. Old items are never back-filled; they count only if the writer classifies them.
+2. **One shared store.** Outcomes are bound to project + diagnostic run + finding, because finding ids repeat across runs and books. The scorebook reads confirmed decisions from Revision Memory (`docs/revision-memory-across-drafts.md`, durable `RM-NN` ids, author-confirmed only) as the owner ruled, and does not read triage or disposition files on its own. It ships after Revision Memory.
+3. **Counting.** The unit is one prediction: one finding in one run. Several readers agreeing on it make one confirmed outcome, not several. If readers conflict on a finding, it counts as contradicted only when the writer says so; otherwise it is recorded as mixed and left out of the citation. A finding superseded in a later run counts once, under its latest outcome. Decline counts (`declined_then_confirmed`, `declined_then_contradicted`) are subsets of the two totals, never added to them. Rows group by origin code (pass or audit), the one controlled field findings have; free-text mechanisms are not used.
+4. **The scorebook file.** `Author_Scorebook.md` at the author-root the writer designates (same convention as the voice profile; never auto-discovered, never global), rendered by `scorebook.py fold <author_root>` from the inputs above. No new schema: the file is a derived display, rebuilt on each fold. Folding and citing are opt-in.
+5. **Clearing and forgetting are different.** `scorebook.py clear` deletes the rendered file only; the next fold rebuilds it. Forgetting a decision is done in Revision Memory (its `forget`), after which the scorebook refolds before any letter cites it (Coaching History treats deletion as withdrawing consent, `docs/coaching-history.md`).
+6. **Letters may cite it,** only when the writer has opted in and a row has at least 5 outcomes, in one line under the finding: "For your past work, findings of this kind held up 4 of 5 times when readers weighed in." The scorebook is refolded first. Never used to change severity (Deficit Lock) and never shown below the threshold.
 
 **What it cannot show.** Readers are not ground truth either; a contradicted finding may have been right. The line says "held up when readers weighed in", never "was correct". Small counts are noise, hence the threshold.
 
 ## Out of scope
 
 - Any cross-writer aggregation or telemetry (ROADMAP Horizon #15 stays not viable).
+- An export for the maintainer. Cut on review: it is not in the card, and free text could leak manuscript content.
 - A post-publication review digest (Neon High's idea); it could feed `bears_on` later.
 
 ## Acceptance
 
-- Synthetic author-root with two projects: four triage files and two disposition records fold to the expected counts; deleting and refolding gives the same file.
-- A row with 4 outcomes is not cited in a letter; a row with 5 is, in the fixed wording.
-- Export contains no string from any project file other than kind codes and counts.
+- Synthetic author-root with two projects and a repeated finding id across them, folded from Revision Memory records, gives a stated expected table. The fixture includes three readers confirming one finding (one outcome), a reader conflict the writer left unresolved (mixed, not cited), a superseded finding, and a decline later confirmed (a subset, not an extra count).
+- A `maps_to` link with a refuted assessment and an unconfirmed proposal add nothing.
+- After a Revision Memory `forget`, a refold drops that outcome.
+- With opt-in on, a row with 4 outcomes is not cited and a row with 5 is, in the fixed wording, and the finding's severity is unchanged in both.
 - Old triage files without `bears_on` still validate. `validate.sh --check-all` green.
 
 ## Owner questions
