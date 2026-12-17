@@ -473,6 +473,19 @@ def _position_pair(references):
     return failed
 
 
+def _revision_memory(references):
+    _line('== canonical Revision Memory (revision-memory: M1-M5 + W1 + W2 on the synthetic Ferry project, under --strict) ==')
+    fixture = references / 'example-revision-memory'
+    if not fixture.is_dir():
+        _line('ERROR: example-revision-memory fixture not found')
+        return 1
+    result = run_validator('revision-memory', fixture, '--strict')
+    if _relay(result):
+        _line('ERROR: canonical revision-memory did not PASS')
+        return 1
+    return 0
+
+
 def _coaching(references):
     _line('== canonical Coaching History (coaching-history: H1 schema+floor + H2 provenance/consecutive + H3 descriptive + H4 no-severity-leak + H7 tentative-framing + H5 single-home + H6 deletion-honored, under --strict) ==')
     failed = 0
@@ -1383,6 +1396,7 @@ def run_canonical() -> int:
         result = _letters(references)
         failed |= result
         result = _coaching(references)
+        failed |= _revision_memory(references)
         failed |= result
         result = _voice_world_state(references)
         failed |= result

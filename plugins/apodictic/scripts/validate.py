@@ -59,6 +59,7 @@ AGG_VALIDATORS = (
     'author-fingerprint',
     'content-advisory',
     'coaching-history',
+    'revision-memory',
     'style-explanation',
     'persona-divergence',
     'argument-spine',
@@ -205,6 +206,12 @@ _INTAKE_VOICE = {
     ),
     "style-explanation": ("style_explanation.py", "<author_root|files...> [--strict] | --self-test"),
     "persona-divergence": ("persona_divergence.py", "<run_folder|files...> [--strict] | --self-test"),
+    "revision-memory": (
+        "revision_memory.py",
+        "<project_root> [--strict] | revision-memory match|render <project_root> <run> [--write] "
+        "| revision-memory --record <project_root> <run> | revision-memory forget <project_root> RM-NN|--all "
+        "| --self-test",
+    ),
 }
 _READER_MANUSCRIPT = {
     "lifecycle-node": ("lifecycle_node.py", 1, "lifecycle-node", "<sidecar> [run_folder] | --self-test"),

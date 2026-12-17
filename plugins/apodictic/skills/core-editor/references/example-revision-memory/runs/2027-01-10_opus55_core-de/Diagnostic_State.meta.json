@@ -1,0 +1,28 @@
+{
+  "$comment": "Filed copy of the sidecar at draft 1: the author's set-aside decisions.",
+  "project": "Ferry",
+  "execution": {
+    "finding_states": {},
+    "finding_dispositions": {
+      "F-P5-01": {
+        "schema": "apodictic.finding_disposition.v1",
+        "id": "F-P5-01",
+        "disposition": "declined",
+        "reason": "the closing explanation is Mara's voice",
+        "source": "author",
+        "session": 2,
+        "ts": "2027-01-10T15:02:00Z"
+      },
+      "F-P2-01": {
+        "schema": "apodictic.finding_disposition.v1",
+        "id": "F-P2-01",
+        "disposition": "deferred",
+        "reason": "wait for the early readers",
+        "source": "author",
+        "session": 2,
+        "ts": "2027-01-10T15:04:00Z",
+        "trigger": "2027-03-01"
+      }
+    }
+  }
+}
