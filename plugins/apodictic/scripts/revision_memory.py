@@ -452,7 +452,9 @@ def view(root):
              "|---|---|---|---|---|---|---|"]
     for mid in sorted(entries, key=_rm_key):
         entry, ev = entries[mid], last.get(mid)
-        decision = _phrase(entry) if entry["active"] else "reopened; waiting for a new decision"
+        decision = _phrase(entry) if entry["active"] else "reopened (was: %s)" % _phrase(entry)
+        if entry["kept_run"]:
+            decision += "; kept on draft %s" % draft.get(entry["kept_run"], "?")
         checked = (("draft %s" % draft.get(ev["run"], "?"), _VIEW_WORDS[ev["grade"]], _VIEW_WORDS[ev["state"]])
                    if ev else ("not yet", "-", "-"))
         cells = (mid, _locus(entry["finding"]), decision, "draft %s" % draft.get(entry["decided_run"], "?")) + checked
@@ -749,7 +751,10 @@ def record(root, run_arg, ask=input, out=print, now=None):
     next_id = max([_rm_key(m)[0] for m in entries if _RM_RE.match(m)] + [0]) + 1
     pending, possible, settled = [], [], set()
     for row in compute_matches(entries, run, data):
-        if row["state"] in REVISIT_STATES:
+        entry = entries[row["memory_id"]]
+        if run in (entry["kept_run"], entry["decided_run"]) or run in entry["unbound"]:
+            settled.add(row["matched_id"])  # the author already answered for this draft
+        elif row["state"] in REVISIT_STATES:
             pending.append(row)
         elif row["grade"] in ("anchored", "structural"):
             possible.append(row)  # the author can correct a match that is not an exact quote
@@ -762,8 +767,11 @@ def record(root, run_arg, ask=input, out=print, now=None):
         entry = entries[row["memory_id"]]
         out("%s (%s): %s, decided %s. Now %s." % (row["memory_id"], _locus(entry["finding"]), entry["decision"],
                                                   entry["decided_run"], row["state"]))
-        answer = ask("  keep / reopen / Enter to skip: ").strip().lower()
-        if answer in ("keep", "reopen"):
+        correctable = row["grade"] in ("anchored", "structural")
+        answer = ask("  keep / reopen%s / Enter to skip: " % (" / different problem (d)" if correctable else "")).strip().lower()
+        if answer == "d" and correctable:
+            plan.append({"mid": row["memory_id"], "kind": "unbind", "label": row["matched_id"], "row": row})
+        elif answer in ("keep", "reopen"):
             plan.append({"mid": row["memory_id"], "kind": answer, "label": row["matched_id"] or "-", "row": row})
     for row in possible:
         entry, f = entries[row["memory_id"]], by_id[row["matched_id"]]
@@ -1022,19 +1030,23 @@ def run_self_test():
         # Author corrections (increment 2): "different problem" unbinds for this run and frees the
         # finding for a fresh decision; "same problem" on a possibility rebinds it; the view lists all.
         fix = fresh_copy(base, "correct")
-        ask, out = scripted_author(RM_02="d")  # RM-02's anchored match is a different problem
+        ask, out = scripted_author(RM_02="d", F_P8_01="a")  # a different problem, then a fresh decision on it
         record(fix, r3, ask=ask, out=out)
         got = rows(fix, r3)
         chk("author_unbinds_a_wrong_match", got["RM-02"]["matched_id"] != "F-P8-01" and
-            "memory: RM-02" not in render(fix, r3) and validate(fix, strict=True)[0] == 0)
+            "memory: RM-02" not in render(fix, r3) and validate(fix, strict=True)[0] == 0 and
+            any(ev["event"] == "decide" and ev["finding"]["id"] == "F-P8-01" for ev in usable(load_events(memory_path(fix)))))
         dup2 = fresh_copy(base, "confirm")
         snap = glob.glob(os.path.join(dup2, "runs", r2, "*_Manuscript_Snapshot_*.md"))[0]
         _write(snap, _read(snap) + "\n" + _Q_KEEP + "\n")
         ask, out = scripted_author(RM_01="s")  # RM-01's duplicated-quote possibility is the same problem
         record(dup2, r2, ask=ask, out=out)
         events = usable(load_events(memory_path(dup2)))
+        asked = []
+        record(dup2, r2, ask=lambda p: asked.append(p) or "", out=lambda *_a: None)
         chk("author_confirms_a_possibility", any(ev["event"] == "rebind" and ev["memory_id"] == "RM-01"
-                                                 and ev["finding"]["id"] == "F-P5-02" for ev in events))
+                                                 and ev["finding"]["id"] == "F-P5-02" for ev in events)
+            and sum("same problem" in p for p in asked) == 1)  # a second pass asks only about RM-03
         listed = view(fix)
         chk("view_lists_every_entry", all("| %s |" % m in listed for m in ("RM-01", "RM-02", "RM-03")))
 

@@ -240,7 +240,7 @@ Built 2026-12-17 on the plugin side. Where the spec left a detail open, the buil
 
 Owner go-ahead 2026-12-17. Built so far:
 
-- **Author corrections in `--record`.** For an anchored or structural match the author answers "same problem" or "different problem". "Different" writes `unbind` for this run, and the finding is then offered for a fresh decision. "Same" on a structural possibility writes `rebind` (the one-click confirmation of owner question 6). An exact quote match is not asked.
+- **Author corrections in `--record`.** For an anchored or structural match the author answers "same problem" or "different problem". "Different" writes `unbind` for this run, and the finding is then offered for a fresh decision. "Same" on a structural possibility writes `rebind` (the one-click confirmation of owner question 6). An exact quote match is not asked, and nothing is asked again about an entry the author already answered for this draft. A wrong match that also carries a revisit offer takes "different problem" too.
 - **Memory view.** `revision_memory.py view <project_root>` prints every entry in plain words: where it is, the decision and note, the draft it was made on, and how the last check went. It reads only the memory file and the run folder names.
 
 Still to build: the coach and `/start` wording that makes the revisit offers in a session and shows the memory view, and acceptance arm 8. Those files are held by open PRs (#493 holds `commands/start.md`; #497 holds `commands/coach.md` and `skills/revision-coach/`), so they follow once those merge.
