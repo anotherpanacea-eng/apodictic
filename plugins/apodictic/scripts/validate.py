@@ -700,10 +700,10 @@ def _utility(command, args):
         _line("OK: Contract unchanged.")
         return 0
     for line in (
-        "WARNING: Contract has been modified since intake.",
+        "WARNING: Contract does not match the recorded contract_hash.",
         f"  Expected: {args[1]}", f"  Actual:   {actual}",
-        "  If this was intentional (author-requested contract revision), update the",
-        "  contract_hash in Diagnostic_State.meta.json. If unintentional, investigate.",
+        "  Either this contract changed since intake, or it belongs to another run.",
+        "  If the author revised it, update contract_hash in Diagnostic_State.meta.json.",
     ):
         _line(line)
     return 1

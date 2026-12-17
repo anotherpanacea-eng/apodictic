@@ -17,7 +17,7 @@ For a direct request, run intake from scratch unless the project includes `[Proj
 
 **Step 1:** Read manuscript and generate DRAFT Contract Schema from text analysis alone.
 
-> **Persist the manuscript snapshot (core-de / full-de runs).** As part of reading the manuscript, write a frozen copy to the run folder — `[Project]_Manuscript_Snapshot_[runlabel].md` — taken from the **assembled** manuscript text (if it was pasted across several messages, or supplied as a file, snapshot the assembled whole the contract is drafted against, not the raw fragments). **Normalize line endings to LF and ensure a single trailing newline; make no other change** — this is a verbatim copy, never an edit — and record its line count. This snapshot is the immutable left-hand side the Annotated-Manuscript deliverable anchors against and proves non-mutation over (see `references/annotated-manuscript.md` §The three artifacts; the run-end offer in `run-synthesis.md §Annotated Manuscript + Crosslinked Letter` consumes it). Taking it **now**, at intake, matters because the manuscript is reliably in context here — after many passes a long run's context may be compacted, so run-end re-reading is less reliable. **Skip it for partial-de / fragment-de runs** (they don't offer the marked-up copy). A mid-run manuscript revision requires a new runlabel + a fresh snapshot (the stale-`sha256` rule then fails an old manifest loudly). An aborted or downgraded run that never writes an editorial letter simply leaves the snapshot unused — a benign provenance copy no gate references.
+> **Persist the manuscript snapshot (core-de / full-de runs).** As part of reading the manuscript, write a frozen copy to the run folder — `[Project]_Manuscript_Snapshot_[runlabel].md` — taken from the **assembled** manuscript text (if it was pasted across several messages, or supplied as a file, snapshot the assembled whole the contract is drafted against, not the raw fragments). **Normalize line endings to LF and ensure a single trailing newline; make no other change** — this is a verbatim copy, never an edit — and record its line count. This snapshot is the immutable left-hand side the Annotated-Manuscript deliverable anchors against and proves non-mutation over (see `references/annotated-manuscript.md` §The three artifacts; the run-end offer in `run-synthesis.md §Annotated Manuscript + Crosslinked Letter` consumes it). Taking it **now**, at intake, matters because the manuscript is reliably in context here — after many passes a long run's context may be compacted, so run-end re-reading is less reliable. **Skip it for partial-de / fragment-de runs** (they don't offer the marked-up copy). A mid-run manuscript revision requires a new run folder + a fresh snapshot (the stale-`sha256` rule then fails an old manifest loudly). An aborted or downgraded run that never writes an editorial letter simply leaves the snapshot unused — a benign provenance copy no gate references.
 
 **Step 2:** Present draft to author: *"This is what I infer from the text. Please correct any misalignments."* Author corrections reveal where text may not communicate intent.
 
@@ -66,7 +66,7 @@ State what the book is explicitly NOT arguing. This prevents the system from "co
 
 ### Hypothesis-Driven Intake Questions
 
-**Argument-shaped runs:** Use the argument intake block in `nonfiction-argument-engine/SKILL.md` §1 instead of the Contract Schema fields above and Questions 1-21 below; the missing fiction fields are never a finding.
+**Argument-shaped runs:** Use the argument intake block in `nonfiction-argument-engine/SKILL.md` §1 instead of the Contract Schema fields above and Questions 1-25 below, and its contract carries those fields in place of the controlling idea and genre modules; the missing fiction fields are never a finding.
 
 Ask with explicit hypotheses. Format: *"My hypothesis is [X]. Is this accurate?"*
 
@@ -119,7 +119,7 @@ Generate `[Project]_Contract_[runlabel].md` (naming per `output-structure.md`; `
 - Selected genre modules and specialized audits
 - Confirmed non-negotiables
 
-After saving the contract, compute its SHA-256 hash (via `python scripts/validate.py contract-hash <contract_file>` if the script is available, otherwise `shasum -a 256 <contract_file>`) and store the hash in `Diagnostic_State.meta.json` under `contract_hash`. This enables contract drift detection during pre-pass re-grounding.
+After saving the contract, compute its SHA-256 hash (via `python scripts/validate.py contract-hash <contract_file>` if the script is available, otherwise `shasum -a 256 <contract_file>`) and store the hash in `Diagnostic_State.meta.json` under `contract_hash`, and set `last_session.run_folder` to this run's folder name. This enables contract drift detection during pre-pass re-grounding.
 
 ### Audit Activation at Contract
 
@@ -261,6 +261,8 @@ Each evaluative pass runs as an independent subagent that receives the full manu
 | Accumulated Findings Ledger | In context (growing) + on disk | All prior passes (from disk) | All prior passes (from disk) | Triage only (passes 2/5/8 get same ledger) |
 | Focus map | No | No | Yes (for later passes) | No |
 
+In every mode, once the run folder holds its snapshot, every remaining pass of that run uses the snapshot as its manuscript source, in any later session too (`start.md` Step 0.5, step 2b).
+
 **What each pass subagent returns:**
 - Its pass artifact (analysis output), written to disk — **beginning with the §3-sourced pass header** (see below)
 - Its Findings Ledger entry (formatted per `references/findings-ledger-format.md` §Ledger Entry Format), written to disk
@@ -268,7 +270,7 @@ Each evaluative pass runs as an independent subagent that receives the full manu
 **Pass-artifact header (first line of every Core DE pass artifact).** Emit one blockquote line at the very top of each pass artifact:
 
 ```
-> **Macro block:** <one of the 8, from §3> · **Writer question:** <the §3 User Question for this pass> · **Legacy pass id:** Pass <N>
+> **Macro block:** <one of the 8, from §3> · **Writer question:** <the §3 User Question for this pass; the Argument Question on an argument-shaped run> · **Legacy pass id:** Pass <N>
 ```
 
 The three values are **read from `references/pass-dependencies.md §3` (Macro Block Definitions), never authored** — §3 is the single source of truth for the 8 blocks, the pass→block map, and each block's User Question. The block is the pass's **own canonical §3 block by pass id**, even in a concern-driven run that pulls a dependency pass outside its usual block (e.g., Pass 0/1 in a Characters-concern run still declares Structure Map / Reader Dynamics — the map is by pass, not by run). This makes a directly-opened file legible without framework knowledge. `python scripts/validate.py pass-header <pass_artifact> [pass-dependencies.md]` checks it (H1 present — a header-less legacy artifact WARNs, not ERRORs; H2 block ∈ the 8 + block↔pass + question all agree with §3; H3 non-empty). Canonical example: `references/example-pass-artifact-header.md`.

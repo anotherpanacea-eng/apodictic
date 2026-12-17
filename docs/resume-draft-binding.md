@@ -1,7 +1,7 @@
 # Bind a resumed run to its draft — spec (apodictic)
 
-**Status:** **Built 2026-12-06, narrowed fix, acceptance pending** (desk-checked only; Acceptance check not yet run or recorded) (owner admitted it 2026-12-06 after the investigation below). `commands/start.md` Step 0.5 item 1.
-**Estimate:** the narrowed fix was about 6 lines in `commands/start.md`. No script, schema or sidecar field.
+**Status:** **Built 2026-12-06, narrowed fix; acceptance run 2026-12-10 with gaps** (four cases held on the prose; the runlabel-to-folder, message-wording and step-order gaps it found were fixed 2026-12-15: `last_session.run_folder` (set at intake) and a reworded `contract-check` warning; re-check pending) (owner admitted it 2026-12-06 after the investigation below). `commands/start.md` Step 0.5 item 1.
+**Estimate:** the narrowed fix was about 6 lines in `commands/start.md`; the 2026-12-15 fixes added one sidecar field, `last_session.run_folder`.
 **Provenance:** deferred finding 10 of the external Codex framework review of 2026-10-16 (private document; summarized here, not quoted). Burndown card OCA-9. Line references are to `main` after the 2026-10-26 train (#398).
 
 ---
@@ -27,7 +27,7 @@ The card asked for the current resume flow to be tried on a realistic example be
 | Case | What the current checks do | User-facing result |
 |---|---|---|
 | Manuscript edited between sessions, contract not | `contract-check`: `OK: Contract unchanged.` `lifecycle-node`: `diagnosing`. Nothing compares the draft with the run's snapshot. | **Missed.** Resume dispatches the remaining passes, and each pass "receives the full manuscript" (`run-core.md:184`), which is now the revised draft. Pass 0/1 artifacts and the snapshot describe the old text, later passes the new one, and synthesis merges them with no notice. |
-| A newer run folder whose contract is not the recorded one | The newest-contract glob picks it; `contract-check` prints `WARNING: Contract has been modified since intake.` | **Caught, with a misleading message.** The writer is told the contract changed when it did not. It fails safe: Step 0.5 drops to a re-ground. |
+| A newer run folder whose contract is not the recorded one | The newest-contract glob picks it; `contract-check` prints `WARNING: Contract has been modified since intake.` (reworded 2026-12-15 to say the contract does not match the recorded hash and may belong to another run) | **Caught, with a misleading message.** The writer is told the contract changed when it did not. It fails safe: Step 0.5 drops to a re-ground. |
 | Draft unchanged | All checks pass. | Correct resume. |
 | Node `revising` or `diagnosed` with a revised draft | No passes remain; the round-trip offer (`start.md:58`) already handles a revised draft by re-anchoring. | Covered today. |
 
@@ -42,14 +42,15 @@ All in `commands/start.md` Step 0.5 item 1 (`:37`):
 1. **Wording.** On a hash mismatch say "the contract changed since intake (or a newer run's contract was found)", not "manuscript/contract changed out-of-band".
 2. **Draft check before resuming passes.** Only when the node is `diagnosing` or `execution` with passes remaining, the run folder named by `last_session.runlabel` holds `[Project]_Manuscript_Snapshot_[runlabel].md`, and the writer supplied the draft this session: compare the draft (LF-normalized, single trailing newline, the `run-core.md:20` rule) with the snapshot, using a shell or Python compare.
    - **Same** → resume as today.
-   - **Different** → two options: **Finish <runlabel> on its snapshot** (remaining passes read the snapshot) or **Start a new run on the revised draft** (new runlabel and fresh snapshot, the existing `run-core.md:20` rule).
+   - **Different** → two options: **Finish <runlabel> on its snapshot** or **Start a new run on the revised draft** (new runlabel and fresh snapshot, the existing `run-core.md:20` rule).
    - **No snapshot, no draft, or no way to compare** → one line saying the draft was not checked, then resume. Never claim a comparison that did not run.
+   - **In every case** the remaining passes of a run read its snapshot, in this session or a later one. The comparison only decides whether to start a new run. (Added 2026-12-17 after an outside review: a finish-on-snapshot choice that lived only in one session was lost on the next resume.)
 3. One `changelog.d/` fragment.
 
 ## Deletion test
 
-- **Nothing added.** The snapshot already is the fingerprint, so no draft hash, validator, `next_action` key or refusal.
-- **Dropped from the 2026-10-29 version:** run selection by `last_session.runlabel` with a pick-list (the false alarm already fails safe), the "no draft supplied" resume-on-snapshot rule (covered by the not-checked line), and the `revising`/`diagnosed` prompt (covered by the round-trip offer).
+- **Nothing added.** The snapshot already is the fingerprint, so no draft hash, validator, `next_action` key or refusal. One sidecar field was added after acceptance (2026-12-15): `last_session.run_folder`, set at intake, so the check and `contract-check` find the run's folder without a glob.
+- **Dropped from the 2026-10-29 version:** run selection by `last_session.runlabel` with a pick-list (the false alarm already fails safe), and the `revising`/`diagnosed` prompt (covered by the round-trip offer).
 
 ## Acceptance check
 
