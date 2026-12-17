@@ -1,6 +1,6 @@
 # Series context that survives a run (proposed spec)
 
-**Status:** Increment 1 built (AP-SER-1); Increment 2 (AP-SER-2) mechanism spec v1 (2026-12-17), not built. Fleet cards AP-SER-1 and AP-SER-2 (goal AP-G7), both admitted by the owner 2026-12-15. Spec v3: revised after a fresh-reviewer spec pass, then after the Astra 6.3 outside review of PR #494 (both 2026-12-15).
+**Status:** Increment 1 built (AP-SER-1); Increment 2 (AP-SER-2) mechanism spec v2 (2026-12-17), not built. Fleet cards AP-SER-1 and AP-SER-2 (goal AP-G7), both admitted by the owner 2026-12-15. Spec v3: revised after a fresh-reviewer spec pass, then after the Astra 6.3 outside review of PR #494 (both 2026-12-15).
 <!-- built-when: plugins/apodictic/skills/core-editor/references/series-state-template.md contains "## Prior Books Brief" -->
 
 **Done bars (from the cards):**
@@ -110,82 +110,85 @@ The Contract Statement paragraph names the promise in one sentence. For the Seri
 
 ## Increment 2 (AP-SER-2): misfits become questions
 
-Spec v1 for the mechanism, 2026-12-17. The owner approved the build on 2026-12-17 and added that some references are worth checking against the earlier manuscript before the writer is asked.
+Spec v2 for the mechanism, 2026-12-17 (v1 revised after the Astra 6.3 outside spec review on PR #498). The owner approved the build on 2026-12-17 and added that some references are worth checking against the earlier manuscript before the writer is asked.
 
 ### 1. Marking
 
-In a series volume, a pass marks a reference that the text doesn't explain **and** no Brief row covers (§5 coverage rule) as `[PRIOR-BOOK?: <item>]`:
+Marks are made only in a series volume after the first: the sidecar has a `series` block and `volume` is greater than 1.
 
-- **Pass 1** (Reader Orientation), on names, events and terms it would otherwise tag as an Orientation Failure.
+A mark records a **dependency**: a reference plus the particular knowledge the scene assumes about it ("Mara: why she is now queen"), not the name alone. A pass marks a dependency the text doesn't explain **and** no Brief row covers (§5 coverage rule) as `[PRIOR-BOOK?: <reference>: <assumed knowledge>]`, with its first significant location and an occurrence count:
+
+- **Pass 1** (Reader Orientation), on what it would otherwise tag as an Orientation Failure.
+- **Pass 10** (Entity Tracking, a Tier 1 pass when it runs), on an entity or state that first appears already established.
 - **Pass 8** (Reveal Economy), on a reveal or payoff that leans on knowledge the text never sets up.
-- **Pass 10** (Entity Tracking, Full DE only), on an entity or state that first appears already established.
 
-The mark is added to the pass's normal output. It never replaces a tag or finding: under every promise, a marked reference counts and raises exactly what it would without the mark. Only a Brief row changes how a reference is read (§5), so an unanswered question changes nothing. `<item>` is the reference as the text names it, plus its first location (`Mara's coronation, ch 3`).
-
-Marks are made only in a series volume (the sidecar has a `series` block). A standalone book gets none.
+The mark is added to the pass's normal output. It never replaces a tag or finding: under every promise a marked reference counts and raises exactly what it would without the mark. Only a Brief row changes how a reference is read (§5). One reference can carry several dependencies (who Mara is; why she is queen), and each is marked, asked and remembered separately.
 
 ### 2. Before asking: the manuscript check
 
-Some marks can be settled from the earlier book's own text, which beats asking the writer to remember it. When the writer has an earlier volume's text on hand in this session (uploaded, or a file they point to), the framework looks up each marked **name or invented term** there before building questions:
+When the writer has supplied an earlier volume's text in this session, or named the file, the framework looks up each marked **name or invented term** there before building questions. It never searches sibling or parent folders for manuscripts. Supplied-intake runs do the lookup when the answers file names the earlier text.
 
-- **Found, and the passage explains what this scene relies on:** write a Brief row (Book, Reference, What readers already know) with the source in the cell, `(book 1 text, ch 12)`. That mark is settled; no question. The writer can edit the row like any other.
-- **Found, but the passage doesn't explain it** (Mara appears in book 1, the coronation doesn't): the mark goes to the writer, and the question quotes what was found in its `current_inference`.
-- **Not found:** the mark goes to the writer.
+- **Found, and the passage establishes the assumed knowledge:** write a Brief row (Book, Reference, What readers already know) with a chapter citation, `(book 1, ch 12)`, and a short paraphrase. That dependency is settled; no question.
+- **Found, but the passage doesn't establish it** (Mara appears in book 1; the coronation doesn't): the question goes to the writer, with the chapter citation and a short paraphrase in `current_inference`. Never a quotation: the interview file is permanent, and the earlier book may be unpublished.
+- **Not found:** the question goes to the writer.
 
-Events, relationships and changes of state ("why is she queen now?") skip the lookup and go straight to the writer, because a text search cannot tell whether book 1 established them. The lookup is a targeted search for the term and a read of the passages around each hit; it is never a full analysis of the earlier book, which stays out of scope. With no earlier text on hand, every mark goes to the writer.
+Events, relationships and changes of state skip the lookup and go straight to the writer, because a text search cannot tell whether an earlier book established them. The lookup is a targeted search and a read around each hit, never a full analysis of the earlier book.
 
 ### 3. Asking
 
 Questions go through the existing Uncertainty-Resolution Intake Interview at the after-Tier-1 seam (`intake-interview.md`), as ordinary `apodictic.intake_query.v1` blocks:
 
 - `kind: "other-detected-ambiguity"`.
-- **Grounding:** `source_note` names the pass and the mark (`Pass 1 [PRIOR-BOOK?: Mara's coronation, ch 3]`), which satisfies I3. When the mark sits on a structured finding, `ambiguity_ref` names it instead.
-- **Question form:** "Is <item> something readers know from an earlier book? If so, which book, and what do they know?"
-- **`treat_as_intended`** says how the answer is read, never what to drop, so I4 holds: "Pass 1 reads <item> through the Prior Books Brief row this answer adds; how it counts follows the volume's standalone promise."
-- **One question per distinct reference.** All its appearances are listed in the one question.
-- **Cap: 8 questions per run.** Order: Pass 1 marks that are Orientation Failures first, then by number of appearances. Marks past the cap are not asked this run (§5).
-
-**Order at the seam.** For a series volume the interview runs before the Mid-Run Escalation Check. After the answers are written back (§4), Pass 1 re-applies the §5 Brief rule to the marked references only and rewrites `complexity_signals.orientation_failures` before `escalation-check` reads it. Answers can move the count only through Brief rows, which is the Increment 1 rule, never by an answer alone.
-
-**Non-interactive hosts** skip the interview as today. Every mark goes to the open list (§5); counts stay as Pass 1 made them.
+- **Grounding:** `source_note` names the pass, the dependency and its first location (`Pass 1 [PRIOR-BOOK?: Mara: why she is now queen], ch 3, 6 occurrences`), which satisfies I3. `ambiguity_ref` is used only when this run's ledger holds the corresponding finding; a question carried from an earlier run always uses `source_note`.
+- **Question form:** "Is <assumed knowledge> something readers know from an earlier book? If so, which book, and what do they know?"
+- **`treat_as_intended`** says how the answer is read, never what to drop, so I4 holds: "Pass 1 reads <reference> through the Prior Books Brief row this answer adds; how it counts follows the volume's standalone promise."
+- **Which marks are asked:** those available at the seam (Pass 1, and Pass 10 when it ran in Tier 1), plus open carried items (§4). Marks made after the seam (Pass 8, or any pass that runs later) are carried forward.
+- **Cap: 8 questions per run.** Most consequential first: dependencies that are counted Orientation Failures under the volume's promise, then by occurrence count; carryover breaks ties only.
 
 **Not `control_questions`.** The card said to reuse them, but the synthesis Control Questions are exactly seven revision-governing questions checked by `decision-layer-check` (`run-synthesis.md:218-222`), asked after scoring. The intake interview is the author-question flow that runs before scoring.
+
+**One recount before escalation.** For a series volume, after the manuscript check and the interview (whichever ran, including runs with no answers and non-interactive runs that did a lookup), Pass 1 re-applies the §5 Brief rule once to its marked dependencies and rewrites `complexity_signals.orientation_failures` before `escalation-check` reads it. Counts move only through Brief rows, which is the Increment 1 rule.
+
+**Non-interactive hosts** skip the interview as today; the lookup and the recount still run. **Supplied intake** follows its existing rule (`intake-router-runtime.md` §8): unasked questions are recorded as unresolved questions in the Contract, with the hash verified before the append and refreshed after it. That holds on an interactive host running supplied intake too.
 
 No new block type, schema property or validator branch: the interview validator already checks `kind`, grounding and suppression phrasing.
 
 ### 4. Writing back
 
-Answers land in `Series_State.md` beside the Brief, so the next run doesn't ask again:
+**Destination.** Every write goes to `Series_State.md` only when §Series setup step 3 found it (its title matches, or the writer confirmed the folder). With no verified destination, nothing is written outside the run: lookups, answers and open items stay in the run's interview file, and the run says once that they won't carry to the next run.
 
-- **An earlier book named:** a Brief row (Book, Reference, What readers already know), written from the answer.
-- **"New in this book"**, or the current or a later book named: no Brief row. The item goes on a short list under the Brief, **Checked: not from an earlier book** (Book, Reference), so later runs of this volume don't ask about it. Pass 1 then treats the reference exactly as in a standalone book.
-- **Skipped or unclear:** nothing is written; the mark stays open.
+- **An answer that says what readers know** from an earlier book: a Brief row written from it.
+- **A book number alone** ("book 1") is not enough to fill the knowledge cell honestly: the item stays open, and the next interview asks what readers know.
+- **"New in this book"**, or the current or a later book named: no Brief row, and the dependency is recorded as not from an earlier book (below). Pass 1 then treats it exactly as in a standalone book.
+- **Skipped or unclear:** the item stays open.
 
-The next run asks nothing about an item that has a Brief row or a "Checked" entry for this volume.
+**One table** under the Brief, **Prior-book questions**: Book, Dependency, Status (`open` or `not from an earlier book`), First location, Pass. The Brief stays the record of established knowledge; this table holds only what isn't established. The editorial letter says in one sentence how many items are open and points to the table.
 
-### 5. Marks that aren't asked this run
+**Before asking an item again,** recheck it against the current manuscript and the Brief: drop it if the text now explains it, a Brief row now covers it, or it no longer appears. Location is evidence for finding it, not its identity, so a moved scene keeps its item. `not from an earlier book` applies only to that same dependency in that volume; a new dependency on the same reference is asked on its own.
 
-Marks past the cap, Pass 8 and Pass 10 marks (made after the seam), and every mark on a non-interactive host go to a third list under the Brief, **Open prior-book questions** (Book, Reference, Pass, First location). The editorial letter mentions how many are open, in one sentence, and points to the list. The next run's interview asks open items first, inside the same cap, after a fresh manuscript check. An open item is removed when it is answered, gets a Brief row, or no longer appears in the text.
+### 5. Hostile cases for the build review
 
-### 6. Hostile cases for the build review
+1. A standalone book, or a series volume 1: no marks, no questions, no writes.
+2. Under `works` or `unstated`, a dependency answered with what book 1 established: the Brief row is written and the reference still counts (Increment 1 rule).
+3. `treat_as_intended: "Drop the finding."` fails I4. Phrasings the validator misses ("don't count the reference") are checked by reading the reference text in review, since only Brief rows may change counting.
+4. Forty marks in book 3: 8 questions, ranked by consequence; the rest open; the cap changes no count.
+5. A name found in the book 1 text whose passage doesn't establish the assumed knowledge: no row; the question cites the chapter and paraphrases, with no quotation.
+6. A Brief row for who Mara is, and a scene that assumes her coronation: the coronation dependency is still marked and asked.
+7. An answer of "book 1" with nothing about what readers know: the item stays open.
+8. A revision that explains an open item, or moves its scene: the recheck drops the first and keeps the second as the same item.
+9. A parent folder whose `Series_State.md` belongs to another series: nothing is written there; the run says its answers won't persist.
+10. A `requires-series` volume with four Orientation Failures, one settled by lookup and no interview: the recount gives three before the escalation check.
+11. A non-interactive host: lookup and recount run, no interview, items open.
 
-1. A standalone book (no `series` block): no marks, no questions, no Series_State writes.
-2. Under `works` or `unstated`, a mark answered "book 1": the Brief row is written and the reference still counts (Increment 1 rule).
-3. A `treat_as_intended` that says to drop or not count the reference: I4 fails.
-4. Forty marks in book 3: 8 questions, 32 open items, the letter's one sentence; the count of Orientation Failures is unchanged by the cap.
-5. A name found in the book 1 text whose passage doesn't explain the scene's need: no row; the question quotes the passage.
-6. An answer naming book 3 in book 2: no Brief row, a "Checked" entry, and the reference counts as in a standalone book.
-7. A second run: nothing with a Brief row or "Checked" entry is asked again; open items are asked first.
-8. A non-interactive host: no interview; marks go to the open list; counts unchanged.
-
-### 7. Build
+### 6. Build
 
 One PR, reference and template text only:
-- `run-core.md`: the Pass 1 and Pass 8 marking rules, and the seam order for series volumes.
-- `run-full.md`: the Pass 10 marking rule.
+- `run-core.md`: the Pass 1 and Pass 8 marking rules, and the seam order (lookup, interview, recount, escalation check) for series volumes.
+- `pass-10.md`: the Pass 10 marking rule.
 - `intake-interview.md`: a short "Series volumes" section (§2 to §4).
-- `series-state-template.md`: the two lists under the Brief.
-- The editorial-letter rule for open items.
+- `intake-router-runtime.md` §8: one line that series questions follow the unresolved-questions rule.
+- `series-state-template.md`: the Prior-book questions table.
+- The editorial-letter sentence for open items.
 - A worked `intake_query` example for a prior-book question in `example-intake-interview.md`, so the interview validator checks one.
 - A changelog fragment, a ROADMAP entry, and this spec's status flip.
 
@@ -222,4 +225,4 @@ Run `validate.sh --check-all` and both build self-checks.
 
 Run `validate.py --check-all`, `build-codex.mjs --self-check` and `build-antigravity.mjs --self-check`.
 
-**Increment 2:** see its §7.
+**Increment 2:** see its §6.
