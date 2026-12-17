@@ -147,7 +147,7 @@ The one procedure every entry point uses (`/start` option A, `/new-project`, sup
 | Any length, goal = `repair` | Default to A. |
 | Any length, goal = `submit` | Default to A. Do not offer B unless Q3 or Q4 fires (overlay below), or the writer asks for swarm by name. |
 | User selects B | Confirm: "That's roughly 5x the token cost. Still want it?" |
-| User selects A or skips | Proceed with single-agent. No friction. |
+| User selects A or skips | When neither the fit floor nor Q3/Q4 applies, proceed with single-agent. No friction. When one applies, a skip is not a pick: wait for an explicit choice, and record the applicable override (`cost_floor_override` below the floor, `quality_risk_override` below a fired Q-target). |
 
 **Standard-context version (<1M tokens):**
 
@@ -166,7 +166,7 @@ The one procedure every entry point uses (`/start` option A, `/new-project`, sup
 | Any length, goal = `submit` | Default to A. Do not offer B unless Q3 or Q4 fires (overlay below), the writer asks for swarm by name, or the fit floor applies. Fit floor: past the token-fit floor (100,000 words or more), A no longer fits: say so, give B's cost, and let the writer choose B or a below-floor read (recorded as below). |
 | User selects B | Confirm: "That adds to the token cost. Still want it?" |
 | User asks for a targeted or excerpt-based read | That is targeted diagnosis on the named material (`pass-dependencies.md` §2 concern-to-pass table), not a mode change. Hybrid (`execution:hybrid`, option H below) runs only when the writer asks for hybrid by name. |
-| User selects A or skips | Proceed with sequential. No friction. |
+| User selects A or skips | When neither the fit floor nor Q3/Q4 applies, proceed with sequential. No friction. When one applies, a skip is not a pick: wait for an explicit choice, and record the applicable override (`cost_floor_override` below the floor, `quality_risk_override` below a fired Q-target). |
 
 **What this question does NOT do:**
 
