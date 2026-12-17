@@ -74,6 +74,8 @@ Increment 1 links a validated claim to its finding in prose ("Matches the Pass 5
 6. **Reconcile declines with the engine (`docs/finding-dispositions.md`).** An item triaged `decline` whose `evidence_refs` cite a ledger `F-…` id gets the offer to record an engine finding disposition — `{disposition: declined, source: triage, reason: <item claim + assessment>}` — via the dual-writer path (marker in the triage artifact itself; non-governed sidecar write direct, governed folds at the next `revision_round` clear). Author-decided, never automatic. The FB-item decline alone (external feedback about no engine finding) records nothing — dispositions attach to ledger findings only. W3 nudges the miss.
 7. **Gate.** `validate.sh feedback-triage <run_folder>` (or `--strict` in CI) before the plan is finalized. A run folder that also holds the `*_Findings_Ledger_*.md` auto-pairs it, so the `maps_to` cross-check runs alongside the conflict checks.
 
+Revise-and-resubmit letters and referee reports use the same artifact with four optional fields (`source_ref`, `response_status`, `response_locations`, `response_reason`) and two more checks (E6, W6). Design: `docs/revise-and-resubmit.md`.
+
 ## Self-review
 
 - *Why a new validator rather than reusing `structured-findings`* — `structured-findings` validates any `apodictic:*` block against its schema, so it would catch E1; but E2/E3/E4 (id uniqueness scoped to the triage; conflict **referential integrity**; self-conflict) and W1/W2 (the contradiction-coherence and act-on-unvalidated gaps) are workflow-specific classes that have no home there. `feedback-triage` is the thin orthogonal layer, exactly like `finding-trace` relative to `structured-findings`.

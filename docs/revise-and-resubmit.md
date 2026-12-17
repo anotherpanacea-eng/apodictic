@@ -1,6 +1,6 @@
 # Revise-and-resubmit helper: answer agent, editor or referee notes point by point (spec)
 
-**Status:** proposed, not built. Fleet card AP-RNR (goal AP-G6), admitted 2026-12-17. Source: deep question p52 (2026-12-17). Proposed independently by Gemini Neon High ("R&R and peer-review response matrix") and Fable 5.2 High ("referee-response matrix"); Fable noted the one argument author in the feedback record is this user.
+**Status:** built 2026-12-17 (this PR). Fleet card AP-RNR (goal AP-G6), admitted 2026-12-17. Source: deep question p52 (2026-12-17). Proposed independently by Gemini Neon High ("R&R and peer-review response matrix") and Fable 5.2 High ("referee-response matrix"); Fable noted the one argument author in the feedback record is this user.
 <!-- built-when: plugins/apodictic/skills/revision-coach/references/feedback-triage.md contains "## Revise-and-resubmit" (location hint; acceptance below decides) -->
 
 **Owner rulings:**
