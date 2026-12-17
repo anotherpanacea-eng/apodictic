@@ -274,6 +274,29 @@ Caveat phrasing: say plainly the streak is from *your own running session notes*
 
 ---
 
+### 11. Try a Revision
+
+**When:** The writer asks what a structural change would put at risk before making it: "what if I cut chapters 3 and 4", "what would I lose if I moved the reveal", "compare these two orders". Also offered in one line at the end of a session plan. Needs a diagnosis (the No-Diagnostic Fallback applies). Fiction and narrative work in this increment; argument pieces stay with the argument coaching tracks.
+
+**Operations:** **cut** one or more units (scene, chapter, section), **move** a unit, or **compare** orders the writer supplies. Up to three options per request, each named by the writer. The writer supplies every option; the coach never proposes one.
+
+**Read set:** the §Diagnostic basis folders (one or several): the Pass 0 reverse outline, the Setup–Payoff Ledger and Reader-Contract outline if present, the Findings Ledger, the letter's decision-layer material and Protected Elements, and active dispositions and Keep/Cut decisions. Never the whole manuscript by default.
+
+**Output, per option, in the conversation only:**
+- **What the change touches.** A short table: a setup left without its payoff or a payoff left without its setup; a reader fact presupposed later; a Protected Element that loses support; an open finding the change would address or worsen; a locked Keep/Cut decision it would reverse. Cite the id where one exists (`SP-03`, `F-P5-02`), otherwise a prose label and location. A relationship the artifacts do not record, or record only with a coarse anchor, is listed as **unknown**, never filled in.
+- **What the outline cannot tell.** For example whether a surviving scene establishes the promise on its own, or whether the new rhythm is better. These need the passages read.
+- **Smallest next check.** The two or three passages to read, by location. The writer may ask the coach to read just those.
+
+**Rules.**
+- **No "safe" verdict.** The output lists questions the change makes relevant. It never says an option is safe or better.
+- **No replacement content.** It never proposes events, scenes or lines to fill a gap; it may name the class of fix, as the letter does.
+- **No state change.** Writes nothing: no finding, disposition, ledger, coaching log, session plan, archive or `README.md` row. A writer who picks an option can take it to Retcon Planning (§6, Door A) or into a session plan.
+- **Missing map.** With no Pass 0 outline, say so, state that building one is a Core Editor Pass 0 run and roughly what it costs, and offer that handoff. The coach never runs the pass itself.
+
+**Worked example:** `references/revision-preview.md`.
+
+---
+
 ## Argument Revision Mode (v1.0)
 
 When `Argument_State.md` is present, the coach should switch from fiction-first leverage logic to argument-first dependency logic.

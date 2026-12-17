@@ -1,6 +1,6 @@
 # Try a revision first: what would this cut or move put at risk? (spec)
 
-**Status:** proposed, not built. Fleet card AP-WHATIF (goal AP-G6), admitted 2026-12-17. Source: deep question p52 (2026-12-17). It was the top pick of both Gemini Neon High ("blast-radius revision sandbox") and GPT Astra 6.3 High ("give the writer a working reverse outline").
+**Status:** Increment 1 built 2026-12-17 (this PR); argument version is Increment 2. Fleet card AP-WHATIF (goal AP-G6), admitted 2026-12-17. Source: deep question p52 (2026-12-17). It was the top pick of both Gemini Neon High ("blast-radius revision sandbox") and GPT Astra 6.3 High ("give the writer a working reverse outline").
 <!-- built-when: plugins/apodictic/skills/revision-coach/SKILL.md contains "### 11. Try a Revision" (location hint; acceptance below decides) -->
 
 **Owner rulings:**
