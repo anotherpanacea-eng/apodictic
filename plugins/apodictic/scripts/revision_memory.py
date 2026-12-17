@@ -255,7 +255,9 @@ def fold(events):
                 entry["finding"] = ev.get("finding") or {}
                 entry["fingerprint"] = ev.get("fingerprint") or {}
                 entry["kept_run"] = ev.get("run")
-                entry["kept_id"] = (ev.get("finding") or {}).get("id")
+                seen = ev.get("finding") or {}
+                # a keep with nothing matched copies the old finding; it confirms no finding of this run
+                entry["kept_id"] = seen.get("id") if seen.get("run") == ev.get("run") else None
             elif kind == "reopen":
                 entry["active"] = False
             elif kind == "unbind":
@@ -315,7 +317,8 @@ def compute_matches(entries, run, data):
                 grade = "structural"
             else:
                 continue
-            key = (GRADE_RANK[grade], f["nn"], f["id"])
+            confirmed = entry["kept_run"] == run and entry["kept_id"] == f["id"]
+            key = (not confirmed, GRADE_RANK[grade], f["nn"], f["id"])  # the author's own pairing first
             if best is None or key < best[0]:
                 best = (key, grade, f)
         grade, new = (best[1], best[2]) if best else ("none", None)
@@ -794,7 +797,8 @@ def record(root, run_arg, ask=input, out=print, now=None):
     pending, possible, settled = [], [], set()
     for row in compute_matches(entries, run, data):
         entry = entries[row["memory_id"]]
-        if run in (entry["kept_run"], entry["decided_run"]) or run in entry["unbound"]:
+        if ((entry["kept_run"], entry["kept_id"]) == (run, row["matched_id"]) or entry["decided_run"] == run
+                or row["matched_id"] in entry["unbound"].get(run, ())):
             settled.add(row["matched_id"])  # the author already answered for this draft
         elif row["state"] in REVISIT_STATES:
             pending.append(row)
