@@ -122,6 +122,7 @@ The coach operates in several modes (Loop Dispatch above can select among them).
 5. Produce the session plan using `references/session-plan-template.md`. Start with a **Today** box of at most 60 words. Say what to do and name the finding in plain language, followed by its code in parentheses. Divide the available time into two or three blocks, each with a lower-energy version of the same task. Keep a short **Decision Queue** of open author decisions the plan depends on.
 6. **Surface idiolect preservation list (optional, voice-preservation guardrail).** When the session plan includes line-editing or polish work, run the **Idiolect Preservation List** audit (see `../prose-measurements/references/craft/idiolect-preservation.md`) against the writer's prior work (or against the manuscript itself if no separate baseline exists) and include the resulting "do not normalize" list at the head of the session plan. Goal: keep line-editing passes from sanding off the moves the writer is actually known for. This step is **advisory**, not gating — the audit produces signature/habit candidates the writer reads against the revision targets. Skip when no reference corpus is available, when the session is structural-only, or when AIC-7 (Lexical Convergence) findings already specify the targets.
 7. **Offer a lesson door (optional).** When a planned target's finding came from the audit or pass that a syllabus lesson's Assignment runs (for example `/audit stakes` for L2, or the Pass 5 Character Audit for L8), add one line under that target: `Optional lesson: L2 Stakes (/coach learn L2)`. To find the match, read only the two Sequence tables in `references/syllabus.md`, and judge it from the finding's origin: the `ORIGIN` code in its `F-<ORIGIN>-<NN>` id (`../core-editor/references/findings-ledger-format.md`), read with the ledger context. This is the same judgment as syllabus step 1; do not build a table of origin codes for it. Offer at most one door per plan, for the highest-leverage target whose lesson `Syllabus_Progress.md` does not show as cleared or skipped. Offer none when the writer is depleted (a No-Prompt Zone, `references/structural-prompt-library.md`). The door belongs to the session plan only. It never goes in the editorial letter, which is the Core Editor's deliverable.
+8. **Offer Try a Revision (optional).** When a planned target is a structural cut, move or reordering, add one line at the end: "Want to check what a cut or move would touch first? Ask me what you'd lose." (§11). One line, no more, and none when the writer is depleted.
 
 **Output:** `[Project]_Session_Plan_[runlabel].md`
 
@@ -291,6 +292,29 @@ Caveat phrasing: say plainly the streak is from *your own running session notes*
 **Process:** One lesson per session, per `references/syllabus.md`: teach the concept from the opening section of its audit file, give one firewall-passing exercise, name the audit or process that tests it on the writer's pages, and record progress. Learning Mode loads `syllabus.md`; Session Planning may read only its Sequence tables, to offer a lesson door. The coach teaches concepts and never produces findings; the writer runs the assignment.
 
 **Output:** `Syllabus_Progress.md` at the project root.
+
+---
+
+### 11. Try a Revision
+
+**When:** The writer asks what a structural change would put at risk before making it: "what if I cut chapters 3 and 4", "what would I lose if I moved the reveal", "compare these two orders". Also offered in one line at the end of a session plan. Needs a diagnosis (the No-Diagnostic Fallback applies). Fiction and narrative work in this increment; argument pieces stay with the argument coaching tracks.
+
+**Operations:** **cut** one or more units (scene, chapter, section), **move** a unit, or **compare** orders the writer supplies. Up to three options per request, each named by the writer. The writer supplies every option; the coach never proposes one.
+
+**Read set:** the §Diagnostic basis folders (one or several): the Pass 0 reverse outline, the Setup–Payoff Ledger and Reader-Contract outline if present, the Findings Ledger, the letter's decision-layer material and Protected Elements, and active dispositions and Keep/Cut decisions. Never the whole manuscript by default.
+
+**Output, per option, in the conversation only:**
+- **What the change touches.** A short table: a setup left without its payoff or a payoff left without its setup; a reader fact presupposed later; a Protected Element that loses support; an open finding the change would address or worsen; a locked Keep/Cut decision it would reverse. Cite the id where one exists (`SP-03`, `F-P5-02`), otherwise a prose label and location. A relationship the artifacts do not record, or record only with a coarse anchor, is listed as **unknown**, never filled in.
+- **What the outline cannot tell.** For example whether a surviving scene establishes the promise on its own, or whether the new rhythm is better. These need the passages read.
+- **Smallest next check.** The two or three passages to read, by location. The writer may ask the coach to read just those.
+
+**Rules.**
+- **No "safe" verdict.** The output lists questions the change makes relevant. It never says an option is safe or better.
+- **No replacement content.** It never proposes events, scenes or lines to fill a gap; it may name the class of fix, as the letter does.
+- **No state change.** Writes nothing: no finding, disposition, ledger, coaching log, session plan, archive or `README.md` row. A writer who picks an option can take it to Retcon Planning (§6, Door A) or into a session plan.
+- **Missing map.** With no Pass 0 outline, say so, state that building one is a Core Editor Pass 0 run (one full-manuscript mapping pass), and offer that handoff; wait for the writer's yes. The coach never runs the pass itself.
+
+**Worked example:** `references/revision-preview.md`.
 
 ---
 
