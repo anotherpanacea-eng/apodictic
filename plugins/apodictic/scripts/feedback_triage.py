@@ -266,7 +266,8 @@ def triage(text, ledger_text=None, strict=False):
         if status == "declined" and not (obj.get("response_reason") or "").strip():
             errs.append("E6 declined without reason: %s.response_status is declined but has no "
                         "response_reason" % fid)
-        elif status in ("addressed", "partly") and not obj.get("response_locations"):
+        elif status in ("addressed", "partly") and not any(
+                isinstance(loc, str) and loc.strip() for loc in (obj.get("response_locations") or [])):
             warns.append("W6 response without locations: %s.response_status is %s but names no "
                          "response_locations in the revised draft" % (fid, status))
 
@@ -401,6 +402,8 @@ def run_self_test():
           and sum("W6 response without locations" in ln for ln in lines) == 1
           and "FB-02" in " ".join(ln for ln in lines if "W6" in ln))
     check("rr_bad_status", triage(item("FB-01", response_status="nonsense"))[0] == 1)
+    code, lines = triage(item("FB-01", response_status="addressed", response_locations=["", "   "]))
+    check("rr_blank_locations", any("W6 response without locations" in ln for ln in lines))
 
     # bad enums / id / missing field -> E1
     check("bad_assessment", triage(item("FB-01").replace("validated", "true"))[0] == 1)

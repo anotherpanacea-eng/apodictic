@@ -70,7 +70,7 @@ The plugin assumes its user is an adult working on a creative or argumentative p
 - **Legal Risk Register** — Flags possible defamation, privacy, and rights exposure for counsel to review. It flags, never adjudicates — not legal advice
 - **Feedback Triage & Beta-Reader Instrument** — Sort, cluster, and prioritize beta-reader/editor feedback, and turn a diagnosis into targeted beta-reader questions
 - **Projects** — Addressable, resumable editing projects (`/projects`, state-driven resume), with Retcon Planning and State Cards
-- **Revision Coaching** — Post-diagnostic coaching: session planning, stuck-point help, momentum tracking, deadline management
+- **Revision Coaching** — Post-diagnostic coaching: session planning, stuck-point help, momentum tracking, deadline management, and Try a Revision (what a proposed cut or move would leave hanging)
 - **Manuscript-structure visualizations** and **Diagnostic-Vocabulary / Editor-Scaffolding** operator modes
 
 ### Commands
@@ -95,9 +95,9 @@ The plugin assumes its user is an adult working on a creative or argumentative p
 - `/reader-questions` — Turn my diagnosis into targeted beta-reader questions.
 - `/new-project` — Set up a new editing project.
 
-**Argument drafting (advanced):** `/adjudicate` records your approvals on an existing reconstruction graph; `/reconstruct` drafts from the approved material.
-- `/reconstruct` — How do I draft from only the claims and relationships I approved?
-- `/adjudicate` — Which claims and relationships do I authorize for reconstruction?
+**Argument drafting (advanced):**
+- `/adjudicate` records your approvals on an existing reconstruction graph.
+- `/reconstruct` drafts from the approved material.
 
 ### Selection Guide
 

@@ -127,12 +127,12 @@ function validateRegistry(stats) {
 function buildPluginDescription(stats) {
   return [
     "APODICTIC Development Editor. A development editor for fiction and argument-shaped nonfiction. It reads what you wrote, diagnoses structure, and never rewrites your prose unless you ask.",
+    `Start with ${frontCommandNames()}.`,
     "For nonfiction, the Argument Engine infers your claim, audience, and burden, then finds missing warrants, scope drift, and unmet objections in op-eds, policy briefs, testimony, academic arguments, legal briefs, and regulatory comments, with Dialectical Clarity, Red Team, Persuasion, Evidence, Field Reconnaissance, and Citation Verifier companions.",
     "For fiction: structural diagnosis, genre calibration, tag audits, plot architecture analysis, and pre-writing.",
     "Shared: revision coaching, partial manuscript diagnostic, fragment synthesis, and intake routing",
     `across ${counts.corePasses} core passes, ${stats.available} available audits (${stats.universal} universal, ${stats.craft} craft, ${stats.genre} genre, ${stats.tag} tag), ${counts.researchModes} research modes, ${counts.preWritingPathways} pre-writing pathway, and ${counts.intakeRouters} intake router.`,
-    "Includes contract-driven and finding-driven audit integration pipeline.",
-    `Start with ${frontCommandNames()}.`
+    "Includes contract-driven and finding-driven audit integration pipeline."
   ].join(" ");
 }
 
@@ -192,14 +192,19 @@ function buildRootReadmeAuditsLine(stats) {
 // "Start here:" (the README replace regexes anchor on that heading). Everything
 // else renders under "More tools", grouped by category; the argument-drafting
 // pair gets its own advanced group (docs/writer-command-surface.md).
-const ADVANCED_ARGUMENT = new Set(["/adjudicate", "/reconstruct"]);
+// Adjudication comes first: /reconstruct drafts from what /adjudicate approved.
+const ADVANCED_ARGUMENT = [
+  ["/adjudicate", "records your approvals on an existing reconstruction graph."],
+  ["/reconstruct", "drafts from the approved material."]
+];
+const ADVANCED_NAMES = new Set(ADVANCED_ARGUMENT.map(([name]) => name));
 
 function buildGroupedCommandList() {
   if (!commands || !Array.isArray(commands)) return null;
 
   const front = [];
   const more = { entry: [], diagnostic: [], focused: [], setup: [] };
-  const advanced = [];
+  let hasAdvanced = false;
   const aliases = [];
 
   for (const cmd of commands) {
@@ -209,7 +214,7 @@ function buildGroupedCommandList() {
     }
     const line = `- \`${cmd.command}\` — ${cmd.writerQuestion}`;
     if (cmd.surface === "front") front.push(line);
-    else if (ADVANCED_ARGUMENT.has(cmd.command)) advanced.push(line);
+    else if (ADVANCED_NAMES.has(cmd.command)) hasAdvanced = true;
     else if (more[cmd.category]) more[cmd.category].push(line);
   }
 
@@ -218,10 +223,9 @@ function buildGroupedCommandList() {
   if (moreLines.length > 0) {
     parts.push(`**More tools** (run these by name when you need them):\n${moreLines.join("\n")}`);
   }
-  if (advanced.length > 0) {
-    parts.push(
-      `**Argument drafting (advanced):** \`/adjudicate\` records your approvals on an existing reconstruction graph; \`/reconstruct\` drafts from the approved material.\n${advanced.join("\n")}`
-    );
+  if (hasAdvanced) {
+    const lines = ADVANCED_ARGUMENT.map(([name, what]) => `- \`${name}\` ${what}`);
+    parts.push(`**Argument drafting (advanced):**\n${lines.join("\n")}`);
   }
   const sections = parts.join("\n\n");
 
