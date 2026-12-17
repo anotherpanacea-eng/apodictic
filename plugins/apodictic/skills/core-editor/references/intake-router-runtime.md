@@ -163,7 +163,7 @@ The one procedure every entry point uses (`/start` option A, `/new-project`, sup
 | Condition | Recommendation |
 |-----------|---------------|
 | Any length, goal = `repair` | Default to A. |
-| Any length, goal = `submit` | Default to A. Do not offer B unless Q3 or Q4 fires (overlay below), or the writer asks for swarm by name. Past the token-fit floor (100,000 words or more), A no longer fits: say so, give B's cost, and let the writer choose B or a below-floor read (recorded as below). |
+| Any length, goal = `submit` | Default to A. Do not offer B unless Q3 or Q4 fires (overlay below), the writer asks for swarm by name, or the fit floor applies. Fit floor: past the token-fit floor (100,000 words or more), A no longer fits: say so, give B's cost, and let the writer choose B or a below-floor read (recorded as below). |
 | User selects B | Confirm: "That adds to the token cost. Still want it?" |
 | User asks for a targeted or excerpt-based read | That is targeted diagnosis on the named material (`pass-dependencies.md` §2 concern-to-pass table), not a mode change. Hybrid (`execution:hybrid`, option H below) runs only when the writer asks for hybrid by name. |
 | User selects A or skips | Proceed with sequential. No friction. |
@@ -236,7 +236,7 @@ When the router can't confidently classify (vague or contradictory answer, ambig
 > - **Improve existing pages** — help me fix what I've got
 > - **Evaluate readiness** — help me decide if this is done
 
-If the writer picks Evaluate readiness without saying how much they want read, ask once: "A quick impression of chapters you name, or the full readiness read (`/ready`)?" Named chapters go to `repair` as targeted diagnosis on that material; only the full read goes to `submit`. A submission date alone ("I query agents Friday") is not a scope answer, so still ask; a writer who says they lack time for a full read takes the deadline fork (§3 A, Submission Triage). "Run the full /ready" skips the question.
+If the writer picks Evaluate readiness without saying how much they want read, ask once: "A quick impression of chapters you name, or the full readiness read (`/ready`)?" Named chapters go to `repair` as targeted diagnosis on that material; only the full read goes to `submit`. A stated submission date ("I query agents Friday") goes to the standard `/ready` read with no scope question and no swarm offer; a writer who says they lack time for a full read takes the deadline fork (§3 A, Submission Triage). "Run the full /ready" skips the question.
 
 Mapping:
 - Start drafting → `draft` (Pre-Writing Pathway or Fragment Synthesis)
