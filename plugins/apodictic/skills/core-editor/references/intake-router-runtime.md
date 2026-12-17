@@ -125,7 +125,9 @@ The one procedure every entry point uses (`/start` option A, `/new-project`, sup
 
 *Fires when: Artifact is `full_draft`, `partial`, or `series` (single volume selected) AND estimated word count exceeds 40,000. Skip for shorter manuscripts and for `idea` or `fragments` (no manuscript to analyze).*
 
-*Context-aware behavior: If the parent orchestrator has ≥1M context tokens and the pre-flight estimated single-agent load is under 600K tokens, single-agent mode is the automatic default. In this case, §2b still fires for manuscripts over 40K words, but the options shift — single-agent replaces sequential as option A, and the question focuses on whether the user wants to upgrade to swarm for deeper analysis.*
+*Context-aware behavior: If the parent orchestrator has ≥1M context tokens and the pre-flight estimated single-agent load is under 600K tokens, single-agent mode is the automatic default. In this case, §2b still fires for manuscripts over 40K words, but the options shift: single-agent replaces sequential as option A.*
+
+*Goal = `submit` never adds swarm (Q5 retired, `docs/cost-honest-routing.md`). At `/ready`, option B is offered only when the manuscript is past the token-fit floor or Q3/Q4 fires (below), always with its cost and never pre-selected; otherwise the writer gets A and B runs only if they ask for swarm by name.*
 
 *When to ask: After Q2 resolves the goal, before Q3 constraints. If the user has already selected an execution mode via §3 options H/I or by stating "run this in swarm mode" at any point, skip this question.*
 
@@ -136,15 +138,15 @@ The one procedure every entry point uses (`/start` option A, `/new-project`, sup
 | Option | Label | Plain-language description | Internal value |
 |--------|-------|---------------------------|----------------|
 | A | Standard read (recommended) | I run all my analysis in one continuous session, keeping the full manuscript in view the whole time. Fast and thorough for most drafts. | `execution:single-agent` |
-| B | Full independent read (final-round insurance) | Every analytical lens reads the entire manuscript independently, so they can't influence each other — an independent-lens verification pass. Roughly 5x the cost (a 2026-06 re-test measured ~8.5×+ on long fiction). Best for final submission prep, not everyday depth. | `execution:swarm` |
+| B | Full independent read | Every analytical lens reads the entire manuscript independently, so they can't influence each other. Roughly 5x the cost (a 2026-06 N=1 re-test measured ~8.5× captured tokens on long fiction and did not show a recall advantage). | `execution:swarm` |
 
 **Large-context recommendation by context:**
 
 | Condition | Recommendation |
 |-----------|---------------|
-| Any length, goal = `repair` | Default to A. Mention B exists for final polish. |
-| Any length, goal = `submit` | Recommend B. "Since you're checking submission readiness, the independent-lens read is worth the cost." |
-| User selects B | Confirm: "That's roughly 5x the token cost — just making sure you're good with that." |
+| Any length, goal = `repair` | Default to A. |
+| Any length, goal = `submit` | Default to A. Do not offer B; run it only if the writer asks for swarm by name. |
+| User selects B | Confirm: "That's roughly 5x the token cost. Still want it?" |
 | User selects A or skips | Proceed with single-agent. No friction. |
 
 **Standard-context version (<1M tokens):**
@@ -154,16 +156,16 @@ The one procedure every entry point uses (`/start` option A, `/new-project`, sup
 | Option | Label | Plain-language description | Internal value |
 |--------|-------|---------------------------|----------------|
 | A | Standard read (fastest) | I read the whole manuscript once, then run all my analysis in sequence. Good for most drafts. Some findings may be thinner on very long novels because earlier analysis fades as I work. | `execution:sequential` |
-| B | Full independent read (final-round insurance) | Every analytical lens reads the entire manuscript independently — an independent-lens verification pass. Roughly 5x the cost of a standard read (a 2026-06 re-test measured ~8.5×+ on long fiction). Best for final submission prep, not everyday depth. | `execution:swarm` |
+| B | Full independent read | Every analytical lens gets its own context with the entire manuscript. Roughly 5x the cost of a standard read (a 2026-06 N=1 re-test measured ~8.5× captured tokens on long fiction and did not show a recall advantage). | `execution:swarm` |
 
 **Standard-context recommendation by context:**
 
 | Condition | Recommendation |
 |-----------|---------------|
-| Any length, goal = `repair` | Default to A. Mention B exists for final polish. |
-| Any length, goal = `submit` | Recommend B. "Since you're checking submission readiness, the independent-lens verification read is worth the cost." |
-| User selects B | Confirm: "That adds to the token cost — just making sure you're good with that." |
-| User asks for a targeted or excerpt-based read | That is hybrid (`execution:hybrid`, option H below). It is never offered unprompted; run it only on the author's request. |
+| Any length, goal = `repair` | Default to A. |
+| Any length, goal = `submit` | Default to A. Do not offer B; run it only if the writer asks for swarm by name. Past the token-fit floor (over 100K words), A no longer fits: say so, give B's cost, and let the writer choose B or a below-floor read (recorded as below). |
+| User selects B | Confirm: "That adds to the token cost. Still want it?" |
+| User asks for a targeted or excerpt-based read | That is targeted diagnosis on the named material (`pass-dependencies.md` §2 concern-to-pass table), not a mode change. Hybrid (`execution:hybrid`, option H below) runs only when the writer asks for hybrid by name. |
 | User selects A or skips | Proceed with sequential. No friction. |
 
 **What this question does NOT do:**
@@ -172,13 +174,13 @@ The one procedure every entry point uses (`/start` option A, `/new-project`, sup
 - It does not ask about token budgets. The user rarely knows their budget in tokens. "Roughly 2–3x" and "roughly 5x" are sufficient framing.
 - It does not override the user's choice. If they pick standard read on a 120k novel, that's their call.
 
-**Quality-risk overlay (router-side detection).** Before presenting §2b options, the router scans the contract draft and intake answers for the quality-risk triggers (Q3-Q5; Q1 and Q2 are retired) defined in `run-core.md` §Quality-Risk Mode Selection. Detection is mechanical — based on contract fields and intake values, not model judgment:
+**Quality-risk overlay (router-side detection).** Before presenting §2b options, the router scans the contract draft and intake answers for the quality-risk triggers (Q3 and Q4; Q1, Q2 and Q5 are retired) defined in `run-core.md` §Quality-Risk Mode Selection. Detection is mechanical — based on contract fields and intake values, not model judgment:
 
 - **Q3 — Six or more POVs:** contract POV count ≥6.
 - **Q4 — Prior thin synthesis:** prior-run `Diagnostic_State.meta.json` shows Underdiagnosis Retry Loop fired in prior runs; OR user states "last round felt thin."
-- **Q5 — Submission readiness:** Q2 goal = `submit`; OR Pass 11 in resolved pass set.
+- **Q5 — retired 2026-12-17.** Goal = `submit` and Pass 11 no longer escalate (`docs/cost-honest-routing.md`).
 
-When any trigger fires, the router pre-fills its mode recommendation at the trigger's escalation target (per `run-core.md` §Quality-Risk Mode Selection) and surfaces the rationale to the user *before* §2b's recommendation table. Stacking triggers cap at swarm. The user retains the override path (explicit acknowledgment recorded in run metadata as `quality_risk_override`; and, to cap *below* the floor, the sibling `cost_floor_override` — see the below-floor recording step next). See `run-core.md` §Quality-Risk Mode Selection for the canonical rationale per trigger and `python scripts/validate.py quality-risk-triggers` for the mechanical check.
+When Q3 or Q4 fires, the router surfaces the rationale and the cost *before* §2b's recommendation table, as a reason about this manuscript, not about submitting. At `/ready` it does not pre-select the escalation target; the writer picks. Elsewhere it may pre-fill the target as before (per `run-core.md` §Quality-Risk Mode Selection). Stacking triggers cap at swarm. The user retains the override path (explicit acknowledgment recorded in run metadata as `quality_risk_override`; and, to cap *below* the floor, the sibling `cost_floor_override` — see the below-floor recording step next). See `run-core.md` §Quality-Risk Mode Selection for the canonical rationale per trigger and `python scripts/validate.py quality-risk-triggers` for the mechanical check.
 
 **Below-floor pick → the gated cost-floor front door (router-side recording).** A §2b selection strictly **below** the token-fit floor (e.g. the user picks "standard read"/sequential on a >100K-word standard-context manuscript whose floor is swarm) is NOT a frictionless `execution:<mode>` write — it is the *same* recorded artifact as a hand-authored cap, routed through the same gate. On detecting `selected_mode < token-fit-floor`, the router:
 
@@ -233,6 +235,8 @@ When the router can't confidently classify (vague or contradictory answer, ambig
 > - **Start drafting** — help me build something new
 > - **Improve existing pages** — help me fix what I've got
 > - **Evaluate readiness** — help me decide if this is done
+
+If the writer picks Evaluate readiness without saying how much they want read, ask once: "A quick impression of chapters you name, or the full readiness read (`/ready`)?" A deadline ("I query agents Friday") goes to the full read with no swarm offer; "run the full /ready" skips the question.
 
 Mapping:
 - Start drafting → `draft` (Pre-Writing Pathway or Fragment Synthesis)
