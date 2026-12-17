@@ -1,6 +1,6 @@
 # Cost-honest routing: stop steering writers into the expensive readiness mode (spec)
 
-**Status:** proposed, not built. Fleet card AP-COST (goal AP-G9), admitted 2026-12-17. Source: deep question p52 (2026-12-17). All three models said to stop recommending the expensive mode for submission runs; GPT Astra 6.3 High traced the specific places below.
+**Status:** built 2026-12-17 (this PR). Fleet card AP-COST (goal AP-G9), admitted 2026-12-17. Source: deep question p52 (2026-12-17). All three models said to stop recommending the expensive mode for submission runs; GPT Astra 6.3 High traced the specific places below.
 <!-- built-when: plugins/apodictic/skills/core-editor/references/submission-readiness.md no longer says "recommends swarm" (location hint; acceptance below decides) -->
 
 **Owner rulings:**
