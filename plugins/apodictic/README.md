@@ -131,7 +131,7 @@ Answer "an argument-shaped piece" and the router sends op-eds, policy briefs, te
 ```
 /ready
 ```
-The full "is this ready?" workflow. Runs the baseline Core DE passes (0, 1, 2, 5, 8) → Synthesis → Pass 11 → Compression Test, in the standard read (no swarm unless you ask for it or the book is too long for one read on your host), and produces a unified readiness assessment with verdict, market reality check, opening conversion gate, SR code inventory, and query/synopsis diagnostic. For deadline-constrained writers, say "I'm on a deadline" during intake to get Submission Triage (single-pass go/no-go) instead.
+The full "is this ready?" workflow. Runs the baseline Core DE passes (0, 1, 2, 5, 8) → Synthesis → Pass 11 → Compression Test, in the standard read. Swarm runs only if you choose it: you can ask for it, and it is recommended (with its cost) when the book has six or more points of view, a past run came out thin, or the book is too long for one read on your host, and produces a unified readiness assessment with verdict, market reality check, opening conversion gate, SR code inventory, and query/synopsis diagnostic. For deadline-constrained writers, say "I'm on a deadline" during intake to get Submission Triage (single-pass go/no-go) instead.
 
 ### Quick Diagnosis
 ```

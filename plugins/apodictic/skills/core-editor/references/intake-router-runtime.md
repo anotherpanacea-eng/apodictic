@@ -145,7 +145,7 @@ The one procedure every entry point uses (`/start` option A, `/new-project`, sup
 | Condition | Recommendation |
 |-----------|---------------|
 | Any length, goal = `repair` | Default to A. |
-| Any length, goal = `submit` | Default to A. Do not offer B; run it only if the writer asks for swarm by name. |
+| Any length, goal = `submit` | Default to A. Do not offer B unless Q3 or Q4 fires (overlay below), or the writer asks for swarm by name. |
 | User selects B | Confirm: "That's roughly 5x the token cost. Still want it?" |
 | User selects A or skips | Proceed with single-agent. No friction. |
 
@@ -163,7 +163,7 @@ The one procedure every entry point uses (`/start` option A, `/new-project`, sup
 | Condition | Recommendation |
 |-----------|---------------|
 | Any length, goal = `repair` | Default to A. |
-| Any length, goal = `submit` | Default to A. Do not offer B; run it only if the writer asks for swarm by name. Past the token-fit floor (over 100K words), A no longer fits: say so, give B's cost, and let the writer choose B or a below-floor read (recorded as below). |
+| Any length, goal = `submit` | Default to A. Do not offer B unless Q3 or Q4 fires (overlay below), or the writer asks for swarm by name. Past the token-fit floor (100,000 words or more), A no longer fits: say so, give B's cost, and let the writer choose B or a below-floor read (recorded as below). |
 | User selects B | Confirm: "That adds to the token cost. Still want it?" |
 | User asks for a targeted or excerpt-based read | That is targeted diagnosis on the named material (`pass-dependencies.md` §2 concern-to-pass table), not a mode change. Hybrid (`execution:hybrid`, option H below) runs only when the writer asks for hybrid by name. |
 | User selects A or skips | Proceed with sequential. No friction. |
@@ -210,7 +210,7 @@ Always asked after routing, before work begins. Multiple selections allowed.
 | F | I'm facilitating a writing group | `operator:facilitator` | **Overlay** (output) | Shift to diagnostic vocabulary mode (produce a teaching Vocabulary Guide: glossary + discussion prompts). **Built** — see `references/diagnostic-vocabulary.md`. |
 | G | We're co-authoring (multiple writers) | `operator:team` | **Fork** (intake) | Note conflicting-vision risk. **Gap: multi-party intake not yet built.** |
 | H | Use hybrid mode (author request only; never offered unprompted) | `execution:hybrid` | **Overlay** (execution) | Pass 0+1 reads full manuscript and builds a focus map; later passes read the outline + targeted excerpts as independent subagents. ~2–3x token cost. See `run-core.md` §Execution Mode. |
-| I | Use swarm mode (final-round verification, highest token cost) | `execution:swarm` | **Overlay** (execution) | Each pass runs as an independent subagent with full manuscript — architectural isolation for a verification pass. ~5x token cost (a 2026-06 N=1 re-test measured ~8.5×+ on long fiction and did not reproduce a depth advantage); reserve for final submission prep. See `run-core.md` §Execution Mode. |
+| I | Use swarm mode (independent-lens verification, highest token cost) | `execution:swarm` | **Overlay** (execution) | Each pass runs as an independent subagent with full manuscript — architectural isolation for a verification pass. ~5x token cost (a 2026-06 N=1 re-test measured ~8.5×+ on long fiction and did not reproduce a depth advantage). Runs when the writer asks for it or picks it after a Q3/Q4 recommendation. See `run-core.md` §Execution Mode. |
 | J | No constraints — let's go | (none) | — | Proceed with standard workflow. |
 
 **Execution mode note:** For manuscripts over 40k words, §2b handles the execution mode question before §3. Options H and I below remain as a safety net — if the user didn't get §2b (shorter manuscript, direct command entry) but knows to ask for hybrid or swarm, these options catch it.
@@ -236,12 +236,12 @@ When the router can't confidently classify (vague or contradictory answer, ambig
 > - **Improve existing pages** — help me fix what I've got
 > - **Evaluate readiness** — help me decide if this is done
 
-If the writer picks Evaluate readiness without saying how much they want read, ask once: "A quick impression of chapters you name, or the full readiness read (`/ready`)?" A deadline ("I query agents Friday") goes to the full read with no swarm offer; "run the full /ready" skips the question.
+If the writer picks Evaluate readiness without saying how much they want read, ask once: "A quick impression of chapters you name, or the full readiness read (`/ready`)?" Named chapters go to `repair` as targeted diagnosis on that material; only the full read goes to `submit`. A submission date alone ("I query agents Friday") is not a scope answer, so still ask; a writer who says they lack time for a full read takes the deadline fork (§3 A, Submission Triage). "Run the full /ready" skips the question.
 
 Mapping:
 - Start drafting → `draft` (Pre-Writing Pathway or Fragment Synthesis)
 - Improve existing pages → `repair` (Core DE, with appropriate artifact flag)
-- Evaluate readiness → `submit` (Core DE + Pass 11)
+- Evaluate readiness → `submit` (Core DE + Pass 11) for the full read; `repair` (targeted) for named chapters
 
 ---
 
