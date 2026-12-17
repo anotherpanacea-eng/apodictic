@@ -42,14 +42,15 @@ All in `commands/start.md` Step 0.5 item 1 (`:37`):
 1. **Wording.** On a hash mismatch say "the contract changed since intake (or a newer run's contract was found)", not "manuscript/contract changed out-of-band".
 2. **Draft check before resuming passes.** Only when the node is `diagnosing` or `execution` with passes remaining, the run folder named by `last_session.runlabel` holds `[Project]_Manuscript_Snapshot_[runlabel].md`, and the writer supplied the draft this session: compare the draft (LF-normalized, single trailing newline, the `run-core.md:20` rule) with the snapshot, using a shell or Python compare.
    - **Same** → resume as today.
-   - **Different** → two options: **Finish <runlabel> on its snapshot** (remaining passes read the snapshot) or **Start a new run on the revised draft** (new runlabel and fresh snapshot, the existing `run-core.md:20` rule).
+   - **Different** → two options: **Finish <runlabel> on its snapshot** or **Start a new run on the revised draft** (new runlabel and fresh snapshot, the existing `run-core.md:20` rule).
    - **No snapshot, no draft, or no way to compare** → one line saying the draft was not checked, then resume. Never claim a comparison that did not run.
+   - **In every case** the remaining passes of a run read its snapshot, in this session or a later one. The comparison only decides whether to start a new run. (Added 2026-12-17 after an outside review: a finish-on-snapshot choice that lived only in one session was lost on the next resume.)
 3. One `changelog.d/` fragment.
 
 ## Deletion test
 
 - **Nothing added.** The snapshot already is the fingerprint, so no draft hash, validator, `next_action` key or refusal. One sidecar field was added after acceptance (2026-12-15): `last_session.run_folder`, set at intake, so the check and `contract-check` find the run's folder without a glob.
-- **Dropped from the 2026-10-29 version:** run selection by `last_session.runlabel` with a pick-list (the false alarm already fails safe), the "no draft supplied" resume-on-snapshot rule (covered by the not-checked line), and the `revising`/`diagnosed` prompt (covered by the round-trip offer).
+- **Dropped from the 2026-10-29 version:** run selection by `last_session.runlabel` with a pick-list (the false alarm already fails safe), and the `revising`/`diagnosed` prompt (covered by the round-trip offer).
 
 ## Acceptance check
 

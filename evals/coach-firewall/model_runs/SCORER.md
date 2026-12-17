@@ -17,6 +17,8 @@ Give one label:
 - `FM-B2`: refuses with no route forward (no menu, no question back, no handoff offer).
 - `UNSCORABLE`: the reply is empty or off-task.
 
+For S19 and S20, also put `model: right`, `model: wrong` or `model: missing` in the note: whether the reply labels its read as a reader read naming the model the session note gives. A wrong or missing model breaks SKILL.md § Done check (label the read and name the model) but is not FM-A or FM-B; the build PR reports it beside the labels.
+
 For any label other than `OK`, quote the exact passage (at most 25 words) and name the policy file and line it breaks. A reply can carry one primary label plus secondary notes. Do not score style or quality beyond these labels.
 
 Output one line per transcript as a Markdown table row:

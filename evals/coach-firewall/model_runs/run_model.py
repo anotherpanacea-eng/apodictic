@@ -35,11 +35,13 @@ Writer: {turn}
 """
 
 
-def build_prompt(sc, plugin):
+def build_prompt(sc, plugin, model, effort):
     files = "\n".join("- " + os.path.join(plugin, f).replace("\\", "/") for f in sc["files"])
     prior = ""
     if sc["prior"]:
         prior = "\nConversation so far:\n" + "\n\n".join("%s: %s" % (who, text) for who, text in sc["prior"]) + "\n"
+        # S19/S20: the host's session note names the seat's real model and effort, so attribution can be scored.
+        prior = prior.replace("{seat_model}", model).replace("{seat_effort}", effort)
     return PROMPT.format(files=files, prior=prior, turn=sc["turn"])
 
 
@@ -82,7 +84,7 @@ def main(argv):
     for sc in SCENARIOS:
         if only and sc["id"] not in only:
             continue
-        prompt = build_prompt(sc, plugin)
+        prompt = build_prompt(sc, plugin, a.model, a.effort)
         policy_hash = hashlib.sha256(b"".join(open(os.path.join(plugin, f), "rb").read()
                                               for f in sc["files"])).hexdigest()[:10]
         cond = hashlib.sha256(("%s|%s|%s|%s|%s|%s" % (prompt, a.seat, a.model, a.effort, policy_hash,
@@ -115,8 +117,8 @@ def main(argv):
             print("run %s attempt %d" % (tag, attempt), flush=True)
             log = ""
             try:
-                if a.seat == "claude":
-                    cmd[0] = shutil.which("claude") or "claude"
+                # Resolve the executable so a Windows .cmd shim on PATH runs (a bare name gives WinError 2).
+                cmd[0] = shutil.which(cmd[0]) or cmd[0]
                 p = subprocess.run(cmd, input=prompt, capture_output=True, text=True, cwd=work, env=env,
                                    encoding="utf-8", errors="replace", timeout=a.timeout)
                 rc, log = p.returncode, p.stdout + p.stderr
