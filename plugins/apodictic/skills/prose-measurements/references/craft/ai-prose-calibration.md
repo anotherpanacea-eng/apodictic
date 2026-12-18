@@ -182,8 +182,39 @@ The Layer A scripts in APODICTIC are thin shims that delegate to **SETEC Voicepr
 - `scripts/ai_prose_variance_audit.py` → `setec/variance_audit.py` — single document, eleven signals, optional baseline z-scoring; SETEC also exposes `--tier4`, `--aic7/8/9`, `--window-size`, and `--bootstrap` for advanced diagnostics.
 - `scripts/ai_prose_manuscript_audit.py` → `setec/manuscript_audit.py` — cross-chapter dashboard, surfaces manuscript-wide compression patterns and outlier chapters.
 - `scripts/ai_prose_repetition_audit.py` → `setec/repetition_audit.py` — vocabulary-level diagnostic. Surfaces words a writer is using more than expected against their own baseline, plus within-document clustering. Run when Layer A flags lexical compression and you want specific candidates for restoration.
+- `scripts/ai_prose_book_scale_audit.py` → `setec/book_scale_coherence_audit.py` (SETEC ≥ 2.1.0) — opt-in, book-length only, and only against a writer-supplied reference shelf. Reported in its own appendix, never as an AI-prose finding. See **Book-Scale Appendix** below.
 
 When the audit consumes SETEC JSON, parse the schema_version 1.0 envelope: read the `results` block for signal magnitudes, but bound every claim the audit makes by the `claim_license` block (especially `licenses`, `does_not_license`, `comparison_set`, `length_range_words`, and `additional_caveats`). Heuristic-tier output (no baseline supplied) carries a narrower claim license than baseline-z-scored output; the audit's verdict text must honor those limits.
+
+### Book-Scale Appendix (opt-in, descriptive)
+
+`scripts/ai_prose_book_scale_audit.py` describes three whole-book properties of one book-length manuscript: **vocabulary range and word concentration** (distribution block), **repetition rhythm** (recurrence block: do returning words bunch together or come back at steady intervals) and **local word predictability** (predictability block). It places the manuscript among a shelf of books the writer supplies. It comes from one paper (Nhek, Biancolillo and Defenu 2026, arXiv 2612.06971: one 2024 7B generator against Project Gutenberg books) that no one has yet replicated on frontier-model, edited or co-written prose. Until that replication runs, **this check says nothing about AI.** Its results go in a separate appendix after the audit report. They never feed an AIC flag, the Layer B prediction table, the band, or the verdict line, and never sit beside an AI-prose finding.
+
+**When to offer it.** Only when the writer opts in, the manuscript is at least 75,000 words (`scale_band: book`) and the writer has a reference shelf. Between 7,500 and 75,000 words (`long_form`), run it only if the writer asks, and open the appendix with: "This manuscript is below the 75,000-word range the method was studied at; treat these positions as exploratory." Never run it below 7,500 words. Never run it automatically.
+
+**Refuse one purpose.** If the writer wants the check to show that they did not use AI (or that someone else did), decline: "This check can't show whether a person or an AI wrote a book, so I can't run it for that. I can run it to show how your book's vocabulary range and repetition rhythm sit among books you choose, as craft context."
+
+**Before running, ask three things:**
+
+1. *Where is the shelf?* A folder of at least 20 distinct, complete books as `.txt`, each at least as long as the manuscript. Without one: "Book-scale appendix: not applicable. This optional check needs a folder of at least 20 complete reference books (.txt), each at least as long as your manuscript. No shelf ships with Apodictic, so no comparison was made." Stop there.
+2. *What is the shelf, and why these books?* Record the answer in the writer's words. Default: a **comp shelf** (recent books in the same genre, language and form). Optional: a **contrast shelf** (books whose style the writer wants to move away from). A writer with 20 or more of their own earlier full-length books can use them, which asks "does this book sound like my others?" Flag obvious mismatches (another era, language or form, such as a thriller against 19th-century public-domain novels) before running, and refuse stitched-together collections of short pieces, since the claim license refuses pseudo-books.
+3. *Any deliberate choices?* Ask whether the book uses a deliberately narrow vocabulary, a restricted narrator, recurring motifs or refrains, or technical diction. These choices move the positions, and the appendix should name them.
+
+**Run.** `python3 scripts/ai_prose_book_scale_audit.py MANUSCRIPT.txt --reference-dir SHELF/ --json`. If the shelf has a `reference.json` that declares `--tokenizer cl100k`, pass the same flag. For a long shelf, add `--cache-dir DIR --resume` so an interrupted run can continue. Progress lines go to stderr; parse stdout only.
+
+**Read the envelope.** Read `claim_license` first and stay inside it. If `available` is false, or `results.reference.status` is `reference_too_small`, or there is no `results.reference` block, print the not-applicable line above (naming the reason) and show no numbers. Leave out any descriptor whose `status` is `undefined`, `plug_in_undersampled` or `short_range`, or whose reference entry is `zero_iqr`. Never compare these numbers with the paper's published offsets, or across tokenizers.
+
+**Write the appendix.**
+
+- Heading: `## Appendix: Book-Scale Vocabulary and Recurrence (descriptive; separate from the AI-prose findings)`.
+- Open with the shelf: what it is in the writer's words, how many books were used (`n_used`), and how widely those books differ from one another, before saying where the manuscript sits.
+- For each block, give the manuscript's place on the shelf in plain words: **lower quarter**, **middle half** or **upper quarter**, by each descriptor's mid-rank `percentile` in `results.reference.descriptors` (keys such as `distribution.heaps_exponent`; below 25, 25 to 75, above 75). When a block's descriptors land in different quarters, say so; never average them into one figure, since the license refuses a combined score. Describe a block in craft terms ("your book uses a narrower word palette than most of this shelf"; "returning words come back at steadier intervals than in most of these books"). No direction is better.
+- For any block outside the middle half, offer at least one ordinary craft explanation, using what the writer said in question 3 where it fits.
+- Close with: "Exact percentiles and the underlying measurements are available if you want them." Show the raw table (Zipf, Heaps, hapax, gap statistics, entropies) only on request.
+
+**Never write** in this appendix: "written by AI", "human-written", "AI-like", "AI score" or "probability", "toward" or "away from AI", "shows patterns characteristic of AI smoothing", "normal" or "abnormal", "better" or "worse", "healthy", "score", "grade", "pass" or "fail". Never tie a position to a chapter or passage: the check reads the whole book only.
+
+**Out of scope for now:** the semantic lens, draft-over-draft comparison, chapter-level views, shipped reference shelves, and any AI-direction reading (that waits on SETEC's replication card VP-BOOK-M3).
 
 ### How Layer A signals predict Layer B flags
 

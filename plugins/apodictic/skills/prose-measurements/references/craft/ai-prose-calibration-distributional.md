@@ -237,6 +237,7 @@ Requirements:
 | `ai_prose_variance_audit.py` | `variance_audit.py` | Single-document eleven-signal Layer A, optional baseline z-scoring, window-mode localization. |
 | `ai_prose_manuscript_audit.py` | `manuscript_audit.py` | Chapters × signals dashboard, manuscript-wide pattern detection, outlier-chapter ranking. |
 | `ai_prose_repetition_audit.py` | `repetition_audit.py` | Vocabulary over-representation against a baseline (Lexical Convergence candidates for AIC-7). |
+| `ai_prose_book_scale_audit.py` | `book_scale_coherence_audit.py` | Opt-in, book-length only (≥ 75,000 words), only with a writer-supplied shelf of ≥ 20 reference books: vocabulary range, repetition rhythm and local predictability as positions on that shelf. Descriptive; reported in a separate appendix, never as an AI-prose finding (`ai-prose-calibration.md` §Book-Scale Appendix). Needs SETEC ≥ 2.1.0. |
 | `ai_prose_voice_distance.py` | `voice_distance.py` | Burrows Delta + per-feature cosine against a baseline corpus or JSONL manifest. |
 | `ai_prose_voice_profile.py` | `voice_profile.py` | Private stylometric profile from a writer/register baseline. |
 
@@ -346,6 +347,7 @@ Layer A measures variance compression in the surface form. It cannot determine:
 - Whether a flagged passage is earned (Sebald hedges as a formal strategy; the variance signals don't distinguish that from AI smoothing)
 - Whether the writer's natural style happens to fall in the compressed region (some writers genuinely produce uniform sentence lengths and bland connective layers; the diagnostic flags this but cannot adjudicate it)
 - Anything below 50 words
+- Anything about AI authorship from the book-scale appendix: its vocabulary and recurrence positions are descriptive only, and the single source study (arXiv 2612.06971) has not been replicated on frontier-model, edited or co-written prose
 
 Layers B and C handle these questions. Layer A's job is to magnitude the smoothing and predict which patterns to look for.
 
