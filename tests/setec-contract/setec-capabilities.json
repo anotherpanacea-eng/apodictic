@@ -1,5 +1,5 @@
 {
-  "setec_version": "1.133.0",
+  "setec_version": "2.0.0",
   "manifest_schema_version": "0.4.0",
   "contract": {
     "output_schema_version": "1.0",
@@ -241,7 +241,7 @@
       "consumers": [
         "apodictic"
       ],
-      "min_setec_version": "1.134.0",
+      "min_setec_version": "2.0.0",
       "json_delivery": "stdout",
       "family": "argument-calibration",
       "purpose": "Per-claim argument certainty calibration (overclaim profile): for ONE argument-shaped document, profile — per load-bearing claim — whether the claim's EXPRESSED certainty (hedged ↔ assertive) matches the EVIDENTIAL support it actually carries, flagging overclaim (asserted hard / thin support) and underclaim (tentative / strong support). The per-claim certainty×support→alignment table IS the read — NEVER a single \"overconfidence score\", NEVER a verdict that the author is arrogant / sloppy / dishonest. Claim extraction + per-claim support are one NEW extract_claims LLM-judge pass (argument_judge labels PARAGRAPHS, not claims); expressed certainty is the DETERMINISTIC frozen-lexicon substrate (HEDGE_VOCAB / BOOSTER_VOCAB, multi-word or word-boundary-guarded, no bare \"may\") computed over each claim's quote. The legitimate-strong-claim filter ships ONLY the two EVIDENCE-GATED defenses (defended_stipulated: a str.find-validated stipulation marker in the claim; defended_elsewhere: a REAL in-document supporting locus validated text[start:end]==quote — a fabricated cross-ref is a build error); the judgmental defenses (defended_analytic / defended_common_ground) are M2-only and never fire in M1. The no-verdict firewall is MECHANICAL (a CERTAINTY-SCOPED rename of within_doc_segmentation's assert_no_authorship: FORBIDDEN_RESULT_KEYS + FORBIDDEN_SUBSTRINGS + a recursive assert_no_verdict guard → policy_refused). The PER-CLAIM complement to stance_modality_audit's DOCUMENT-LEVEL hedge/booster distribution. M1 = mock-deterministic (CI-safe); M2 = anthropic (lazy/fail-loud). Ships heuristic — directional, no numeric anchor. Single-document scope.\n",
@@ -461,7 +461,7 @@
       "consumers": [
         "apodictic"
       ],
-      "min_setec_version": "1.134.0",
+      "min_setec_version": "2.0.0",
       "json_delivery": "stdout",
       "family": "argument-consistency",
       "purpose": "Cross-document argument-consistency map: given an author's corpus of argument-shaped pieces (a FOCAL document vs the rest of a supplied pool), produces a DESCRIPTIVE map of where the corpus's load-bearing commitments are in tension across documents — a claim asserted in A that a claim in B undercuts, a scope condition honored in A but dropped in B, a value premise that flips. The tensions ARE the read — NEVER a single \"consistency score\", NEVER a verdict about the author. The argument-CONTENT sibling of cross_doc_novelty_profile (the stylometric sibling); the nonfiction-argument analogue of Series Continuity / world-bible self-consistency. The no-verdict firewall is MECHANICAL, not rhetorical: a FORBIDDEN_RESULT_KEYS frozenset (hypocrisy / dishonest / bad_faith / contradicts_self / who_is_right / author_verdict / winning_document / consistency_score / author_score) + a FORBIDDEN_SUBSTRINGS tuple + a recursive assert_no_verdict() guard (raises ConsistencyVerdictError) called immediately before build_output, routing to available:false / policy_refused. The legitimate-variation FILTER is a required mechanical stage: every surface tension is run through five defenses in a fixed precedence (retraction -> time -> scope -> audience -> genre); the first defense whose REQUIRED textual evidence is present fires -> defended_<that>; none -> genuine. Defended tensions APPEAR in the ledger marked defended_*. Filter-integrity is mechanical: a defended_* tension with an empty rationale is a BUILD ERROR. Commitment extraction is a NEW argument_judge-style LLM-judge pass over free text (extract_commitments), NOT argument_spine parsing. M1 = mock-deterministic judge (CI-safe); M2 = anthropic (lazy-import / fail-loud). Ships calibration_status: heuristic — directional, NO numeric anchor (no measured discrimination).\n",
@@ -1010,6 +1010,11 @@
           "required": true
         },
         {
+          "flag": "--no-spacy",
+          "type": "bool",
+          "required": false
+        },
+        {
           "flag": "--out",
           "type": "path",
           "required": false
@@ -1029,7 +1034,7 @@
       },
       "compute": {
         "tier": "core",
-        "cost_note": "stdlib + spaCy (shares voice_profile's feature extraction); no API costs. Default-private output (refuses paths outside ai-prose-baselines-private/ unless --allow-public-output).",
+        "cost_note": "stdlib + spaCy (use --no-spacy to skip POS and dependency features); no API costs. Default-private output (refuses paths outside ai-prose-baselines-private/ unless --allow-public-output).",
         "length_floor_words": 3000
       },
       "registers": [

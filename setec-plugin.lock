@@ -1,12 +1,12 @@
 {
   "repo": "anotherpanacea-eng/setec-voiceprint",
   "subdir": "plugins/setec-voiceprint",
-  "tag": "claude/project-thread-sx85m2",
-  "commit": "7efc7650b40046141e95146631d0445c813e144f",
-  "plugin_version": "1.133.0",
-  "setec_version": "1.133.0",
+  "tag": "v2.0.0",
+  "commit": "00867042b16b50c3aa57aaefd643a78e38dbc224",
+  "plugin_version": "2.0.0",
+  "setec_version": "2.0.0",
   "manifest_schema_version": "0.4.0",
   "client_sha256": "8d464d50c75388bb62b77ff09450d31b12ef93c1aed2b70a0e4e29d780e57b24",
-  "source": "local worktree (provisional)",
-  "provisional": true
+  "source": "https://github.com/anotherpanacea-eng/setec-voiceprint/releases/tag/v2.0.0",
+  "provisional": false
 }
