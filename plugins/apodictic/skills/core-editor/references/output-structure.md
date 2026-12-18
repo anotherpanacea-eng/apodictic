@@ -79,6 +79,8 @@ For series projects, each volume gets its own project folder. A parent series fo
 
 `Series_State.md` lives at the series root, not duplicated inside each volume.
 
+A series volume's sidecar carries a `series` block (title, standalone promise, planned volumes) and its position in the top-level `volume`. `Series_State.md` opens with a **Prior Books Brief** that the writer can fill without analyzing earlier volumes; passes read it. See `docs/series-context.md`.
+
 ### Run Folder Naming
 
 ```
@@ -311,7 +313,7 @@ Alongside `Diagnostic_State.md`, maintain a sidecar file `Diagnostic_State.meta.
 
 **What to update:**
 - `mode` and `active_scene_scope` — on every mode transition (diagnostic ↔ execution)
-- `last_session` — after each session (date, focus, tier, execution_mode, passes_completed, runlabel)
+- `last_session` — after each session (date, focus, tier, execution_mode, passes_completed, runlabel; `run_folder` is set at intake and a later session leaves it unchanged)
 - `root_causes` — after synthesis (list of root cause names, max 5)
 - `triage_summary` — after synthesis (counts of must-fix, should-fix, could-fix). Required whenever `findings[]` is populated; its counts must equal the `findings[]` severity tally (`python validate.py structured-findings`).
 - `findings` — after Triage/synthesis, mirror the synthesis-bound (Must-Fix/Should-Fix) ledger findings here as `apodictic.finding.v1` objects (the same locks recorded in the Findings Ledger; see `findings-ledger-format.md`). Leave `[]` only when there are no such findings.

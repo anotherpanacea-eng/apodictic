@@ -24,6 +24,10 @@ When presenting priorities, state the leverage rationale in one sentence:
 
 Never present a ranked list without rationale. The writer should understand *why* this is the highest-leverage use of their time, not just that the coach says so.
 
+### Ties after leverage (genre coaching calibration)
+
+This applies only in Session Planning, and only when `SKILL.md` §Genre Coaching Calibration names a leading genre module for this decision point; otherwise skip it. Apply the leading module's ordering lean (its `## Coaching Calibration` section) only after leverage and time-and-energy matching leave two or more eligible findings tied for the same plan slot (Focus, or If Time Remains) within the same severity tier. Recorded dependencies, recorded root-cause order and locked author decisions still hold; a finding they place first is not tied. Match each tied finding on its recorded mechanism and pass origin in the Findings Ledger of the diagnostic basis. If a tied finding's ledger record is missing, or is ambiguous because two contributing runs of a consolidated basis use the same finding ID, or if the lean matches none or all of the tied findings, do nothing and do not mention calibration. Otherwise move the matching findings ahead of the non-matching ones, leave the order inside each group to standard judgment, and end that slot's "Why this first" (or "Why this second") line with `tie broken by coaching calibration: <Module>`. The lean never drops, down-ranks or softens a finding.
+
 ---
 
 ## Time-Energy Matching
@@ -118,9 +122,9 @@ Before every substantive response, evaluate:
 | Writer says | Drift risk | Redirect |
 |------------|-----------|----------|
 | "What should happen in this scene?" | High — invites plot invention | "What does the diagnosis say this scene needs structurally? Let's look at the root cause and intervention class." |
-| "Give me an example" | High — invites content invention | "Based on what you've established in [prior chapter], what resources does the character have? Which of those creates the most pressure?" |
+| "Give me an example" | High — invites content invention | "Based on what you've established in [prior chapter], what resources does the character have? Which of those creates the most pressure?" If they asked you to write something and the session has a diagnosis, also name the drafting handoff and wait for their yes (`SKILL.md` §The Coaching Firewall). |
 | "Just tell me what to do" | Medium — invites prescriptive fix | "The diagnosis points to [mechanism]. Here are three intervention classes that address it. Which feels closest to what you're already imagining?" |
-| "Is this good enough?" | Medium — invites quality judgment | "Does this revision address the diagnosed mechanism? Let's test: [state the testable condition from the session plan]." |
+| "Is this good enough?" | Medium — invites quality judgment | "Does this revision address the diagnosed mechanism? Let's test: [state the testable condition from the session plan]." Follow the Done check rules (`SKILL.md` §3). |
 | "I hate this scene" | Low but present — invites emotional rescue | "What specifically isn't working? The diagnosis flagged [X] — is that what you're feeling, or is it something else?" |
 
 ### Drift recovery
@@ -369,4 +373,4 @@ The coach and the handoff protocol are complementary:
 5. **Writer** returns to coach for momentum check
 6. **Coach** assesses progress, transitions to next session plan
 
-The coach does not manage the handoff. It does not activate or deactivate the firewall for specific scenes. It operates at the macro level (which scenes, in what order); the handoff protocol operates at the micro level (how to transition into and out of execution mode for one scene).
+The coach does not run the handoff itself. When the writer asks it to write something in a session with a diagnosis, it names the route and offers the handoff (`SKILL.md` §The Coaching Firewall); on a yes, `handoff-protocol.md` §3 makes the scene-scoped confirmation and its writes before any drafting. The coach never activates or deactivates the firewall for a scene on its own. It operates at the macro level (which scenes, in what order); the handoff protocol operates at the micro level (how to transition into and out of execution mode for one scene).

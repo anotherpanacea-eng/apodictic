@@ -7,12 +7,12 @@ artifact types (contracts, directory trees, run folders, filename conventions) �
 they live here rather than in letter_checks.py:
 
   * quality-risk-triggers      — pre-pass mode selection from a CONTRACT artifact (+ optional
-                                 Diagnostic_State.meta.json sidecar). Triggers Q3-Q5 (Q1/Q2 retired).
+                                 Diagnostic_State.meta.json sidecar). Triggers Q3-Q4 (Q1, Q2 and Q5 retired).
   * cost-floor                 — record-integrity gate for a user-declared budget cap that caps the
                                  run BELOW the token-fit floor (CF1 marker integrity incl. the
                                  bidirectional orphan-token check, CF2 marker<->token sync, CF3
                                  single-agent context-tier + mandatory-packet load bound, CF4 no
-                                 silent quality-risk demotion). Shares the Q1-Q5 detection SSoT
+                                 silent quality-risk demotion). Shares the Q3-Q4 detection SSoT
                                  (`_fired_triggers`) with quality-risk-triggers. Reports + gates
                                  record integrity; it does NOT select the mode (the orchestrator owns
                                  selection). run-core.md §Cost-floor override (budget cap).
@@ -71,7 +71,7 @@ def _raise_escalation(current, target):
 
 
 def _fired_triggers(contract, meta_path=None):
-    """The fired quality-risk triggers as `(q, target, hit, rationale)` tuples in Q1..Q5 order — the
+    """The fired quality-risk triggers as `(q, target, hit, rationale)` tuples in Q3..Q4 order (Q1, Q2, Q5 retired) — the
     SHARED detection SSoT that both `quality_risk_triggers` (which aggregates via `_raise_escalation`
     and renders the WARN/ERROR lines) and `cost_floor` (CF4, which reads the per-trigger `(q, target)`
     mapping) call. The leading `(q, target)` of each tuple IS the spec's shared-enumerator contract;
@@ -111,18 +111,9 @@ def _fired_triggers(contract, meta_path=None):
                     "Recommended escalation: swarm. Rationale: prior-run thinness is direct evidence the "
                     "previously selected mode underdiagnoses this manuscript class."))
 
-    # Q5: submission readiness.
-    q5 = []
-    if re.search(r"GOAL:\s*submit|goal:\s*submit", contract, re.IGNORECASE):
-        q5.append("goal=submit")
-    if re.search(r"(Pass\s*11|PASS SET:.*\b11\b|Submission Readiness)", contract, re.IGNORECASE):
-        q5.append("Pass 11 in set")
-    if re.search(r"final round before submission", contract, re.IGNORECASE):
-        q5.append("contract: final round before submission")
-    if q5:
-        out.append((5, "swarm", "; ".join(q5),
-                    "Recommended escalation: swarm. Rationale: highest-stakes diagnosis class; cost "
-                    "differential justified by consequence of missed finding."))
+    # Q5 (submission readiness) was retired 2026-12-17 (docs/cost-honest-routing.md): goal=submit and
+    # Pass 11 no longer escalate. The number is kept so existing quality-risk-Q5 markers stay valid
+    # (accepted and ignored).
 
     return out
 
@@ -130,7 +121,7 @@ def _fired_triggers(contract, meta_path=None):
 def quality_risk_triggers(contract_path, meta_path=None):
     contract = _read(contract_path)
     lines, errors, fired, escalation = [], 0, [], "none"
-    ov = {q: has_override(contract, "quality-risk-Q%d" % q) for q in (3, 4, 5)}
+    ov = {q: has_override(contract, "quality-risk-Q%d" % q) for q in (3, 4)}
 
     # Enumerate via the shared SSoT, then aggregate/render exactly as the inline `fire()` closure did.
     for q, target, hit, rationale in _fired_triggers(contract, meta_path):
@@ -149,7 +140,7 @@ def quality_risk_triggers(contract_path, meta_path=None):
         lines.append("FAILED: %d quality-risk trigger(s) fired without override marker. Orchestrator "
                      "must apply escalation per run-core.md §Quality-Risk Mode Selection (final mode "
                      "= max(token-fit-floor, %s)) OR record an explicit user override marker "
-                     "(<!-- override: quality-risk-Q[3-5] — <rationale> -->)." % (errors, escalation))
+                     "(<!-- override: quality-risk-Q[3-4] — <rationale> -->)." % (errors, escalation))
         return 1, lines
     if fired:
         lines.append("OK: Triggers fired (%s) — all addressed via override markers; recommended "
@@ -162,7 +153,6 @@ def quality_risk_triggers(contract_path, meta_path=None):
 _QR_LABEL = {
     3: "Q3 (6+ POVs)",
     4: "Q4 (prior thin synthesis)",
-    5: "Q5 (submission readiness)",
 }
 
 
@@ -190,7 +180,7 @@ _QR_LABEL = {
 #        packet's `Estimated single-agent load:` must be < 600000 (packet-absent -> ERROR,
 #        load >= bound -> ERROR). Sequential/hybrid carry no context/load requirement, but a
 #        sequential/hybrid cap below the packet's own token-fit floor -> below-floor WARN.
-#   CF4  no silent quality-risk demotion    — recompute fired Q1-Q5 via _fired_triggers
+#   CF4  no silent quality-risk demotion    — recompute fired Q3-Q4 via _fired_triggers
 #        (from artifacts, never a recorded field — the 7085daa rule). Every fired trigger
 #        whose per-trigger target exceeds the cap under the total mode order
 #        single-agent < sequential < hybrid < swarm requires the matching
@@ -639,17 +629,18 @@ _PH_ANCHOR_RE = re.compile(r"^\s*>\s*\*\*Macro block:\*\*")
 
 
 def _parse_section3(pd_text):
-    """Parse pass-dependencies.md §3 into (pass_to_block, block_to_question, blocks).
+    """Parse pass-dependencies.md §3 into (pass_to_block, block_to_question, blocks, block_to_arg_question).
 
     Returns:
       pass_to_block  : {pass_id_str: macro_block}
       block_to_question : {macro_block: user_question}
       blocks         : set of the macro-block names (the canonical 8)
+      block_to_arg_question : {macro_block: argument question} from the optional 4th column
     Only the §3 table is read (the "## §3" heading through the next "## " heading).
     """
     lines = pd_text.split("\n")
     in_s3 = False
-    pass_to_block, block_to_question, blocks = {}, {}, set()
+    pass_to_block, block_to_question, blocks, block_to_arg = {}, {}, set(), {}
     for ln in lines:
         if re.match(r"^##\s+§3\b", ln) or re.match(r"^##\s+§3\.", ln):
             in_s3 = True
@@ -673,9 +664,11 @@ def _parse_section3(pd_text):
         question = question.strip().strip('"').strip("'")
         blocks.add(block)
         block_to_question[block] = question
+        if len(cells) >= 5 and cells[4]:
+            block_to_arg[block] = cells[4].strip('"').strip("'")
         for pid in pass_ids:
             pass_to_block[pid] = block
-    return pass_to_block, block_to_question, blocks
+    return pass_to_block, block_to_question, blocks, block_to_arg
 
 
 def pass_header(artifact_path, pd_path=None):
@@ -693,7 +686,7 @@ def pass_header(artifact_path, pd_path=None):
         return 2, ["ERROR: pass-dependencies.md (§3 source of truth) not found at '%s'. "
                    "pass-header cannot validate without §3." % pd_path]
 
-    pass_to_block, block_to_question, blocks = _parse_section3(_read(pd_path))
+    pass_to_block, block_to_question, blocks, arg_questions = _parse_section3(_read(pd_path))
     if not blocks:
         return 2, ["ERROR: could not parse §3 Macro Block Definitions from '%s' — no blocks "
                    "extracted. pass-header cannot validate." % pd_path]
@@ -759,10 +752,12 @@ def pass_header(artifact_path, pd_path=None):
             errors += 1
         # H2 — Writer question matches §3's User Question for the declared block.
         expected_q = block_to_question.get(block)
-        if expected_q is not None and question != expected_q:
+        if expected_q is not None and question not in (expected_q, arg_questions.get(block)):
             lines.append("ERROR: '%s' — Writer question '%s' does not match §3's User Question "
-                         "for block '%s', which is '%s' (H2). Values are read from §3, never "
-                         "authored." % (artifact_path, question, block, expected_q))
+                         "for block '%s', which is '%s'%s (H2). Values are read from §3, never "
+                         "authored." % (artifact_path, question, block, expected_q,
+                                        (" (argument runs: '%s')" % arg_questions[block])
+                                        if arg_questions.get(block) else ""))
             errors += 1
 
     if errors > 0:
@@ -817,20 +812,21 @@ def run_self_test(which=None):
                               "RECOMMENDED AUDITS: Scene Turn\n")
             q4m = w("q4.json", '{\n  "contract_hash": "abc123",\n  "underdiagnosis_flag": "fired",\n'
                                '  "prior_runs": [{"label": "round-1", "underdiagnosis_triggers": ["convergence"]}]\n}\n')
-            q5_hdr = "# Contract\nGENRE/SUBGENRE: Literary fiction\nPOV count: 1\nGOAL: submit\n"
-            ovq5 = w("ovq5.md", q5_hdr + "<!-- override: quality-risk-Q5 — Author requests baseline mode; exploratory mid-draft. -->\n")
+            q3_hdr = "# Contract\nGENRE/SUBGENRE: Literary fiction\nPOV count: 7\nGOAL: repair\n"
+            ovq3 = w("ovq3.md", q3_hdr + "<!-- override: quality-risk-Q3 — Author requests baseline mode; exploratory mid-draft. -->\n")
             expect("qr_pos", quality_risk_triggers(pos)[0], 0)
             expect("qr_consent_content_no_escalation", quality_risk_triggers(q1)[0], 0)
             expect("qr_neg_q3", quality_risk_triggers(q3)[0], 1)
             expect("qr_neg_q4", quality_risk_triggers(q4c, q4m)[0], 1)
-            expect("qr_neg_q5", quality_risk_triggers(q5)[0], 1)
-            expect("qr_over_q5", quality_risk_triggers(ovq5)[0], 0)
+            # Q5 retired 2026-12-17: a submit goal with Pass 11 no longer escalates.
+            expect("qr_submit_no_escalation", quality_risk_triggers(q5)[0], 0)
+            expect("qr_over_q3", quality_risk_triggers(ovq3)[0], 0)
             # 2026-06-20 override-substring hardening (override_marker.has_override): a CODE-SPAN decoy
-            # and a SUFFIX-COLLISION slug must NOT suppress the Q5 trigger -> still ERROR (rc 1).
-            ovq5_decoy = w("ovq5_decoy.md", q5_hdr + "Use `<!-- override: quality-risk-Q5 -->` to suppress.\n")
-            ovq5_suffix = w("ovq5_suffix.md", q5_hdr + "<!-- override: quality-risk-Q5x — decoy. -->\n")
-            expect("qr_over_q5_codespan_decoy_errors", quality_risk_triggers(ovq5_decoy)[0], 1)
-            expect("qr_over_q5_suffix_collision_errors", quality_risk_triggers(ovq5_suffix)[0], 1)
+            # and a SUFFIX-COLLISION slug must NOT suppress the Q3 trigger -> still ERROR (rc 1).
+            ovq3_decoy = w("ovq3_decoy.md", q3_hdr + "Use `<!-- override: quality-risk-Q3 -->` to suppress.\n")
+            ovq3_suffix = w("ovq3_suffix.md", q3_hdr + "<!-- override: quality-risk-Q3x — decoy. -->\n")
+            expect("qr_over_q3_codespan_decoy_errors", quality_risk_triggers(ovq3_decoy)[0], 1)
+            expect("qr_over_q3_suffix_collision_errors", quality_risk_triggers(ovq3_suffix)[0], 1)
 
     if which in (None, "audit-tier-criterion"):
         with tempfile.TemporaryDirectory() as td:
@@ -951,12 +947,12 @@ def run_self_test(which=None):
             # | Macro Block | Internal Passes | User Question |
             pd = wf("pass-dependencies.md",
                     "## §3. Macro Block Definitions\n\n"
-                    "| Macro Block | Internal Passes | User Question |\n"
-                    "|-------------|----------------|---------------|\n"
-                    "| Structure Map | 0 + 2 | \"Is the structure working?\" |\n"
-                    "| Character Architecture | 5 + 7 | \"Are my characters landing?\" |\n"
-                    "| Emotional Dynamics | 4 | \"Are the emotional beats earning their weight?\" |\n"
-                    "| Reveal Economy | 8 | \"Is the information flow right?\" |\n\n"
+                    "| Macro Block | Internal Passes | User Question | Argument Question |\n"
+                    "|-------------|----------------|---------------|-------------------|\n"
+                    "| Structure Map | 0 + 2 | \"Is the structure working?\" | \"Is the argument structure working?\" |\n"
+                    "| Character Architecture | 5 + 7 | \"Are my characters landing?\" | \"Are the commitments and burdens carried through?\" |\n"
+                    "| Emotional Dynamics | 4 | \"Are the emotional beats earning their weight?\" | \"Are the appeals earning their weight?\" |\n"
+                    "| Reveal Economy | 8 | \"Is the information flow right?\" | \"Is the information flow right?\" |\n\n"
                     "## §4. Audit Resolver\n")
             hdr = ("> **Macro block:** %s · **Writer question:** %s · "
                    "**Legacy pass id:** Pass %s\n\n# Body\ntext\n")
@@ -982,6 +978,12 @@ def run_self_test(which=None):
             # unmapped pass is present-but-wrong by the SSoT contract -> ERROR, not
             # WARN (R4: WARN marks absence, never a present-but-wrong value).
             notmapped = wf("notmapped.md", hdr % ("Structure Map", "Is the structure working?", "3"))
+            # Positive: an argument run's header carries the block's Argument Question.
+            posarg = wf("posarg.md", hdr % ("Structure Map", "Is the argument structure working?", "2"))
+            # H2 FAIL: another block's Argument Question.
+            wrongarg = wf("wrongarg.md", hdr % ("Structure Map", "Are the appeals earning their weight?", "2"))
+            expect("ph_pos_argument", pass_header(posarg, pd)[0], 0)
+            expect("ph_wrong_argument_question", pass_header(wrongarg, pd)[0], 1)
             expect("ph_pos", pass_header(pos, pd)[0], 0)
             expect("ph_pos_concern_driven", pass_header(posc, pd)[0], 0)
             expect("ph_missing_header_warns", pass_header(missing, pd)[0], 0)
@@ -1034,15 +1036,19 @@ def run_self_test(which=None):
             # suffix collision: cost-floor-single-agentx must NOT satisfy cost-floor-single-agent.
             suffix = wc("suffix.md", hdr + "GOAL: repair\n"
                         "<!-- override: cost-floor-single-agentx — decoy -->\n")
-            # Q5 fires (goal=submit) + cap sequential + no Q5 marker -> CF4 ERROR naming Q5.
-            q5 = wc("q5.md", "# Contract\nGENRE/SUBGENRE: Literary fiction\nPOV count: 1\nGOAL: submit\n"
+            # Q3 fires (7 POVs) + cap sequential + no Q3 marker -> CF4 ERROR naming Q3.
+            q3 = wc("q3.md", "# Contract\nGENRE/SUBGENRE: Literary fiction\nPOV count: 7\nGOAL: repair\n"
                     "<!-- override: cost-floor-sequential — budget window -->\n"
                     "cost_floor_override: sequential — budget window\n")
-            # …same but with the paired Q5 override marker -> exit 0.
-            q5_ok = wc("q5_ok.md", "# Contract\nGENRE/SUBGENRE: Literary fiction\nPOV count: 1\nGOAL: submit\n"
+            # …same but with the paired Q3 override marker -> exit 0.
+            q3_ok = wc("q3_ok.md", "# Contract\nGENRE/SUBGENRE: Literary fiction\nPOV count: 7\nGOAL: repair\n"
                        "<!-- override: cost-floor-sequential — budget window -->\n"
                        "cost_floor_override: sequential — budget window\n"
-                       "<!-- override: quality-risk-Q5 — final polish; accept single-context risk -->\n")
+                       "<!-- override: quality-risk-Q3 — final polish; accept single-context risk -->\n")
+            # Q5 retired: a capped submit run needs no quality-risk marker.
+            submit_capped = wc("submit_capped.md", "# Contract\nGENRE/SUBGENRE: Literary fiction\nPOV count: 1\nGOAL: submit\n"
+                               "<!-- override: cost-floor-sequential — budget window -->\n"
+                               "cost_floor_override: sequential — budget window\n")
             # orphan token, no marker.
             orphan = wc("orphan.md", "# run-metadata\ncost_floor_override: sequential — budget window\n")
             # single-agent caps.
@@ -1076,9 +1082,10 @@ def run_self_test(which=None):
             expect("cf_inert", cost_floor(inert)[0], 0)
             expect("cf_codespan_decoy_not_honored", cost_floor(decoy)[0], 0)
             expect("cf_suffix_collision_not_honored", cost_floor(suffix)[0], 0)
-            expect("cf_q5_demotion_errors", cost_floor(q5, pf)[0], 1)
-            expect("cf_q5_names_q5", cf_has(cost_floor(q5, pf), "Q5"), True)
-            expect("cf_q5_with_marker_ok", cost_floor(q5_ok, pf)[0], 0)
+            expect("cf_q3_demotion_errors", cost_floor(q3, pf)[0], 1)
+            expect("cf_q3_names_q3", cf_has(cost_floor(q3, pf), "Q3"), True)
+            expect("cf_q3_with_marker_ok", cost_floor(q3_ok, pf)[0], 0)
+            expect("cf_submit_capped_no_q5", cost_floor(submit_capped, pf)[0], 0)
             expect("cf_orphan_warn_default", cost_floor(orphan)[0], 0)
             expect("cf_orphan_error_strict", cost_floor(orphan, strict=True)[0], 1)
             expect("cf_sa_context_standard_errors", cost_floor(sa_std, pf)[0], 1)
@@ -1165,8 +1172,8 @@ def run_self_test(which=None):
             expect("ft_no_hybrid_target",
                    qt("GENRE/SUBGENRE: Horror\nDARKNESS LEVEL: HIGH\nPOV count: 4\nGOAL: repair\n"),
                    [])
-            expect("ft_q5_swarm",
-                   qt("GENRE/SUBGENRE: Literary fiction\nPOV count: 1\nGOAL: submit\n"), [(5, "swarm")])
+            expect("ft_submit_no_trigger",
+                   qt("GENRE/SUBGENRE: Literary fiction\nPOV count: 1\nGOAL: submit\n"), [])
             expect("ft_q3_swarm_6pov",
                    (3, "swarm") in qt("GENRE/SUBGENRE: Literary fiction\nPOV count: 7\nGOAL: repair\n"),
                    True)

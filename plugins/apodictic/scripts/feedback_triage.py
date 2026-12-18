@@ -40,6 +40,11 @@ machine-checkable invariants — contract hygiene + conflict referential integri
                           quotes the item's own claim back is exempt for the quoted part. Triage
                           records a class of response; the author writes the lines (advisory; ERROR
                           under --strict).
+  E6 declined without reason  revise-and-resubmit response tracking: an item with
+                          response_status=declined and no response_reason, so the writer's letter
+                          back has no reason to give for that point (docs/revise-and-resubmit.md).
+  W6 response without locations  response_status addressed or partly with no response_locations
+                          (advisory; ERROR under --strict).
 
 Conflicts are treated as an UNDIRECTED graph: A.conflicts_with B pairs {A,B} even if B omits A.
 The Findings Ledger is an OPTIONAL second file (a run folder globs *_Findings_Ledger_*.md; explicit
@@ -254,6 +259,18 @@ def triage(text, ledger_text=None, strict=False):
                 warns.append("W5 replacement prose: %s.disposition drafts lines or scripts an event (%s) — %s"
                              % (fid, ", ".join(sorted({h[0] for h in hits})), _rp.ADVICE))
 
+    # E6 / W6 — revise-and-resubmit response tracking (docs/revise-and-resubmit.md). Optional
+    # flat fields; an item without response_status is open and is not checked.
+    for fid, obj in sorted(by_id.items()):
+        status = obj.get("response_status")
+        if status == "declined" and not (obj.get("response_reason") or "").strip():
+            errs.append("E6 declined without reason: %s.response_status is declined but has no "
+                        "response_reason" % fid)
+        elif status in ("addressed", "partly") and not any(
+                isinstance(loc, str) and loc.strip() for loc in (obj.get("response_locations") or [])):
+            warns.append("W6 response without locations: %s.response_status is %s but names no "
+                         "response_locations in the revised draft" % (fid, status))
+
     # Report
     lines.append("feedback-triage: %d item(s)%s%s" % (len(items),
                  "" if len(valid) == len(items) else " (%d well-formed)" % len(valid),
@@ -273,7 +290,7 @@ def triage(text, ledger_text=None, strict=False):
                      % (len(errs), ", %d strict warn(s)" % len(warns) if (strict and warns) else ""))
         return 1, lines
     if warns:
-        lines.append("WARN: feedback-triage: %d advisory coherence gap(s) — see W1-W5 above" % len(warns))
+        lines.append("WARN: feedback-triage: %d advisory coherence gap(s) — see W1-W6 above" % len(warns))
     else:
         lines.append("feedback-triage: PASS (contract + conflict integrity)")
     return 0, lines
@@ -345,13 +362,14 @@ def run_self_test():
     os.unlink(_nu)
 
     def item(fid, assessment="validated", triage_="act-now", conflicts=None, source="Beta reader",
-             claim="c", disp="d", maps_to=None):
+             claim="c", disp="d", maps_to=None, **extra):
         obj = {"schema": _SCHEMA_ID, "id": fid, "source": source, "claim": claim,
                "assessment": assessment, "triage": triage_, "disposition": disp}
         if conflicts is not None:
             obj["conflicts_with"] = conflicts
         if maps_to is not None:
             obj["maps_to"] = maps_to
+        obj.update(extra)
         import json as _j
         return "<!-- apodictic:feedback_item\n%s\n-->" % _j.dumps(obj)
 
@@ -367,6 +385,25 @@ def run_self_test():
     # clean single item
     code, _ = triage(item("FB-01"))
     check("clean_single", code == 0)
+
+    # R&R response tracking: declined without reason -> E6; addressed/partly without
+    # locations -> W6; a complete set and an open (status-less) item stay clean.
+    rr = (item("FB-01", source_ref="R1.1", response_status="declined") + "\n" +
+          item("FB-02", source_ref="R1.2", response_status="partly") + "\n" +
+          item("FB-03", source_ref="R2.1", response_status="addressed",
+               response_locations=["ch. 4"]) + "\n" +
+          item("FB-04", source_ref="R2.2", response_status="declined",
+               response_reason="Out of scope for this article") + "\n" +
+          item("FB-05", source_ref="R2.3"))
+    code, lines = triage(rr)
+    check("rr_response_tracking",
+          code == 1 and sum("E6 declined without reason" in ln for ln in lines) == 1
+          and "FB-01" in " ".join(ln for ln in lines if "E6" in ln)
+          and sum("W6 response without locations" in ln for ln in lines) == 1
+          and "FB-02" in " ".join(ln for ln in lines if "W6" in ln))
+    check("rr_bad_status", triage(item("FB-01", response_status="nonsense"))[0] == 1)
+    code, lines = triage(item("FB-01", response_status="addressed", response_locations=["", "   "]))
+    check("rr_blank_locations", any("W6 response without locations" in ln for ln in lines))
 
     # bad enums / id / missing field -> E1
     check("bad_assessment", triage(item("FB-01").replace("validated", "true"))[0] == 1)

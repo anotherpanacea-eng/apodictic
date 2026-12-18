@@ -24,6 +24,14 @@ PROMISE TYPE: [Reveal / Explain / Verdict / Portrait / Lesson]
 
 Vocabulary per the Central Question & Promise Map (`genre-reader-audits/references/genre/narrative-nonfiction.md` §Step 2): the Central Question is what the reader wants answered; the Promise Type is what kind of answer the piece offers (Reveal = what really happened, Explain = how this works, Verdict = good/bad/true/false, Portrait = who this person really is, Lesson = what this means). LC/E lead-contract codes are audit-time diagnostics — they stay in the Findings Ledger, never in this block.
 
+**Series volume (optional line).** When the volume's sidecar has a `series` block (`docs/series-context.md`), append this line to the schema block above, written before the Contract is hashed:
+
+```
+SERIES: [series title], book [volume] of [volumes_planned, or "open"] · standalone promise: [works / works with context / requires series / unstated]
+```
+
+The Contract Statement names the promise in one sentence. For the Series & Composite Novel audit and the standalone-function row in `pass-dependencies.md`, this promise is the volume's stated contract.
+
 ## Contract Statement
 
 [Generated paragraph synthesizing the schema fields]
@@ -64,6 +72,8 @@ Vocabulary per the Central Question & Promise Map (`genre-reader-audits/referenc
 ---
 
 ## Key Intake Answers
+
+*On an argument-shaped run, use the argument intake block in `nonfiction-argument-engine/SKILL.md` §1 instead of the fiction Contract Schema and subsections below; missing fiction fields are never a finding.*
 
 ### Protagonist and Engine
 - **Protagonist:** 

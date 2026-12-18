@@ -336,6 +336,18 @@ A safety island is any stretch where ALL of the following are true:
 
 ---
 
+## Coaching Calibration
+
+*Read by the Revision Coach (`/coach`) only. Rules for both fields: `docs/genre-module-template.md` §Coaching Calibration.*
+
+**Ordering lean:** When nothing else orders two or more tied findings, put pacing first (in thriller, pacing is the story, §Priority Pass). A tied finding matches when its Findings Ledger record names pacing, rhythm or urgency as its mechanism and it comes from one of these origins:
+- Pass 3 rhythm and modulation findings, the pass this module elevates to primary (§Pass 3: flat middle, premature climax, exhaustion pacing, missing relief).
+- Pass 1 urgency findings (§Pass 1: where the clock feels real, or the reader stops worrying).
+
+**Stuck-point lean:** `standard`
+
+---
+
 ## Escalation Quick Reference
 
 ### The Escalation Ladder

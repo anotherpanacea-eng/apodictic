@@ -59,6 +59,7 @@ AGG_VALIDATORS = (
     'author-fingerprint',
     'content-advisory',
     'coaching-history',
+    'revision-memory',
     'style-explanation',
     'persona-divergence',
     'argument-spine',
@@ -205,6 +206,12 @@ _INTAKE_VOICE = {
     ),
     "style-explanation": ("style_explanation.py", "<author_root|files...> [--strict] | --self-test"),
     "persona-divergence": ("persona_divergence.py", "<run_folder|files...> [--strict] | --self-test"),
+    "revision-memory": (
+        "revision_memory.py",
+        "<project_root> [--strict] | revision-memory match|render <project_root> <run> [--write] "
+        "| revision-memory --record <project_root> <run> | revision-memory forget <project_root> RM-NN|--all "
+        "| --self-test",
+    ),
 }
 _READER_MANUSCRIPT = {
     "lifecycle-node": ("lifecycle_node.py", 1, "lifecycle-node", "<sidecar> [run_folder] | --self-test"),
@@ -548,6 +555,10 @@ def _intake_voice(command, args):
         return _run_helper(script, ["--self-test"])
     if not args:
         return _usage(command, usage)
+    if command == "revision-memory" and "--record" in args:
+        # The author answers at their own terminal: inherit it (no capture, even on Windows).
+        return subprocess.run([sys.executable, str(Path(__file__).resolve().parent / script), *args],
+                              env=dict(os.environ, PYTHONUTF8="1", PYTHONIOENCODING="utf-8")).returncode
     if command == "coaching-history" and args[0] == "delete":
         if len(args) < 2:
             _line("Error: coaching-history delete requires <project_root>", error=True)
@@ -700,10 +711,10 @@ def _utility(command, args):
         _line("OK: Contract unchanged.")
         return 0
     for line in (
-        "WARNING: Contract has been modified since intake.",
+        "WARNING: Contract does not match the recorded contract_hash.",
         f"  Expected: {args[1]}", f"  Actual:   {actual}",
-        "  If this was intentional (author-requested contract revision), update the",
-        "  contract_hash in Diagnostic_State.meta.json. If unintentional, investigate.",
+        "  Either this contract changed since intake, or it belongs to another run.",
+        "  If the author revised it, update contract_hash in Diagnostic_State.meta.json.",
     ):
         _line(line)
     return 1

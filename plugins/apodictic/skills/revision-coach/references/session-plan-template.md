@@ -11,22 +11,37 @@ Use for Session Planning and Momentum Tracking modes.
 ```markdown
 # Session Plan — [Date]
 
+> **Today** (at most 60 words)
+>
+> [What to do today and where to start, in plain words.] [Finding in plain language] ([finding code])
+
 **Project:** [Project name]
 **Available time:** [stated time]
 **Energy level:** [structural / mixed / polish]
-**Diagnostic basis:** [run label of the DE synthesis being coached from]
+**Diagnostic basis:** [full run folder name under runs/, collision suffix included (for example 2026-11-02_opus55_full-de); for a consolidated SYNTHESIS.md, every folder its "Consolidated from runs:" note lists. Never a run label.]
+Coaching calibration: [Module] (from your contract). Say "no genre calibration" to plan without it.
+
+[Include the Coaching calibration line only when a genre ordering lean broke a tie in this plan (SKILL.md §Genre Coaching Calibration); write "(your choice)" instead of "(from your contract)" when the writer chose the lead. Otherwise leave it out. Calibration shows only in this line and in a "Why this first" or "Why this second" line, never in the Today box, the session blocks or the Decision Queue.]
 
 ---
 
-## Focus: [Root cause or issue name]
+## Focus: [Root cause or issue in plain language]
 
-**Why this first:** [One sentence — what this unlocks, what depends on it, why it has the highest leverage]
+**Why this first:** [One sentence — what this unlocks, what depends on it, why it has the highest leverage. Only when a genre ordering lean broke a tie for this slot, end it with: tie broken by coaching calibration: [Module]]
 
 **Scope:** [Specific scenes, chapters, or sections — not the whole manuscript]
 
 **What it needs:** [Intervention class — structural requirement, not specific content. Use the language from the DE synthesis.]
 
-**What "done" looks like:** [Testable condition. The writer should be able to answer yes/no to this after revising.]
+**Session blocks:** Choose one option per block.
+
+| Block | Task | If energy is low |
+|-------|------|------------------|
+| 1 · [minutes] | [First step] | [Lighter way to start the same task] |
+| 2 · [minutes] | [Next step] | [Smaller part of the same task] |
+| 3 (optional) · [minutes] | [Final step] | [Lighter version of that step] |
+
+**What "done" looks like:** [Testable condition, checkable in the revised passage where feasible. The writer should be able to answer yes/no to this after revising. Wording and events stay the writer's.]
 
 **Estimated time:** [Minutes or hours — honest, not optimistic]
 
@@ -49,15 +64,21 @@ Use for Session Planning and Momentum Tracking modes.
 
 ## If Time Remains: [Second priority]
 
-**Why this second:** [One sentence]
+**Why this second:** [One sentence. Only when a genre ordering lean broke a tie for this slot, end it with: tie broken by coaching calibration: [Module]]
 
 **Scope:** [Specific scenes/chapters]
 
 **What it needs:** [Intervention class]
 
-**What "done" looks like:** [Testable condition]
+**What "done" looks like:** [Testable condition, checkable in the revised passage where feasible; wording and events stay the writer's]
 
 **Estimated time:** [Minutes or hours]
+
+---
+
+## Decision Queue
+
+- [Open question for the writer] — [What depends on the answer]
 
 ---
 

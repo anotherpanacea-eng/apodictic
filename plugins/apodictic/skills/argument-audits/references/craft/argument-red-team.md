@@ -55,8 +55,8 @@ Twelve named flags. These are the module's primary output vocabulary — what th
 |------|---------|----------------------|
 | **Fatal** | A prepared adversary can use this to defeat the argument entirely | Must-Fix before further work |
 | **Major** | Seriously weakens credibility, scope, or decision-usefulness, but core claim may survive | Should-Fix |
-| **Manageable** | Real vulnerability, limited blast radius; author could concede without losing the case | Could-Fix in high-consequence contexts |
-| **Cosmetic** | Detectable but not worth an adversary's time | Note only. Do not inflate. |
+| **Manageable** | Real vulnerability, limited blast radius; author could concede without losing the case | Could-Fix |
+| **Cosmetic** | Detectable but not worth an adversary's time | No ledger entry. Note only; do not inflate. |
 
 **Flag table:**
 
@@ -169,7 +169,7 @@ Each question must:
 
 Questions should escalate logically: start with the adversary's strongest opening, build toward the point where the manuscript would struggle most.
 
-Rate expected difficulty: *author would struggle* / *could answer but hasn't* / *should answer easily*
+Number each question (CX1, CX2, ...) and rate expected difficulty: *author would struggle* / *could answer but hasn't* / *should answer easily*
 
 **Fires:** RT10 (Cross-Exam Trapdoor), RT6 (Quote-Mine Exposure)
 
@@ -183,6 +183,7 @@ For each vulnerability, record:
 3. blast radius (which claim paths are affected)
 4. Distinguish classification (see §6)
 5. forum relevance (is this audience-relative?)
+6. Target (`C0` or a subclaim ID from `Argument_State.md` §2. For an ADDRESS, use the cash-out ID from §1.)
 
 **Ranking principles:**
 
@@ -262,7 +263,7 @@ Apply before assigning a classification:
 
 ## §8. Hard Gates
 
-Conditions that escalate to Must-Fix regardless of other findings.
+A triggered gate means the ledger must hold a Must-Fix finding on C0, even when all cited rows target subclaims or cash-outs. If a ranking row on C0 is already Must-Fix, that row is the finding. Otherwise add one Must-Fix finding on C0 beside the ranking rows, combined if several gates trigger. Keep every row's own target, Tier and Ledger value.
 
 | Gate | Condition | Rationale |
 |------|-----------|-----------|
@@ -273,6 +274,11 @@ Conditions that escalate to Must-Fix regardless of other findings.
 | **HG-RT5** | RT5 (Definition Front) enables RT3 (Burden Inversion) | A definitional instability allows the adversary to reverse who must prove what |
 | **HG-RT6** | All CX questions rated "author would struggle" | Comprehensively unprepared for cross-examination |
 | **HG-RT7** | Testimony: RT11 (Standing/Scope Exposure) with no qualification | Witness exceeding observational warrant without acknowledgment — credibility-destroying under cross |
+
+**What is mechanical in this audit:**
+- **Judgment:** adversary profile, vulnerabilities, tiers, Distinguish class.
+- **Arithmetic anyone can recompute from the memo:** counts, HG-RT1 to HG-RT4, and HG-RT6. HG-RT5 (does RT5 enable RT3?) and HG-RT7 (is the RT11 exposure unqualified?) rest on a judgment, but the memo names the rows they read.
+- **Checked by script:** nothing in this audit.
 
 ---
 
@@ -290,11 +296,13 @@ _Adversary profile: [form-calibrated description]_
 
 **Top vulnerabilities:**
 
-| # | Flag | Name | Tier | Attack Vector | Distinguish Class | State Reference |
-|---|------|------|------|---------------|------------------|-----------------|
-| 1 | RT7 | Alternative Suppression | Fatal | [how adversary exploits] | Genuinely Vulnerable | § 5, alternatives |
-| 2 | RT5 | Definition Front Open | Major | [how adversary exploits] | Context-Dependent | § 2, T1 |
-| ... | | | | | | |
+| # | Flag | Name | Target | Tier | Ledger | Attack Vector | Distinguish Class | State Reference |
+|---|------|------|--------|------|--------|---------------|-------------------|-----------------|
+| 1 | RT7 | Alternative Suppression | C0 | Fatal | Must-Fix | [how adversary exploits] | Genuinely Vulnerable | § 5, alternatives |
+| 2 | RT5 | Definition Front Open | C1 | Major | Should-Fix | [how adversary exploits] | Context-Dependent | § 2, T1 |
+| ... | | | | | | | | |
+
+Tier is the adversary's view for the stated audience. Ledger follows Tier by the fixed mapping in the severity scale. A triggered hard gate needs a Must-Fix ledger finding on C0, from a C0 row or added once (§8); it does not change any row's Tier or Ledger value.
 
 **Hard gates triggered:** [gate IDs, or NONE]
 
@@ -320,8 +328,10 @@ _Adversary profile: [form-calibrated description]_
 _Argument Red Team v1.0_
 _Date: [date]_
 _Adversary profile: [description]_
+_Form: [from § 1]_
 _Argument type: [AT-code from § 1]_
 _Audience: [from § 1]_
+_Central claim (C0): "[verbatim quote from Argument_State.md § 2, Claim Architecture]"_
 
 ---
 
@@ -338,8 +348,14 @@ adversary would state it. 1–3 paragraphs.]
 ---
 
 ## Vulnerability Ranking
-[Full ranking table — all vulnerabilities with RT codes, severity,
-attack vector, distinguish class, and state reference]
+
+Number every vulnerability, including Cosmetic rows, so the gate inputs refer to the full ranking.
+
+| # | Flag | Name | Target | Tier | Ledger | Attack Vector | Distinguish Class | State Reference |
+|---|------|------|--------|------|--------|---------------|-------------------|-----------------|
+| 1 | [RT#] | [Name] | [target ID from Step 5] | [Fatal / Major / Manageable / Cosmetic] | [Must-Fix / Should-Fix / Could-Fix; blank for Cosmetic] | [how adversary exploits] | [class] | [§ ref] |
+
+Tier is the adversary's view for the stated audience. Ledger follows Tier by the fixed mapping in the severity scale. A triggered hard gate needs a Must-Fix ledger finding on C0, from a C0 row or added once (§8); it does not change any row's Tier or Ledger value.
 
 ---
 
@@ -350,7 +366,7 @@ engagement status, and RT flags]
 ---
 
 ## Cross-Examination Questions
-[5–10 questions with targets, exploits, expected difficulty, and RT flags]
+[5-10 numbered questions (CX1, CX2, ...) with target claim, exploit, expected difficulty, and RT flags]
 
 ---
 
@@ -371,7 +387,18 @@ that support it]
 ---
 
 ## Hard Gate Report
-[Gates triggered with explanation, or "No hard gates triggered."]
+
+| Gate | Condition | Inputs | Result |
+|------|-----------|--------|--------|
+| **HG-RT1** | Fatal on C0 with no Unexploited Defense | [ranking row #s, or none] | [TRIGGERED / NOT TRIGGERED] |
+| **HG-RT2** | ≥3 Fatal vulnerabilities across distinct RT codes | [ranking row #s, or none] | [TRIGGERED / NOT TRIGGERED] |
+| **HG-RT3** | RT10 on C0 rated "author would struggle" | [ranking row #, CX#, or none] | [TRIGGERED / NOT TRIGGERED] |
+| **HG-RT4** | RT1 and RT7 co-occur | [ranking row #s, or none] | [TRIGGERED / NOT TRIGGERED] |
+| **HG-RT5** | RT5 enables RT3 | [ranking row #s and whether the definition shift reverses the burden, or none] | [TRIGGERED / NOT TRIGGERED] |
+| **HG-RT6** | All CX questions rated "author would struggle" | [CX#s] | [TRIGGERED / NOT TRIGGERED] |
+| **HG-RT7** | Testimony: RT11 with no qualification | [RT11 row #s and qualification, if any, or reason the condition is absent] | [TRIGGERED / NOT TRIGGERED] |
+
+To let another reviewer re-check the gates, send this memo. To let them re-judge the tiers, add `Argument_State.md` and the Manuscript Snapshot.
 
 ---
 

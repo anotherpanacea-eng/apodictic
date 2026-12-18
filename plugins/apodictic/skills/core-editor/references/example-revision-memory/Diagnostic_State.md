@@ -1,0 +1,3 @@
+- Revision memory: RM-01 recorded by the author. <!-- decision: RM-01 rejected author 2027-01-10T15-02 -->
+- Revision memory: RM-02 recorded by the author. <!-- decision: RM-02 modified author 2027-01-10T15-02 -->
+- Revision memory: RM-03 recorded by the author. <!-- decision: RM-03 deferred author 2027-01-10T15-02 -->

@@ -11,13 +11,13 @@
 
 If the user arrived via the `/start` intake router, the router has already classified: `artifact`, `goal`, `concern`, `constraints`, and `operator`. Treat these as pre-filled intake values, skip redundant questions, and calibrate the intake below. See `references/intake-router-runtime.md` for runtime routing behavior.
 
-If the user arrived via a direct request (without the router's prefill), run intake from scratch as described below.
+For a direct request, run intake from scratch unless the project includes `[Project]_Intake_Answers.md` or the writer pasted the answers. With supplied intake, follow `intake-router-runtime.md` §8 throughout the run. Still draft the contract and take the usual snapshot. Use the answers in place of the confirmation and question steps below.
 
 ### Draft-Then-Validate Workflow
 
 **Step 1:** Read manuscript and generate DRAFT Contract Schema from text analysis alone.
 
-> **Persist the manuscript snapshot (core-de / full-de runs).** As part of reading the manuscript, write a frozen copy to the run folder — `[Project]_Manuscript_Snapshot_[runlabel].md` — taken from the **assembled** manuscript text (if it was pasted across several messages, or supplied as a file, snapshot the assembled whole the contract is drafted against, not the raw fragments). **Normalize line endings to LF and ensure a single trailing newline; make no other change** — this is a verbatim copy, never an edit — and record its line count. This snapshot is the immutable left-hand side the Annotated-Manuscript deliverable anchors against and proves non-mutation over (see `references/annotated-manuscript.md` §The three artifacts; the run-end offer in `run-synthesis.md §Annotated Manuscript + Crosslinked Letter` consumes it). Taking it **now**, at intake, matters because the manuscript is reliably in context here — after many passes a long run's context may be compacted, so run-end re-reading is less reliable. **Skip it for partial-de / fragment-de runs** (they don't offer the marked-up copy). A mid-run manuscript revision requires a new runlabel + a fresh snapshot (the stale-`sha256` rule then fails an old manifest loudly). An aborted or downgraded run that never writes an editorial letter simply leaves the snapshot unused — a benign provenance copy no gate references.
+> **Persist the manuscript snapshot (core-de / full-de runs).** As part of reading the manuscript, write a frozen copy to the run folder — `[Project]_Manuscript_Snapshot_[runlabel].md` — taken from the **assembled** manuscript text (if it was pasted across several messages, or supplied as a file, snapshot the assembled whole the contract is drafted against, not the raw fragments). **Normalize line endings to LF and ensure a single trailing newline; make no other change** — this is a verbatim copy, never an edit — and record its line count. This snapshot is the immutable left-hand side the Annotated-Manuscript deliverable anchors against and proves non-mutation over (see `references/annotated-manuscript.md` §The three artifacts; the run-end offer in `run-synthesis.md §Annotated Manuscript + Crosslinked Letter` consumes it). Taking it **now**, at intake, matters because the manuscript is reliably in context here — after many passes a long run's context may be compacted, so run-end re-reading is less reliable. **Skip it for partial-de / fragment-de runs** (they don't offer the marked-up copy). A mid-run manuscript revision requires a new run folder + a fresh snapshot (the stale-`sha256` rule then fails an old manifest loudly). An aborted or downgraded run that never writes an editorial letter simply leaves the snapshot unused — a benign provenance copy no gate references.
 
 **Step 2:** Present draft to author: *"This is what I infer from the text. Please correct any misalignments."* Author corrections reveal where text may not communicate intent.
 
@@ -42,6 +42,8 @@ FORMAT: [novel / novella / collection / composite novel]
 
 **For composite works:** Note whether text has unified arc or functions as discrete pieces.
 
+**For a series volume** (the sidecar has a `series` block): add the `SERIES:` line from `contract-template.md` §Series volume. If the draft contract or the writer's corrections show a series volume but the sidecar has no `series` block, or the router output carries `series`, run `intake-router-runtime.md` §Series setup **before** the Contract is saved and hashed; never add the line after the hash is stored (the run's own drift check would fire). Load the Prior Books Brief, when §Series setup step 3 found one, alongside the Contract in every execution mode; an unavailable or empty Brief is noted in the Pass 1 artifact, not an error. Spec: `docs/series-context.md`.
+
 **For narrative nonfiction** (constraint resolves to narrative nonfiction per `nonfiction-intake-routing.md`): additionally draft the optional narrative-nonfiction block — `CENTRAL QUESTION:` (what the reader wants answered) and `PROMISE TYPE: [Reveal / Explain / Verdict / Portrait / Lesson]` (what kind of answer the piece offers) — and confirm both with the author in Step 2 alongside the rest of the draft schema. Field definitions and vocabulary: `contract-template.md` §Contract Schema (narrative-nonfiction block), grounded in the Central Question & Promise Map (`genre-reader-audits/references/genre/narrative-nonfiction.md` §Step 2). LC/E lead-contract codes are audit-time diagnostics and reach the run only as Findings-Ledger entries, never as contract fields.
 
 ### Controlling Idea
@@ -63,6 +65,8 @@ State what the book is explicitly NOT arguing. This prevents the system from "co
 - Anti-idea: "The body never lies" / "Desire is always authentic"
 
 ### Hypothesis-Driven Intake Questions
+
+**Argument-shaped runs:** Use the argument intake block in `nonfiction-argument-engine/SKILL.md` §1 instead of the Contract Schema fields above and Questions 1-25 below, and its contract carries those fields in place of the controlling idea and genre modules; the missing fiction fields are never a finding.
 
 Ask with explicit hypotheses. Format: *"My hypothesis is [X]. Is this accurate?"*
 
@@ -115,7 +119,7 @@ Generate `[Project]_Contract_[runlabel].md` (naming per `output-structure.md`; `
 - Selected genre modules and specialized audits
 - Confirmed non-negotiables
 
-After saving the contract, compute its SHA-256 hash (via `python scripts/validate.py contract-hash <contract_file>` if the script is available, otherwise `shasum -a 256 <contract_file>`) and store the hash in `Diagnostic_State.meta.json` under `contract_hash`. This enables contract drift detection during pre-pass re-grounding.
+After saving the contract, compute its SHA-256 hash (via `python scripts/validate.py contract-hash <contract_file>` if the script is available, otherwise `shasum -a 256 <contract_file>`) and store the hash in `Diagnostic_State.meta.json` under `contract_hash`, and set `last_session.run_folder` to this run's folder name. This enables contract drift detection during pre-pass re-grounding.
 
 ### Audit Activation at Contract
 
@@ -147,21 +151,19 @@ Pre-flight metadata scanning (`scripts/preflight.sh`: line/word counts, POV/tens
 
 Token-fit (above) selects the technically viable mode. Quality-risk overlays it: certain manuscript and contract characteristics warrant deeper architectural isolation than token-fit alone would prescribe. When any of the following triggers fires, the orchestrator escalates the recommendation upward from the token-fit floor and surfaces the rationale to the user before dispatch.
 
-**Three enumerated triggers (all detectable from named artifacts — no model judgment).** No trigger ever selects hybrid: hybrid runs only when the author asks for it (§Hybrid Mode). Q1 (consent/governance) and Q2 (argument-shaped + high stakes) were retired in 2026-11 because their only target was hybrid, and Q3 no longer fires below six POVs. Their numbers are kept so existing override markers stay stable.
+**Two enumerated triggers (all detectable from named artifacts — no model judgment).** No trigger ever selects hybrid: hybrid runs only when the author asks for it (§Hybrid Mode). Q1 (consent/governance) and Q2 (argument-shaped + high stakes) were retired in 2026-11 because their only target was hybrid, and Q3 no longer fires below six POVs. Q5 (submission readiness) was retired in 2026-12: a submit goal alone no longer escalates to swarm, because the readiness verdict does not depend on per-pass isolation and the cost difference fell on writers who never asked for it. Their numbers are kept so existing override markers stay stable.
 
 - **Q3 — Six or more POVs.** Detectable predicate: contract POV count ≥6 (per intake schema POV field). **Default escalation:** any baseline → swarm. **Rationale:** Cross-POV character coherence and information-flow tracking degrades when one context tries to hold all voices simultaneously; per-pass isolation lets each lens hold its own subset cleanly.
 
 - **Q4 — Prior thin synthesis.** Detectable predicate: a prior run's `Diagnostic_State.meta.json` is present AND its `underdiagnosis_flag` field (or equivalent log of `python validate.py underdiagnosis-triggers` output) shows the Underdiagnosis Retry Loop fired ≥1 time in prior runs without an editorial-override resolution; OR the user explicitly states "last round felt thin / soft / underdiagnosed." **Default escalation:** sequential or single-agent → swarm. **Rationale:** A prior thin synthesis is direct evidence that this manuscript class produces weaker analysis under the previously selected mode; escalation to architectural isolation is the canonical response. Q4's flag is consumed by the next run that produces a non-thin synthesis (cleared automatically on success).
 
-- **Q5 — Submission readiness.** Detectable predicate: intake goal = `submit` per router §2; OR Pass 11 (Submission Readiness) is in the resolved pass set; OR contract notes "final round before submission." **Default escalation:** any baseline → swarm. **Rationale:** Submission-readiness is the single highest-stakes diagnosis class APODICTIC produces; the cost differential is justified by the consequence of a missed finding before query/submission.
-
 **Stacking and ceiling.** Every remaining trigger targets swarm, which is the ceiling; several firing together still mean swarm. Quality-risk only escalates upward — never downgrades the token-fit floor.
 
 **Override path.** The user may explicitly decline an escalation with named acknowledgment ("I understand the [trigger] risk; proceed with [baseline]"). The override is recorded in run metadata as `quality_risk_override: Q[n] — <user rationale>`. Override rationale should reference a specific reason (exploratory run, budget constraint, time pressure) rather than a generic acknowledgment. An unenumerated risk pattern may be flagged by the orchestrator as a Q6+ candidate with rationale recorded for later framework expansion.
 
-**Validator.** `python scripts/validate.py quality-risk-triggers <contract_file> [diagnostic_state_meta_file]` enumerates fired Q3-Q5 triggers and reports the recommended escalation target. It does not select the mode; the orchestrator owns selection (token-fit floor + validator output + user override path). The validator complements `python validate.py underdiagnosis-triggers` (synthesis-time) by detecting pre-pass mode-selection triggers — different artifacts, different timing.
+**Validator.** `python scripts/validate.py quality-risk-triggers <contract_file> [diagnostic_state_meta_file]` enumerates fired Q3-Q4 triggers and reports the recommended escalation target. It does not select the mode; the orchestrator owns selection (token-fit floor + validator output + user override path). The validator complements `python validate.py underdiagnosis-triggers` (synthesis-time) by detecting pre-pass mode-selection triggers — different artifacts, different timing.
 
-**Override marker syntax (in run metadata or intake notes):** `<!-- override: quality-risk-Q[3-5] — <rationale> -->`. The validator honors body markers and reports per-trigger override status.
+**Override marker syntax (in run metadata or intake notes):** `<!-- override: quality-risk-Q[3-4] — <rationale> -->` (a legacy Q5 marker is ignored). The validator honors body markers and reports per-trigger override status.
 
 ### Cost-Floor Override (Budget Cap)
 
@@ -171,7 +173,7 @@ When the user declares a budget cap (or picks a mode below the token-fit floor),
 
 The parent orchestrator dispatches **one subagent** that runs all passes sequentially in a single context. The manuscript loads once and remains in context throughout. The subagent runs Pass 0 → Pass 1 → Pass 2 → Pass 5 → Pass 8 → synthesis (or whatever pass set the intake resolved), writing each pass artifact and Findings Ledger entry to disk as it goes.
 
-**When to use:** The default mode when the parent orchestrator has ≥1M context tokens available and pre-flight's estimated single-agent load is under 600K tokens. This covers most manuscripts up to approximately 200,000 words. *See §Quality-Risk Mode Selection for triggers (Q3-Q5) that may override this default upward. The refutation pass and evidence spot-check still run in their own subagents (`run-synthesis.md` §Step 6b, §Evidence Spot-Check).*
+**When to use:** The default mode when the parent orchestrator has ≥1M context tokens available and pre-flight's estimated single-agent load is under 600K tokens. This covers most manuscripts up to approximately 200,000 words. *See §Quality-Risk Mode Selection for triggers (Q3-Q4) that may override this default upward. The refutation pass and evidence spot-check still run in their own subagents (`run-synthesis.md` §Step 6b, §Evidence Spot-Check).*
 
 **Why it works now:** In a 200K-token window, running five analytical passes on a 120K-word novel left roughly 20K tokens of headroom by synthesis — enough for compaction to trigger and salience to decay. In a 1M window, the same manuscript leaves ~750K tokens of headroom. Context compaction is unlikely; salience decay across passes is negligible because the full analytical history remains within the window's active attention.
 
@@ -193,9 +195,9 @@ Pass 0+1 reads the full manuscript as a triage subagent and produces a **focus m
 
 **What the user should know:** Hybrid mode provides most of swarm's quality gains — architectural isolation, independent analysis, reduced anchoring — at lower cost than swarm (see the token cost table under §Execution Protocol). The tradeoff: later passes see targeted excerpts rather than the full manuscript, so they depend on the focus map's accuracy. The focus map errs on inclusion (targeting 30–50% of scenes), and every pass still receives the complete reverse outline for structural context.
 
-**Opt-in only.** Hybrid runs only when the author affirmatively asks for it. Pre-flight never recommends it, no quality-risk trigger selects it, and the mid-run escalation check never proposes it. Offer it only if the author asks about targeted reading or a cheaper isolated read. It stays available for hosts where it may still fit, such as a local desktop app with a small context window. **Why:** a 2026-11 hybrid Full DE on an 86K-word novel cost ~4.3M subagent tokens against a 460K preflight estimate, and its excerpts covered only 44–64% of the text per pass, so it missed anchors that single-agent runs found.
+**Opt-in only.** Hybrid runs only when the author affirmatively asks for it. Pre-flight never recommends it, no quality-risk trigger selects it, and the mid-run escalation check never proposes it. If the author asks to look closer at particular scenes or chapters, route that to targeted diagnosis; name hybrid only if the author asks for it by name or asks for a cheaper isolated full read. It stays available for hosts where it may still fit, such as a local desktop app with a small context window. **Why:** a 2026-11 hybrid Full DE on an 86K-word novel cost ~4.3M subagent tokens against a 460K preflight estimate, and its excerpts covered only 44–64% of the text per pass, so it missed anchors that single-agent runs found.
 
-**When NOT to use:** Manuscripts under ~40,000 words (sequential or single-agent handles these comfortably), or final-round diagnostics where independent-lens verification justifies swarm's cost.
+**When NOT to use:** Manuscripts under ~40,000 words (sequential or single-agent handles these comfortably), or any run the author has not asked for by name.
 
 **Full specification:** See `references/hybrid-mode.md` for the focus map format, targeting grammar, confidence tiers, excerpt extraction protocol, and risk analysis.
 
@@ -203,14 +205,13 @@ Pass 0+1 reads the full manuscript as a triage subagent and produces a **focus m
 
 Each evaluative pass runs as an independent subagent that receives the full manuscript. Unlike sequential mode, passes 2, 5, and 8 can run **in parallel** since they don't depend on each other's ledger entries — they each receive the same accumulated ledger (from the triage pass only) and produce independent findings.
 
-**What the user should know:** Swarm runs each pass in **architectural isolation** — no pass sees prior analysis until the reconciliation step — which eliminates anchoring bias and gives an independent-lens read, at the highest token cost of any mode (see the token cost table under §Execution Protocol). Its defensible everyday value is that isolation — a writer/verifier separation on a final pass — **as verification insurance, not a higher raw yield.** An earlier validation reported ~2× findings; a 2026-06 N=1 pilot on a 130K-word manuscript did **not** reproduce a recall advantage (single-agent tied-or-edged swarm on real-issue recall at a fraction of the cost; swarm's edge was tighter severity-banding, a directional N=1 read), so do not advertise "deeper analysis" as the everyday rationale. Reserve swarm for **final submission prep** and the verifier-isolation spot-check. *Last re-validated: 2026-06 (N=1, directional — not a verdict; see `docs/swarm-vs-single-eval-pilot/`).*
+**What the user should know:** Swarm runs each pass in **architectural isolation** — no pass sees prior analysis until the reconciliation step — which eliminates anchoring bias and gives an independent-lens read, at the highest token cost of any mode (see the token cost table under §Execution Protocol). Its defensible everyday value is that isolation — a writer/verifier separation on a final pass — **as verification insurance, not a higher raw yield.** An earlier validation reported ~2× findings; a 2026-06 N=1 pilot on a 130K-word manuscript did **not** reproduce a recall advantage (single-agent tied-or-edged swarm on real-issue recall at a fraction of the cost; swarm's edge was tighter severity-banding, a directional N=1 read), so do not advertise "deeper analysis" as the everyday rationale. Reserve swarm for a fired Q3/Q4 trigger the writer accepts, an explicit request, and the verifier-isolation spot-check. *Last re-validated: 2026-06 (N=1, directional — not a verdict; see `docs/swarm-vs-single-eval-pilot/`).*
 
-**When to use:** When independent-lens verification matters more than token economy — final-round insurance, not the everyday default. Valuable regardless of context window size because the benefit comes from architectural isolation, not compaction resilience. Particularly valuable for:
-- Final-round diagnostics before submission
+**When to use:** When independent-lens verification matters more than token economy. It is not the everyday default, and it is not needed just because the manuscript is going out on submission. Valuable regardless of context window size because the benefit comes from architectural isolation, not compaction resilience. Particularly valuable for:
 - Cases where prior runs produced a synthesis that felt thinner than the pass analysis warranted
 - Manuscripts where the single-agent approach produced findings that echo rather than complicate each other
 
-**When NOT to use:** Quick diagnostics, partial manuscripts, budget-constrained runs, or manuscripts short enough that single-agent handles them comfortably. *See §Quality-Risk Mode Selection — Q4 (prior thin synthesis) and Q5 (submission readiness) typically default to swarm.*
+**When NOT to use:** Quick diagnostics, partial manuscripts, budget-constrained runs, or manuscripts short enough that single-agent handles them comfortably. *See §Quality-Risk Mode Selection: Q3 (six or more POVs) and Q4 (prior thin synthesis) default to swarm. A submission goal alone does not.*
 
 #### Execution Protocol
 
@@ -219,15 +220,15 @@ Each evaluative pass runs as an independent subagent that receives the full manu
 2. Determine context window size (model identifier check)
 3. Select execution mode using the layered rule:
    - **(a) Token-fit floor.** Use pre-flight's large-context recommendation if ≥1M tokens available, standard-context recommendation otherwise. This establishes the baseline mode (the technically viable floor).
-   - **(b) Quality-risk overlay.** Run `python scripts/validate.py quality-risk-triggers <contract_file> [diagnostic_state_meta_file]` (or perform the equivalent inline check per §Quality-Risk Mode Selection). For each fired Q3-Q5 trigger, raise the recommendation toward its escalation target. Hybrid is never an escalation target; it is selected only on author request. Stacking triggers cap at swarm. Quality-risk only escalates upward; it never demotes the floor.
-   - **(c) Final mode = max(token-fit-mode, quality-risk-recommendation).** Surface the rationale to the user before dispatch. A `quality_risk_override` *declines an escalation back to the floor* — but this precedence is **suspended while a lower cost-floor cap is active** (see (d)): when a cost-floor cap sits below a fired quality-risk target, the cap governs as the operative ceiling, and the paired `quality-risk-Q[n]` marker (CF4) IS the named acknowledgment for demoting past that fired trigger — it is not an independent decline-to-floor computation. Absent an active lower cap, `quality_risk_override` behaves exactly as before.
+   - **(b) Quality-risk overlay.** Run `python scripts/validate.py quality-risk-triggers <contract_file> [diagnostic_state_meta_file]` (or perform the equivalent inline check per §Quality-Risk Mode Selection). For each fired Q3-Q4 trigger, raise the recommendation toward its escalation target. Hybrid is never an escalation target; it is selected only on author request. Stacking triggers cap at swarm. Quality-risk only escalates upward; it never demotes the floor.
+   - **(c) Final mode = max(token-fit-mode, quality-risk-recommendation).** Surface the rationale to the user before dispatch. On a `/ready` run (goal = `submit`), swarm never dispatches without the writer's choice, whether a quality-risk target or the token-fit floor put it there: show the reason and the cost, and wait. Declining a quality-risk target records the `quality_risk_override`; declining a swarm floor records the cost-floor cap and disclosure (d). A `quality_risk_override` *declines an escalation back to the floor* — but this precedence is **suspended while a lower cost-floor cap is active** (see (d)): when a cost-floor cap sits below a fired quality-risk target, the cap governs as the operative ceiling, and the paired `quality-risk-Q[n]` marker (CF4) IS the named acknowledgment for demoting past that fired trigger — it is not an independent decline-to-floor computation. Absent an active lower cap, `quality_risk_override` behaves exactly as before.
    - **(d) Cost-floor cap (user-initiated, optional).** A user may cap the run *below* the token-fit floor via a `cost_floor_override` marker + token (see §Cost-Floor Override (Budget Cap)). The cap composes over the **RAW fired-trigger target**: `final = min( max(token-fit-floor, RAW-quality-risk-target), cost_cap )`, where `RAW-quality-risk-target` is the fired-trigger escalation target that `quality-risk-triggers` surfaces **even when a QRO marker is present** — NOT the post-QRO decline-to-floor value (composing over the post-QRO value would make a cap strictly between floor and Q-target unreachable, defeating the feature). `cost_floor_override` is the only path below the floor; going below a fired Q-target requires BOTH the cost-floor records AND the paired `quality-risk-Q[n]` marker (CF4) AND the three-part disclosure.
 4. Run intake in the parent context (load SKILL.md, run-core.md, generate contract, resolve pass set)
 5. Initialize the Findings Ledger
 6. **Pre-Pass Prerequisite Resolution (Phase 6 Wave 3 / wired in v1.7.9).** Before pass dispatch, walk `references/pass-dependencies.md §4a` for any audit at **Hard Prerequisite** or **Pre-DE Prerequisite** tier, given the resolved contract:
    - **Pre-DE Prerequisite audits** (currently Citation Verifier for high-stakes argument-shaped runs) run BEFORE the Development Edit begins. Their output (e.g., `Citation_Ledger.md`) is consumed by argument-cluster passes but is not part of the pass dependency graph. Dispatch the audit per its reference file's pre-DE handoff protocol; persist its output artifact to the project root.
    - **Hard Prerequisite audits** (currently Field Reconnaissance for high-stakes argument-shaped runs) run BEFORE any Tier 2 evaluative pass. Their output (e.g., `Field_Reconnaissance_Report.md`) materially changes what the passes evaluate against — they must complete and append to the Findings Ledger before dispatch step 7 begins.
-   - **Decline path** (per `pass-dependencies.md §4c` + `argument-audits-routing.md` §Prerequisite tiers). If the user declines either tier, present the explicit fork: (a) terminate the run with the tier's "cannot proceed" advisory, OR (b) downgrade to Auto-recommend before synthesis with a body-of-letter blind-spot disclosure recorded at synthesis (per `run-synthesis.md §Step 3 Blind Spot / Absence Inventory`). Silent omission is forbidden at these tiers. Record the resolution in the Audit Invocation Log with rationale (`prerequisite-declined; downgrade-with-disclosure` or `prerequisite-declined; run-terminated`).
+   - **Decline path** (per `pass-dependencies.md §4c` + `argument-audits-routing.md` §Prerequisite tiers). With supplied intake, take (b) for a declined Hard Prerequisite. For a Pre-DE Prerequisite, run it as usual unless the answers decline it, then honor the stated disposition or take (b). In interactive intake, offer the fork: (a) terminate the run with the tier's "cannot proceed" advisory, OR (b) downgrade to Auto-recommend before synthesis with a body-of-letter blind-spot disclosure recorded at synthesis (per `run-synthesis.md §Step 3 Blind Spot / Absence Inventory`). Silent omission is forbidden at these tiers. Record the resolution in the Audit Invocation Log with rationale (`prerequisite-declined; downgrade-with-disclosure` or `prerequisite-declined; run-terminated`).
    - **Tier resolution invariant.** The Pre-Pass Prerequisite Resolution step honors the §4f Audit Tier Precedence Rule: when an audit is surfaced through multiple paths, the highest tier wins. A finding-trigger at Auto-recommend before synthesis cannot promote an audit to Hard Prerequisite — Hard Prerequisite is reserved for router-triggered prerequisite policy on argument-shaped runs with high-stakes signal (per `pass-dependencies.md §4a` argument-shaped routing definition + high-stakes signal definition).
 
 **If single-agent mode:**
@@ -257,6 +258,8 @@ Each evaluative pass runs as an independent subagent that receives the full manu
 | Accumulated Findings Ledger | In context (growing) + on disk | All prior passes (from disk) | All prior passes (from disk) | Triage only (passes 2/5/8 get same ledger) |
 | Focus map | No | No | Yes (for later passes) | No |
 
+In every mode, once the run folder holds its snapshot, every remaining pass of that run uses the snapshot as its manuscript source, in any later session too (`start.md` Step 0.5, step 2b).
+
 **What each pass subagent returns:**
 - Its pass artifact (analysis output), written to disk — **beginning with the §3-sourced pass header** (see below)
 - Its Findings Ledger entry (formatted per `references/findings-ledger-format.md` §Ledger Entry Format), written to disk
@@ -264,7 +267,7 @@ Each evaluative pass runs as an independent subagent that receives the full manu
 **Pass-artifact header (first line of every Core DE pass artifact).** Emit one blockquote line at the very top of each pass artifact:
 
 ```
-> **Macro block:** <one of the 8, from §3> · **Writer question:** <the §3 User Question for this pass> · **Legacy pass id:** Pass <N>
+> **Macro block:** <one of the 8, from §3> · **Writer question:** <the §3 User Question for this pass; the Argument Question on an argument-shaped run> · **Legacy pass id:** Pass <N>
 ```
 
 The three values are **read from `references/pass-dependencies.md §3` (Macro Block Definitions), never authored** — §3 is the single source of truth for the 8 blocks, the pass→block map, and each block's User Question. The block is the pass's **own canonical §3 block by pass id**, even in a concern-driven run that pulls a dependency pass outside its usual block (e.g., Pass 0/1 in a Characters-concern run still declares Structure Map / Reader Dynamics — the map is by pass, not by run). This makes a directly-opened file legible without framework knowledge. `python scripts/validate.py pass-header <pass_artifact> [pass-dependencies.md]` checks it (H1 present — a header-less legacy artifact WARNs, not ERRORs; H2 block ∈ the 8 + block↔pass + question all agree with §3; H3 non-empty). Canonical example: `references/example-pass-artifact-header.md`.
@@ -306,11 +309,15 @@ A recorded **cost-floor cap** (see §Cost-Floor Override (Budget Cap)) does **no
 
 See `docs/adaptive-mode-escalation.md` for the trigger / recommendation matrix and the `complexity_signals` contract.
 
+### Series volumes: settle prior-book marks before the escalation check
+
+In a series volume after the first, run these steps **before** the Mid-Run Escalation Check above reads `complexity_signals`, on every host: (1) the manuscript check on earlier volumes the writer supplied or named; (2) on an interactive host, the prior-book questions in the intake interview below; (3) **one recount, when Pass 1 ran this run**: Pass 1 re-applies its Brief rule to its `[PRIOR-BOOK?]` marks and rewrites `complexity_signals.orientation_failures` (without Pass 1, leave the signal absent, never zero). Steps 1 and 3 run on non-interactive hosts and when no question was answered. Counts move only through Brief rows. Procedure: `intake-interview.md` §Series volumes.
+
 ### Uncertainty-Resolution Intake Interview (Optional, interactive hosts only)
 
 At this same after-Tier-1 seam — and **only** on an interactive-input-capable host — you may run a narrow disambiguation loop for any structural ambiguity Pass 0/1 *detected but could not settle from the text* ("is the non-linear ordering in Ch 4-6 a deliberate braid, or drift?"). It is **distinct** from the mechanical, count-triggered Escalation Check above: it is a model-judgment loop (generate targeted questions, interpret free-text answers), and it borrows only the *seam*, not the mechanics.
 
-- **Ask only detected-ambiguity questions.** Every question is a flavor of *intentional-vs-accidental*. Never re-ask the contract (genre / controlling idea / reader promise / who it's for) — the draft-then-validate intake and Shelf & Positioning already own that.
+- **Ask only detected-ambiguity questions.** Every question is about a detected ambiguity: usually *intentional-vs-accidental*, or, in a series volume, whether an earlier book established something. Never re-ask the contract (genre / controlling idea / reader promise / who it's for) — the draft-then-validate intake and Shelf & Positioning already own that.
 - **Calibrate, never suppress.** An answer may tell analysis to *treat a feature as intended* (assess it on its own terms); it may **never** suppress a flag class or pre-empt a verdict before Triage locks it — that is the concession loop the Deficit Lock forbids.
 - **Record** each query as an `apodictic.intake_query.v1` block in a `[Project]_Intake_Interview_[runlabel].md`, then validate with `python scripts/validate.py intake-interview <run_folder>`. On a non-interactive host, **skip** the loop and proceed with the framework's own intentionality inference (it never blocks a run). Full protocol: `references/intake-interview.md`, spec `docs/uncertainty-intake-interview.md`.
 
@@ -443,6 +450,14 @@ Read as a naive reader. Track emotional and cognitive response only.
 **Orientation Failures:** "Where am I? When? Who's speaking? What changed?"
 → Maps to craft/anchoring fixes
 
+**Series volumes: check the Prior Books Brief first.** Before tagging an Orientation Failure on a name, event or term the text does not explain, check the Brief. A row **covers** the reference only when it names it and its "What readers already know" explains what this scene relies on (knowing Mara is a smuggler does not explain why she is now queen; a shared surname is not the same character). Then, by the volume's standalone promise:
+- `requires-series`: a covered reference is logged as `[PRIOR-BOOK: <item>]` and not counted as an Orientation Failure; the earlier books' reader, the one this promise names, is not disoriented by it.
+- `works-with-context`: a covered reference is not counted when the book gives a new reader enough at its first appearance to follow the scene; when it doesn't, it is still an Orientation Failure, tagged `[PRIOR-BOOK, NO RECAP]`.
+- `works` or `unstated`: it counts as an Orientation Failure as before, tagged `[PRIOR-BOOK]` so the Series & Composite Novel audit can see it.
+The reference stays in the log in every case; the Brief changes how a covered reference is read, never whether an uncovered one is raised.
+
+**Series volumes after the first: mark what the Brief doesn't cover.** When the sidecar has a `series` block and `volume` is greater than 1, a reference the text doesn't explain and no Brief row covers gets `[PRIOR-BOOK?: <reference>: <assumed knowledge>]` beside its Orientation Failure, with its first significant location and an occurrence count. The mark names the particular knowledge the scene assumes ("Mara: why she is now queen"), not the name alone; one reference can carry several marks. The mark changes no count. The after-Tier-1 seam turns marks into Brief rows or questions (`intake-interview.md` §Series volumes); spec `docs/series-context.md` Increment 2.
+
 **Belief Failures:** "I don't believe this decision / reaction / coincidence."
 → Maps to motivation/pressure/cost fixes
 
@@ -548,6 +563,8 @@ Track information flow.
 3. Does the story change what was "true" vs. recontextualize?
 
 **Output:** Reveal ledger, fairness flags.
+
+**Series volumes after the first:** a reveal or payoff that leans on knowledge the text never sets up and no Prior Books Brief row covers gets the same `[PRIOR-BOOK?: <reference>: <assumed knowledge>]` mark as Pass 1, beside its usual finding. Pass 8 runs after the intake-interview seam, so its marks are not asked now: at the end of the run, after reconciling against this volume's existing rows (a dependency already `not from an earlier book` is not reopened; `intake-interview.md` §Series volumes step 0), the unmatched ones are written as `open` rows in `Series_State.md` §Prior-book questions (only when §Series setup step 3 verified that file) and asked in the next run's interview (`intake-interview.md` §Series volumes). The mark changes no finding.
 
 **`evidence_quote` (conditional).** When a finding is about one precise reveal, signpost, or withholding sentence, copy that complete single-line sentence verbatim as `evidence_quote` and keep the intended `evidence_refs`. Omit it for structural timing, missing clues, dropped threads, and multi-line evidence. The quote outranks the refs for placement, so copy the sentence you mean the note to sit on. See `findings-ledger-format.md` §"When to populate `evidence_quote`".
 

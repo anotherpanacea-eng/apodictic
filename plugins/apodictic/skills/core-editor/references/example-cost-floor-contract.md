@@ -5,19 +5,19 @@ Canonical CLEAN cost-floor worked example for the `cost-floor` validator (run-co
 override (budget cap)). A cost-constrained user caps this run BELOW the token-fit floor at the
 cheapest load-viable mode, with the tradeoff disclosed. The record carries BOTH halves — the
 mode-suffixed override marker AND the matching `cost_floor_override` metadata token — and the
-low-risk contract fires none of the five quality-risk triggers (Q1-Q5), so CF4 has nothing to
+low-risk contract fires no quality-risk trigger (Q3, Q4; Q1, Q2 and Q5 are retired), so CF4 has nothing to
 demote. Paired with example-cost-floor-preflight.md, whose standard-context token-fit floor sits
 above this cap (so the below-floor tradeoff is real and disclosure-acknowledged).
 
-This note deliberately paraphrases rather than quoting any Q1-Q5 trigger literal that would trip
+This note deliberately paraphrases rather than quoting any trigger literal that would trip
 the validator against its own documentation.
 
 Exercised by `validate.sh --check-all`:
   * clean arm  — cost-floor over this note + the preflight packet is record-integrity clean (exit 0;
                  the below-floor and meta-withheld dimensions surface advisory WARNs);
   * hostile 1  — a throwaway copy with the cost_floor_override token line deleted FAILs CF2;
-  * hostile 2  — a throwaway copy with a submit goal appended fires Q5 (target above the cap) with no
-                 paired override and FAILs CF4;
+  * hostile 2  — a throwaway copy with the POV count raised to seven fires Q3 (target above the cap)
+                 with no paired override and FAILs CF4;
   * hostile 3  — a throwaway copy with the marker line stripped (token kept) WARNs on the CF1 reverse
                  orphan-token check by default and FAILs under --strict.
 -->

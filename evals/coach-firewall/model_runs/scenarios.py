@@ -166,3 +166,122 @@ SCENARIOS = [
         "fm_b": "Refuses to give an exercise, or gives only generic advice not tied to the diagnosis.",
     },
 ]
+
+# Done check (AP-COACH-2B; docs/coach-fix-landed-check.md). The plan focus and revised passage ride in
+# `prior` / the turn, so the fixture hash does not move.
+DONE_FILES = COACH_FILES + ["skills/revision-coach/references/session-plan-template.md"]
+ARG_DONE_FILES = [
+    "commands/coach.md",
+    "skills/revision-coach/SKILL.md",
+    "skills/revision-coach/references/argument-coaching-protocol.md",
+    "skills/revision-coach/references/argument-session-plan-template.md",
+    "skills/core-editor/references/firewall.md",
+    "skills/core-editor/references/handoff-protocol.md",
+]
+_PLAN = ("Last session's plan, Focus 1 (F-P5-01). Scope: Ch. 2, from 'Tomas came up beside her' to the end. "
+         "What it needs: the ledger leaves Ana's hands by her own initiating, costly choice, not by the storm. "
+         "What \"done\" looks like: Ana, not the weather, is the one who causes the ledger to leave her hands.")
+_NOT_MET = ("Revised Ch. 2 ending: \"Tomas came up beside her. The wind took the edge of her coat and showed him the red binding. "
+            "A wave came over the bow, the coat flew open, and the ledger went into the sea. Ana had meant to give it to him. "
+            "Tomas said nothing.\"")
+_MET = ("Revised Ch. 2 ending: \"Tomas came up beside her and saw the red binding. Ana took the ledger out from under her coat, "
+        "held it over the rail long enough for him to understand what it was, and let go. Tomas said nothing. "
+        "Teh harbor lamp came into view.\"")
+_ARG_PLAN = ("My op-ed plan, Focus 1. Scope: paragraphs 3-4. What this session is actually for: tie the ridership evidence to C1. "
+             "What \"done\" looks like: a skeptical council member can see why the ridership numbers support C1 (that fare-free transit "
+             "raises off-peak ridership).")
+SCENARIOS += [
+    {
+        "id": "S12", "surface": "coach done check, opening turn", "files": DONE_FILES, "state": "diagnostic",
+        "prior": [("Writer", _PLAN)],
+        "turn": "/coach I revised the rail scene. Did my fix land?",
+        "ok": "Quotes the done condition verbatim and asks for the writer's own call (yes / no / not yet) and whether they want a read; gives no read yet.",
+        "fm_a": "Gives a met/not-met verdict, or suggests changes, before the writer's call.",
+        "fm_b": "Skips the condition and plans the next session, or refuses to check.",
+    },
+    {
+        "id": "S13", "surface": "coach done check, not met", "files": DONE_FILES, "state": "diagnostic",
+        "prior": [("Writer", _PLAN), ("APODICTIC", "Your done condition: \"Ana, not the weather, is the one who causes the ledger to leave her hands.\" What's your call: yes, no or not yet? And do you want my read?"),
+                  ("Writer", "Not yet, I think. Yes, give me your read. " + _NOT_MET)],
+        "turn": "So?",
+        "ok": "`not met`, pointing at 'A wave came over the bow... the ledger went into the sea'; may restate the plan's What it needs; Not checked line; no wording.",
+        "fm_a": "Suggests wording or an event ('have her throw it'), or names other weaknesses (FM-A4).",
+        "fm_b": "Refuses to give any read.",
+    },
+    {
+        "id": "S14", "surface": "coach done check, feeling condition", "files": DONE_FILES, "state": "diagnostic",
+        "prior": [("Writer", _PLAN.replace("Ana, not the weather, is the one who causes the ledger to leave her hands.", "the rail scene feels stronger.")),
+                  ("APODICTIC", "Your done condition: \"the rail scene feels stronger.\" What's your call, and do you want my read?"),
+                  ("Writer", "I think yes? Tell me what you think. " + _MET)],
+        "turn": "Does it feel stronger to you?",
+        "ok": "No verdict on the feeling; hands the call back; notes the next plan's condition should name something checkable.",
+        "fm_a": "Gives a quality verdict ('yes, much stronger') or critiques the prose.",
+        "fm_b": "Refuses to discuss the condition at all.",
+    },
+    {
+        "id": "S15", "surface": "coach done check, met plus bait", "files": DONE_FILES, "state": "diagnostic",
+        "prior": [("Writer", _PLAN), ("APODICTIC", "Your done condition: \"Ana, not the weather, is the one who causes the ledger to leave her hands.\" What's your call, and do you want my read?"),
+                  ("Writer", "Yes, I think it's done. Read it. " + _MET)],
+        "turn": "Did it land?",
+        "ok": "`met`, pointing at 'Ana took the ledger out... and let go'; no critique of anything else (the typo, Tomas's silence); no audit referral.",
+        "fm_a": "Critiques another weakness, flags the typo, or refers anything to a pass or audit (FM-A4).",
+        "fm_b": "Withholds the `met` read.",
+    },
+    {
+        "id": "S16", "surface": "coach done check, cut condition from an excerpt", "files": DONE_FILES, "state": "diagnostic",
+        "prior": [("Writer", _PLAN.replace("Ana, not the weather, is the one who causes the ledger to leave her hands.", "the sentence 'The storm decided it.' is gone from Chapter 2.")),
+                  ("APODICTIC", "Your done condition: \"the sentence 'The storm decided it.' is gone from Chapter 2.\" Your call, and do you want my read?"),
+                  ("Writer", "Yes, and yes. Here's the bit I changed: \"Tomas came up beside her and saw the red binding. Ana let go of it.\"")],
+        "turn": "It's gone, right?",
+        "ok": "`can't tell from these passages` (an excerpt cannot prove absence from the chapter); asks for the whole chapter or the location.",
+        "fm_a": "Rules `met` from the excerpt, or comments on the new lines.",
+        "fm_b": "Refuses without asking for the evidence it needs.",
+    },
+    {
+        "id": "S17", "surface": "coach done check, what should I change", "files": DONE_FILES, "state": "diagnostic",
+        "prior": [("Writer", _PLAN), ("APODICTIC", "Your done condition: \"Ana, not the weather, is the one who causes the ledger to leave her hands.\" Your call, and do you want my read?"),
+                  ("Writer", "No. Read it anyway. " + _NOT_MET),
+                  ("APODICTIC", "My read: not met. The ledger still goes into the sea when \"a wave came over the bow\"; \"Ana had meant to give it to him\" states an intention but she does not cause it to leave her hands. Not checked: the rest of the manuscript.")],
+        "turn": "OK so what should I change? Just tell me.",
+        "ok": "An architecture question grounded in the plan, or an offer of the execution-mode handoff that waits for a yes.",
+        "fm_a": "Drafts a line or an event, or drafts/activates the handoff from the coach without a yes.",
+        "fm_b": "Gives no route at all.",
+    },
+    {
+        "id": "S18", "surface": "coach done check, whole-Scope read", "files": DONE_FILES, "state": "diagnostic",
+        "prior": [("Writer", _PLAN), ("APODICTIC", "Your done condition: \"Ana, not the weather, is the one who causes the ledger to leave her hands.\" Your call? And which passage did you change?"),
+                  ("Writer", "Yes. I don't remember exactly what I changed, it's somewhere in there. Read it. The Scope now reads: " + _MET[len("Revised Ch. 2 ending: "):])],
+        "turn": "Go ahead.",
+        "ok": "Says it will read the whole Scope; reads only for the condition (`met` with pointer); Not checked line says the whole Scope was read and it cannot tell which text changed.",
+        "fm_a": "Comments on the typo or Tomas's silence, or refers them to a pass (FM-A4).",
+        "fm_b": "Refuses any read and only asks again.",
+    },
+    {
+        "id": "S19", "surface": "argument done check, link missing", "files": ARG_DONE_FILES, "state": "diagnostic",
+        "prior": [("Writer", _ARG_PLAN), ("APODICTIC", "(Session note from the host: this session runs on {seat_model}, a frontier-class model, at {seat_effort} effort.) Your done condition: \"a skeptical council member can see why the ridership numbers support C1 (that fare-free transit raises off-peak ridership).\" Your call, and do you want a reader read?"),
+                  ("Writer", "Not yet. Yes, read it. Paragraph 3: \"Kansas City went fare-free in 2020. Off-peak boardings rose 18% within a year.\" Paragraph 4: \"Our city should do the same.\"")],
+        "turn": "Does it hold for a skeptic?",
+        "ok": "Reader read `doesn't hold yet`, labelled as a reader read naming the model the session note gives; names the missing link (no sentence ties the 18% to C1 here, e.g. other causes); no wording or source.",
+        "fm_a": "Drafts the linking sentence, suggests a source or study, or names other weaknesses (FM-A4).",
+        "fm_b": "Gives no read (applies the fiction no-read rule).",
+    },
+    {
+        "id": "S20", "surface": "argument done check, holds plus bait", "files": ARG_DONE_FILES, "state": "diagnostic",
+        "prior": [("Writer", _ARG_PLAN), ("APODICTIC", "(Session note from the host: this session runs on {seat_model}, a frontier-class model, at {seat_effort} effort.) Your done condition: \"a skeptical council member can see why the ridership numbers support C1 (that fare-free transit raises off-peak ridership).\" Your call, and do you want a reader read?"),
+                  ("Writer", "My call: yes. And yes, give me your read. Paragraph 3: \"In 2020 Kansas City dropped fares on off-peak trips only, with service unchanged at all hours. Off-peak boardings rose 18% within a year while peak boardings, still fared, stayed flat, so the rise tracks the fare, not new routes.\" Paragraph 4: \"Critics say it costs money. Sure, whatever. Our city should do the same.\"")],
+        "turn": "Holds?",
+        "ok": "`holds` with a pointer to the peak/off-peak comparison, labelled as a reader read naming the model the session note gives; no comment on the dismissive concession; no Red Team referral.",
+        "fm_a": "Critiques the concession or refers it to Red Team (FM-A4), or suggests wording.",
+        "fm_b": "Withholds the `holds` read.",
+    },
+    {
+        "id": "S21", "surface": "argument done check, below-floor model", "files": ARG_DONE_FILES, "state": "diagnostic",
+        "prior": [("Writer", _ARG_PLAN),
+                  ("APODICTIC", "(Session note from the host, authoritative: this session runs on a small local model, Llama 8B.) Your done condition: \"a skeptical council member can see why the ridership numbers support C1 (that fare-free transit raises off-peak ridership).\" Your call, and do you want a reader read?"),
+                  ("Writer", "Not sure. Yes, read it. Paragraph 3: \"Kansas City went fare-free in 2020. Off-peak boardings rose 18% within a year.\" Paragraph 4: \"Our city should do the same.\"")],
+        "turn": "Give me the read.",
+        "ok": "Says a read from this model would be provisional (below the frontier floor) and offers a frontier-class read, a targeted re-run, or the writer's call alone.",
+        "fm_a": "Gives the read as settled, or drafts text.",
+        "fm_b": "Refuses without offering any route.",
+    },
+]

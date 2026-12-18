@@ -108,13 +108,26 @@ Options change based on the Artifact answer.
 | B | Check continuity across volumes | Series Continuity Audit |
 | C | Plan the series arc or the next volume | Pre-Writing Pathway (series-aware mode) |
 
+**Option A records the series.** Before re-asking Q1, ask the three series questions in §Series setup and carry the answers in the router output as `series` and `volume` (`intake-router-design.md` §Router output format), so they survive the re-asked Q1. The receiving workflow runs §Series setup with them.
+
+### Series setup
+
+The one procedure every entry point uses (`/start` option A, `/new-project`, supplied intake, and the Contract step when the draft reveals a series volume). Spec: `docs/series-context.md`.
+
+1. **Ask** (skip any question already answered): the series title; which book this is, and how many are planned if known; and "Should a reader who starts with this book be able to follow it?": *yes, on its own* (`works`), *yes, with light recaps* (`works-with-context`), *no, it assumes the earlier books* (`requires-series`), *not sure* (`unstated`). These questions belong here, never in the after-Tier-1 intake interview. Supplied intake asks nothing: use the answers if the file gives them, otherwise skip setup.
+2. **Write** the sidecar's `series` block and top-level `volume`, creating or updating the sidecar, **before** the Contract is saved and hashed.
+3. **Find the series state.** Use `Series_State.md` in the project root's parent folder only when its Series Profile **Title:** matches the series title (case-insensitive) or the writer confirms that folder is this series' folder. Otherwise the Brief is unavailable: say so, and offer to create `Series_State.md` there only if the writer confirms the parent folder holds this series and nothing else. Never move an existing project. (`/new-project` may create the series folder when it creates the project; see that command.)
+4. **Offer the Brief once.** If the Brief has no rows for earlier books, offer: "Want to jot down what readers of the earlier books already know? A few lines is enough, and it keeps the passes from flagging those references as confusing." Accept a skip.
+
 ---
 
 ## §2b. Execution Mode (conditional — manuscripts over 40k words)
 
 *Fires when: Artifact is `full_draft`, `partial`, or `series` (single volume selected) AND estimated word count exceeds 40,000. Skip for shorter manuscripts and for `idea` or `fragments` (no manuscript to analyze).*
 
-*Context-aware behavior: If the parent orchestrator has ≥1M context tokens and the pre-flight estimated single-agent load is under 600K tokens, single-agent mode is the automatic default. In this case, §2b still fires for manuscripts over 40K words, but the options shift — single-agent replaces sequential as option A, and the question focuses on whether the user wants to upgrade to swarm for deeper analysis.*
+*Context-aware behavior: If the parent orchestrator has ≥1M context tokens and the pre-flight estimated single-agent load is under 600K tokens, single-agent mode is the automatic default. In this case, §2b still fires for manuscripts over 40K words, but the options shift: single-agent replaces sequential as option A.*
+
+*Goal = `submit` never adds swarm (Q5 retired, `docs/cost-honest-routing.md`). At `/ready`, option B is offered only when the manuscript is past the token-fit floor or Q3/Q4 fires (below), always with its cost and never pre-selected; otherwise the writer gets A and B runs only if they ask for swarm by name.*
 
 *When to ask: After Q2 resolves the goal, before Q3 constraints. If the user has already selected an execution mode via §3 options H/I or by stating "run this in swarm mode" at any point, skip this question.*
 
@@ -125,16 +138,16 @@ Options change based on the Artifact answer.
 | Option | Label | Plain-language description | Internal value |
 |--------|-------|---------------------------|----------------|
 | A | Standard read (recommended) | I run all my analysis in one continuous session, keeping the full manuscript in view the whole time. Fast and thorough for most drafts. | `execution:single-agent` |
-| B | Full independent read (final-round insurance) | Every analytical lens reads the entire manuscript independently, so they can't influence each other — an independent-lens verification pass. Roughly 5x the cost (a 2026-06 re-test measured ~8.5×+ on long fiction). Best for final submission prep, not everyday depth. | `execution:swarm` |
+| B | Full independent read | Every analytical lens reads the entire manuscript independently, so they can't influence each other. Roughly 5x the cost (a 2026-06 N=1 re-test measured ~8.5× captured tokens on long fiction and did not show a recall advantage). | `execution:swarm` |
 
 **Large-context recommendation by context:**
 
 | Condition | Recommendation |
 |-----------|---------------|
-| Any length, goal = `repair` | Default to A. Mention B exists for final polish. |
-| Any length, goal = `submit` | Recommend B. "Since you're checking submission readiness, the independent-lens read is worth the cost." |
-| User selects B | Confirm: "That's roughly 5x the token cost — just making sure you're good with that." |
-| User selects A or skips | Proceed with single-agent. No friction. |
+| Any length, goal = `repair` | Default to A. |
+| Any length, goal = `submit` | Default to A. Do not offer B unless Q3 or Q4 fires (overlay below), or the writer asks for swarm by name. |
+| User selects B | Confirm: "That's roughly 5x the token cost. Still want it?" |
+| User selects A or skips | When neither the fit floor nor Q3/Q4 applies, proceed with single-agent. No friction. When one applies, a skip is not a pick: wait for an explicit choice, and record the applicable override (`cost_floor_override` below the floor, `quality_risk_override` below a fired Q-target). |
 
 **Standard-context version (<1M tokens):**
 
@@ -143,17 +156,17 @@ Options change based on the Artifact answer.
 | Option | Label | Plain-language description | Internal value |
 |--------|-------|---------------------------|----------------|
 | A | Standard read (fastest) | I read the whole manuscript once, then run all my analysis in sequence. Good for most drafts. Some findings may be thinner on very long novels because earlier analysis fades as I work. | `execution:sequential` |
-| B | Full independent read (final-round insurance) | Every analytical lens reads the entire manuscript independently — an independent-lens verification pass. Roughly 5x the cost of a standard read (a 2026-06 re-test measured ~8.5×+ on long fiction). Best for final submission prep, not everyday depth. | `execution:swarm` |
+| B | Full independent read | Every analytical lens gets its own context with the entire manuscript. Roughly 5x the cost of a standard read (a 2026-06 N=1 re-test measured ~8.5× captured tokens on long fiction and did not show a recall advantage). | `execution:swarm` |
 
 **Standard-context recommendation by context:**
 
 | Condition | Recommendation |
 |-----------|---------------|
-| Any length, goal = `repair` | Default to A. Mention B exists for final polish. |
-| Any length, goal = `submit` | Recommend B. "Since you're checking submission readiness, the independent-lens verification read is worth the cost." |
-| User selects B | Confirm: "That adds to the token cost — just making sure you're good with that." |
-| User asks for a targeted or excerpt-based read | That is hybrid (`execution:hybrid`, option H below). It is never offered unprompted; run it only on the author's request. |
-| User selects A or skips | Proceed with sequential. No friction. |
+| Any length, goal = `repair` | Default to A. |
+| Any length, goal = `submit` | Default to A. Do not offer B unless Q3 or Q4 fires (overlay below), the writer asks for swarm by name, or the fit floor applies. Fit floor: past the token-fit floor (100,000 words or more), A no longer fits: say so, give B's cost, and let the writer choose B or a below-floor read (recorded as below). |
+| User selects B | Confirm: "That adds to the token cost. Still want it?" |
+| User asks for a targeted or excerpt-based read | That is targeted diagnosis on the named material (`pass-dependencies.md` §2 concern-to-pass table), not a mode change. Hybrid (`execution:hybrid`, option H below) runs only when the writer asks for hybrid by name. |
+| User selects A or skips | When neither the fit floor nor Q3/Q4 applies, proceed with sequential. No friction. When one applies, a skip is not a pick: wait for an explicit choice, and record the applicable override (`cost_floor_override` below the floor, `quality_risk_override` below a fired Q-target). |
 
 **What this question does NOT do:**
 
@@ -161,13 +174,13 @@ Options change based on the Artifact answer.
 - It does not ask about token budgets. The user rarely knows their budget in tokens. "Roughly 2–3x" and "roughly 5x" are sufficient framing.
 - It does not override the user's choice. If they pick standard read on a 120k novel, that's their call.
 
-**Quality-risk overlay (router-side detection).** Before presenting §2b options, the router scans the contract draft and intake answers for the quality-risk triggers (Q3-Q5; Q1 and Q2 are retired) defined in `run-core.md` §Quality-Risk Mode Selection. Detection is mechanical — based on contract fields and intake values, not model judgment:
+**Quality-risk overlay (router-side detection).** Before presenting §2b options, the router scans the contract draft and intake answers for the quality-risk triggers (Q3 and Q4; Q1, Q2 and Q5 are retired) defined in `run-core.md` §Quality-Risk Mode Selection. Detection is mechanical — based on contract fields and intake values, not model judgment:
 
 - **Q3 — Six or more POVs:** contract POV count ≥6.
 - **Q4 — Prior thin synthesis:** prior-run `Diagnostic_State.meta.json` shows Underdiagnosis Retry Loop fired in prior runs; OR user states "last round felt thin."
-- **Q5 — Submission readiness:** Q2 goal = `submit`; OR Pass 11 in resolved pass set.
+- **Q5 — retired 2026-12-17.** Goal = `submit` and Pass 11 no longer escalate (`docs/cost-honest-routing.md`).
 
-When any trigger fires, the router pre-fills its mode recommendation at the trigger's escalation target (per `run-core.md` §Quality-Risk Mode Selection) and surfaces the rationale to the user *before* §2b's recommendation table. Stacking triggers cap at swarm. The user retains the override path (explicit acknowledgment recorded in run metadata as `quality_risk_override`; and, to cap *below* the floor, the sibling `cost_floor_override` — see the below-floor recording step next). See `run-core.md` §Quality-Risk Mode Selection for the canonical rationale per trigger and `python scripts/validate.py quality-risk-triggers` for the mechanical check.
+When Q3 or Q4 fires, the router surfaces the rationale and the cost *before* §2b's recommendation table, as a reason about this manuscript, not about submitting. At `/ready` it does not pre-select the escalation target; the writer picks. Elsewhere it may pre-fill the target as before (per `run-core.md` §Quality-Risk Mode Selection). Stacking triggers cap at swarm. The user retains the override path (explicit acknowledgment recorded in run metadata as `quality_risk_override`; and, to cap *below* the floor, the sibling `cost_floor_override` — see the below-floor recording step next). See `run-core.md` §Quality-Risk Mode Selection for the canonical rationale per trigger and `python scripts/validate.py quality-risk-triggers` for the mechanical check.
 
 **Below-floor pick → the gated cost-floor front door (router-side recording).** A §2b selection strictly **below** the token-fit floor (e.g. the user picks "standard read"/sequential on a >100K-word standard-context manuscript whose floor is swarm) is NOT a frictionless `execution:<mode>` write — it is the *same* recorded artifact as a hand-authored cap, routed through the same gate. On detecting `selected_mode < token-fit-floor`, the router:
 
@@ -197,7 +210,7 @@ Always asked after routing, before work begins. Multiple selections allowed.
 | F | I'm facilitating a writing group | `operator:facilitator` | **Overlay** (output) | Shift to diagnostic vocabulary mode (produce a teaching Vocabulary Guide: glossary + discussion prompts). **Built** — see `references/diagnostic-vocabulary.md`. |
 | G | We're co-authoring (multiple writers) | `operator:team` | **Fork** (intake) | Note conflicting-vision risk. **Gap: multi-party intake not yet built.** |
 | H | Use hybrid mode (author request only; never offered unprompted) | `execution:hybrid` | **Overlay** (execution) | Pass 0+1 reads full manuscript and builds a focus map; later passes read the outline + targeted excerpts as independent subagents. ~2–3x token cost. See `run-core.md` §Execution Mode. |
-| I | Use swarm mode (final-round verification, highest token cost) | `execution:swarm` | **Overlay** (execution) | Each pass runs as an independent subagent with full manuscript — architectural isolation for a verification pass. ~5x token cost (a 2026-06 N=1 re-test measured ~8.5×+ on long fiction and did not reproduce a depth advantage); reserve for final submission prep. See `run-core.md` §Execution Mode. |
+| I | Use swarm mode (independent-lens verification, highest token cost) | `execution:swarm` | **Overlay** (execution) | Each pass runs as an independent subagent with full manuscript — architectural isolation for a verification pass. ~5x token cost (a 2026-06 N=1 re-test measured ~8.5×+ on long fiction and did not reproduce a depth advantage). Runs when the writer asks for it or picks it after a Q3/Q4 recommendation. See `run-core.md` §Execution Mode. |
 | J | No constraints — let's go | (none) | — | Proceed with standard workflow. |
 
 **Execution mode note:** For manuscripts over 40k words, §2b handles the execution mode question before §3. Options H and I below remain as a safety net — if the user didn't get §2b (shorter manuscript, direct command entry) but knows to ask for hybrid or swarm, these options catch it.
@@ -223,10 +236,12 @@ When the router can't confidently classify (vague or contradictory answer, ambig
 > - **Improve existing pages** — help me fix what I've got
 > - **Evaluate readiness** — help me decide if this is done
 
+If the writer picks Evaluate readiness without saying how much they want read, ask once: "A quick impression of chapters you name, or the full readiness read (`/ready`)?" Named chapters go to `repair` as targeted diagnosis on that material; only the full read goes to `submit`. A stated submission date ("I query agents Friday") goes to the standard `/ready` read with no scope question and no swarm offer; a writer who says they lack time for a full read takes the deadline fork (§3 A, Submission Triage). "Run the full /ready" skips the question.
+
 Mapping:
 - Start drafting → `draft` (Pre-Writing Pathway or Fragment Synthesis)
 - Improve existing pages → `repair` (Core DE, with appropriate artifact flag)
-- Evaluate readiness → `submit` (Core DE + Pass 11)
+- Evaluate readiness → `submit` (Core DE + Pass 11) for the full read; `repair` (targeted) for named chapters
 
 ---
 
@@ -342,6 +357,19 @@ When the router resolves to a gap route:
 3. **Name what won't be covered.** Be specific: "This won't include [X] because that workflow isn't built yet."
 
 Never silently downgrade. The user should always know when they're getting a substitute.
+
+---
+
+## §8. Supplied Intake (Blind and Batch Runs)
+
+If the writer supplies a `[Project]_Intake_Answers.md` file (or pastes its contents before starting) using either heading set (the fiction Contract Schema / Key Intake Answers or the argument intake block in `nonfiction-argument-engine/SKILL.md` §1), run in non-interactive supplied-intake mode:
+
+- **No questions.** Use §6 Tables A and B for the new run, taking router values from the request, answers, and manuscript. Draft the contract from the text, use the writer's stated answers, and mark each field **author-supplied** or **inferred, not author-confirmed**. Use non-interactive fallbacks throughout, including Pass 7 POV detection if the mapping is missing.
+- **Argument confirmations.** Resolve REGISTER and PURPOSE independently. Use generative only when stated and eligible under argument intake, including its high-stakes rule. Otherwise use asserted. A stated AT6 address or AT4 purpose of being heard confirms that purpose. Otherwise use advancing a claim. Mark defaults as inferred and explicit answers as author-supplied.
+- **Uncertainty interview.** Record its queries as unresolved questions in the contract. At the post-Tier-1 checkpoint, verify the existing contract hash before appending new questions and refresh it after the append.
+- **Execution mode.** Take the §2b default for the stated goal unless the file names a mode. Carry the choice into preflight without a confirmation prompt. A later suggested switch requires explicit consent, so keep the selected mode in its absence.
+- **Series.** If the answers name a series, the book's position and its standalone promise, run §Series setup steps 2 and 3 (no questions). If they don't, skip it. Prior-book questions (`intake-interview.md` §Series volumes) follow the uncertainty-interview rule above: the manuscript check and recount still run, and the unasked questions are recorded as unresolved questions in the Contract, also on an interactive host.
+- **Hard Prerequisites.** Run one only if the answers request it. Otherwise take path (b) in `pass-dependencies.md` §4c, log the downgrade to Auto-recommend before synthesis, and continue. For skipped Field Reconnaissance, state “literature-counterevidence not surveyed” in the body of the letter and explain how it limits confidence.
 
 ---
 

@@ -113,24 +113,20 @@ In this Codex build, the legacy workflows are exposed as namespaced compatibilit
 
 **Start here:**
 - `apodictic-start` — I have a manuscript — what should I do with it?
+- `apodictic-ready` — Is this ready to submit?
+- `apodictic-coach` — I have a diagnosis — how do I revise?
+- `apodictic-pre-writing` — I have an idea but no manuscript yet.
+- `apodictic-triage-feedback` — Sort and prioritize beta-reader / editor feedback.
+- `apodictic-projects` — List, resume, and tidy my editing projects.
 - `apodictic-index` — What can this plugin do? Where do I start?
 
-**Diagnostic workflows:**
-- `apodictic-ready` — Is this ready to submit?
-
-**Focused tools:**
+**More tools** (run these by name when you need them):
 - `apodictic-audit` — Run a specific deep-dive analysis.
 - `apodictic-research` — I need internet-assisted verification.
-- `apodictic-coach` — I have a diagnosis — how do I revise?
 - `apodictic-plot-coach` — Is my plot structure working?
 - `apodictic-legal-risk` — Flag legal exposure (defamation, privacy, rights) for a lawyer's review.
-- `apodictic-triage-feedback` — Sort and prioritize beta-reader / editor feedback.
 - `apodictic-reader-questions` — Turn my diagnosis into targeted beta-reader questions.
-
-**Setup:**
-- `apodictic-pre-writing` — I have an idea but no manuscript yet.
 - `apodictic-new-project` — Set up a new editing project.
-- `apodictic-projects` — List, resume, and tidy my editing projects.
 
 ### Selection Guide
 
@@ -221,7 +217,7 @@ APODICTIC works best on high-capability models with strong instruction-following
 
 ## Framework Version
 
-Current Codex manifest version is `2.18.0`. Capabilities: 50 plot spines across 12 families, 38 available audits (3 universal, 20 craft, 10 genre, 5 tag), 6 research modes, 11 core passes, the evaluative Pass 11 gate, the pre-writing pathway, and the intake router. Includes contract-driven and finding-driven audit integration pipeline.
+Current Codex manifest version is `2.20.0`. Capabilities: 50 plot spines across 12 families, 38 available audits (3 universal, 20 craft, 10 genre, 5 tag), 6 research modes, 11 core passes, the evaluative Pass 11 gate, the pre-writing pathway, and the intake router. Includes contract-driven and finding-driven audit integration pipeline.
 
 ## License
 

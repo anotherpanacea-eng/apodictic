@@ -8,7 +8,7 @@ description: >
   "run the passes," "do a revision round," or any request involving manuscript
   analysis, structural diagnosis, or editorial feedback. Also triggers on
   "APODICTIC," "APDE," or "development editor."
-version: 2.18.0
+version: 2.20.0
 ---
 
 # APODICTIC Development Editor — Core Orchestrator
@@ -66,6 +66,7 @@ Pass execution is concern-driven, not hardwired to a single fixed sequence.
 ### 1. Intake (always runs)
 Draft-then-validate contract from text analysis. Hypothesis-driven questions. Output: `[Project]_Contract_[runlabel].md`.
 If router output is available (`artifact`, `goal`, `concern`, `constraints`, `operator`), treat those fields as pre-filled and skip redundant intake questions.
+If `[Project]_Intake_Answers.md` is supplied (or pasted), skip intake questions and follow `references/intake-router-runtime.md` §8 (Supplied Intake).
 
 ### 2. Synthesis
 Load `references/run-synthesis.md`. Root cause analysis (max 5), triage (Must-Fix / Should-Fix / Could-Fix), adversarial self-check, adversarial reader stress test, editorial letter. After writing: mechanical section validation, then evidence spot-check (5 claims verified against manuscript).
@@ -81,7 +82,7 @@ When the writer asks "is this ready to submit?", run the Submission Readiness Wo
 
 **Execution details:** Load `references/run-core.md` for intake, pass execution, and Findings Ledger protocol. Load `references/run-synthesis.md` after passes complete for audit integration, synthesis, and deliverables. Load `references/state-lifecycle.md` for revision rounds and state gardening. Use `references/pass-dependencies.md` for pass resolution. For full expansion: load `references/run-full.md`.
 
-**Execution mode** (single-agent, sequential, swarm) is selected automatically from context window and manuscript size; the user can override at intake. Hybrid runs only when the author asks for it. See `references/run-core.md` §Execution Mode.
+**Execution mode** (single-agent, sequential, swarm) is selected automatically from context window and manuscript size; the user can override at intake. On `/ready`, swarm runs only when the writer chooses it after seeing the cost. Hybrid runs only when the author asks for it. See `references/run-core.md` §Execution Mode.
 
 ---
 

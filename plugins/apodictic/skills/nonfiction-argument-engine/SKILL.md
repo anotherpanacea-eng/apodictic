@@ -8,7 +8,7 @@ description: >
   Evidence Review, Field Reconnaissance, and Citation Verifier as companion audits.
   Also covers nonfiction argument coaching and nonfiction pre-draft argument spine work.
   Invoked when intake resolves constraint=nonfiction + persuasive-argument form.
-version: 2.18.0
+version: 2.20.0
 ---
 
 # Nonfiction Argument Engine
@@ -141,12 +141,29 @@ the fragment `core-editor/references/nonfiction-intake-routing.md`:
   initialize Argument_State §1 and the typed C0 directly
 - Identify the Hard Prerequisite tier requirement (high-stakes signal → Field Recon first)
 
+Draft this block from the text in place of the fiction Contract Schema and Questions 1-25 in `core-editor/references/run-core.md` (the missing fiction fields are never a finding). With supplied intake, use the written confirmations and defaults in `core-editor/references/intake-router-runtime.md` §8 for the triage above. Otherwise confirm the draft with the writer.
+
+```
+FORM / AT: [op-ed, policy brief, ... ; AT code]
+AUDIENCE: [who must be moved, and their starting posture]
+STAKES: [ordinary / high-stakes]
+CENTRAL CLAIM (C0): [one sentence from the text's argument, or what a confirmed address asks of its audience]
+PURPOSE: [advance a claim / address (AT6) / be heard (AT4)]
+REGISTER: [asserted / generative (lens or exploratory)]
+NOT ARGUING: [what the writer excludes]
+NON-NEGOTIABLES:
+KNOWN PROBLEMS:
+DRAFT STAGE:
+```
+
+`PURPOSE` and `REGISTER` are where the existing confirmations above are recorded.
+
 ### 2. Audit Activation (Pre-Pass)
 
 Load `core-editor/references/argument-audits-routing.md` to resolve which argument-cluster
 audits activate at which tier per the run-shape:
 
-- Hard Prerequisite tier (high-stakes): Field Reconnaissance MUST complete before passes
+- Hard Prerequisite tier (high-stakes): resolve Field Reconnaissance before passes per QA guardrail 3 below
 - Pre-DE Prerequisite tier (high-stakes): Citation Verifier runs before the DE begins
 - Auto-run: Dialectical Clarity **kernel** (Steps 1–4: type and audience, claim ladder,
   support map, warrant) on every full argument diagnosis; it cannot be declined. The full
@@ -171,7 +188,17 @@ its row goes into the pass's dispatch:
 The fiction terms in the run-core pass specs (scene, beat, inciting incident, midpoint,
 climax, want/fear/lie, who-knows-what) do not apply here, and their absence is never a
 finding. Under an `ADDRESS` C0 (§1) or a confirmed span function, Passes 2 and 5 do not
-impose a proposition ladder.
+impose a proposition ladder. Under an `ADDRESS` C0, Pass 1's orientation failures are where
+the reader loses who is addressed or what is asked.
+
+Run-core fields with no argument reading: record `complexity_signals.pov_count: 1` and
+`nonlinear_timeline: false`. Pass headers use §3's Argument Question
+(`core-editor/references/pass-dependencies.md`), not the fiction User Question.
+
+**Kernel timing and record.** Run the Dialectical Clarity kernel after Pass 2 and before
+synthesis. It writes `Argument_State.md` at the project root and appends one
+`## Audit: Dialectical Clarity Kernel (Steps 1–4)` section to the Findings Ledger; there is
+no separate kernel artifact.
 
 ### 4. Synthesis (Argument-DE Class)
 
@@ -207,8 +234,7 @@ All core-editor gates apply (`core-editor/references/run-synthesis.md` Step 10 a
    inferential gap — "the audience must supply X" — not a generic "needs more evidence."
 2. **Burden calibration.** Audience burden (HIGH/MEDIUM/LOW per §Step 1 of Dialectical Clarity)
    governs severity floors for WR0 and related flags. Verify burden level before assigning Must-Fix.
-3. **Hard Prerequisite compliance.** On high-stakes runs, Field Reconnaissance MUST complete
-   before any Tier 2 evaluative pass. A declined Hard Prerequisite cannot proceed silently.
+3. **Hard Prerequisite compliance.** Before Tier 2 on high-stakes runs, complete Field Reconnaissance or resolve its decline per `core-editor/references/run-core.md` §Execution Protocol step 6. Supplied intake selects downgrade with disclosure unless the answers request Field Reconnaissance.
 4. **Firewall in argument context.** The engine diagnoses inferential structure; it does NOT author
    claims, invent evidence, or complete the argument. See `core-editor/references/firewall.md`.
 5. **Premise-plausibility flags are not truth adjudications.** A Step-9 / GT8 premise flag records

@@ -68,7 +68,7 @@ APODICTIC isn't just for finished drafts. Both pillars — fiction and argument-
 
 - **Partial manuscript diagnostic** — stuck mid-draft? APODICTIC runs on what exists without penalizing missing structure. Adds momentum tracking, stall detection, and a setup inventory showing what your draft has committed to. Synthesis focuses on what's working, what's stalling, and where to go next
 - **Fragment synthesis** — scattered scenes and notes but no continuous narrative? Fragment Synthesis clusters your material, maps connections, and produces a candidate structure showing what your fragments add up to
-- **Revision Coach** (`/coach`) — post-diagnostic coaching that helps you plan revision sessions without doing the revision for you. Four modes: session planning (leverage-ranked priorities matched to your available time), stuck-point coaching (8-type block diagnosis with structurally-informed writing experiments), momentum tracking (session-over-session progress), and deadline coaching (honest triage with revision calendar). Includes 7 structural prompt families, a stuck-point exercise library, nocebo inoculation, and no-prompt zones for states where more structure would make things worse
+- **Revision Coach** (`/coach`) — post-diagnostic coaching that helps you plan revision sessions without doing the revision for you. Modes include session planning (leverage-ranked priorities matched to your available time), stuck-point coaching (8-type block diagnosis with structurally-informed writing experiments), momentum tracking (session-over-session progress), deadline coaching (honest triage with revision calendar), and Try a Revision (what a cut or move you are considering would leave hanging, before you make it). Includes 7 structural prompt families, a stuck-point exercise library, nocebo inoculation, and no-prompt zones for states where more structure would make things worse
 - **Series Continuity** (`/audit series-continuity`) — cross-volume consequence tracking for multi-book series. Five diagnostic channels: character state, world rules, unresolved threads, hope calibration, and intentional discontinuities. Rolling `Series_State.md` persists across volumes
 - **Pre-writing pathway** for writers who have an idea but no manuscript — takes you from seed to draftable structure
 - **Plot coach** with 50 structural spines across 12 families (not just three-act)
@@ -210,9 +210,9 @@ Or `/plugin marketplace update apodictic` from inside Claude Code (CLI). For Cow
 ## Your First Five Minutes
 
 1. **Install** APODICTIC for your host (see above), then start a fresh session.
-2. **Type `/start`.** It asks three plain-language questions — what you have (an idea, fragments, a partial draft, a complete draft, a series, or an argument-shaped piece like an op-ed or brief), what you want, and anything that should change how it works.
+2. **Type `/start`.** It asks three plain-language questions — what you have (an idea, fragments, a partial draft, a complete draft, a series, or an argument-shaped piece like an op-ed or brief), what you want, and anything that should change how it works. For blind or batch runs, put your intake answers in `[Project]_Intake_Answers.md` before starting; the run will ask nothing and will mark what it inferred.
 3. **Give it your manuscript** when it asks — paste it, or point it at the file.
-4. **Read the editorial letter.** You get a structural diagnosis like the [samples above](#see-it-in-action): what's working, what isn't, ranked by severity, each with a class of solution. For an argument, the letter works from the claim, audience, and burden it inferred, and names missing warrants, scope drift, and unmet objections. It never rewrites your prose; drafting happens only in commands you run on purpose, such as `/reconstruct`.
+4. **Read the editorial letter.** You get a structural diagnosis like the [samples above](#see-it-in-action): what's working, what isn't, ranked by severity, each with a class of solution. For an argument, the letter works from the claim, audience, and burden it inferred, and names missing warrants, scope drift, and unmet objections. It never rewrites your prose; drafting happens only in commands you run on purpose, such as `/reconstruct`. Individual audits keep their own local severity scales, and each maps onto Must-Fix, Should-Fix, or Could-Fix in the Findings Ledger. See the propagation table in [pass-dependencies.md](plugins/apodictic/skills/core-editor/references/pass-dependencies.md) (and [argument-audits-propagation.md](plugins/apodictic/skills/core-editor/references/argument-audits-propagation.md) for argument audits) for the exact mapping.
 5. **Decide what's next.** The letter ends by pointing you onward — a focused `/audit`, revision planning with `/coach`, or a submission-readiness check with `/ready`. For arguments, the usual next steps are `/audit argument-red-team` or `/audit argument-evidence`, and `/research citation-verifier` before anything goes out.
 
 Not sure where to begin? Just `/start`. When in doubt, that's the front door.
@@ -221,29 +221,27 @@ Not sure where to begin? Just `/start`. When in doubt, that's the front door.
 
 **Start here:**
 - `/start` — I have a manuscript or argument — what should I do with it?
+- `/ready` — Is this ready to submit?
+- `/coach` — I have a diagnosis — how do I revise?
+- `/pre-writing` — I have an idea but no manuscript yet.
+- `/triage-feedback` — Sort and prioritize beta-reader / editor feedback.
+- `/projects` — List, resume, and tidy my editing projects.
 - `/apodictic` — What can this plugin do? Where do I start?
 
-**Diagnostic workflows:**
-- `/ready` — Is this ready to submit?
-
-**Focused tools:**
-- `/reconstruct` — How do I draft from only the claims and relationships I approved?
-- `/adjudicate` — Which claims and relationships do I authorize for reconstruction?
+**More tools** (run these by name when you need them):
 - `/audit` — Run a specific deep-dive analysis — including argument audits (dialectical, argument-decision).
 - `/research` — I need internet-assisted verification.
-- `/coach` — I have a diagnosis — how do I revise?
 - `/plot-coach` — Is my plot structure working?
 - `/legal-risk` — Flag legal exposure (defamation, privacy, rights) for a lawyer's review.
 - `/world-bible` — Check my worldbuilding bible for self-contradiction (rules, magic costs, geography/timeline).
 - `/book-index` — Draft a back-of-book index for my nonfiction book that I only have to approve.
 - `/copyedit` — Copyedit my manuscript without flattening my voice.
-- `/triage-feedback` — Sort and prioritize beta-reader / editor feedback.
 - `/reader-questions` — Turn my diagnosis into targeted beta-reader questions.
-
-**Setup:**
-- `/pre-writing` — I have an idea but no manuscript yet.
 - `/new-project` — Set up a new editing project.
-- `/projects` — List, resume, and tidy my editing projects.
+
+**Argument drafting (advanced):**
+- `/adjudicate` records your approvals on an existing reconstruction graph.
+- `/reconstruct` drafts from the approved material.
 
 ## Key Terms
 
