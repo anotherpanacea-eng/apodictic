@@ -347,7 +347,7 @@ Layer A measures variance compression in the surface form. It cannot determine:
 - Whether a flagged passage is earned (Sebald hedges as a formal strategy; the variance signals don't distinguish that from AI smoothing)
 - Whether the writer's natural style happens to fall in the compressed region (some writers genuinely produce uniform sentence lengths and bland connective layers; the diagnostic flags this but cannot adjudicate it)
 - Anything below 50 words
-- Anything about AI authorship from the book-scale appendix: its vocabulary and recurrence positions are descriptive only, and the single source study (arXiv 2612.06971) has not been replicated on frontier-model, edited or co-written prose
+- Anything about AI authorship from the book-scale appendix: its claim license refuses that reading, and its vocabulary and recurrence positions are descriptive only
 
 Layers B and C handle these questions. Layer A's job is to magnitude the smoothing and predict which patterns to look for.
 
