@@ -228,7 +228,7 @@ over n−1 non-root edges. Report MDD per sentence; take SD across sentences.
 The Layer A scripts in APODICTIC are thin shims that delegate to **SETEC Voiceprint**, which is the source of truth for variance, repetition, and voice-coherence stylometry. Stylometry development lives in one place; APODICTIC consumes SETEC's JSON output and interprets it against the audit's bands and Layer B flag families.
 
 Requirements:
-- SETEC Voiceprint plugin ≥ **1.86.0** must be installed. This is the release in which schema_version 1.0 envelope coverage completed across every entry point APODICTIC delegates to (waves 4 + 5 of SETEC's output-schema unification). Below 1.86.0 the JSON shape differs across entry points and downstream parsing breaks.
+- SETEC Voiceprint plugin ≥ **1.86.0** must be installed (≥ **2.1.0** for the book-scale appendix shim). This is the release in which schema_version 1.0 envelope coverage completed across every entry point APODICTIC delegates to (waves 4 + 5 of SETEC's output-schema unification). Below 1.86.0 the JSON shape differs across entry points and downstream parsing breaks.
 - Discovery order: `SETEC_VOICEPRINT_DIR` env var (explicit path to a SETEC plugin root) → `~/.claude/plugins/marketplaces/*/plugins/setec-voiceprint` from a marketplace install. Hard error with install instructions if neither resolves.
 - Diagnose location/version problems with `python3 setec_discovery.py` from the audit scripts directory.
 
@@ -347,9 +347,10 @@ Layer A measures variance compression in the surface form. It cannot determine:
 - Whether a flagged passage is earned (Sebald hedges as a formal strategy; the variance signals don't distinguish that from AI smoothing)
 - Whether the writer's natural style happens to fall in the compressed region (some writers genuinely produce uniform sentence lengths and bland connective layers; the diagnostic flags this but cannot adjudicate it)
 - Anything below 50 words
-- Anything about AI authorship from the book-scale appendix: its claim license refuses that reading, and its vocabulary and recurrence positions are descriptive only
 
 Layers B and C handle these questions. Layer A's job is to magnitude the smoothing and predict which patterns to look for.
+
+The book-scale appendix (`ai_prose_book_scale_audit.py`) is not a Layer A signal. No layer may use its measurements as evidence of authorship, smoothing or quality; its claim license refuses those readings.
 
 ---
 
