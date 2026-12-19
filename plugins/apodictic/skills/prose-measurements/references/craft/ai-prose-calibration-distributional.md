@@ -228,7 +228,7 @@ over n−1 non-root edges. Report MDD per sentence; take SD across sentences.
 The Layer A scripts in APODICTIC are thin shims that delegate to **SETEC Voiceprint**, which is the source of truth for variance, repetition, and voice-coherence stylometry. Stylometry development lives in one place; APODICTIC consumes SETEC's JSON output and interprets it against the audit's bands and Layer B flag families.
 
 Requirements:
-- SETEC Voiceprint plugin ≥ **1.86.0** must be installed (≥ **2.1.0** for the book-scale appendix shim). This is the release in which schema_version 1.0 envelope coverage completed across every entry point APODICTIC delegates to (waves 4 + 5 of SETEC's output-schema unification). Below 1.86.0 the JSON shape differs across entry points and downstream parsing breaks.
+- SETEC Voiceprint plugin ≥ **1.86.0** must be installed. This is the release in which schema_version 1.0 envelope coverage completed across every entry point APODICTIC delegates to (waves 4 + 5 of SETEC's output-schema unification). Below 1.86.0 the JSON shape differs across entry points and downstream parsing breaks.
 - Discovery order: `SETEC_VOICEPRINT_DIR` env var (explicit path to a SETEC plugin root) → `~/.claude/plugins/marketplaces/*/plugins/setec-voiceprint` from a marketplace install. Hard error with install instructions if neither resolves.
 - Diagnose location/version problems with `python3 setec_discovery.py` from the audit scripts directory.
 
@@ -237,7 +237,7 @@ Requirements:
 | `ai_prose_variance_audit.py` | `variance_audit.py` | Single-document eleven-signal Layer A, optional baseline z-scoring, window-mode localization. |
 | `ai_prose_manuscript_audit.py` | `manuscript_audit.py` | Chapters × signals dashboard, manuscript-wide pattern detection, outlier-chapter ranking. |
 | `ai_prose_repetition_audit.py` | `repetition_audit.py` | Vocabulary over-representation against a baseline (Lexical Convergence candidates for AIC-7). |
-| `ai_prose_book_scale_audit.py` | `book_scale_coherence_audit.py` | Opt-in, book-length only (≥ 75,000 words), only with a writer-supplied shelf of ≥ 20 reference books: vocabulary range, repetition rhythm and local predictability as positions on that shelf. Descriptive; reported in a separate appendix, never as an AI-prose finding (`ai-prose-calibration.md` §Book-Scale Appendix). Needs SETEC ≥ 2.1.0. |
+| `ai_prose_book_scale_audit.py` | `book_scale_coherence_audit.py` | Not a Layer A signal: the opt-in book-scale appendix; see `ai-prose-calibration.md` §Book-Scale Appendix. |
 | `ai_prose_voice_distance.py` | `voice_distance.py` | Burrows Delta + per-feature cosine against a baseline corpus or JSONL manifest. |
 | `ai_prose_voice_profile.py` | `voice_profile.py` | Private stylometric profile from a writer/register baseline. |
 
@@ -349,8 +349,6 @@ Layer A measures variance compression in the surface form. It cannot determine:
 - Anything below 50 words
 
 Layers B and C handle these questions. Layer A's job is to magnitude the smoothing and predict which patterns to look for.
-
-The book-scale appendix (`ai_prose_book_scale_audit.py`) is not a Layer A signal. No layer may use its measurements as evidence of authorship, smoothing or quality; its claim license refuses those readings.
 
 ---
 
