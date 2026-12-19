@@ -237,6 +237,7 @@ Requirements:
 | `ai_prose_variance_audit.py` | `variance_audit.py` | Single-document eleven-signal Layer A, optional baseline z-scoring, window-mode localization. |
 | `ai_prose_manuscript_audit.py` | `manuscript_audit.py` | Chapters × signals dashboard, manuscript-wide pattern detection, outlier-chapter ranking. |
 | `ai_prose_repetition_audit.py` | `repetition_audit.py` | Vocabulary over-representation against a baseline (Lexical Convergence candidates for AIC-7). |
+| `ai_prose_book_scale_audit.py` | `book_scale_coherence_audit.py` | Not a Layer A signal: the opt-in book-scale appendix; see `ai-prose-calibration.md` §Book-Scale Appendix. |
 | `ai_prose_voice_distance.py` | `voice_distance.py` | Burrows Delta + per-feature cosine against a baseline corpus or JSONL manifest. |
 | `ai_prose_voice_profile.py` | `voice_profile.py` | Private stylometric profile from a writer/register baseline. |
 
