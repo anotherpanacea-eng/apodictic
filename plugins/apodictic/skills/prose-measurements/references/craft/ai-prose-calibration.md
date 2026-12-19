@@ -207,7 +207,7 @@ When the audit consumes SETEC JSON, parse the schema_version 1.0 envelope: read 
 - No JSON on stdout, or a reason saying the surface is unknown or below its version floor: "Book-scale appendix: not available (it needs SETEC Voiceprint 2.1.0 or later)."
 - `available` is false for any other reason: say the appendix could not run and give the envelope's `reason` in plain words.
 - `results.reference.status` is anything but `ok`, or there is no `results.reference` block: print the not-applicable line from question 1 and show no numbers.
-- A descriptor is usable only when its entry in `results.reference.descriptors` and its measured value both have `status: ok`. The measured value of `distribution.X` is `results.tokens.distribution.X`, of `recurrence.X` is `results.tokens.recurrence.X`, and of `predictability.orderN.X` is field `X` of the row in `results.tokens.predictability.orders` whose `order` is N. If none of the three descriptors below is usable, print the not-applicable line.
+- A descriptor is usable only when its entry in `results.reference.descriptors` and its measured value both have `status: ok`. The measured value of `distribution.X` is `results.tokens.distribution.X`, of `recurrence.X` is `results.tokens.recurrence.X`, and of `predictability.orderN.X` is field `X` of the row in `results.tokens.predictability.orders` whose `order` is N. If none of the descriptors below is usable, print the not-applicable line.
 
 Never compare these numbers with the paper's published offsets, or across tokenizers.
 
@@ -215,11 +215,11 @@ Never compare these numbers with the paper's published offsets, or across tokeni
 
 - Heading: `## Appendix: Book-Scale Vocabulary and Recurrence (descriptive; separate from the AI-prose findings)`.
 - Open with the shelf: what it is in the writer's words and how many books were used (`results.reference.n_used`). Say in one sentence that each longer book was cut to the manuscript's length, so the comparison is with the opening stretch of each book of the same length. Then say where the manuscript sits.
-- Place the manuscript in plain words, by each descriptor's mid-rank `percentile` in `results.reference.descriptors`: **lower quarter** (25 or below), **middle half** (above 25 and below 75) or **upper quarter** (75 or above). The summary uses one descriptor per family, read in the direction given:
+- Place the manuscript in plain words, by each descriptor's mid-rank `percentile` in `results.reference.descriptors`: **lower quarter** (25 or below), **middle half** (above 25 and below 75) or **upper quarter** (75 or above). The summary uses these descriptors only, read in the direction given:
   - *Vocabulary range:* `distribution.heaps_exponent` (higher = new tokens keep arriving faster as the book goes on).
   - *Repetition rhythm:* `recurrence.burstiness` (higher = returning tokens bunch together; lower = they come back at steadier intervals).
-  - *Local predictability:* `predictability.order1.conditional_entropy_bits` (higher = the next token is harder to guess from the one before it). Order 1 rather than higher orders, which are often undersampled even at book length.
-  No direction is better than another, and never combine the three into one figure.
+  - *Local predictability:* `predictability.order1.conditional_entropy_bits` (higher = the next token is harder to guess from the one before it) and `predictability.order2.conditional_entropy_bits` (the same, from the two tokens before it). Order 2 is often undersampled even at book length: when it is not usable, say "two-token predictability: too few repeated pairs at this length to place" and place order 1 alone.
+  No direction is better than another, and never combine them into one figure.
 - For any family outside the middle half, offer at least one ordinary craft explanation as a possibility ("this may reflect…"), using what the writer said in question 3 where it fits.
 - Close with: "Exact percentiles and the underlying measurements are available if you want them." Show the other descriptors (the raw table) only on request.
 
