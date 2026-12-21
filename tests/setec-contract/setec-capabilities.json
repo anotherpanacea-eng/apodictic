@@ -1,5 +1,5 @@
 {
-  "setec_version": "1.133.0",
+  "setec_version": "2.1.0",
   "manifest_schema_version": "0.4.0",
   "contract": {
     "output_schema_version": "1.0",
@@ -177,7 +177,7 @@
         "apodictic"
       ],
       "family": "aic-7-discourse-leak",
-      "purpose": "Layer B / Layer C named-pattern density audit. Counts the rhetorical patterns AI prose over-produces (correctio, pseudo-aphorism, manifesto cadence, triplet, professional- parallel stack, false balance, hedge-and-affirm, recommendation template, authority laundering) at per-thousand-word density, optionally vs. a baseline corpus.\n",
+      "purpose": "Layer B named-pattern density audit. Counts the rhetorical patterns AI prose over-produces (correctio, pseudo-aphorism, manifesto cadence, triplet, professional- parallel stack, false balance, hedge-and-affirm, recommendation template, authority laundering) at per-thousand-word density, optionally vs. a baseline corpus.\n",
       "use_when": [
         "Target prose feels \"smooth\" or \"professional\" in a way that signals over-production",
         "You want surface evidence to complement Tier 1 variance audit",
@@ -228,8 +228,120 @@
         }
       ],
       "references": [
-        "plugins/setec-voiceprint/references/aic-flags.md",
-        "plugins/setec-voiceprint/references/source-triage.md"
+        "plugins/setec-voiceprint/references/aic-flags.md"
+      ],
+      "calibration_status": "heuristic"
+    },
+    {
+      "id": "argument_certainty_calibration",
+      "script_path": "plugins/setec-voiceprint/scripts/argument_certainty_calibration.py",
+      "surface": "argument_calibration",
+      "status": "heuristic",
+      "handoff": "none",
+      "consumers": [
+        "apodictic"
+      ],
+      "min_setec_version": "2.0.0",
+      "json_delivery": "stdout",
+      "family": "argument-calibration",
+      "purpose": "Per-claim argument certainty calibration (overclaim profile): for ONE argument-shaped document, profile — per load-bearing claim — whether the claim's EXPRESSED certainty (hedged ↔ assertive) matches the EVIDENTIAL support it actually carries, flagging overclaim (asserted hard / thin support) and underclaim (tentative / strong support). The per-claim certainty×support→alignment table IS the read — NEVER a single \"overconfidence score\", NEVER a verdict that the author is arrogant / sloppy / dishonest. Claim extraction + per-claim support are one NEW extract_claims LLM-judge pass (argument_judge labels PARAGRAPHS, not claims); expressed certainty is the DETERMINISTIC frozen-lexicon substrate (HEDGE_VOCAB / BOOSTER_VOCAB, multi-word or word-boundary-guarded, no bare \"may\") computed over each claim's quote. The legitimate-strong-claim filter ships ONLY the two EVIDENCE-GATED defenses (defended_stipulated: a str.find-validated stipulation marker in the claim; defended_elsewhere: a REAL in-document supporting locus validated text[start:end]==quote — a fabricated cross-ref is a build error); the judgmental defenses (defended_analytic / defended_common_ground) are M2-only and never fire in M1. The no-verdict firewall is MECHANICAL (a CERTAINTY-SCOPED rename of within_doc_segmentation's assert_no_authorship: FORBIDDEN_RESULT_KEYS + FORBIDDEN_SUBSTRINGS + a recursive assert_no_verdict guard → policy_refused). The PER-CLAIM complement to stance_modality_audit's DOCUMENT-LEVEL hedge/booster distribution. M1 = mock-deterministic (CI-safe); M2 = anthropic (lazy/fail-loud). Ships heuristic — directional, no numeric anchor. Single-document scope.\n",
+      "use_when": [
+        "You have ONE argument-shaped document (op-ed / brief / testimony / academic argument, >= ~50 words) and want a per-claim read of where expressed certainty outruns (overclaim) or undersells (underclaim) the evidence the claim carries",
+        "You want a claim-LOCALIZED certainty↔support mismatch that a document-level hedge/booster distribution (stance_modality_audit) cannot produce",
+        "You want the legitimate-strong-claim defenses shown explicitly (a stipulated or elsewhere-supported strong claim is marked defended_*, not flagged as overclaim)"
+      ],
+      "do_not_use_when": [
+        "You want a verdict that the author is overconfident / arrogant / a Dunning-Kruger case / dishonest / sloppy, or that the argument is unsound — the surface refuses all of these (high certainty is NOT arrogance, low certainty is NOT weakness); there is no overconfidence or calibration score",
+        "You want a DOCUMENT-LEVEL stance/modality distribution (how much the prose hedges overall) — that is stance_modality_audit's job; this surface is per-claim",
+        "You want to know whether a claim is TRUE — this measures certainty↔support alignment, not truth, and never supplies evidence or rewrites the claim",
+        "You don't have an LLM judge or a pre-computed claim manifest"
+      ],
+      "required_groups": [
+        "target"
+      ],
+      "inputs": [
+        {
+          "flag": "target",
+          "type": "path",
+          "required": false
+        },
+        {
+          "flag": "--target",
+          "type": "path",
+          "required": false,
+          "group": "target"
+        },
+        {
+          "flag": "--judge",
+          "type": "enum",
+          "required": false,
+          "values": [
+            "mock",
+            "manifest",
+            "anthropic",
+            "openai",
+            "gemini",
+            "agent_host"
+          ]
+        },
+        {
+          "flag": "--judge-model",
+          "type": "string",
+          "required": false
+        },
+        {
+          "flag": "--judge-manifest",
+          "type": "path",
+          "required": false
+        },
+        {
+          "flag": "--support-loci",
+          "type": "path",
+          "required": false
+        },
+        {
+          "flag": "--length-floor-words",
+          "type": "int",
+          "required": false
+        },
+        {
+          "flag": "--json",
+          "type": "bool",
+          "required": false
+        }
+      ],
+      "outputs": {
+        "schema_version": "1.0",
+        "artifacts": [
+          "stdout JSON envelope (default), --json, or --out PATH"
+        ]
+      },
+      "compute": {
+        "tier": "api_llm",
+        "cost_note": "M1 (--judge mock) is pure-stdlib, deterministic, CI-runnable (no API, no models): the certainty lexicon and the legitimate-strong-claim filter are mechanical Python; only claim extraction + support are judged, and the mock judge is marker-driven. M2 (--judge anthropic, $0.01–0.10 per doc) is the real extraction lens (lazy SDK import, fail-loud).",
+        "length_floor_words": 50
+      },
+      "dependencies": {
+        "python": [],
+        "python_optional": [],
+        "sdks_optional": [
+          "anthropic",
+          "openai",
+          "google-genai"
+        ]
+      },
+      "examples": [
+        {
+          "description": "Single-doc M1 calibration with the deterministic mock judge",
+          "cmd": "python3 plugins/setec-voiceprint/scripts/argument_certainty_calibration.py essay.txt --judge mock --json"
+        },
+        {
+          "description": "M2 spot-check with a real API judge",
+          "cmd": "python3 plugins/setec-voiceprint/scripts/argument_certainty_calibration.py essay.txt --judge anthropic --judge-model claude-sonnet-4-6"
+        }
+      ],
+      "references": [
+        "specs/argument-certainty-calibration.md"
       ],
       "calibration_status": "heuristic"
     },
@@ -339,6 +451,227 @@
         "plugins/setec-voiceprint/references/signals-glossary.md"
       ],
       "calibration_status": "literature_anchored"
+    },
+    {
+      "id": "book_scale_coherence_audit",
+      "script_path": "plugins/setec-voiceprint/scripts/book_scale_coherence_audit.py",
+      "surface": "smoothing_diagnosis",
+      "status": "heuristic",
+      "handoff": "none",
+      "consumers": [
+        "apodictic"
+      ],
+      "min_setec_version": "2.1.0",
+      "json_delivery": "stdout",
+      "family": "book-scale-token-statistics",
+      "purpose": "Token statistics of one long text at book scale, after Nhek, Biancolillo and Defenu (arXiv 2612.06971), who found that token statistics (Heaps exponent most strongly, then vocabulary size, Zipf exponent and the median repeat gap) separate generated from human books while scaling and entropy-rate descriptors do not. Reports the token inventory (vocabulary size, type-token ratio, hapax shares, Zipf and Heaps exponents with fit R-squared), token recurrence (repeat gaps, burstiness, gap-bin entropy) and plug-in conditional entropies of order 0 to 4 with undersampling status. With a reference folder it truncates each reference to the target's token count and gives the target's position (x - median) / IQR and percentile. Scale bands by word count (short, long_form, book); under 750 words it abstains. Unit cache with --cache-dir and --resume for long reference runs. Stdlib only by default. Descriptive: no authorship, AI/human or quality call.\n",
+      "use_when": [
+        "You have a chapter, manuscript or book-length text and want its vocabulary growth, token recurrence regularity and local predictability",
+        "You want a long text's position on those descriptors against same-length human references you supply"
+      ],
+      "do_not_use_when": [
+        "The text is passage-length (under 750 words; the paper's floor is about 75,000 words)",
+        "You have a set of short passages, or a pseudo-book stitched from unrelated passages (use the set_level_diversity tools)",
+        "You want an authorship, AI/human or quality call",
+        "You want to compare values across tokenizers"
+      ],
+      "inputs": [
+        {
+          "flag": "target",
+          "type": "path",
+          "required": true
+        },
+        {
+          "flag": "--lens",
+          "type": "enum",
+          "required": false,
+          "values": [
+            "tokens"
+          ]
+        },
+        {
+          "flag": "--tokenizer",
+          "type": "enum",
+          "required": false,
+          "values": [
+            "wordpunct-v1",
+            "cl100k"
+          ]
+        },
+        {
+          "flag": "--reference-dir",
+          "type": "path",
+          "required": false
+        },
+        {
+          "flag": "--cache-dir",
+          "type": "path",
+          "required": false
+        },
+        {
+          "flag": "--resume",
+          "type": "bool",
+          "required": false
+        },
+        {
+          "flag": "--quiet",
+          "type": "bool",
+          "required": false
+        },
+        {
+          "flag": "--json",
+          "type": "bool",
+          "required": false
+        }
+      ],
+      "outputs": {
+        "schema_version": "1.0",
+        "artifacts": [
+          "stdout JSON envelope (default), --json, or --out PATH; --markdown-out PATH for a table",
+          "results: scale_band, word_count, normalization, tokens (distribution, recurrence, predictability), reference",
+          "top-level run: units_total, units_computed, units_reused"
+        ]
+      },
+      "compute": {
+        "tier": "core",
+        "cost_note": "Pure-Python counting, linear in tokens per unit; a reference run measures the target plus every reference at least as long. --tokenizer cl100k downloads its BPE file on first use unless TIKTOKEN_CACHE_DIR holds it. The semantic lens (Spec 85 M2, embedding tier) runs from book_scale_semantic_lens.py until --lens semantic is wired here.",
+        "length_floor_words": 750
+      },
+      "registers": [
+        "all_fiction",
+        "all_nonfiction"
+      ],
+      "dependencies": {
+        "python": [],
+        "python_optional": [
+          "tiktoken",
+          "sentence_transformers",
+          "numpy"
+        ]
+      },
+      "examples": [
+        {
+          "description": "Token statistics for one manuscript",
+          "cmd": "python3 plugins/setec-voiceprint/scripts/book_scale_coherence_audit.py manuscript.txt --json"
+        },
+        {
+          "description": "Position against 20 or more same-length references, resumable",
+          "cmd": "python3 plugins/setec-voiceprint/scripts/book_scale_coherence_audit.py manuscript.txt --reference-dir refs/ --cache-dir .bsc-cache --resume --json"
+        },
+        {
+          "description": "The paper's tokenizer (needs tiktoken)",
+          "cmd": "python3 plugins/setec-voiceprint/scripts/book_scale_coherence_audit.py book.txt --tokenizer cl100k --json"
+        }
+      ],
+      "references": [
+        "Nhek, Biancolillo and Defenu (2026). Natural in form, artificial in meaning: AI writing at book scale. arXiv 2612.06971: https://arxiv.org/abs/2612.06971"
+      ],
+      "calibration_status": "heuristic"
+    },
+    {
+      "id": "cross_doc_argument_consistency",
+      "script_path": "plugins/setec-voiceprint/scripts/cross_doc_argument_consistency.py",
+      "surface": "argument_consistency",
+      "status": "heuristic",
+      "handoff": "none",
+      "consumers": [
+        "apodictic"
+      ],
+      "min_setec_version": "2.0.0",
+      "json_delivery": "stdout",
+      "family": "argument-consistency",
+      "purpose": "Cross-document argument-consistency map: given an author's corpus of argument-shaped pieces (a FOCAL document vs the rest of a supplied pool), produces a DESCRIPTIVE map of where the corpus's load-bearing commitments are in tension across documents — a claim asserted in A that a claim in B undercuts, a scope condition honored in A but dropped in B, a value premise that flips. The tensions ARE the read — NEVER a single \"consistency score\", NEVER a verdict about the author. The argument-CONTENT sibling of cross_doc_novelty_profile (the stylometric sibling); the nonfiction-argument analogue of Series Continuity / world-bible self-consistency. The no-verdict firewall is MECHANICAL, not rhetorical: a FORBIDDEN_RESULT_KEYS frozenset (hypocrisy / dishonest / bad_faith / contradicts_self / who_is_right / author_verdict / winning_document / consistency_score / author_score) + a FORBIDDEN_SUBSTRINGS tuple + a recursive assert_no_verdict() guard (raises ConsistencyVerdictError) called immediately before build_output, routing to available:false / policy_refused. The legitimate-variation FILTER is a required mechanical stage: every surface tension is run through five defenses in a fixed precedence (retraction -> time -> scope -> audience -> genre); the first defense whose REQUIRED textual evidence is present fires -> defended_<that>; none -> genuine. Defended tensions APPEAR in the ledger marked defended_*. Filter-integrity is mechanical: a defended_* tension with an empty rationale is a BUILD ERROR. Commitment extraction is a NEW argument_judge-style LLM-judge pass over free text (extract_commitments), NOT argument_spine parsing. M1 = mock-deterministic judge (CI-safe); M2 = anthropic (lazy-import / fail-loud). Ships calibration_status: heuristic — directional, NO numeric anchor (no measured discrimination).\n",
+      "use_when": [
+        "You have an author's corpus of two or more argument-shaped documents (op-eds, policy briefs, essays, testimony, white papers) and want a descriptive map of where their load-bearing commitments are in tension across documents, with verbatim loci and a named class of resolution",
+        "You want defended variations (a position that evolved over time, narrowed in scope, was calibrated to a different audience or register, or was explicitly retracted) shown AS defended, not hidden and not scored as inconsistency",
+        "You need a CI-runnable M1 read with a mock-deterministic judge (no API dependency); the M2 anthropic judge is the real extraction lens"
+      ],
+      "do_not_use_when": [
+        "You want a verdict on the author — a finding of hypocrisy, dishonesty, bad faith, or self-contradiction; the surface refuses this by construction (the no-verdict firewall raises)",
+        "You want a single \"consistency score\", an author score, or a \"winning document\" selection — there is no top-level score and the surface picks no winner",
+        "You want adjudication of which document is correct, or a rewrite of the arguments — the surface names classes of resolution only, it does not adjudicate or rewrite",
+        "You have a single document (this is a CROSS-document surface; use within_doc_segmentation for a single text), or the documents are below the length floor (default 50 words each)"
+      ],
+      "required_groups": [
+        "pool"
+      ],
+      "inputs": [
+        {
+          "flag": "--focal",
+          "type": "path",
+          "required": true
+        },
+        {
+          "flag": "--reference-dir",
+          "type": "path",
+          "required": false,
+          "group": "pool"
+        },
+        {
+          "flag": "--reference-manifest",
+          "type": "path",
+          "required": false,
+          "group": "pool"
+        },
+        {
+          "flag": "--judge",
+          "type": "enum",
+          "required": false,
+          "values": [
+            "mock",
+            "manifest",
+            "anthropic",
+            "openai",
+            "gemini",
+            "agent_host"
+          ]
+        },
+        {
+          "flag": "--judge-model",
+          "type": "string",
+          "required": false
+        },
+        {
+          "flag": "--judge-manifest",
+          "type": "path",
+          "required": false
+        },
+        {
+          "flag": "--max-docs",
+          "type": "int",
+          "required": false
+        },
+        {
+          "flag": "--length-floor-words",
+          "type": "int",
+          "required": false
+        },
+        {
+          "flag": "--json",
+          "type": "bool",
+          "required": false
+        }
+      ],
+      "outputs": {
+        "schema_version": "1.0",
+        "artifacts": [
+          "stdout JSON envelope (default), --json, or --out PATH"
+        ]
+      },
+      "compute": {
+        "tier": "core",
+        "cost_note": "M1 mock-deterministic judge is pure-stdlib (marker-driven extraction + deterministic relation + a mechanical keyword-evidence legitimate-variation filter); no models, no API. The M2 anthropic/openai/gemini judge is a lazy-import / fail-loud seam (one API call per document).",
+        "length_floor_words": 50,
+        "max_docs": 5
+      },
+      "dependencies": {
+        "python": [],
+        "python_optional": []
+      },
+      "references": [
+        "specs/cross-doc-argument-consistency.md"
+      ],
+      "calibration_status": "heuristic"
     },
     {
       "id": "idiolect_detector",
@@ -793,6 +1126,11 @@
           "required": true
         },
         {
+          "flag": "--no-spacy",
+          "type": "bool",
+          "required": false
+        },
+        {
           "flag": "--out",
           "type": "path",
           "required": false
@@ -812,7 +1150,7 @@
       },
       "compute": {
         "tier": "core",
-        "cost_note": "stdlib + spaCy (shares voice_profile's feature extraction); no API costs. Default-private output (refuses paths outside ai-prose-baselines-private/ unless --allow-public-output).",
+        "cost_note": "stdlib + spaCy (use --no-spacy to skip POS and dependency features); no API costs. Default-private output (refuses paths outside ai-prose-baselines-private/ unless --allow-public-output).",
         "length_floor_words": 3000
       },
       "registers": [
@@ -989,60 +1327,6 @@
         "plugins/setec-voiceprint/references/distributional-diagnostics.md"
       ],
       "_seeded_at": "2026-05-28",
-      "calibration_status": "heuristic"
-    },
-    {
-      "id": "restoration_packet",
-      "script_path": "plugins/setec-voiceprint/scripts/restoration_packet.py",
-      "surface": "craft_restoration",
-      "status": "heuristic",
-      "handoff": "stable",
-      "consumers": [
-        "apodictic"
-      ],
-      "family": "restoration",
-      "purpose": "Translate Surface 1 / 2 diagnostic JSON into bounded revision-safe prompt packets. Reads variance_audit / voice_distance / idiolect / AIC outputs and classifies each signal as direct / translated / investigate-first / avoid-direct per the metric-targetability taxonomy. The aggregate divergence and overall distances are explicitly `avoid_direct` to resist metric-gaming.\n",
-      "use_when": [
-        "You have Surface 1 / 2 diagnostics for a draft and want a structured revision plan",
-        "You're handing the draft to an LLM editor and need guardrails on what it can target",
-        "You want the post-check loop wired (before_after_restoration completes the cycle)"
-      ],
-      "do_not_use_when": [
-        "You don't have diagnostic JSON yet — run variance_audit / voice_distance first",
-        "You want the LLM to free-rewrite (this script's job is to constrain, not free)"
-      ],
-      "inputs": {
-        "target": "one or more diagnostic JSON files"
-      },
-      "outputs": {
-        "schema_version": "1.0",
-        "artifacts": [
-          ".restoration_packet.json",
-          ".restoration_packet.md"
-        ]
-      },
-      "compute": {
-        "tier": "core",
-        "cost_note": "stdlib only; no API costs at packet-build time",
-        "length_floor_words": null
-      },
-      "registers": [
-        "all_fiction",
-        "all_nonfiction"
-      ],
-      "dependencies": {
-        "python": [],
-        "python_optional": []
-      },
-      "examples": [
-        {
-          "description": "Build a packet from a variance audit",
-          "cmd": "python3 plugins/setec-voiceprint/scripts/restoration_packet.py target.variance.json"
-        }
-      ],
-      "references": [
-        "plugins/setec-voiceprint/references/metric-targeted-restoration.md"
-      ],
       "calibration_status": "heuristic"
     },
     {
