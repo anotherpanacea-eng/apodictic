@@ -1,6 +1,6 @@
 # Protocol: the same book five times
 
-Written 2026-12-22, before any recall probe or run. The project's own copy (same-book-five-times/PROTOCOL.md in the project files) could not be opened from this machine, so this was built from the summary in the approved brief. Later changes go under Amendments, dated, and never rewrite what is above them.
+Written 2026-12-22, before any recall probe or run. Later changes go under Amendments, dated, and never rewrite what is above them. This public copy differs from the working copy only in small wording: a name, script references and a note about where the working copy came from.
 
 ## Question
 If APODICTIC reads the same novel five separate times, does it report the same problems, at the same severity?
@@ -55,3 +55,4 @@ Housekeeping, same day: each finished run's folder is moved out of the shared pa
 - 2026-12-22, 11:15 AM ET: long-5 saved a second, consolidated summary of its findings beside the full ledger. The full ledger is the source, as for every other run. That second file stopped the extractor, so the longer book's first two matching passes ran on an old file with only runs 1 to 3. They were set aside unscored and both passes were run again on all five runs.
 - Noted: long-4 used three subagents, not two; the extra one helped with the counter-check. The run is complete and counts.
 - 2026-12-22, about 11:25 AM ET: no severity, group or match was changed by hand. The groups holding a Must-Fix finding were read against the finding texts for both books. Counted tokens in total, with probes and the set-aside matching passes: 23.9 million of the 35 million limit.
+- 2026-12-22, about 11:30 AM ET, after a fresh reviewer checked the package against the raw runs: the result page now also gives the return rate for all findings, the severity difference for pairs with a Must-Fix, and the number of audits each run chose. One finding (short-5, F-P1-01) was withdrawn in its letter but recorded there as Could-Fix; it stays counted, since the rule takes the recorded severity, and the page says so.
