@@ -19,7 +19,8 @@ node in the first draft). Each node's signal:
   submission    readiness[] non-empty (a submission-readiness assessment was recorded)
   revising      revision_progress.steps_complete > 0
   diagnosed     a synthesis/editorial letter exists: {project_root}/SYNTHESIS.md or
-                {project_root}/runs/*/*_Synthesis_*.md (project_root = the sidecar's dir; an optional
+                {project_root}/runs/*/ holding *_Synthesis_*.md or *_Editorial_Letter_*.md, but not the
+                *_Synthesis_Read_Manifest_*.md written before the letter (project_root = the sidecar's dir; an optional
                 run_folder arg is an extra search location)
   diagnosing    default — mode == "diagnostic" and nothing above matched
 
@@ -55,10 +56,13 @@ def _letter_exists(project_root, run_folder=None):
     candidates = []
     if project_root:
         candidates.append(os.path.join(project_root, "SYNTHESIS.md"))
-        candidates += glob.glob(os.path.join(project_root, "runs", "*", "*_Synthesis_*.md"))
-    if run_folder:
-        candidates += glob.glob(os.path.join(run_folder, "*_Synthesis_*.md"))
-    return any(os.path.isfile(c) for c in candidates)
+    folders = [os.path.join(glob.escape(project_root), "runs", "*")] if project_root else []
+    folders += [glob.escape(run_folder)] if run_folder else []
+    for folder in folders:
+        for name in ("*_Synthesis_*.md", "*_Editorial_Letter_*.md"):
+            candidates += glob.glob(os.path.join(folder, name))
+    # the read manifest is written before the letter, so it does not show that there is one
+    return any(os.path.isfile(c) and "_Synthesis_Read_Manifest_" not in os.path.basename(c) for c in candidates)
 
 
 def derive_node(sidecar, project_root=None, run_folder=None):
@@ -168,6 +172,19 @@ def run_self_test():
         os.makedirs(os.path.join(d2, "runs", "2026-06-08_opus_core-de"))
         open(os.path.join(d2, "runs", "2026-06-08_opus_core-de", "Proj_Core_DE_Synthesis_run.md"), "w", encoding="utf-8", newline="").close()
         chk("diagnosed_runs_glob", node(dict(base), project_root=d2) == "diagnosed")
+        run_dir = os.path.join(d2, "runs", "2026-06-08_opus_core-de")
+        os.remove(os.path.join(run_dir, "Proj_Core_DE_Synthesis_run.md"))
+        open(os.path.join(run_dir, "Proj_Synthesis_Read_Manifest_run.md"), "w", encoding="utf-8", newline="").close()
+        chk("read_manifest_alone_is_not_a_letter", node(dict(base), project_root=d2) == "diagnosing")
+        open(os.path.join(run_dir, "Proj_Editorial_Letter_run.md"), "w", encoding="utf-8", newline="").close()
+        chk("diagnosed_editorial_letter", node(dict(base), project_root=d2) == "diagnosed")
+        # a bracket in the project's folder name is part of the name, not a pattern
+        bracketed = os.path.join(d2, "book[s]")
+        shutil.copytree(os.path.join(d2, "runs"), os.path.join(d2, "books", "runs"))
+        os.makedirs(os.path.join(bracketed, "runs"))
+        chk("bracketed_folder_ignores_its_sibling", node(dict(base), project_root=bracketed) == "diagnosing")
+        shutil.copytree(os.path.join(d2, "books", "runs", "2026-06-08_opus_core-de"), os.path.join(bracketed, "runs", "r"))
+        chk("bracketed_folder_finds_its_letter", node(dict(base), project_root=bracketed) == "diagnosed")
         shutil.rmtree(d2, ignore_errors=True)
         # S4 — no letter anywhere -> diagnosing (safe default), even though project_root given
         d3 = tempfile.mkdtemp()

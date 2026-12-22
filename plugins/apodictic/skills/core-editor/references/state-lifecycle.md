@@ -97,7 +97,7 @@ Before running passes, gather:
 
 **DO NOT:**
 - Re-flag issues the author explicitly declined to address (respect their choices — the declined set is the engine record, `execution.finding_dispositions` + its markers, §Finding Dispositions below; this constraint is applied by the round *workflow* when composing the report — `regression-diff` stays evidence-only)
-- Run full fresh analysis unless structural changes exceed 40% of manuscript
+- Run full fresh analysis unless §When to Reset to Full Analysis calls for it
 - Apply stricter standards to revised sections than to original analysis
 
 **DO:**
@@ -223,14 +223,16 @@ Abandon Revision Round Protocol and run fresh full analysis when:
 
 ### Returning-Writer Check
 
-Run this once before resuming any finished diagnosis (an editorial letter or synthesis exists) that is more than 6 months old. Every way back in uses it: a bound project, a project found by the resume gate, and a project with only `Diagnostic_State.md`. Take the date from the diagnosis run folder, or else from the state file. If neither gives a date, ask the writer roughly when the letter was made.
+Run this once per return, before any diagnostic, revision, coaching or submission work that rests on a finished diagnosis more than 6 months old. A diagnosis is finished when an editorial letter or synthesis exists; a synthesis read manifest is neither. Every way back in uses it: a bound project at any node, a project found by the resume gate, and a project with only `Diagnostic_State.md`. A pending gate is still resolved first. A writer in execution mode who only wants to keep working on a scene is not stopped; the check runs when they go back to the editor.
 
-1. **The draft.** Find the run folder and compare the draft with its snapshot, as in `/start` step 2b (a) and (b). When there is no draft, no snapshot, or more than one folder the diagnosis could belong to, say in one line that the draft was not checked. Then ask the writer: "Has the draft changed since that letter: not at all, in places, or mostly rewritten?" Never claim a comparison that did not run.
+Take the date from the diagnosis run folder, or else from the state file. If neither gives a date, ask the writer roughly when the letter was made.
+
+1. **The draft.** Find the run folder and compare the draft with its snapshot, as in `/start` step 2b (a) and (b). When there is no draft, no snapshot, or more than one folder the diagnosis could belong to, say in one line that the draft was not checked. Then ask the writer: "Has the draft changed since that letter: not at all, in places, or mostly rewritten?" Never claim a comparison that did not run. If the draft changed in places, also ask what the triggers above need and the comparison can't show: whether the point of view, tense or timeline changed, and whether more than about 40% of the structure did.
 2. **The goals.** Show the contract's goal, intended reader and promise in a line or two and ask: "It's been a while. Is this still what you want the book to do?" With no contract on file, ask what the book is meant to do now and whether that has changed.
 
 | Draft | Goals | What happens next |
 |---|---|---|
-| Unchanged | Still right | **Resume** on the existing diagnosis, from the prompt this check interrupted. No pass runs again. |
+| Unchanged | Still right | **Resume** on the existing diagnosis, from the prompt this check interrupted. No pass runs again: for this return, leave out the round-trip and revision-round offers, and where the stored next step is `revision_round`, offer `coaching` instead. |
 | Changed, no trigger above fires | Still right | **Revision round**: the round-trip chain when the project is eligible for it, otherwise Revision Round Intake. |
 | Changed, and a trigger above fires | Still right | **Full analysis** in a new run folder. |
 | Any | Shifted | Update the contract with the writer, then **full analysis** in a new run folder. |
