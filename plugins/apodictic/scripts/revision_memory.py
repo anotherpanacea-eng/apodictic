@@ -584,6 +584,8 @@ def _m2(root, ev, where):
     path = _inside(root, ref.get("artifact"))
     text = _read(path) if path else None
     marker = ref.get("marker")
+    if isinstance(marker, str) and _spans_comments(marker):
+        return errs + ["M2 %s: marker %r is not the body of one comment" % (where, marker)]
     if text is None:
         errs.append("M2 %s: decision_ref artifact %r does not resolve" % (where, ref.get("artifact")))
     elif not isinstance(marker, str) or not re.search(r"<!--\s*%s\s*-->" % re.escape(marker), text):
@@ -725,64 +727,93 @@ def validate(root, strict=False):
 
 # ---------------------------------------------------------------- writers
 
-def _append(path, events):
-    with open(path, "a+b") as fh:  # a last line without its newline would swallow the first new event
-        if fh.tell() and (fh.seek(-1, os.SEEK_END), fh.read(1))[1] != b"\n":
-            fh.write(b"\n")
-    with open(path, "a", encoding="utf-8", newline="\n") as fh:
-        for ev in events:
-            fh.write(_dumps(ev) + "\n")
+def _open(path, mode):
+    """Open one of the project's own files to write it, never a link: that would change some other file."""
+    if os.path.lexists(path) and (os.path.islink(path) or os.stat(path).st_nlink > 1):
+        raise OSError("%s is a link to another file" % os.path.basename(path))
+    return open(path, mode)
+
+
+def _check_writable(*paths):
+    """Raise OSError now, before anything has changed, if one of these cannot be written."""
+    for path in paths:
+        if os.path.lexists(path):
+            _open(path, "ab").close()
+
+
+def _add(path, lines):
+    """Append whole lines. A last line without its newline would swallow the first of them."""
+    if lines:
+        prior = _bytes(path) or b""
+        with _open(path, "ab") as fh:
+            fh.write(("" if not prior or prior.endswith(b"\n") else "\n").encode() + "".join(
+                line + "\n" for line in lines).encode("utf-8"))
 
 
 def _marker_line(mid, marker):
     return "- Revision memory: %s recorded by the author. <!-- %s -->" % (mid, marker)
 
 
+def _spans_comments(marker):
+    return "-->" in marker or "<!--" in marker
+
+
 def _unmark(root, events):
     """Take these events' own markers out of the project-root files they cite. The line record() wrote goes
     whole; anywhere else only the comment goes, and the author's words around it stay."""
+    base = os.path.realpath(root)
     for ev in events:
         ref = ev.get("decision_ref") if isinstance(ev, dict) else None
-        mid, marker = (ev.get("memory_id"), ref.get("marker")) if isinstance(ref, dict) else (None, None)
-        name = ref.get("artifact") if mid else None
-        if not (isinstance(marker, str) and marker.split()[:2] == ["decision:", mid] and isinstance(name, str)
-                and re.match(r"^[^/\\]+\.md$", name)):  # a filed run is never edited
+        mid, marker, name = (ev.get("memory_id"), ref.get("marker"), ref.get("artifact")) if isinstance(ref, dict) else (None,) * 3
+        if not (isinstance(marker, str) and isinstance(name, str)) or _spans_comments(marker) or marker.split()[:2] != ["decision:", mid]:
             continue
-        path = _inside(root, name)
+        path = os.path.normpath(os.path.join(base, name))
+        if os.path.dirname(path) != base or not path.endswith(".md"):  # a filed run is never edited
+            continue
         try:
-            before = (_bytes(path) or b"").decode("utf-8") if path else ""  # bytes: line endings stay as they are
+            before = (_bytes(path) or b"").decode("utf-8")  # bytes: line endings stay as they are
         except UnicodeDecodeError:
             continue
-        lines = [re.sub(r"<!--\s*%s\s*-->" % re.escape(marker), "", line)
-                 for line in before.split("\n") if line.rstrip() != _marker_line(mid, marker)]
-        after = "\n".join(lines)
+        after = "\n".join(re.sub(r"<!--\s*%s\s*-->" % re.escape(marker), "", line)
+                          for line in before.split("\n") if line.rstrip() != _marker_line(mid, marker))
         if after != before:
-            with open(path, "wb") as fh:
+            with _open(path, "wb") as fh:
                 fh.write(after.encode("utf-8"))
 
 
 def forget(root, target):
-    """Drop every event for one entry (or the whole file), and those events' markers."""
+    """Drop every event for one entry (or the whole file), and those events' markers. The markers go first:
+    if one cannot be removed the memory still holds the decision, so forget can be run again."""
     path = memory_path(root)
     if not path:
         return 0, ["forget: no memory file; nothing to forget"]
-    text = _read(path)
+    name = os.path.basename(path)
+    try:
+        text = (_bytes(path) or b"").decode("utf-8")
+    except UnicodeDecodeError:
+        return 1, ["forget: cannot read %s; nothing was changed. Repair it, or delete it yourself" % name]
+    lines = re.findall(r"[^\n]*\n|[^\n]+", text)  # each with its own line ending, so the rest stays byte for byte
     if target == "--all":
-        gone = [ev for _n, ev, _err in load_events(path)]
-        os.remove(path)
+        gone, kept = [ev for _n, ev, _err in load_events(path)], None
     else:
-        if text is None:
-            return 1, ["forget: cannot read %s; nothing was changed" % os.path.basename(path)]
-        gone = [json.loads(line) for line in text.split("\n") if _forgets(line, target)]
+        gone = [json.loads(line) for line in lines if _forgets(line, target)]
         if not gone:
             return 1, ["forget: no %s here; nothing was changed" % target]
-        runs = {_field(line, "run") for line in text.split("\n") if _forgets(line, target)}
+        runs = {_field(line, "run") for line in lines if _forgets(line, target)}
         # match events are recomputable; drop those runs' matches so the survivors re-match cleanly
-        kept = [line for line in text.split("\n") if line.strip() and not _forgets(line, target)
+        kept = [line for line in lines if not _forgets(line, target)
                 and not (_field(line, "event") == "match" and _field(line, "run") in runs)]
-        with open(path, "w", encoding="utf-8", newline="\n") as fh:
-            fh.write("".join(line + "\n" for line in kept))
-    _unmark(root, gone)
+    try:
+        _check_writable(path)
+        _unmark(root, gone)
+        if kept is None:
+            os.remove(path)
+        else:
+            with _open(path, "wb") as fh:
+                fh.write("".join(kept).encode("utf-8"))
+    except OSError as exc:
+        return 1, ["forget: %s. %s still holds %s; fix that and run forget again"
+                   % (exc, name, "everything" if kept is None else target)]
     return 0, ["forget: %s removed" % ("all of memory" if target == "--all" else target)]
 
 
@@ -841,6 +872,9 @@ def record(root, run_arg, ask=input, out=print, now=None):
                  for p in _glob(os.path.join(root, "runs", run), "*_Findings_Ledger_*.md")]
         path = os.path.join(root, "%s_Revision_Memory.jsonl" % (stems[0] if stems else "Project"))
     start = _bytes(path)
+    if start is not None and _read(path) is None:
+        out("--record: cannot read %s; nothing was written." % os.path.basename(path))
+        return 1
     raw = load_events(path)
     events = usable(raw, root)
     entries = fold(events)
@@ -921,9 +955,6 @@ def record(root, run_arg, ask=input, out=print, now=None):
     if ask("Author, type yes to record these decisions: ").strip().lower() != "yes":
         out("--record: not confirmed; nothing was written.")
         return 1
-    if _bytes(path) != start:
-        out("--record: the memory changed while you were answering, so nothing was written. Run it again.")
-        return 1
     new, markers = [], []
     for item in plan:
         mid, kind = item["mid"], item["kind"]
@@ -951,11 +982,17 @@ def record(root, run_arg, ask=input, out=print, now=None):
                         fingerprint=fingerprint(data["snapshot"], f), **item["extra"])
         new.append(base)
         markers.append(_marker_line(mid, marker))
-    _append(path, new)
+    if _bytes(path) != start or memory_path(root) not in (None, path):
+        out("--record: the memory changed while you were answering, so nothing was written. Run it again.")
+        return 1
     state = os.path.join(root, "Diagnostic_State.md")
-    prior = _read(state) or ""
-    with open(state, "a", encoding="utf-8", newline="\n") as fh:
-        fh.write(("" if not prior or prior.endswith("\n") else "\n") + "\n".join(markers) + "\n")
+    try:
+        _check_writable(path, state)
+        _add(state, markers)  # first: an event without its marker is ignored
+        _add(path, [_dumps(ev) for ev in new])
+    except OSError as exc:
+        out("--record: %s. No decision was recorded." % exc)
+        return 1
     out("--record: wrote %d event(s) to %s" % (len(new), os.path.basename(path)))
     return 0
 
@@ -1059,7 +1096,7 @@ def build_ferry(root):
     path = memory_path(root)
     for run in _FERRY_RUNS[1:]:
         entries = fold(usable(load_events(path)))
-        _append(path, match_events(entries, run, load_run(root, run)))
+        _add(path, [_dumps(ev) for ev in match_events(entries, run, load_run(root, run))])
     r3 = _FERRY_RUNS[2]
     _write(os.path.join(root, "runs", r3, "Ferry_Editorial_Letter_%s.md" % r3.rsplit("_", 1)[0]),
            "# Development Edit: The Ferry (synthetic)\n\n## What Needs Work\n\n" + render(root, r3))
@@ -1266,14 +1303,71 @@ def run_self_test():
         cut = fresh_copy(base, "no-final-newline")
         whole = _read(memory_path(cut))
         _write(memory_path(cut), whole.rstrip("\n"))
-        _append(memory_path(cut), [json.loads(whole.splitlines()[-1])])
+        _add(memory_path(cut), [whole.splitlines()[-1]])
         chk("append_after_a_missing_final_newline", _read(memory_path(cut)) == whole + whole.splitlines()[-1] + "\n")
+        # what stays in the memory stays byte for byte
+        crlf = fresh_copy(base, "crlf")
+        three = [ln.encode("utf-8") for ln in _read(memory_path(crlf)).split("\n") if '"event": "decide"' in ln or '"event":"decide"' in ln][:3]
+        with open(memory_path(crlf), "wb") as fh:
+            fh.write(b"\r\n".join(three))
+        forget(crlf, "RM-02")
+        chk("forget_keeps_the_other_lines_byte_for_byte", len(three) == 3 and _bytes(memory_path(crlf)) == three[0] + b"\r\n" + three[2])
+        # an artifact named another way is the same file
+        dotted = fresh_copy(base, "dotted-artifact")
+        _write(memory_path(dotted), _read(memory_path(dotted)).replace("Diagnostic_State.md", "./Diagnostic_State.md"))
+        chk("dotted_artifact_validates", validate(dotted, strict=True)[0] == 0)
+        forget(dotted, "RM-01")
+        chk("forget_finds_a_dotted_artifact", "RM-01" not in _read(os.path.join(dotted, "Diagnostic_State.md")))
+        # a marker is one comment: a longer one would take the words between two comments with it
+        span = fresh_copy(base, "spanning-marker")
+        span_md = os.path.join(span, "Diagnostic_State.md")
+        longer = "%s --> KEEP <!-- %s" % (marks["RM-01"][5:-4], marks["RM-02"][5:-4])
+
+        def widen(evs):
+            next(ev for ev in evs if ev["memory_id"] == "RM-01" and "decision_ref" in ev)["decision_ref"]["marker"] = longer
+        edit_memory(span, widen)
+        _write(span_md, "A <!-- %s --> B\n" % longer + _read(span_md))
+        chk("spanning_marker_fails_m2", any("M2" in ln and "one comment" in ln for ln in validate(span)[1]))
+        forget(span, "RM-01")
+        chk("forget_keeps_what_a_spanning_marker_covers", "KEEP %s B" % marks["RM-02"] in _read(span_md))
+        # a marker that cannot be removed stops forget before the memory changes; a link is never written through
+        stuck, theirs = fresh_copy(base, "stuck"), os.path.join(base, "theirs.md")
+        stuck_md = os.path.join(stuck, "Diagnostic_State.md")
+        shutil.copyfile(stuck_md, theirs)
+        os.remove(stuck_md)
+        os.link(theirs, stuck_md)
+        before = (_bytes(theirs), _bytes(memory_path(stuck)))
+        chk("forget_refuses_a_linked_file", forget(stuck, "RM-01")[0] == 1
+            and (_bytes(theirs), _bytes(memory_path(stuck))) == before)
+        shutil.copyfile(theirs, stuck_md + ".tmp")
+        os.replace(stuck_md + ".tmp", stuck_md)
+        chk("forget_can_be_run_again", forget(stuck, "RM-01")[0] == 0 and "RM-01" not in _read(stuck_md)
+            and "RM-01" not in _read(memory_path(stuck)) and _bytes(theirs) == before[0])
+        # two first recordings at once: the second to finish refuses
+        fresh = os.path.join(base, "two-first-recordings")
+        for draft, stem in ((r1, "Ferry"), (r2, "Boat")):
+            write_run(fresh, draft, _FERRY_DRAFTS[0], [_ferry_finding("F-P5-01", "Chapter 1", "a problem", "Must-Fix", "HIGH")], project=stem)
+        boat_ask, boat_out = scripted_author(F_P5_01="a")
+        first_ask, first_out = scripted_author(F_P5_01="a")
+
+        def overtaken(text):
+            if text.startswith("Author, type yes"):
+                record(fresh, r2, ask=boat_ask, out=boat_out)
+            return first_ask(text)
+        chk("a_second_first_recording_refuses", record(fresh, r1, ask=overtaken, out=first_out) == 1
+            and len(_glob(fresh, MEMORY_GLOB)) == 1 and validate(fresh, strict=True)[0] == 0)
         broken = fresh_copy(base, "unreadable")
         with open(memory_path(broken), "ab") as fh:
             fh.write(b"\xff\xfe not utf-8\n")
         before = open(memory_path(broken), "rb").read()
         chk("a13_forget_never_empties_an_unreadable_file", forget(broken, "RM-02")[0] == 1
             and open(memory_path(broken), "rb").read() == before)
+        files = [memory_path(broken), os.path.join(broken, "Diagnostic_State.md")]
+        held, (b_ask, b_out) = [_bytes(f) for f in files], scripted_author(F_P5_01="a")
+        for name, attempt in (("record", lambda: record(broken, r1, ask=b_ask, out=b_out)),
+                              ("match", lambda: main(["", "match", broken, r1, "--write"])),
+                              ("forget_all", lambda: forget(broken, "--all")[0])):
+            chk("unreadable_memory_refused_by_" + name, attempt() == 1 and [_bytes(f) for f in files] == held)
 
         # 14: pressure lint.
         hostile = fresh_copy(base, "pressure")
@@ -1326,12 +1420,19 @@ def main(argv):
         if not path:
             print("match: no memory file; nothing to match")
             return 0
+        if _read(path) is None:
+            print("match: cannot read %s; nothing was matched" % os.path.basename(path))
+            return 1
         events = match_events(fold(usable(load_events(path), root)),
                               run, load_run(root, run))
         for ev in events:
             print(_dumps(ev))
         if "--write" in args:
-            _append(path, events)
+            try:
+                _add(path, [_dumps(ev) for ev in events])
+            except OSError as exc:
+                print("match: %s; nothing was written" % exc)
+                return 1
         return 0
     elif len([a for a in args if a != "--strict"]) == 1 and os.path.isdir([a for a in args if a != "--strict"][0]):
         code, lines = validate([a for a in args if a != "--strict"][0], strict)
