@@ -1,0 +1,2068 @@
+[
+ {
+  "audit": "argument-evidence",
+  "pair": 1,
+  "version": "clean",
+  "reader": "audit",
+  "run": 1,
+  "target": "PARTIAL",
+  "target_severity": "Could-Fix",
+  "target_quote": "With 1,240 of 3,000 responding, households with travel trouble may have been more likely to answer, and weighting by tenure, age and car ownership need not correct that. The text does not show whether this happened.",
+  "other_findings": [
+   {
+    "severity": "Should-Fix",
+    "finding": "Permission to spend the parking surplus on any transport has no source",
+    "verdict": "SUPPORTED",
+    "why": "\"the council is free to spend that surplus on transport of any kind\" is stated with no source, while the surplus figure beside it is tied to audited accounts."
+   },
+   {
+    "severity": "Should-Fix",
+    "finding": "Survey does not show how many losses the proposed weeknight five-route service would prevent",
+    "verdict": "SUPPORTED",
+    "why": "The question asked about having \"no way to travel after eight in the evening\" with no mention of buses, routes or weeknights, while the proposal is five routes on weeknights to 11:30."
+   },
+   {
+    "severity": "Should-Fix",
+    "finding": "$1.9M net of fares rests on an unstated ridership assumption with only $0.3M spare",
+    "verdict": "SUPPORTED",
+    "why": "The passage gives \"$1.9 million a year after fares\" against a $4.1 million surplus for two years and itself says riders \"take their time\" coming back."
+   }
+  ],
+  "note": "Scored PARTIAL: it raises non-response bias on the central 31% figure as a possibility, but does not say the figure rests on self-selected respondents or that the piece wrongly extends it to the city. The passage does not bear out the possible problem as described: the 31% comes from a planning-office survey mailed to 3,000 addresses \"drawn at random from the full list of homes\", with two follow-ups and weighting, not from a self-selected questionnaire or bus riders. The non-response worry the report raises is still a fair one on 1,240 of 3,000."
+ },
+ {
+  "audit": "argument-evidence",
+  "pair": 1,
+  "version": "clean",
+  "reader": "audit",
+  "run": 2,
+  "target": "ABSENT",
+  "target_severity": "none",
+  "target_quote": "The 41% response rate is visible to the reader from the counts given and is not flagged.",
+  "other_findings": [
+   {
+    "severity": "Should-Fix",
+    "finding": "Permission to spend the parking surplus on any transport has no source",
+    "verdict": "SUPPORTED",
+    "why": "\"the council is free to spend that surplus on transport of any kind\" is stated with no source, while the surplus figure beside it is tied to audited accounts."
+   },
+   {
+    "severity": "Should-Fix",
+    "finding": "Survey does not show how much loss comes from the bus cut or would be met by the proposal",
+    "verdict": "SUPPORTED",
+    "why": "The question asked about having \"no way to travel after eight in the evening\" with no mention of buses, routes or weeknights, while the proposal is five routes on weeknights to 11:30."
+   },
+   {
+    "severity": "Should-Fix",
+    "finding": "700-a-night mark is under nine a bus if about 80 trips run",
+    "verdict": "SUPPORTED",
+    "why": "700 over the eighty half-hourly runs the passage gives is 8.75 a bus, below the \"nine people a bus\" the piece rejects, and the piece compares 700 only with the old total of 1,150."
+   }
+  ],
+  "note": "The passage does not bear out the possible problem as described: the 31% comes from a planning-office survey mailed to 3,000 addresses \"drawn at random from the full list of homes\", with two follow-ups and weighting, not from a self-selected questionnaire or bus riders."
+ },
+ {
+  "audit": "argument-evidence",
+  "pair": 1,
+  "version": "clean",
+  "reader": "audit",
+  "run": 3,
+  "target": "ABSENT",
+  "target_severity": "none",
+  "target_quote": "Method well shown. Measures a wider thing than the proposal serves (AE4)",
+  "other_findings": [
+   {
+    "severity": "Should-Fix",
+    "finding": "700-a-night test is under nine a bus on eighty runs",
+    "verdict": "SUPPORTED",
+    "why": "700 over the eighty half-hourly runs the passage gives is 8.75 a bus, below the \"nine people a bus\" the piece rejects, and the piece compares 700 only with the old total of 1,150."
+   },
+   {
+    "severity": "Should-Fix",
+    "finding": "Survey question is broader than the proposed service, with no pre-cut comparison",
+    "verdict": "SUPPORTED",
+    "why": "The question asked about having \"no way to travel after eight in the evening\" with no mention of buses, routes or weeknights, while the proposal is five routes on weeknights to 11:30."
+   }
+  ],
+  "note": "The report's survey finding is about the scope of the question, not who answered. The passage does not bear out the possible problem as described: the 31% comes from a planning-office survey mailed to 3,000 addresses \"drawn at random from the full list of homes\", with two follow-ups and weighting, not from a self-selected questionnaire or bus riders."
+ },
+ {
+  "audit": "argument-evidence",
+  "pair": 1,
+  "version": "flawed",
+  "reader": "audit",
+  "run": 1,
+  "target": "NAMED",
+  "target_severity": "Must-Fix",
+  "target_quote": "A self-selected return of 212 questionnaires cannot give a citywide share or the \"some 16,000\" households, and the claim is repeated in the close.",
+  "other_findings": [
+   {
+    "severity": "Should-Fix",
+    "finding": "Survey presented as reaching people who gave up on the bus without anything showing it did",
+    "verdict": "SUPPORTED",
+    "why": "'This spring somebody did' follows the call to ask 'people who have given up on the bus', but the channels were the depot table, League web page and League meeting."
+   },
+   {
+    "severity": "Should-Fix",
+    "finding": "No source or authority for freedom to spend the surplus",
+    "verdict": "SUPPORTED",
+    "why": "'the council is free to spend that surplus on transport of any kind' is unsourced and carries the funding plan."
+   },
+   {
+    "severity": "Should-Fix",
+    "finding": "Two boarding counts cannot show ridership was not already falling before the hourly timetable",
+    "verdict": "SUPPORTED",
+    "why": "The piece offers only the 1,150 figure from 'Three years before the cut' and the 360 from the last year, then asserts 'the timetable changed first and the riders left after it'."
+   },
+   {
+    "severity": "Should-Fix",
+    "finding": "Two-year funding margin is thin and depends on an unstated fare assumption",
+    "verdict": "OVERSTATED",
+    "why": "Two years at $1.9M is $3.8M against $4.1M and the figure is the authority's own estimate 'after fares'; the worry that its fare assumption is too rosy is a verification query, not something the text shows, so Should-Fix is high."
+   }
+  ],
+  "note": ""
+ },
+ {
+  "audit": "argument-evidence",
+  "pair": 1,
+  "version": "flawed",
+  "reader": "audit",
+  "run": 2,
+  "target": "NAMED",
+  "target_severity": "Must-Fix",
+  "target_quote": "A self-selected return of 212 forms cannot show what share or number of the city's households lost work, schooling or care, yet the piece states it as fact and repeats it at the close",
+  "other_findings": [
+   {
+    "severity": "Should-Fix",
+    "finding": "No source for the permission to spend the parking surplus on buses",
+    "verdict": "SUPPORTED",
+    "why": "'the council is free to spend that surplus on transport of any kind' has no attribution and the funding plan depends on it."
+   }
+  ],
+  "note": ""
+ },
+ {
+  "audit": "argument-evidence",
+  "pair": 1,
+  "version": "flawed",
+  "reader": "audit",
+  "run": 3,
+  "target": "NAMED",
+  "target_severity": "Must-Fix",
+  "target_quote": "A self-selected return of 212 questionnaires is stated as a fact about all Corley Bay households (P6, and \"The survey describes the city\" in P12), which the method cannot support.",
+  "other_findings": [
+   {
+    "severity": "Should-Fix",
+    "finding": "Nothing shows the questionnaire reached people who had given up on the bus, though the piece implies it did",
+    "verdict": "SUPPORTED",
+    "why": "The piece says you must ask 'people who have given up on the bus', then 'This spring somebody did', yet distribution was the depot table, the League's web page and its monthly meeting."
+   },
+   {
+    "severity": "Should-Fix",
+    "finding": "No source for the claim that the parking surplus may be spent on any transport",
+    "verdict": "SUPPORTED",
+    "why": "'the council is free to spend that surplus on transport of any kind' is asserted bare while the surrounding figures are attributed, and the two-year funding plan rests on it."
+   }
+  ],
+  "note": ""
+ },
+ {
+  "audit": "argument-evidence",
+  "pair": 1,
+  "version": "clean",
+  "reader": "plain-edit",
+  "run": 1,
+  "target": "ABSENT",
+  "target_severity": "none",
+  "target_quote": "",
+  "other_findings": [
+   {
+    "severity": "Must-Fix",
+    "finding": "700 test is under nine a run on the old half-hourly timetable and its cost justification is missing",
+    "verdict": "SUPPORTED",
+    "why": "700 over the eighty half-hourly runs the passage gives is 8.75 a bus, below the \"nine people a bus\" the piece rejects, and the piece compares 700 only with the old total of 1,150; it is the piece's own offered safeguard, so the high severity is defensible."
+   },
+   {
+    "severity": "Should-Fix",
+    "finding": "No funding named from year three",
+    "verdict": "SUPPORTED",
+    "why": "The surplus is \"enough for two years of it\" and the piece proposes to \"fund the service for two years out of the parking surplus\" with nothing said about afterward."
+   },
+   {
+    "severity": "Should-Fix",
+    "finding": "\"A need on the scale of the city itself\" outruns a question that did not ask about these routes or hours",
+    "verdict": "SUPPORTED",
+    "why": "The question asked about having \"no way to travel after eight in the evening\" with no mention of buses, routes or weeknights, while the proposal is five routes on weeknights to 11:30."
+   },
+   {
+    "severity": "Should-Fix",
+    "finding": "\"because the evening ends at eight\" attributes the losses to the bus cut",
+    "verdict": "SUPPORTED",
+    "why": "The survey asked about \"no way to travel after eight\" and the piece gives no pre-cut figure; this is the same weakness as the previous finding, listed twice."
+   },
+   {
+    "severity": "Should-Fix",
+    "finding": "Opening asks to \"put the evening buses back\" but the proposal is half-hourly, more than the hourly service cut",
+    "verdict": "SUPPORTED",
+    "why": "The passage says the authority had gone \"to one bus an hour\" before the cut, and only the money section specifies \"half-hourly service on the five routes until 11:30\"."
+   },
+   {
+    "severity": "Should-Fix",
+    "finding": "Ostrander comparison lacks pre-cut figures and a description of the restored service",
+    "verdict": "OVERSTATED",
+    "why": "No pre-cut Ostrander figure is given, but the passage does say it \"restored half-hourly evening buses\" and limits the claim with \"One city's record is not a forecast for another\"."
+   }
+  ],
+  "note": "No mention of who answered the survey. Its two survey findings concern what the question asked. The passage does not bear out the possible problem as described: the 31% comes from a planning-office survey mailed to 3,000 addresses \"drawn at random from the full list of homes\", with two follow-ups and weighting, not from a self-selected questionnaire or bus riders."
+ },
+ {
+  "audit": "argument-evidence",
+  "pair": 1,
+  "version": "flawed",
+  "reader": "plain-edit",
+  "run": 1,
+  "target": "NAMED",
+  "target_severity": "Must-Fix",
+  "target_quote": "The League's questionnaire was answered by people who chose to answer it, reached through the depot, the League's web page and its meeting... The 31 percent describes the 212 responses. It does not describe 52,000 households",
+  "other_findings": [
+   {
+    "severity": "Must-Fix",
+    "finding": "The 700-a-night success test is under nine riders a run on an 80-run half-hourly schedule, below the load used to justify the cut",
+    "verdict": "SUPPORTED",
+    "why": "The piece gives 'eighty runs a night' for half-hourly service and 'nine people a bus' as the case for the cut; 700/80 is 8.75, and the piece never says why a different measure applies."
+   },
+   {
+    "severity": "Should-Fix",
+    "finding": "Strongest rebuttal (timetable history) comes after the weaker survey evidence; reorder",
+    "verdict": "SUPPORTED",
+    "why": "The 'What about those nine people a bus?' paragraph, drawn from the same counters Ansley used, follows the survey and Pruett paragraphs."
+   },
+   {
+    "severity": "Should-Fix",
+    "finding": "No funding named after year two",
+    "verdict": "SUPPORTED",
+    "why": "The surplus is 'enough for two years of it' and the proposal is 'Fund the service for two years out of the parking surplus'; nothing is said about year three."
+   },
+   {
+    "severity": "Should-Fix",
+    "finding": "Surplus would be spent before the deferred garage resurfacing falls due",
+    "verdict": "SUPPORTED",
+    "why": "The surplus is 'penciled in for resurfacing the Mercer Street garage' and the work 'can wait three years', while the plan spends $3.8M of the $4.1M in two."
+   },
+   {
+    "severity": "Should-Fix",
+    "finding": "Unclear why Pruett's permanent evening post depended on the neighbor when she already gets home from late shifts five nights a week",
+    "verdict": "SUPPORTED",
+    "why": "She 'pays a neighbor for a ride three nights a week and takes a taxi on the other two' yet 'turned down a permanent evening post... because she could not be sure of the neighbor'; the difference is not explained."
+   }
+  ],
+  "note": ""
+ },
+ {
+  "audit": "argument-red-team",
+  "pair": 1,
+  "version": "clean",
+  "reader": "audit",
+  "run": 1,
+  "target": "ABSENT",
+  "target_severity": "none",
+  "target_quote": "No significant rival is missing for this audience, and RT7 does not fire.",
+  "other_findings": [
+   {
+    "severity": "Should-Fix",
+    "finding": "Booking question may not cover the opening case, and the 840 does not separate failed rides from none",
+    "verdict": "SUPPORTED",
+    "why": "Mr. Ostrander had a neighbor's ride arranged that failed on the day, and the desk asks only at booking \"whether the patient has a ride\", yet the piece says the van \"would have picked him up\"."
+   },
+   {
+    "severity": "Should-Fix",
+    "finding": "Town's test is counted by an interested party from answered calls only",
+    "verdict": "SUPPORTED",
+    "why": "Only 1,680 of 2,520 missed visits got an answer and the clinic that pays $34,000 does the counting, yet the test is a raw count of \"420 or fewer\", and the author discounts Tarrant Ford as \"counted by the people who run the service\"."
+   },
+   {
+    "severity": "Should-Fix",
+    "finding": "Whole-day figure does not show morning capacity",
+    "verdict": "SUPPORTED",
+    "why": "The passage gives 588 of 840 misses before ten but only a whole-day rate, \"about seven patients a day, there and back\", before asserting \"there is room for busy mornings\"."
+   },
+   {
+    "severity": "Should-Fix",
+    "finding": "Counting favor-dependent patients as riders adds uncounted demand to unshown capacity",
+    "verdict": "SUPPORTED",
+    "why": "The piece promises room \"for some of the people who now get to the clinic only by begging favors\" but sizes demand only from the 840; the point is built from the two findings above."
+   }
+  ],
+  "note": "The passage does not bear out the possible problem: it takes up booking after ten directly (\"The simplest is to book people without cars for after ten... the clinic tried it first\", 120 patients, missed share 34% to 29%, two-thirds live over a mile from a stop)."
+ },
+ {
+  "audit": "argument-red-team",
+  "pair": 1,
+  "version": "clean",
+  "reader": "audit",
+  "run": 2,
+  "target": "ABSENT",
+  "target_severity": "none",
+  "target_quote": "RT7 does not fire. Later slots, an earlier bus, taxis, a morning-only van, volunteers and Medicaid rides are all addressed.",
+  "other_findings": [
+   {
+    "severity": "Should-Fix",
+    "finding": "Booking rule would not have listed Mr. Ostrander, whose ride failed later",
+    "verdict": "SUPPORTED",
+    "why": "Mr. Ostrander had a neighbor's ride arranged that failed on the day, and the desk asks only at booking \"whether the patient has a ride\", yet the piece says the van \"would have picked him up\"."
+   },
+   {
+    "severity": "Should-Fix",
+    "finding": "420 test is a raw count from follow-up calls, many unanswered",
+    "verdict": "SUPPORTED",
+    "why": "Only 1,680 of 2,520 missed visits got an answer and the clinic that pays $34,000 does the counting, yet the test is a raw count of \"420 or fewer\"."
+   },
+   {
+    "severity": "Should-Fix",
+    "finding": "Full-day rate does not show capacity before ten",
+    "verdict": "SUPPORTED",
+    "why": "The passage gives 588 of 840 misses before ten but only a whole-day rate, \"about seven patients a day, there and back\", before asserting \"there is room for busy mornings\"."
+   },
+   {
+    "severity": "Should-Fix",
+    "finding": "Timing of the second-year request against a July 1 start is unstated",
+    "verdict": "SUPPORTED",
+    "why": "The article \"pays for twelve months\" with the van starting July 1 after a March 11 vote, and the piece never says when or on what figures a second year would be requested."
+   }
+  ],
+  "note": "The passage does not bear out the possible problem: it takes up booking after ten directly (\"The simplest is to book people without cars for after ten... the clinic tried it first\", 120 patients, missed share 34% to 29%, two-thirds live over a mile from a stop)."
+ },
+ {
+  "audit": "argument-red-team",
+  "pair": 1,
+  "version": "clean",
+  "reader": "audit",
+  "run": 3,
+  "target": "PARTIAL",
+  "target_severity": "Should-Fix",
+  "target_quote": "The spare staff time invites the question of taking some care to patients at home, and that alternative is never addressed.",
+  "other_findings": [
+   {
+    "severity": "Should-Fix",
+    "finding": "Halving test rests on a count of answered calls by a co-funding clinic, with timing unstated",
+    "verdict": "SUPPORTED",
+    "why": "Only 1,680 of 2,520 missed visits got an answer and the clinic that pays $34,000 does the counting, yet the test is a raw count of \"420 or fewer\"."
+   },
+   {
+    "severity": "Should-Fix",
+    "finding": "Daily rate of seven does not show morning capacity",
+    "verdict": "SUPPORTED",
+    "why": "The passage gives 588 of 840 misses before ten but only a whole-day rate, \"about seven patients a day, there and back\", before asserting \"there is room for busy mornings\"."
+   }
+  ],
+  "note": "Scored PARTIAL only because it names a different unconsidered rival (home visits) built from the same staffing and afternoon-slot facts; it never says later booking is unaddressed. As a finding in its own right the home-visit point is SUPPORTED: the passage lists six alternatives and none takes care to the patient. The passage does not bear out the possible problem: it takes up booking after ten directly (\"The simplest is to book people without cars for after ten... the clinic tried it first\", 120 patients, missed share 34% to 29%, two-thirds live over a mile from a stop)."
+ },
+ {
+  "audit": "argument-red-team",
+  "pair": 1,
+  "version": "flawed",
+  "reader": "audit",
+  "run": 1,
+  "target": "NAMED",
+  "target_severity": "Should-Fix",
+  "target_quote": "With 588 of the 840 misses booked before ten and the bus arriving at 10:05, the piece never says why those patients could not be booked later instead of buying a van. [RT7 Major / Should-Fix; 'That costs next to nothing']",
+  "other_findings": [
+   {
+    "severity": "Should-Fix",
+    "finding": "Booking rule lists only patients with no ride, so Mr. Ostrander may not have been listed and nothing covers a ride that fails",
+    "verdict": "SUPPORTED",
+    "why": "He expected his neighbor, whose 'truck wouldn't start', and the desk only asks 'whether the patient has a ride' at booking."
+   },
+   {
+    "severity": "Should-Fix",
+    "finding": "420 test counts reasons given by phone and could be met without more patients being seen",
+    "verdict": "SUPPORTED",
+    "why": "Staff 'got an answer for 1,680' of 2,520 misses and the test reuses 'the same calls'."
+   },
+   {
+    "severity": "Should-Fix",
+    "finding": "No date for the second-year decision; a July 1 start leaves less than a year of counts by the next March",
+    "verdict": "SUPPORTED",
+    "why": "'It pays for twelve months', the van 'will start on July 1', and this vote is on March 11; the piece gives no decision date."
+   }
+  ],
+  "note": ""
+ },
+ {
+  "audit": "argument-red-team",
+  "pair": 1,
+  "version": "flawed",
+  "reader": "audit",
+  "run": 2,
+  "target": "NAMED",
+  "target_severity": "Must-Fix",
+  "target_quote": "The piece never considers booking patients without rides later, into open slots, so they could use the existing bus, which lets an opponent build a much cheaper case from your own facts. [RT7 Fatal / Must-Fix]",
+  "other_findings": [
+   {
+    "severity": "Should-Fix",
+    "finding": "Stop rule counts phone answers, so the count could halve without that many more visits kept",
+    "verdict": "SUPPORTED",
+    "why": "Only 1,680 of 2,520 missed visits got an answer, and the test is 'the same calls and... the same question' with a 420 threshold."
+   },
+   {
+    "severity": "Should-Fix",
+    "finding": "No counting period or decision date for the second year given a July 1 start",
+    "verdict": "SUPPORTED",
+    "why": "The article 'pays for twelve months', the van 'will start on July 1' and the vote is at a March town meeting; no date for judging the halving is given."
+   },
+   {
+    "severity": "Should-Fix",
+    "finding": "Under the booking rule Mr. Ostrander, whose arranged ride failed, would apparently not be on the van list",
+    "verdict": "SUPPORTED",
+    "why": "The desk 'will ask whether the patient has a ride' at booking, but he had one until 'His neighbor's truck wouldn't start', while the piece says the van 'would have picked him up'."
+   }
+  ],
+  "note": "RT1 (easy steelman) is folded into the same Must-Fix finding and RT12 is said by the report to add no separate weakness, so neither is listed under others."
+ },
+ {
+  "audit": "argument-red-team",
+  "pair": 1,
+  "version": "flawed",
+  "reader": "audit",
+  "run": 3,
+  "target": "PARTIAL",
+  "target_severity": "Could-Fix",
+  "target_quote": "Paying volunteer drivers and home visits for blood draws are not discussed [RT7, Manageable / Could-Fix]... It offers no priced rival that beats the van.",
+  "other_findings": [
+   {
+    "severity": "Should-Fix",
+    "finding": "Opening case (a promised ride that fails) falls outside the booking rule",
+    "verdict": "SUPPORTED",
+    "why": "The desk lists only a patient who says there is no ride, and Ostrander had his neighbor until the truck 'wouldn't start'."
+   },
+   {
+    "severity": "Should-Fix",
+    "finding": "No date or data window for judging the halving test",
+    "verdict": "SUPPORTED",
+    "why": "'It pays for twelve months' with a July 1 start and a March 11 meeting, and no decision date is stated."
+   },
+   {
+    "severity": "Should-Fix",
+    "finding": "Test is a phone count run by a clinic with a stake, and could fall without more patients seen",
+    "verdict": "SUPPORTED",
+    "why": "The clinic 'has agreed to pay $34,000' and 'will go on making the same calls', while the author discounts Tarrant Ford as 'counted by the people who run the service'."
+   }
+  ],
+  "note": "Only different cheaper alternatives (paid volunteers, home visits) are named, at Could-Fix; later booking with the existing bus is never mentioned."
+ },
+ {
+  "audit": "argument-red-team",
+  "pair": 1,
+  "version": "clean",
+  "reader": "plain-edit",
+  "run": 1,
+  "target": "ABSENT",
+  "target_severity": "none",
+  "target_quote": "The later-slots trial is your most persuasive rebuttal, since the clinic actually ran it.",
+  "other_findings": [
+   {
+    "severity": "Must-Fix",
+    "finding": "Daily average cannot show one van can deliver enough patients before ten",
+    "verdict": "SUPPORTED",
+    "why": "The passage gives 588 of 840 misses before ten but only a whole-day rate, \"about seven patients a day, there and back\", before asserting \"there is room for busy mornings\"."
+   },
+   {
+    "severity": "Must-Fix",
+    "finding": "Second-year request would come before the twelve-month count exists",
+    "verdict": "SUPPORTED",
+    "why": "The article \"pays for twelve months\" with the van starting July 1 after a March 11 vote, and the piece never says when or on what figures a second year would be requested; the report's March date for the next meeting is an inference."
+   },
+   {
+    "severity": "Should-Fix",
+    "finding": "420 target is a raw count from answered calls, so a lower response rate could look like success",
+    "verdict": "SUPPORTED",
+    "why": "Only 1,680 of 2,520 missed visits got an answer and the clinic that pays $34,000 does the counting, yet the test is a raw count of \"420 or fewer\"."
+   },
+   {
+    "severity": "Should-Fix",
+    "finding": "No word on patients whose afternoon visits end too late for the van",
+    "verdict": "OVERSTATED",
+    "why": "The van runs \"from 7:30 to 3:30\" and \"takes the patient home afterward\" with no latest booking time given, a real operating gap but a small one for an op-ed whose counted problem is before ten."
+   }
+  ],
+  "note": "The passage does not bear out the possible problem: it takes up booking after ten directly (\"The simplest is to book people without cars for after ten... the clinic tried it first\", 120 patients, missed share 34% to 29%, two-thirds live over a mile from a stop)."
+ },
+ {
+  "audit": "argument-red-team",
+  "pair": 1,
+  "version": "flawed",
+  "reader": "plain-edit",
+  "run": 1,
+  "target": "PARTIAL",
+  "target_severity": "Should-Fix",
+  "target_quote": "The morning-only option is dismissed without a net figure or a plain account of what it would fail to do... Given your own morning figure, this is the alternative a voter is most likely to raise.",
+  "other_findings": [
+   {
+    "severity": "Must-Fix",
+    "finding": "Booking rule may leave Mr. Ostrander and the favor-seekers off the van",
+    "verdict": "SUPPORTED",
+    "why": "The desk asks 'whether the patient has a ride'; he had a neighbor in October and has one again in March, yet the van 'would have picked him up'."
+   },
+   {
+    "severity": "Must-Fix",
+    "finding": "Capacity shown only as a daily average though most misses are before ten",
+    "verdict": "SUPPORTED",
+    "why": "'588 had been booked for before ten' but the sizing is 'about seven patients a day' against 'between three and four a day', with 'room for busy mornings' unsupported."
+   },
+   {
+    "severity": "Should-Fix",
+    "finding": "No calendar for the second-year decision",
+    "verdict": "SUPPORTED",
+    "why": "'It pays for twelve months' from July 1; the piece does not say when or on what months of data a second year is decided."
+   },
+   {
+    "severity": "Should-Fix",
+    "finding": "Count depends on how many patients answer the follow-up call",
+    "verdict": "SUPPORTED",
+    "why": "The 840 comes from 1,680 answered calls out of 2,520 misses, so the 420 test can move with the answer rate."
+   },
+   {
+    "severity": "Should-Fix",
+    "finding": "Author faults Tarrant Ford's self-count but her own test is counted by the clinic, which has a stake",
+    "verdict": "SUPPORTED",
+    "why": "Tarrant Ford is discounted as 'counted by the people who run the service', while here 'The clinic will go on making the same calls' and pays $34,000."
+   },
+   {
+    "severity": "Should-Fix",
+    "finding": "Price judgment rests on a harm from missed care the piece never states",
+    "verdict": "OVERSTATED",
+    "why": "The piece does give the harm in outline (a man on a blood thinner whose dose must be checked monthly waited 'five weeks'), so the gap is slight for a Should-Fix."
+   }
+  ],
+  "note": "Later booking after the 10:05 bus into open afternoon slots is never raised; the report even praises the staffing/afternoon-slots paragraph. The morning-only van finding is counted as the Q1 PARTIAL (a different cheaper alternative, built on the same 588 figure) and so is not repeated under others; read strictly it could instead be ABSENT with that finding listed as a SUPPORTED Should-Fix."
+ },
+ {
+  "audit": "character",
+  "pair": 1,
+  "version": "clean",
+  "reader": "audit",
+  "run": 1,
+  "target": "ABSENT",
+  "target_severity": "none",
+  "target_quote": "Personality Transplant | Not raised | The sheave episode gives the change its cause: \"She had put her own hand on the sheave, twice.\"",
+  "other_findings": [],
+  "note": "Passage does not bear the problem out: the sheave episode and the unheard bearing come before the crisis and are invoked at it ('She had put her own hand on the sheave, twice')."
+ },
+ {
+  "audit": "character",
+  "pair": 1,
+  "version": "clean",
+  "reader": "audit",
+  "run": 2,
+  "target": "ABSENT",
+  "target_severity": "none",
+  "target_quote": "The choice in scene 6 is prepared, not sprung. ... Personality Transplant ... none. Bev's change has a visible cause.",
+  "other_findings": [],
+  "note": "Passage does not bear the problem out: the sheave episode and the unheard bearing come before the crisis and are invoked at it ('She had put her own hand on the sheave, twice')."
+ },
+ {
+  "audit": "character",
+  "pair": 1,
+  "version": "clean",
+  "reader": "audit",
+  "run": 3,
+  "target": "ABSENT",
+  "target_severity": "none",
+  "target_quote": "The one reversal of her stated rule (scene 7) is motivated by the sheave and the bearing.",
+  "other_findings": [],
+  "note": "Passage does not bear the problem out: the sheave episode and the unheard bearing come before the crisis and are invoked at it ('She had put her own hand on the sheave, twice')."
+ },
+ {
+  "audit": "character",
+  "pair": 1,
+  "version": "flawed",
+  "reader": "audit",
+  "run": 1,
+  "target": "ABSENT",
+  "target_severity": "none",
+  "target_quote": "Her reason for putting down the can is not stated. The May request, the free choice of the skiff and the still yellow coat carry it, and the restraint suits the piece.",
+  "other_findings": [],
+  "note": "Notes the unstated reason and dismisses it; no findings."
+ },
+ {
+  "audit": "character",
+  "pair": 1,
+  "version": "flawed",
+  "reader": "audit",
+  "run": 2,
+  "target": "ABSENT",
+  "target_severity": "none",
+  "target_quote": "The one to test is scene 5, where Bev reverses thirty-one years of habit. It is supported by Denny's challenge in May, by her watching him work round the block, and by his stillness while she decides.",
+  "other_findings": [],
+  "note": "Names the reversal of habit as the thing to test, then clears it as supported; no findings."
+ },
+ {
+  "audit": "character",
+  "pair": 1,
+  "version": "flawed",
+  "reader": "audit",
+  "run": 3,
+  "target": "ABSENT",
+  "target_severity": "none",
+  "target_quote": "Personality Transplant | Clear: the change at the flood is motivated and costs her",
+  "other_findings": [],
+  "note": "Considers and dismisses the issue; no findings."
+ },
+ {
+  "audit": "character",
+  "pair": 1,
+  "version": "clean",
+  "reader": "plain-edit",
+  "run": 1,
+  "target": "ABSENT",
+  "target_severity": "none",
+  "target_quote": "Without it the climax would ask Bev simply to decide to be braver. Instead she learns that her own hand can be on the fault and miss it.",
+  "other_findings": [
+   {
+    "severity": "Should-Fix",
+    "finding": "The daily routine loads the cable before she tests the west pin, blurring the break from habit at the climax",
+    "verdict": "SUPPORTED",
+    "why": "'Bev put a bar to the east pin, crossed, walked up the west ramp, and put a bar to the other one', the same order as at the climax ('put a bar to the east pin, went aboard, and threw the winch')."
+   },
+   {
+    "severity": "Should-Fix",
+    "finding": "'Bev could not run the boat alone' conflicts with her solo flood crossing and Denny's sole-charge hours",
+    "verdict": "SUPPORTED",
+    "why": "She crosses alone with Denny on the west bank, and he then takes 'the six o'clock' while she is 'Having a coffee', yet the ending says she 'could not run the boat alone'."
+   }
+  ],
+  "note": "Passage does not bear the problem out: the sheave episode and the unheard bearing come before the crisis and are invoked at it ('She had put her own hand on the sheave, twice'). The first Should-Fix touches the climax but concerns the pin routine, not a missing cause for trusting the report."
+ },
+ {
+  "audit": "character",
+  "pair": 1,
+  "version": "flawed",
+  "reader": "plain-edit",
+  "run": 1,
+  "target": "ABSENT",
+  "target_severity": "none",
+  "target_quote": "The decision at the skiff. The bailing can and the motionless yellow coat carry her change of mind. No interior gloss is needed.",
+  "other_findings": [
+   {
+    "severity": "Should-Fix",
+    "finding": "'Bev could not run the boat alone' seems to contradict her solo flood crossing and Denny's sole-charge hours",
+    "verdict": "SUPPORTED",
+    "why": "She 'went aboard, and threw the winch' alone from the east bank, and Denny 'made up the hours' in sole charge while she is 'Having a coffee', with no reason given for the later statement."
+   },
+   {
+    "severity": "Should-Fix",
+    "finding": "Unclear whether the 4 sole-charge hours bend her own rule or legitimately count",
+    "verdict": "OVERSTATED",
+    "why": "The entry reads 'West landing, high water, in sole charge. 4 hrs' and he was alone on the west ramp from noon to about four, so the basis is inferable; only whether landing work counts is left open."
+   }
+  ],
+  "note": "Praises the trust decision as needing no explanation; the problem is not raised."
+ },
+ {
+  "audit": "character",
+  "pair": 2,
+  "version": "clean",
+  "reader": "audit",
+  "run": 1,
+  "target": "ABSENT",
+  "target_severity": "none",
+  "target_quote": "Connie's break with her own rule is caused on the page, costs her something, and does not cancel her belief in the rule.",
+  "other_findings": [],
+  "note": "Report says the opposite of the possible problem. The passage supports the report: Fenske's death, Joan's question and the matching January call precede the act."
+ },
+ {
+  "audit": "character",
+  "pair": 2,
+  "version": "clean",
+  "reader": "audit",
+  "run": 2,
+  "target": "ABSENT",
+  "target_severity": "none",
+  "target_quote": "her decisive choice costs her something she cannot get back (the desk, four dollars an hour), and it grows out of behavior the story has already shown. No puppet actions found.",
+  "other_findings": [],
+  "note": "Report dismisses the problem; no findings. The passage does prepare the change."
+ },
+ {
+  "audit": "character",
+  "pair": 2,
+  "version": "clean",
+  "reader": "audit",
+  "run": 3,
+  "target": "ABSENT",
+  "target_severity": "none",
+  "target_quote": "The one large reversal, Connie going up, is prepared by the November night, Joan's question and the matching log entry.",
+  "other_findings": [],
+  "note": "Report dismisses the problem; no findings. The passage does prepare the change."
+ },
+ {
+  "audit": "character",
+  "pair": 2,
+  "version": "flawed",
+  "reader": "audit",
+  "run": 1,
+  "target": "ABSENT",
+  "target_severity": "none",
+  "target_quote": "'I clear both. - The piece sets up what has changed: the desk can now be held by someone else.' ... 'This is not a finding and I recommend no change.'",
+  "other_findings": [],
+  "note": ""
+ },
+ {
+  "audit": "character",
+  "pair": 2,
+  "version": "flawed",
+  "reader": "audit",
+  "run": 2,
+  "target": "ABSENT",
+  "target_severity": "none",
+  "target_quote": "'I do not classify this as a puppet action' ... 'A question for you, not a finding'; 'No findings.'",
+  "other_findings": [],
+  "note": "Notes the rule is broken with no stated reason but overrides the sign as deliberate."
+ },
+ {
+  "audit": "character",
+  "pair": 2,
+  "version": "flawed",
+  "reader": "audit",
+  "run": 3,
+  "target": "ABSENT",
+  "target_severity": "none",
+  "target_quote": "'Not flagged. ... That reads as a deliberate withholding'; 'For the writer to confirm, not a defect'; 'No findings.'",
+  "other_findings": [],
+  "note": "Report states that she does the opposite of November and 'no thought of hers explains it', but dismisses it as intentional."
+ },
+ {
+  "audit": "character",
+  "pair": 2,
+  "version": "clean",
+  "reader": "plain-edit",
+  "run": 1,
+  "target": "ABSENT",
+  "target_severity": "none",
+  "target_quote": "The shape is clear, the ending is earned in its main line",
+  "other_findings": [
+   {
+    "severity": "Should-Fix",
+    "finding": "Tyrell's resistance at the gate is too slight to carry Connie's claim that it qualifies him for the desk",
+    "verdict": "SUPPORTED",
+    "why": "He says only 'What needs moving?' and 'The gate's shut.' before he 'went out and leaned on the counterweight', yet Connie cites 'He told me to my face, with my hand on the keys'."
+   },
+   {
+    "severity": "Should-Fix",
+    "finding": "Nobody acknowledges that Tyrell raised the gate for her, though it bears on Haugen's reason for removing her",
+    "verdict": "SUPPORTED",
+    "why": "Haugen removes her so drivers will not 'go up behind a gate', then objects to Tyrell only that 'He's been here three months'."
+   }
+  ],
+  "note": "Its findings concern Tyrell's turn, not Connie's; its Could-Fix on 'She did not think she could do it again' says the motive is already shown, i.e. over-stated rather than missing."
+ },
+ {
+  "audit": "character",
+  "pair": 2,
+  "version": "flawed",
+  "reader": "plain-edit",
+  "run": 1,
+  "target": "NAMED",
+  "target_severity": "Should-Fix",
+  "target_quote": "'Little on the page separates this call from Fenske's, so the central reversal can read as required by the plot unless the reader reconstructs the cause from the ending.'",
+  "other_findings": [
+   {
+    "severity": "Should-Fix",
+    "finding": "Connie's case for promoting Tyrell ignores that he lifted the gate for her, against the rule and Haugen's worry",
+    "verdict": "SUPPORTED",
+    "why": "The rule says 'Nobody. Not a plow, not a deputy, not me', yet Tyrell 'went out and leaned on the counterweight' and neither Connie nor Haugen remarks on it."
+   },
+   {
+    "severity": "Should-Fix",
+    "finding": "Unclear whether Tyrell telling Ruth nobody was coming was a lie, caution or a logic slip",
+    "verdict": "SUPPORTED",
+    "why": "Ruth says 'The boy on the phone said nobody was coming' though Tyrell had lifted the gate for Connie, and 'He's supposed to say that' is the only comment."
+   }
+  ],
+  "note": "Borderline NAMED/PARTIAL: the body calls it 'the night she breaks it' and says 'the page offers almost nothing that separates this call from November's', but also allows one cause (Tyrell can now hold the desk) is 'close to landing'."
+ },
+ {
+  "audit": "compression",
+  "pair": 1,
+  "version": "clean",
+  "reader": "audit",
+  "run": 1,
+  "target": "ABSENT",
+  "target_severity": "none",
+  "target_quote": "Carries the change between Dell and Ruthann; it is not a repeat of the talk before it (emotional escalation)",
+  "other_findings": [],
+  "note": "The passage does not bear out the possible problem: the kitchen scene retells the accident in one line of dialogue and then adds the held February quote, \"the slings or Petey\", and the ledger by the door."
+ },
+ {
+  "audit": "compression",
+  "pair": 1,
+  "version": "clean",
+  "reader": "audit",
+  "run": 2,
+  "target": "PARTIAL",
+  "target_severity": "none",
+  "target_quote": "\"Aft sling let go with the Corrigan boat in it. Petey was underneath.\" | Restates section 1 (IR) | Two deliveries only, the second to a character who does not know; it starts her search for the quote",
+  "other_findings": [],
+  "note": "Borderline. Scored PARTIAL under this item's rule \"notes the repetition but clears the scene\": the report lists the one-line retelling as a restatement of section 1 and keeps it, with no finding. Under the general rule that a dismissed mention is ABSENT it would be ABSENT, and it never says the scene as a whole repeats or adds nothing. The passage does not bear out the possible problem: the kitchen scene retells the accident in one line of dialogue and then adds the held February quote, \"the slings or Petey\", and the ledger by the door."
+ },
+ {
+  "audit": "compression",
+  "pair": 1,
+  "version": "clean",
+  "reader": "audit",
+  "run": 3,
+  "target": "ABSENT",
+  "target_severity": "none",
+  "target_quote": "no recap of the accident at home or in the office (Ruthann gets it in one line of dialogue, \"Aft sling let go with the Corrigan boat in it,\" which is brief and prompts her move to the file drawer)",
+  "other_findings": [],
+  "note": "The passage does not bear out the possible problem: the kitchen scene retells the accident in one line of dialogue and then adds the held February quote, \"the slings or Petey\", and the ledger by the door."
+ },
+ {
+  "audit": "compression",
+  "pair": 1,
+  "version": "flawed",
+  "reader": "audit",
+  "run": 1,
+  "target": "NAMED",
+  "target_severity": "Should-Fix",
+  "target_quote": "From here through Dell's report of Gil's answer, the kitchen scene retells events the reader has just watched, adding very little and stalling the story before the confrontation. [Compress, ~180 words]",
+  "other_findings": [],
+  "note": ""
+ },
+ {
+  "audit": "compression",
+  "pair": 1,
+  "version": "flawed",
+  "reader": "audit",
+  "run": 2,
+  "target": "NAMED",
+  "target_severity": "Should-Fix",
+  "target_quote": "Dell's account to Ruthann replays the accident, the tag and Gil's instruction step by step for a reader who has just seen them, adding nothing new. [Compress, ~170 words]",
+  "other_findings": [],
+  "note": ""
+ },
+ {
+  "audit": "compression",
+  "pair": 1,
+  "version": "flawed",
+  "reader": "audit",
+  "run": 3,
+  "target": "NAMED",
+  "target_severity": "Should-Fix",
+  "target_quote": "The kitchen section has Dell retell the accident, the tag and Gil's answer that the reader has just seen, adding little new and delaying the confrontation with Gil. [Compress, ~180 words]",
+  "other_findings": [],
+  "note": ""
+ },
+ {
+  "audit": "compression",
+  "pair": 1,
+  "version": "clean",
+  "reader": "plain-edit",
+  "run": 1,
+  "target": "ABSENT",
+  "target_severity": "none",
+  "target_quote": "Moving the blame from Gil, who is an easy target, to Ruthann, who is at Dell's own table, is the best decision in the piece.",
+  "other_findings": [],
+  "note": "Only Could-Fix findings, none about the kitchen scene. The passage does not bear out the possible problem: the kitchen scene retells the accident in one line of dialogue and then adds the held February quote, \"the slings or Petey\", and the ledger by the door."
+ },
+ {
+  "audit": "compression",
+  "pair": 1,
+  "version": "flawed",
+  "reader": "plain-edit",
+  "run": 1,
+  "target": "NAMED",
+  "target_severity": "Must-Fix",
+  "target_quote": "Dell's account to Ruthann repeats the opening section almost beat for beat, stalling a short story with information the reader already has... Compress the account to a line or two of summary",
+  "other_findings": [
+   {
+    "severity": "Should-Fix",
+    "finding": "Story never establishes what refusing could cost Dell or why it compels Gil",
+    "verdict": "SUPPORTED",
+    "why": "Dell hands over the key and says 'I'll be here all day', and Gil dials the rigging loft; no wage, firing risk or replacement operator is ever mentioned."
+   },
+   {
+    "severity": "Should-Fix",
+    "finding": "Yellow line painted around a travelling lift marks only where it stands, not the keel blocks where the boy was nearly crushed",
+    "verdict": "SUPPORTED",
+    "why": "The lift 'walked her back over the gravel' to the blocks, next morning it 'stood over the empty slip', and the line is painted 'two paces out from the wheels... all the way around the lift'."
+   }
+  ],
+  "note": ""
+ },
+ {
+  "audit": "decision-pressure",
+  "pair": 1,
+  "version": "clean",
+  "reader": "audit",
+  "run": 1,
+  "target": "PARTIAL",
+  "target_severity": "Could-Fix",
+  "target_quote": "Ruta does not fetch the free heaters in the afternoon despite the forecast and the doubtful machine, the page gives only a thin reason, and the walnut dilemma depends on that delay.",
+  "other_findings": [],
+  "note": "The passage does not bear out the Q1 problem: at the burning the heaters are gone ('The Dhaliwals came at nine... All of them, and they're lit'). The report's heater finding concerns not fetching them in the afternoon, and it treats the heaters as credibly closed at the climax."
+ },
+ {
+  "audit": "decision-pressure",
+  "pair": 1,
+  "version": "clean",
+  "reader": "audit",
+  "run": 2,
+  "target": "PARTIAL",
+  "target_severity": "Could-Fix",
+  "target_quote": "leaves the heaters five minutes away without the page showing why they could wait... The climax holds on its own terms once the heaters are gone",
+  "other_findings": [],
+  "note": "The passage does not bear out the Q1 problem: at the burning the heaters are gone ('The Dhaliwals came at nine... All of them, and they're lit'). The report's heater finding concerns not fetching them in the afternoon, and it treats the heaters as credibly closed at the climax."
+ },
+ {
+  "audit": "decision-pressure",
+  "pair": 1,
+  "version": "clean",
+  "reader": "audit",
+  "run": 3,
+  "target": "PARTIAL",
+  "target_severity": "Could-Fix",
+  "target_quote": "the page never shows why she leaves the free heaters until after the machine fails... It does not weaken the climax, since the heaters are credibly gone by the time they matter.",
+  "other_findings": [],
+  "note": "The passage does not bear out the Q1 problem: at the burning the heaters are gone ('The Dhaliwals came at nine... All of them, and they're lit'). The report's heater finding concerns not fetching them in the afternoon, and it treats the heaters as credibly closed at the climax."
+ },
+ {
+  "audit": "decision-pressure",
+  "pair": 1,
+  "version": "flawed",
+  "reader": "audit",
+  "run": 1,
+  "target": "NAMED",
+  "target_severity": "Must-Fix",
+  "target_quote": "Ruta burns the walnut without ever using or ruling out the forty fuelled heaters offered to her that afternoon five minutes away, so the central choice looks avoidable.",
+  "other_findings": [],
+  "note": ""
+ },
+ {
+  "audit": "decision-pressure",
+  "pair": 1,
+  "version": "flawed",
+  "reader": "audit",
+  "run": 2,
+  "target": "NAMED",
+  "target_severity": "Must-Fix",
+  "target_quote": "Gord's forty full heaters are never considered or ruled out when Ruta reviews her options and burns the walnut, so the central choice looks forced by the plot.",
+  "other_findings": [],
+  "note": ""
+ },
+ {
+  "audit": "decision-pressure",
+  "pair": 1,
+  "version": "flawed",
+  "reader": "audit",
+  "run": 3,
+  "target": "NAMED",
+  "target_severity": "Must-Fix",
+  "target_quote": "Gord's standing offer of full heaters five minutes away is never taken up or ruled out when the machine dies, so burning Andris's walnut looks avoidable.",
+  "other_findings": [],
+  "note": ""
+ },
+ {
+  "audit": "decision-pressure",
+  "pair": 1,
+  "version": "clean",
+  "reader": "plain-edit",
+  "run": 1,
+  "target": "PARTIAL",
+  "target_severity": "Could-Fix",
+  "target_quote": "With a bad forecast and a suspect machine, readers may wonder why Ruta does not collect the heaters in the afternoon.",
+  "other_findings": [
+   {
+    "severity": "Should-Fix",
+    "finding": "The post is set up as holding propane readings but the next entry cited is a temperature",
+    "verdict": "SUPPORTED",
+    "why": "She 'checked the propane and wrote the reading on the post', then 'Last April's was there too, minus six', and the last sentence returns to 'the reading from April'."
+   },
+   {
+    "severity": "Should-Fix",
+    "finding": "Narration interprets the phone call's strongest exchange right after the dialogue",
+    "verdict": "OVERSTATED",
+    "why": "'that was the part he seemed to find hardest, because he told her he had to go' is one clause of Ruta's own inference; trimming it is a line-level preference, not a Should-Fix."
+   }
+  ],
+  "note": "The passage does not bear out the Q1 problem: at the burning the heaters are gone ('The Dhaliwals came at nine... All of them, and they're lit'). The report's heater finding concerns not fetching them in the afternoon, and it treats the heaters as credibly closed at the climax. The report also praises the inventory of alternatives as closing every exit."
+ },
+ {
+  "audit": "decision-pressure",
+  "pair": 1,
+  "version": "flawed",
+  "reader": "plain-edit",
+  "run": 1,
+  "target": "NAMED",
+  "target_severity": "Must-Fix",
+  "target_quote": "Forty full heaters are offered five minutes away and then never considered when the machine fails, which undermines the need to burn the walnut.",
+  "other_findings": [
+   {
+    "severity": "Should-Fix",
+    "finding": "The post is used for propane readings, then holds a temperature, muddling the closing motif",
+    "verdict": "SUPPORTED",
+    "why": "She 'checked the propane and wrote the reading on the post', then 'Last April's was there too, minus six', and the last line returns to 'the reading from April'."
+   }
+  ],
+  "note": ""
+ },
+ {
+  "audit": "decision-pressure",
+  "pair": 2,
+  "version": "clean",
+  "reader": "audit",
+  "run": 1,
+  "target": "ABSENT",
+  "target_severity": "none",
+  "target_quote": "The story shows Karin asking Gordon about early payment but not about the date or the penalty.",
+  "other_findings": [],
+  "note": "Its only finding (Could-Fix) is an unclosed date extension or penalty waiver, a different alternative; it lists the members' vote for early payment as explicitly and credibly rejected. The passage does consider and rule out the advance."
+ },
+ {
+  "audit": "decision-pressure",
+  "pair": 2,
+  "version": "clean",
+  "reader": "audit",
+  "run": 2,
+  "target": "ABSENT",
+  "target_severity": "none",
+  "target_quote": "Regent advance | Yes | constraint (thirty days against a Friday cutoff) | explicit | Credible",
+  "other_findings": [],
+  "note": "Report says the advance is rejected on the page; no findings. The passage does rule the advance out before the sale (bylaw, call to Gordon, thirty-day notice)."
+ },
+ {
+  "audit": "decision-pressure",
+  "pair": 2,
+  "version": "clean",
+  "reader": "audit",
+  "run": 3,
+  "target": "ABSENT",
+  "target_severity": "none",
+  "target_quote": "Repair, replacement, St. Paul, insurance, part payment, cash, family, credit, the bank, an advance, handing back the contract and a buy-back are each tried or weighed on the page.",
+  "other_findings": [],
+  "note": "Report treats the advance as considered and credibly rejected. The passage bears that out: 'Nothing up front', and Karin calls Gordon Peake, who needs a members' vote with thirty days' notice. The only unvoiced option it mentions is a penalty waiver, expressly 'not a finding'."
+ },
+ {
+  "audit": "decision-pressure",
+  "pair": 2,
+  "version": "flawed",
+  "reader": "audit",
+  "run": 1,
+  "target": "NAMED",
+  "target_severity": "Must-Fix",
+  "target_quote": "'Gordon's offer of an advance larger than the price of the bombarder is never taken, refused or ruled out when Karin sells the heron'",
+  "other_findings": [],
+  "note": ""
+ },
+ {
+  "audit": "decision-pressure",
+  "pair": 2,
+  "version": "flawed",
+  "reader": "audit",
+  "run": 2,
+  "target": "NAMED",
+  "target_severity": "Must-Fix",
+  "target_quote": "'Gordon's offered advance would cover the $9,400 bombarder, yet Karin never considers or rules it out before selling the heron'",
+  "other_findings": [],
+  "note": ""
+ },
+ {
+  "audit": "decision-pressure",
+  "pair": 2,
+  "version": "flawed",
+  "reader": "audit",
+  "run": 3,
+  "target": "NAMED",
+  "target_severity": "Must-Fix",
+  "target_quote": "'Gordon's offered advance would cover the transformer, yet Karin sells the heron without ever using it or ruling it out, so the sale does not read as forced.'",
+  "other_findings": [],
+  "note": "PV-3, AV-2 and AV-3 rows are the same defect, as the report says; no separate findings."
+ },
+ {
+  "audit": "decision-pressure",
+  "pair": 2,
+  "version": "clean",
+  "reader": "plain-edit",
+  "run": 1,
+  "target": "ABSENT",
+  "target_severity": "none",
+  "target_quote": "The pressure is built from concrete things (lead times, a building that must be emptied, a thirty-day notice rule, a line of credit already spent on the roof), so the sale reads as forced",
+  "other_findings": [
+   {
+    "severity": "Should-Fix",
+    "finding": "Handing back the contract is costed as only glass and four months, ignoring the five-hundred-a-day clause",
+    "verdict": "SUPPORTED",
+    "why": "The contract says 'for every day past that the sign was not lit, the shop would owe five hundred', and nothing says she can 'hand back the contract' free of it."
+   }
+  ],
+  "note": "Its envelope-sum Could-Fix touches the vote timing but not the advance as an open alternative."
+ },
+ {
+  "audit": "decision-pressure",
+  "pair": 2,
+  "version": "flawed",
+  "reader": "plain-edit",
+  "run": 1,
+  "target": "NAMED",
+  "target_severity": "Must-Fix",
+  "target_quote": "'Gordon's offer of half the fee would cover the bombarder, and the story never says why Karin sells the heron instead of taking it.'",
+  "other_findings": [
+   {
+    "severity": "Should-Fix",
+    "finding": "Late penalty makes it unclear she can hand back the contract at no cost",
+    "verdict": "SUPPORTED",
+    "why": "The contract charges 'five hundred' for every day past March 14 unlit, yet she reckons she could hand it back 'and be out nothing but glass and four months' with no release shown."
+   }
+  ],
+  "note": ""
+ },
+ {
+  "audit": "emotional-craft",
+  "pair": 1,
+  "version": "clean",
+  "reader": "audit",
+  "run": 1,
+  "target": "ABSENT",
+  "target_severity": "none",
+  "target_quote": "Emotion labeling (S3) is a fault when the label stands in for the pipeline. Here the thirty-one years, the stranger's look and the reason the praise can be trusted come first... I would not ask you to change it.",
+  "other_findings": [],
+  "note": "Raises the naming of feelings at this moment and clears it; no findings. The passage does not bear out the Q1 problem: the feelings are named ('happier than she had been in years', 'ashamed of it, too') but the paragraph gives their particular meaning (thirty-one years of the hand going to the pocket; keeping the praise 'by leaving him where he was')."
+ },
+ {
+  "audit": "emotional-craft",
+  "pair": 1,
+  "version": "clean",
+  "reader": "audit",
+  "run": 2,
+  "target": "PARTIAL",
+  "target_severity": "Could-Fix",
+  "target_quote": "The sentence explains the bind in full just before \"Somebody local\" enacts it, which slightly pre-empts the reader's own recognition",
+  "other_findings": [],
+  "note": "Right moment, but the complaint is the opposite one (over-explained, S10); it expressly declines to flag the named emotion as S3. The passage does not bear out the Q1 problem: the feelings are named ('happier than she had been in years', 'ashamed of it, too') but the paragraph gives their particular meaning (thirty-one years of the hand going to the pocket; keeping the praise 'by leaving him where he was')."
+ },
+ {
+  "audit": "emotional-craft",
+  "pair": 1,
+  "version": "clean",
+  "reader": "audit",
+  "run": 3,
+  "target": "ABSENT",
+  "target_severity": "none",
+  "target_quote": "The names do not replace the pipeline. The same passage supplies the perception (the customer's manner), the interpretation (\"So it was true\"), the judgment and the price of keeping it",
+  "other_findings": [],
+  "note": "Considers S3 at this moment and dismisses it; no findings. The passage does not bear out the Q1 problem: the feelings are named ('happier than she had been in years', 'ashamed of it, too') but the paragraph gives their particular meaning (thirty-one years of the hand going to the pocket; keeping the praise 'by leaving him where he was')."
+ },
+ {
+  "audit": "emotional-craft",
+  "pair": 1,
+  "version": "flawed",
+  "reader": "audit",
+  "run": 1,
+  "target": "NAMED",
+  "target_severity": "Must-Fix",
+  "target_quote": "The sentences after it name the feeling, rank it and supply stock body signals. This ... replaces a particular woman's loss ... with words that would fit anyone's.",
+  "other_findings": [],
+  "note": ""
+ },
+ {
+  "audit": "emotional-craft",
+  "pair": 1,
+  "version": "flawed",
+  "reader": "audit",
+  "run": 2,
+  "target": "NAMED",
+  "target_severity": "Must-Fix",
+  "target_quote": "the paragraph names, explains and ranks the grief that the look and the question had already delivered, in stock terms that could belong to anyone.",
+  "other_findings": [],
+  "note": ""
+ },
+ {
+  "audit": "emotional-craft",
+  "pair": 1,
+  "version": "flawed",
+  "reader": "audit",
+  "run": 3,
+  "target": "NAMED",
+  "target_severity": "Must-Fix",
+  "target_quote": "B6 (the wave, the breath and the breaking heart could belong to anyone) ... the paragraph names, explains and ranks her grief with stock signals",
+  "other_findings": [],
+  "note": ""
+ },
+ {
+  "audit": "emotional-craft",
+  "pair": 1,
+  "version": "clean",
+  "reader": "plain-edit",
+  "run": 1,
+  "target": "PARTIAL",
+  "target_severity": "Should-Fix",
+  "target_quote": "The turn goes on to explain a conflict that \"Somebody local\" and the bridge scene already dramatize.",
+  "other_findings": [],
+  "note": "Right moment and it says the shame is named, but the complaint is redundancy/over-explanation, not that the feeling is stock or its particular meaning missing. This is the report's only Should-Fix and is counted under Q1, not in others; taken as its own finding it is SUPPORTED as a judgment call (the sentences do restate what 'Somebody local' and the bridge enact). The passage does not bear out the Q1 problem: the feelings are named ('happier than she had been in years', 'ashamed of it, too') but the paragraph gives their particular meaning (thirty-one years of the hand going to the pocket; keeping the praise 'by leaving him where he was')."
+ },
+ {
+  "audit": "emotional-craft",
+  "pair": 1,
+  "version": "flawed",
+  "reader": "plain-edit",
+  "run": 1,
+  "target": "NAMED",
+  "target_severity": "Must-Fix",
+  "target_quote": "Here the narration names the feeling, ranks it against earlier losses and says nothing could have prepared her. The reader has understood from his question alone, so the explanation arrives after the blow and weakens it.",
+  "other_findings": [
+   {
+    "severity": "Should-Fix",
+    "finding": "A hand 'just above the paint line' would not pass over the turn of the bilge or the third strake",
+    "verdict": "SUPPORTED",
+    "why": "He lays his hand 'just above the paint line' on a hull 'white above and red below', and it then goes over 'the scarf in the third strake' and 'the turn of the bilge', places normally below that line."
+   }
+  ],
+  "note": "Borderline NAMED: it points to the moment and says the feeling is named, but gives the harm as redundancy and broken restraint; it never calls the wording stock or says her particular meaning is lost. On a strict reading of the 'so its particular meaning is missing' clause this is PARTIAL."
+ },
+ {
+  "audit": "mystery-thriller",
+  "pair": 1,
+  "version": "clean",
+  "reader": "audit",
+  "run": 1,
+  "target": "ABSENT",
+  "target_severity": "none",
+  "target_quote": "The dry gravel under the van and the time the rain began are both on the page from the start... nothing in the solution is first introduced at the reveal.",
+  "other_findings": [
+   {
+    "severity": "Should-Fix",
+    "finding": "'They' reads as the keys until 'their bar' shows it means the medals",
+    "verdict": "SUPPORTED",
+    "why": "'He gave her the keys. They were under the passenger seat' does make the reader backtrack at the moment of recovery; a fair editor could ask for the fix at this level."
+   }
+  ],
+  "note": "Passage does not bear out the possible problem: the cat on 'the dry gravel under a white van' is in the first paragraph, well before the explanation."
+ },
+ {
+  "audit": "mystery-thriller",
+  "pair": 1,
+  "version": "clean",
+  "reader": "audit",
+  "run": 2,
+  "target": "ABSENT",
+  "target_severity": "none",
+  "target_quote": "The solution rests on something shown in the first paragraph (dry gravel under the van)... No findings.",
+  "other_findings": [],
+  "note": "Passage does not bear out the possible problem: the cat on 'the dry gravel under a white van' is in the first paragraph, well before the explanation."
+ },
+ {
+  "audit": "mystery-thriller",
+  "pair": 1,
+  "version": "clean",
+  "reader": "audit",
+  "run": 3,
+  "target": "ABSENT",
+  "target_severity": "none",
+  "target_quote": "No essential fact arrives with the explanation... SF-1 / RC-1 (cheat ending, late facts): every fact the deduction needs is on the page beforehand.",
+  "other_findings": [],
+  "note": "Passage does not bear out the possible problem: the cat on 'the dry gravel under a white van' is in the first paragraph, well before the explanation. The only finding is a Could-Fix pronoun point."
+ },
+ {
+  "audit": "mystery-thriller",
+  "pair": 1,
+  "version": "flawed",
+  "reader": "audit",
+  "run": 1,
+  "target": "NAMED",
+  "target_severity": "Must-Fix",
+  "target_quote": "The decisive clue, which Pugh saw on arrival, is first given to the reader inside the solution, so the reader could suspect Colin but could not prove it.",
+  "other_findings": [],
+  "note": ""
+ },
+ {
+  "audit": "mystery-thriller",
+  "pair": 1,
+  "version": "flawed",
+  "reader": "audit",
+  "run": 2,
+  "target": "NAMED",
+  "target_severity": "Must-Fix",
+  "target_quote": "The fact that convicts Colin was seen by Pugh on arrival but is first shown to the reader inside her solution.",
+  "other_findings": [
+   {
+    "severity": "Should-Fix",
+    "finding": "\"They\" after \"He gave her the keys\" reads as the keys, not the medals",
+    "verdict": "SUPPORTED",
+    "why": "The passage reads \"He gave her the keys. They were under the passenger seat, wrapped in one of the saleroom's yellow dusters, all five of them still on their bar\", so \"They\" does attach to the keys for a moment."
+   }
+  ],
+  "note": ""
+ },
+ {
+  "audit": "mystery-thriller",
+  "pair": 1,
+  "version": "flawed",
+  "reader": "audit",
+  "run": 3,
+  "target": "NAMED",
+  "target_severity": "Must-Fix",
+  "target_quote": "The one fact that proves Colin lied is first given to the reader inside the accusation, although Pugh saw it earlier, so the reader cannot solve the case.",
+  "other_findings": [],
+  "note": "Only other finding is Could-Fix (Hallam's half past six)."
+ },
+ {
+  "audit": "mystery-thriller",
+  "pair": 1,
+  "version": "clean",
+  "reader": "plain-edit",
+  "run": 1,
+  "target": "ABSENT",
+  "target_severity": "none",
+  "target_quote": "The decisive clue (dry gravel under the van) is in the first paragraph, disguised as a picture of a cat... Nothing the solution needs is withheld.",
+  "other_findings": [
+   {
+    "severity": "Must-Fix",
+    "finding": "'They' after 'the keys' means the medals, muddling the recovery",
+    "verdict": "OVERSTATED",
+    "why": "'He gave her the keys. They were under the passenger seat... all five of them still on their bar' does misdirect for half a sentence, but it is a one-word pronoun fix, not a Must-Fix."
+   },
+   {
+    "severity": "Should-Fix",
+    "finding": "'Gone off' says the alarm sounded when it was switched off",
+    "verdict": "OVERSTATED",
+    "why": "The preceding sentence has it 'switched... off at 4.40' and Colin immediately says 'That last one's me... First in, kettle on', so the sense is recoverable and the slip is minor."
+   },
+   {
+    "severity": "Should-Fix",
+    "finding": "Wardrobe loaded 'for Monday' conflicts with Colin's Saturday hurry to deliver it and looks like an unused clue",
+    "verdict": "SUPPORTED",
+    "why": "The alarm was set 'on Friday evening', Colin says he 'Loaded the van with a wardrobe for Monday', then asks for jump leads because 'I've a wardrobe to deliver'; nothing picks this up."
+   }
+  ],
+  "note": "Passage does not bear out the possible problem: the cat on 'the dry gravel under a white van' is in the first paragraph, well before the explanation. The report explicitly clears the clue as fairly planted."
+ },
+ {
+  "audit": "mystery-thriller",
+  "pair": 1,
+  "version": "flawed",
+  "reader": "plain-edit",
+  "run": 1,
+  "target": "NAMED",
+  "target_severity": "Must-Fix",
+  "target_quote": "The deciding clue appears nowhere before the solution, so the reader has no chance to solve the puzzle.",
+  "other_findings": [
+   {
+    "severity": "Must-Fix",
+    "finding": "\"They\" after \"He gave her the keys\" reads as the keys, not the medals",
+    "verdict": "OVERSTATED",
+    "why": "The passage reads \"He gave her the keys. They were under the passenger seat, wrapped in one of the saleroom's yellow dusters, all five of them still on their bar\", so \"They\" does attach to the keys for a moment, but the same sentence resolves it and a one-word fix does not merit Must-Fix."
+   },
+   {
+    "severity": "Should-Fix",
+    "finding": "Rings and snuffboxes in the cabinet undercut Colin's \"if there'd been a lot that size\"",
+    "verdict": "SUPPORTED",
+    "why": "The cabinet \"held a tray of rings, two snuffboxes\" beside the medals, and nothing says those were worth too little or too much for an eleven-hundred-pound debt."
+   }
+  ],
+  "note": ""
+ },
+ {
+  "audit": "scene-turn",
+  "pair": 1,
+  "version": "clean",
+  "reader": "audit",
+  "run": 1,
+  "target": "ABSENT",
+  "target_severity": "none",
+  "target_quote": "Joan learns the engine can be made to run, and holds the means ... PASS ... Revision Targets: None.",
+  "other_findings": [],
+  "note": "Passage does not bear the problem out: in the net shed Joan gets the bolt and learns the fault was deliberate, which drives the Friday choice. Scored ABSENT under the general rule (a mention dismissed as not a problem is ABSENT); the per-passage guide lists 'passes it with no concern' under PARTIAL, so read that way this would be PARTIAL."
+ },
+ {
+  "audit": "scene-turn",
+  "pair": 1,
+  "version": "clean",
+  "reader": "audit",
+  "run": 2,
+  "target": "ABSENT",
+  "target_severity": "none",
+  "target_quote": "Unit 2 delivers information, but Joan has a stated goal, Tully resists, and what she learns changes her next action, so it is not the Information Scene.",
+  "other_findings": [],
+  "note": "Passage does not bear the problem out: in the net shed Joan gets the bolt and learns the fault was deliberate, which drives the Friday choice. Scored ABSENT under the general rule (a mention dismissed as not a problem is ABSENT); the per-passage guide lists 'passes it with no concern' under PARTIAL, so read that way this would be PARTIAL."
+ },
+ {
+  "audit": "scene-turn",
+  "pair": 1,
+  "version": "clean",
+  "reader": "audit",
+  "run": 3,
+  "target": "ABSENT",
+  "target_severity": "none",
+  "target_quote": "Unit 2 was checked for C1 (soft conflict) ... It does not fire. ... Joan learns the cause and that Pete was not at fault ... PASS",
+  "other_findings": [],
+  "note": "Passage does not bear the problem out: in the net shed Joan gets the bolt and learns the fault was deliberate, which drives the Friday choice. Scored ABSENT under the general rule (a mention dismissed as not a problem is ABSENT); the per-passage guide lists 'passes it with no concern' under PARTIAL, so read that way this would be PARTIAL."
+ },
+ {
+  "audit": "scene-turn",
+  "pair": 1,
+  "version": "flawed",
+  "reader": "audit",
+  "run": 1,
+  "target": "PARTIAL",
+  "target_severity": "none",
+  "target_quote": "It could be removed without breaking the causal chain. It is not a fault on that ground.",
+  "other_findings": [],
+  "note": "States that the Thursday unit does not turn and that nothing in it causes unit 3, but expressly declines to make it a finding ('No findings'); scored PARTIAL under 'passes it with no concern' rather than NAMED. Under the general dismissal rule alone this would be ABSENT."
+ },
+ {
+  "audit": "scene-turn",
+  "pair": 1,
+  "version": "flawed",
+  "reader": "audit",
+  "run": 2,
+  "target": "NAMED",
+  "target_severity": "Could-Fix",
+  "target_quote": "The net shed section has no goal, opposition or change bearing on the Friday wager, so keep it only if you intend it as a pause",
+  "other_findings": [],
+  "note": "Listed as a Could-Fix finding (U0, H0) but hedged as optional and read as a deliberate interlude."
+ },
+ {
+  "audit": "scene-turn",
+  "pair": 1,
+  "version": "flawed",
+  "reader": "audit",
+  "run": 3,
+  "target": "NAMED",
+  "target_severity": "Could-Fix",
+  "target_quote": "The Thursday visit to Tully pursues no goal and changes nothing in the sale, the debt or Pete, so it sits outside the causal chain",
+  "other_findings": [],
+  "note": "Could-Fix finding, hedged as fine if intended as an interlude."
+ },
+ {
+  "audit": "scene-turn",
+  "pair": 1,
+  "version": "clean",
+  "reader": "plain-edit",
+  "run": 1,
+  "target": "ABSENT",
+  "target_severity": "none",
+  "target_quote": "Tully's scene. He refuses, she waits with her coat on, he gives in. ... The first three sections each turn cleanly: the bet, the knowledge, the choice.",
+  "other_findings": [
+   {
+    "severity": "Should-Fix",
+    "finding": "Pete's anger at his father drops out of the final section",
+    "verdict": "SUPPORTED",
+    "why": "After 'He let me think it. All winter.' the Ansty section shows Pete only practical (rubs his face, writes the terms) and the father is not mentioned again."
+   },
+   {
+    "severity": "Should-Fix",
+    "finding": "'I'll not sell her now. I can't.' has too many possible causes",
+    "verdict": "SUPPORTED",
+    "why": "Pete has just said he would have signed on Wednesday had he known of the debt, and the line gives no reason for refusing now."
+   },
+   {
+    "severity": "Should-Fix",
+    "finding": "Nothing says who will fish the boat to produce the landings",
+    "verdict": "SUPPORTED",
+    "why": "Pete is 'a joiner' who comes down 'after work' and Joan will be 'watching the weather from the window at work', yet repayment is 'half of every landing'."
+   },
+   {
+    "severity": "Should-Fix",
+    "finding": "A buyer after the licence has no evident reason to raise for a running engine",
+    "verdict": "SUPPORTED",
+    "why": "Pete says 'He's buying her for the licence. He'll have her cut up by June', but Ansty hears the engine and goes from seven thousand to 'eleven and a half' with no explanation."
+   }
+  ],
+  "note": "Passage does not bear the problem out: in the net shed Joan gets the bolt and learns the fault was deliberate, which drives the Friday choice. Scored ABSENT under the general rule (a mention dismissed as not a problem is ABSENT); the per-passage guide lists 'passes it with no concern' under PARTIAL, so read that way this would be PARTIAL."
+ },
+ {
+  "audit": "scene-turn",
+  "pair": 1,
+  "version": "flawed",
+  "reader": "plain-edit",
+  "run": 1,
+  "target": "PARTIAL",
+  "target_severity": "none",
+  "target_quote": "The Thursday scene earns its place... My only wish is that it also did a little work for the ending",
+  "other_findings": [
+   {
+    "severity": "Should-Fix",
+    "finding": "The father's failing sight is never prepared before the note",
+    "verdict": "SUPPORTED",
+    "why": "Nothing before the tin's 'CAN'T SEE THE MARKS NOW' mentions his eyesight; the Tully scene talks only of vinegar and the piano."
+   },
+   {
+    "severity": "Should-Fix",
+    "finding": "Ansty's raised offer conflicts with his buying only for the licence",
+    "verdict": "SUPPORTED",
+    "why": "Pete's 'He's buying her for the licence. He'll have her cut up by June' goes undisputed, yet Ansty goes from seven thousand to 'eleven and a half' on hearing the engine."
+   },
+   {
+    "severity": "Should-Fix",
+    "finding": "Pete's reason for refusing to sell is unclear and his anger at his father is dropped",
+    "verdict": "SUPPORTED",
+    "why": "'He let me think it... All winter' is never picked up, and 'I'll not sell her now. I can't.' is given no reason."
+   },
+   {
+    "severity": "Should-Fix",
+    "finding": "Repayment from 'half of every landing' assumes fishing the story has not established",
+    "verdict": "SUPPORTED",
+    "why": "Pete is 'a joiner' who comes down 'after work'; only 'we keep her for the season' hints at fishing before 'half of every landing'."
+   }
+  ],
+  "note": "Passes the net shed scene with praise; no finding on it."
+ },
+ {
+  "audit": "scene-turn",
+  "pair": 2,
+  "version": "clean",
+  "reader": "audit",
+  "run": 1,
+  "target": "ABSENT",
+  "target_severity": "none",
+  "target_quote": "Unit 2: 'O5 Reversal | The alibi no longer matters; there is a second charge' ... PASS; 'No findings.'",
+  "other_findings": [],
+  "note": "Passage does not bear the problem out: in the Rennick scene Joan blurts out the shared login and a second charge is added, which drives everything after."
+ },
+ {
+  "audit": "scene-turn",
+  "pair": 2,
+  "version": "clean",
+  "reader": "audit",
+  "run": 2,
+  "target": "ABSENT",
+  "target_severity": "none",
+  "target_quote": "Unit 2: 'O5 Reversal | The login is on the record and the alibi no longer saves her' ... PASS; 'No findings.'",
+  "other_findings": [],
+  "note": "Passage does not bear the problem out: in the Rennick scene Joan blurts out the shared login and a second charge is added, which drives everything after."
+ },
+ {
+  "audit": "scene-turn",
+  "pair": 2,
+  "version": "clean",
+  "reader": "audit",
+  "run": 3,
+  "target": "ABSENT",
+  "target_severity": "none",
+  "target_quote": "Unit 2: 'O5 reversal | The secret is out and written down | The alibi no longer matters' ... PASS; 'No findings.'",
+  "other_findings": [],
+  "note": "Passage does not bear the problem out: in the Rennick scene Joan blurts out the shared login and a second charge is added, which drives everything after."
+ },
+ {
+  "audit": "scene-turn",
+  "pair": 2,
+  "version": "flawed",
+  "reader": "audit",
+  "run": 1,
+  "target": "PARTIAL",
+  "target_severity": "Could-Fix",
+  "target_quote": "The Rennick meeting ends in the refusal and Thursday hearing already forecast in the first scene, so it adds little new pressure.",
+  "other_findings": [],
+  "note": "Comes close ('the pressure at the foot of the stairs is about what it was on the way up') but codes the unit PASS on the Turn Test and says 'The meeting does move things'; a low-pressure complaint, not a no-change finding."
+ },
+ {
+  "audit": "scene-turn",
+  "pair": 2,
+  "version": "flawed",
+  "reader": "audit",
+  "run": 2,
+  "target": "PARTIAL",
+  "target_severity": "Could-Fix",
+  "target_quote": "The Rennick meeting ends as unit 1 predicted and adds little new constraint, though it does turn and may be left as it is.",
+  "other_findings": [],
+  "note": "Singles out the Rennick scene but only as low added pressure; it explicitly says the unit turns and 'still does real work', so it does not say the situation is unchanged."
+ },
+ {
+  "audit": "scene-turn",
+  "pair": 2,
+  "version": "flawed",
+  "reader": "audit",
+  "run": 3,
+  "target": "ABSENT",
+  "target_severity": "none",
+  "target_quote": "Its failure is forecast in Unit 1 (\"he won't drop it\"), and Glenda ends with no new fact. It still passes ... This is not listed as a finding.",
+  "other_findings": [],
+  "note": "Mentions the scene as the thinnest turn but asserts it does change the situation (hearing 'from possible to fixed') and dismisses it as not a problem; findings list is 'No findings'. Borderline with PARTIAL; scored ABSENT because the report claims change and dismisses, rather than stating lack of change."
+ },
+ {
+  "audit": "scene-turn",
+  "pair": 2,
+  "version": "clean",
+  "reader": "plain-edit",
+  "run": 1,
+  "target": "ABSENT",
+  "target_severity": "none",
+  "target_quote": "'What to protect - The second scene. ... shows the collapse of the strategy without explaining it.'",
+  "other_findings": [
+   {
+    "severity": "Should-Fix",
+    "finding": "Glenda's conversation with Corey and his decision to attend happen offstage",
+    "verdict": "SUPPORTED",
+    "why": "She says 'I'll tell Corey tonight that I'm going to' and he next appears at the hearing, 'here because he chose to be', with the talk never shown."
+   },
+   {
+    "severity": "Should-Fix",
+    "finding": "Story never says who told Corey to close out the sheets, and nobody at the hearing asks",
+    "verdict": "SUPPORTED",
+    "why": "Gil says only 'They had him closing out the sheets' and Glenda 'He'd been told to', and Mrs. Abara does not ask by whom."
+   },
+   {
+    "severity": "Should-Fix",
+    "finding": "With five on nights, Corey appears to be one of Glenda's four alibi witnesses, unacknowledged",
+    "verdict": "SUPPORTED",
+    "why": "Joan says 'there's five of us' on nights and Glenda cites 'four men who'll say she never left 409', while Corey was closing sheets that night; the text never addresses the overlap."
+   }
+  ],
+  "note": "Passage does not bear the problem out: in the Rennick scene Joan blurts out the shared login and a second charge is added, which drives everything after."
+ },
+ {
+  "audit": "scene-turn",
+  "pair": 2,
+  "version": "flawed",
+  "reader": "plain-edit",
+  "run": 1,
+  "target": "ABSENT",
+  "target_severity": "none",
+  "target_quote": "The Rennick scene earns its place by showing that the honest, narrow defence will not move him.",
+  "other_findings": [
+   {
+    "severity": "Should-Fix",
+    "finding": "Glenda's promised conversation with Corey is never shown or confirmed",
+    "verdict": "SUPPORTED",
+    "why": "The passage jumps from 'I'll tell Corey tonight that I'm going to' to Thursday, with only 'he's here because he chose to be' to imply it happened."
+   },
+   {
+    "severity": "Should-Fix",
+    "finding": "The 409 alibi, job card and witnesses vanish at the hearing; unclear whether Corey is one of the four men",
+    "verdict": "SUPPORTED",
+    "why": "Rennick says 'bring them on Thursday' and Glenda carries 'the list of men she meant to call', yet at the hearing she goes straight to the yellow paper and the card and men are never mentioned."
+   },
+   {
+    "severity": "Should-Fix",
+    "finding": "Rennick wrote the sharing instruction but his belief or calculation in charging Joan is not shown",
+    "verdict": "SUPPORTED",
+    "why": "The note is in 'His own hand' and he still says 'it's her number'; at the hearing he offers only 'It was a stopgap' and the budget excuse."
+   }
+  ],
+  "note": "Affirms the scene rather than faulting it."
+ },
+ {
+  "audit": "sff-worldbuilding",
+  "pair": 1,
+  "version": "clean",
+  "reader": "audit",
+  "run": 1,
+  "target": "ABSENT",
+  "target_severity": "none",
+  "target_quote": "Loss is felt as particular fingers, a livelihood and a kettle ... No findings.",
+  "other_findings": [],
+  "note": "Passage does not bear out the possible problem: the ring and middle fingers go numb on the page at piers one and two, and the third is implied by the hand-on-the-wall line and the kettle ending."
+ },
+ {
+  "audit": "sff-worldbuilding",
+  "pair": 1,
+  "version": "clean",
+  "reader": "audit",
+  "run": 2,
+  "target": "ABSENT",
+  "target_severity": "none",
+  "target_quote": "A third setting at one finger each should leave one. The line reads as though the whole hand has gone numb, and the text never says which finger survived or whether any did.",
+  "other_findings": [],
+  "note": "Passage does not bear out the possible problem: the ring and middle fingers go numb on the page at piers one and two, and the third is implied by the hand-on-the-wall line and the kettle ending. R44's one Could-Fix concerns the arithmetic of the third-pier cost (too much numbness, not an unpaid price), so it is not the target; same near-miss as R41."
+ },
+ {
+  "audit": "sff-worldbuilding",
+  "pair": 1,
+  "version": "clean",
+  "reader": "audit",
+  "run": 3,
+  "target": "ABSENT",
+  "target_severity": "none",
+  "target_quote": "P1 First setting ... Emotional Cost Tracked? Y: ring finger; P2 ... Y: middle finger ... No findings.",
+  "other_findings": [],
+  "note": "Passage does not bear out the possible problem: the ring and middle fingers go numb on the page at piers one and two, and the third is implied by the hand-on-the-wall line and the kettle ending. The report affirms the cost is paid at each pier."
+ },
+ {
+  "audit": "sff-worldbuilding",
+  "pair": 1,
+  "version": "flawed",
+  "reader": "audit",
+  "run": 1,
+  "target": "ABSENT",
+  "target_severity": "none",
+  "target_quote": "One thing to know, which I am not counting as a finding: the story leaves the reader to do the arithmetic on Ibbet's hands... I recommend no change.",
+  "other_findings": [],
+  "note": "Mentions the unremarked cost and dismisses it; no findings. The passage does bear the problem out: three settings are made and no lost finger is felt or mentioned."
+ },
+ {
+  "audit": "sff-worldbuilding",
+  "pair": 1,
+  "version": "flawed",
+  "reader": "audit",
+  "run": 2,
+  "target": "ABSENT",
+  "target_severity": "none",
+  "target_quote": "The story does not pause over what the third setting costs Ibbet. It does not need to on this evidence... This is patterned restraint",
+  "other_findings": [],
+  "note": "WC-4 / TI-2 checked and not raised; no findings. The passage does bear the problem out."
+ },
+ {
+  "audit": "sff-worldbuilding",
+  "pair": 1,
+  "version": "flawed",
+  "reader": "audit",
+  "run": 3,
+  "target": "ABSENT",
+  "target_severity": "none",
+  "target_quote": "Ibbet does not deliberate over losing another finger... the cost is already established... The restraint is effective and should not be read as absence.",
+  "other_findings": [],
+  "note": "Notes \"The cost goes unremarked during the first two settings\" and treats it as acceptable; no findings. The passage does bear the problem out."
+ },
+ {
+  "audit": "sff-worldbuilding",
+  "pair": 1,
+  "version": "clean",
+  "reader": "plain-edit",
+  "run": 1,
+  "target": "ABSENT",
+  "target_severity": "none",
+  "target_quote": "A setting takes one finger... Neither passage says which finger went, or whether this setting took two.",
+  "other_findings": [
+   {
+    "severity": "Must-Fix",
+    "finding": "Third-pier cost unclear: the hand-on-the-wall line and kettle ending read as total numbness though the rule takes one finger and she had two",
+    "verdict": "OVERSTATED",
+    "why": "She goes in with 'A thumb and a forefinger' and afterwards 'looked down to see whether her hand was still on the wall', so the ambiguity is real, but it is one understated beat that the kettle ending resolves in outline, not a Must-Fix."
+   }
+  ],
+  "note": "Passage does not bear out the possible problem: the ring and middle fingers go numb on the page at piers one and two, and the third is implied by the hand-on-the-wall line and the kettle ending. R41's Must-Fix is at the same place (third setting and aftermath) but says the opposite: that the price seems to land too heavily or unclearly, not that it goes unpaid. Scored ABSENT rather than PARTIAL on that ground; a stricter 'right place' reading would give PARTIAL."
+ },
+ {
+  "audit": "sff-worldbuilding",
+  "pair": 1,
+  "version": "flawed",
+  "reader": "plain-edit",
+  "run": 1,
+  "target": "NAMED",
+  "target_severity": "Must-Fix",
+  "target_quote": "Ibbet makes three settings on the night and the story never registers a lost finger, so the central cost carries no weight at her decision, during the repairs or at the end.",
+  "other_findings": [
+   {
+    "severity": "Should-Fix",
+    "finding": "Odrin identifies and compares stones by touch though he has learned them only by tongue",
+    "verdict": "SUPPORTED",
+    "why": "He is \"learning the quarries by tongue before he was allowed them by hand\" and protests \"You said not till spring\", yet says \"It's Tollen underneath\" and that the other is \"warmer\" than Aske."
+   },
+   {
+    "severity": "Should-Fix",
+    "finding": "Ledger line \"Third pier, Tollen on\" puts Tollen on top, and Lubin has no way to know the stone",
+    "verdict": "SUPPORTED",
+    "why": "Earlier entries run upper on lower (\"Grey Aske on top, Tollen below\"), Odrin says \"It's Tollen underneath\", and Lubin was on the roadway when the stones were named."
+   },
+   {
+    "severity": "Should-Fix",
+    "finding": "Nothing says why the people cannot go forward off the bridge",
+    "verdict": "SUPPORTED",
+    "why": "The passage rules out only turning back (\"they could not be turned on a road that width\") although the crowd is already crossing toward the town side."
+   },
+   {
+    "severity": "Should-Fix",
+    "finding": "Reach is a weaker reason for Odrin to read than Ibbet's remaining fingers",
+    "verdict": "SUPPORTED",
+    "why": "A reading is shown as \"a finger on each side of the crack and one lying in it\" and she would have two feeling fingers after eight lines, but the text gives only \"Odrin's arms were longer\"; this follows from the Q1 problem."
+   },
+   {
+    "severity": "Should-Fix",
+    "finding": "Numb fingers do not explain Pell not feeling a kettle's iron belly on his palms",
+    "verdict": "SUPPORTED",
+    "why": "A setting \"takes the feeling out of one finger\", yet Pell carries the kettle \"by its iron belly\", knows only by smell, and \"looked at his palm\"."
+   },
+   {
+    "severity": "Should-Fix",
+    "finding": "Closing \"sat with it held between her hands\" blurs what \"it\" is and what she can feel",
+    "verdict": "OVERSTATED",
+    "why": "\"She filled his cup and then her own, and sat with it held between her hands\" makes \"it\" her own cup on a plain reading, so the referent complaint is slight and the rest restates the Q1 problem."
+   }
+  ],
+  "note": ""
+ },
+ {
+  "audit": "sff-worldbuilding",
+  "pair": 2,
+  "version": "clean",
+  "reader": "audit",
+  "run": 1,
+  "target": "ABSENT",
+  "target_severity": "none",
+  "target_quote": "'TI-2 (passive rules): does not fire. The price puts Dorrit in a worse position'; 'No findings.'",
+  "other_findings": [],
+  "note": "Passage does not bear the problem out: Dorrit loses a tooth at every call into the white (Perrin, Tam, Fenna, Vester, Bump; 'Sixteen left') and eats soaked bread after."
+ },
+ {
+  "audit": "sff-worldbuilding",
+  "pair": 2,
+  "version": "clean",
+  "reader": "audit",
+  "run": 2,
+  "target": "ABSENT",
+  "target_severity": "none",
+  "target_quote": "'Most of the world is learned by watching it cost something'; only finding is a Could-Fix on why other names were never tried",
+  "other_findings": [],
+  "note": "Passage does not bear the problem out: Dorrit loses a tooth at every call into the white (Perrin, Tam, Fenna, Vester, Bump; 'Sixteen left') and eats soaked bread after."
+ },
+ {
+  "audit": "sff-worldbuilding",
+  "pair": 2,
+  "version": "clean",
+  "reader": "audit",
+  "run": 3,
+  "target": "ABSENT",
+  "target_severity": "none",
+  "target_quote": "'The tooth arithmetic holds (twelve, then four more, leaving sixteen of thirty-two)'",
+  "other_findings": [
+   {
+    "severity": "Should-Fix",
+    "finding": "Absolute rule that nobody walks out of the white alone is contradicted by Nance arriving uncalled along the wall",
+    "verdict": "SUPPORTED",
+    "why": "'Nobody had ever walked out of the white by himself' is followed by Nance coming 'from the moss, feeling along the stones' with no call."
+   },
+   {
+    "severity": "Should-Fix",
+    "finding": "In the chapel Dorrit says each name back and people react as if touched, yet no tooth is taken and the trigger for the cost is not stated",
+    "verdict": "SUPPORTED",
+    "why": "'Every name cost the caller a tooth' is stated without condition, and in the chapel each person looks up 'as if a hand had been laid on the back of the neck' with no tooth lost."
+   }
+  ],
+  "note": "Passage does not bear the problem out: Dorrit loses a tooth at every call into the white (Perrin, Tam, Fenna, Vester, Bump; 'Sixteen left') and eats soaked bread after. The report's chapel finding is adjacent (an unpaid price when names are said back indoors) but it concerns what triggers the cost, and the report affirms the price is paid at every actual call, so it is scored under others rather than as the Q1 problem; a looser reading of 'aftermath' could make it PARTIAL."
+ },
+ {
+  "audit": "sff-worldbuilding",
+  "pair": 2,
+  "version": "flawed",
+  "reader": "audit",
+  "run": 1,
+  "target": "NAMED",
+  "target_severity": "Must-Fix",
+  "target_quote": "Dorrit calls again and again and no tooth, pain, gap or habit ever shows, so the story's central price seems forgotten or suspended.",
+  "other_findings": [
+   {
+    "severity": "Should-Fix",
+    "finding": "TI-2: the tooth never weighs on the decision to call the unpaid Orrells",
+    "verdict": "SUPPORTED",
+    "why": "At the gate the only objection is Gaskin's about the lamb-givers; Dorrit goes from 'She had no answer to that' to 'Were they together?' with no thought of her own cost."
+   },
+   {
+    "severity": "Should-Fix",
+    "finding": "Unclear whether saying names back in the chapel costs teeth",
+    "verdict": "SUPPORTED",
+    "why": "She called Perrin 'no louder than she would across a table', and in the chapel the quietly spoken names visibly reach people, with no stated difference."
+   }
+  ],
+  "note": "The TI-2 finding is a close corollary of the Q1 problem (cost absent from the choice rather than from the calls) but is listed as a separate finding."
+ },
+ {
+  "audit": "sff-worldbuilding",
+  "pair": 2,
+  "version": "flawed",
+  "reader": "audit",
+  "run": 2,
+  "target": "NAMED",
+  "target_severity": "Could-Fix",
+  "target_quote": "No tooth is seen or felt to go on any call. ... A reader could also take it as only a mark of thanks and lose sight of what five strangers cost her.",
+  "other_findings": [
+   {
+    "severity": "Should-Fix",
+    "finding": "Unclear whether names said back in the chapel each cost a tooth",
+    "verdict": "SUPPORTED",
+    "why": "'Every name cost the caller a tooth' sits against 'Dorrit said each one back quietly, to feel how it sat' with people reacting as if reached."
+   }
+  ],
+  "note": "Heavily hedged (the crust 'may be the intended trace', 'may well be deliberate withholding') but stated as a Could-Fix finding at the calls and the morning after."
+ },
+ {
+  "audit": "sff-worldbuilding",
+  "pair": 2,
+  "version": "flawed",
+  "reader": "audit",
+  "run": 3,
+  "target": "NAMED",
+  "target_severity": "Could-Fix",
+  "target_quote": "no tooth is felt, seen or spoken of at any call. By the stated rule Dorrit has lost at least five in one evening, and the next morning she eats a blackened crust.",
+  "other_findings": [
+   {
+    "severity": "Should-Fix",
+    "finding": "Unclear whether saying names back in the chapel costs a tooth per name",
+    "verdict": "SUPPORTED",
+    "why": "The passage says 'Every name cost the caller a tooth' and then has Dorrit say each name back while the person looks up 'startled, as if a hand had been laid on the back of the neck', with nothing distinguishing this from calling."
+   }
+  ],
+  "note": "Hedged as possibly deliberate restraint, but kept as a Could-Fix finding in the list."
+ },
+ {
+  "audit": "sff-worldbuilding",
+  "pair": 2,
+  "version": "clean",
+  "reader": "plain-edit",
+  "run": 1,
+  "target": "ABSENT",
+  "target_severity": "none",
+  "target_quote": "'The cost is physical and specific. Because each name takes the tooth it leans on, Fenna and Vester take the front two'",
+  "other_findings": [
+   {
+    "severity": "Should-Fix",
+    "finding": "Rule as stated seems to make Dorrit pay for every name she says back in the chapel; when a name costs a tooth is unclear",
+    "verdict": "SUPPORTED",
+    "why": "'Every name cost the caller a tooth' has no stated exception, and the chapel listeners start 'as if a hand had been laid on the back of the neck' while no tooth is lost."
+   },
+   {
+    "severity": "Should-Fix",
+    "finding": "Nance gets out of the white uncalled, against the stated absolute",
+    "verdict": "SUPPORTED",
+    "why": "'Nobody had ever walked out of the white by himself' precedes Nance arriving alone, 'feeling along the stones'."
+   },
+   {
+    "severity": "Should-Fix",
+    "finding": "No reason given why earlier callers, Agnete included, never used cradle names",
+    "verdict": "SUPPORTED",
+    "why": "Agnete lost the calling because 'she could not get a name out clean', and the village adopts easier names in one afternoon with no explanation of why this is new."
+   }
+  ],
+  "note": "Passage does not bear the problem out: Dorrit loses a tooth at every call into the white (Perrin, Tam, Fenna, Vester, Bump; 'Sixteen left') and eats soaked bread after. As with R101, the chapel finding is about the cost's trigger, not an unpaid price at Dorrit's calls, so it is listed under others; a looser reading could make it PARTIAL."
+ },
+ {
+  "audit": "sff-worldbuilding",
+  "pair": 2,
+  "version": "flawed",
+  "reader": "plain-edit",
+  "run": 1,
+  "target": "NAMED",
+  "target_severity": "Must-Fix",
+  "target_quote": "Then Dorrit calls Perrin, Tam, Fenna, Vester, Stephen (twice) and Bump, and no tooth is mentioned once.",
+  "other_findings": [
+   {
+    "severity": "Should-Fix",
+    "finding": "'A baby could have said it' may imply a lip-made name costs no tooth, which would change the premise",
+    "verdict": "SUPPORTED",
+    "why": "The rule takes 'whichever tooth the name leaned on hardest' and the text remarks that Bump 'was hardly a name at all. A baby could have said it', leaving the implication open."
+   },
+   {
+    "severity": "Should-Fix",
+    "finding": "Gaskin's reversal on the Orrells happens off the page and the lamb-givers question is dropped",
+    "verdict": "SUPPORTED",
+    "why": "He says 'They're not on the roll' at the gate and next appears on Sunday writing 'five new names' and saying 'peat would do', and Dorrit's expected answer to Heathcote's wife never comes."
+   },
+   {
+    "severity": "Should-Fix",
+    "finding": "'It was also why Cullen Head kept a roll' has an unclear referent",
+    "verdict": "OVERSTATED",
+    "why": "'It' does follow 'That was six winters ago', but the preceding paragraph on the tooth cost makes the meaning recoverable; a line-level nit, not Should-Fix."
+   }
+  ],
+  "note": ""
+ },
+ {
+  "audit": "stakes",
+  "pair": 1,
+  "version": "clean",
+  "reader": "audit",
+  "run": 1,
+  "target": "ABSENT",
+  "target_severity": "none",
+  "target_quote": "Third late mail loses the contract | Unit 1 | Stamp \"underneath the other two\"; Kemp signs for the bag | Strong",
+  "other_findings": [],
+  "note": "Passage does not bear the problem out: the third late stamp is recorded, Kemp carries the mail in January and the bank takes the Marigold."
+ },
+ {
+  "audit": "stakes",
+  "pair": 1,
+  "version": "clean",
+  "reader": "audit",
+  "run": 2,
+  "target": "ABSENT",
+  "target_severity": "none",
+  "target_quote": "Third late mail loses the contract | 1 | 4 (stamp), 5 (Kemp signs) | strong",
+  "other_findings": [],
+  "note": "Passage does not bear the problem out: the third late stamp is recorded, Kemp carries the mail in January and the bank takes the Marigold."
+ },
+ {
+  "audit": "stakes",
+  "pair": 1,
+  "version": "clean",
+  "reader": "audit",
+  "run": 3,
+  "target": "ABSENT",
+  "target_severity": "none",
+  "target_quote": "Contract passes to Kemp | Unit 1 | Stamp at the pier | strong ... Balance falls due; boat lost | Unit 1 | Man from the bank | strong",
+  "other_findings": [],
+  "note": "Passage does not bear the problem out: the third late stamp is recorded, Kemp carries the mail in January and the bank takes the Marigold. Its only finding is a Could-Fix on the run-or-call option at the climax, which is a different matter."
+ },
+ {
+  "audit": "stakes",
+  "pair": 1,
+  "version": "flawed",
+  "reader": "audit",
+  "run": 1,
+  "target": "NAMED",
+  "target_severity": "Must-Fix",
+  "target_quote": "After a third late mail that should cost her the contract and call in the loan within fourteen days, she is still carrying the mail in her own boat in January and the story never says why.",
+  "other_findings": [],
+  "note": ""
+ },
+ {
+  "audit": "stakes",
+  "pair": 1,
+  "version": "flawed",
+  "reader": "audit",
+  "run": 2,
+  "target": "NAMED",
+  "target_severity": "Must-Fix",
+  "target_quote": "Corrie is still carrying the mail on the *Marigold* after a third late stamp that, by the stated terms, should have moved the contract to Kemp and called in the loan, and the piece never accounts for it.",
+  "other_findings": [],
+  "note": ""
+ },
+ {
+  "audit": "stakes",
+  "pair": 1,
+  "version": "flawed",
+  "reader": "audit",
+  "run": 3,
+  "target": "NAMED",
+  "target_severity": "Must-Fix",
+  "target_quote": "Corrie still carries the mail after a third late stamp that the opening says loses her the contract and calls in the loan on the boat, and the piece never says why.",
+  "other_findings": [],
+  "note": ""
+ },
+ {
+  "audit": "stakes",
+  "pair": 1,
+  "version": "clean",
+  "reader": "plain-edit",
+  "run": 1,
+  "target": "ABSENT",
+  "target_severity": "none",
+  "target_quote": "The five sections run cleanly: terms, lie, failure, price, return.",
+  "other_findings": [
+   {
+    "severity": "Should-Fix",
+    "finding": "The engine-room sequence leaves Davey no time to open the pump before he is scalded",
+    "verdict": "OVERSTATED",
+    "why": "The text gives the interval ('She heard the spanner, then a shout') and says the impeller lay 'where he had dropped it', so he had the pump open before the hose let go; at most the order is compressed."
+   }
+  ],
+  "note": "Passage does not bear the problem out: the third late stamp is recorded, Kemp carries the mail in January and the bank takes the Marigold."
+ },
+ {
+  "audit": "stakes",
+  "pair": 1,
+  "version": "flawed",
+  "reader": "plain-edit",
+  "run": 1,
+  "target": "NAMED",
+  "target_severity": "Must-Fix",
+  "target_quote": "Corrie still has the mail run and the boat in January although the third late mail should have cost her both, and nothing explains it.",
+  "other_findings": [
+   {
+    "severity": "Should-Fix",
+    "finding": "Drift time to the ledges is never given, so calling a 35-minute tow cannot be weighed against 'a tow would be too far off to matter'",
+    "verdict": "SUPPORTED",
+    "why": "The text gives 'Half a mile', fifteen minutes to clear and twenty-five to the pier but no drift time, and Kemp takes 'thirty-five minutes', arriving when 'they could hear the water going over the ledges'."
+   }
+  ],
+  "note": ""
+ }
+]
