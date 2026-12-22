@@ -125,29 +125,15 @@ The one procedure every entry point uses (`/start` option A, `/new-project`, sup
 
 *Fires when: Artifact is `full_draft`, `partial`, or `series` (single volume selected) AND estimated word count exceeds 40,000. Skip for shorter manuscripts and for `idea` or `fragments` (no manuscript to analyze).*
 
-*Context-aware behavior: If the parent orchestrator has ≥1M context tokens and the pre-flight estimated single-agent load is under 600K tokens, single-agent mode is the automatic default. In this case, §2b still fires for manuscripts over 40K words, but the options shift: single-agent replaces sequential as option A.*
+*Context-aware behavior: If the parent orchestrator has ≥1M context tokens and the pre-flight estimated single-agent load is under 600K tokens, single-agent mode is the automatic default. In this case, §2b asks nothing: there is no option B to offer (see the large-context version below).*
 
-*Goal = `submit` never adds swarm (Q5 retired, `docs/cost-honest-routing.md`). At `/ready`, option B is offered only when the manuscript is past the token-fit floor or Q3/Q4 fires (below), always with its cost and never pre-selected; otherwise the writer gets A and B runs only if they ask for swarm by name.*
+*Goal = `submit` never adds swarm (Q5 retired, `docs/cost-honest-routing.md`). On standard-context hosts at `/ready`, option B is offered only when the manuscript is past the token-fit floor or Q3/Q4 fires (below), always with its cost and never pre-selected; otherwise the writer gets A and B runs only if they ask for swarm by name.*
 
 *When to ask: After Q2 resolves the goal, before Q3 constraints. If the user has already selected an execution mode via §3 options H/I or by stating "run this in swarm mode" at any point, skip this question.*
 
 **Large-context version (≥1M tokens, manuscript fits in single-agent):**
 
-"Your manuscript is long enough that you might want a more thorough read. Two options:"
-
-| Option | Label | Plain-language description | Internal value |
-|--------|-------|---------------------------|----------------|
-| A | Standard read (recommended) | I run all my analysis in one continuous session, keeping the full manuscript in view the whole time. Fast and thorough for most drafts. | `execution:single-agent` |
-| B | Full independent read | Every analytical lens reads the entire manuscript independently, so they can't influence each other. Roughly 5x the cost (a 2026-06 N=1 re-test measured ~8.5× captured tokens on long fiction and did not show a recall advantage). | `execution:swarm` |
-
-**Large-context recommendation by context:**
-
-| Condition | Recommendation |
-|-----------|---------------|
-| Any length, goal = `repair` | Default to A. |
-| Any length, goal = `submit` | Default to A. Do not offer B unless Q3 or Q4 fires (overlay below), or the writer asks for swarm by name. |
-| User selects B | Confirm: "That's roughly 5x the token cost. Still want it?" |
-| User selects A or skips | When neither the fit floor nor Q3/Q4 applies, proceed with single-agent. No friction. When one applies, a skip is not a pick: wait for an explicit choice, and record the applicable override (`cost_floor_override` below the floor, `quality_risk_override` below a fired Q-target). |
+Ask nothing. Set `execution:single-agent` and continue, whatever the goal, and do not suggest swarm; the Q3/Q4 overlay does not apply here (`run-core.md` §Quality-Risk Mode Selection, Scope). If the writer asks for swarm by name, confirm the cost first ("That costs a good deal more than the standard read. Still want it?") and then run it.
 
 **Standard-context version (<1M tokens):**
 
@@ -174,7 +160,7 @@ The one procedure every entry point uses (`/start` option A, `/new-project`, sup
 - It does not ask about token budgets. The user rarely knows their budget in tokens. "Roughly 2–3x" and "roughly 5x" are sufficient framing.
 - It does not override the user's choice. If they pick standard read on a 120k novel, that's their call.
 
-**Quality-risk overlay (router-side detection).** Before presenting §2b options, the router scans the contract draft and intake answers for the quality-risk triggers (Q3 and Q4; Q1, Q2 and Q5 are retired) defined in `run-core.md` §Quality-Risk Mode Selection. Detection is mechanical — based on contract fields and intake values, not model judgment:
+**Quality-risk overlay (router-side detection; standard-context hosts, or a manuscript past the 600K single-agent load).** Before presenting §2b options, the router scans the contract draft and intake answers for the quality-risk triggers (Q3 and Q4; Q1, Q2 and Q5 are retired) defined in `run-core.md` §Quality-Risk Mode Selection. Detection is mechanical — based on contract fields and intake values, not model judgment:
 
 - **Q3 — Six or more POVs:** contract POV count ≥6.
 - **Q4 — Prior thin synthesis:** prior-run `Diagnostic_State.meta.json` shows Underdiagnosis Retry Loop fired in prior runs; OR user states "last round felt thin."
@@ -210,7 +196,7 @@ Always asked after routing, before work begins. Multiple selections allowed.
 | F | I'm facilitating a writing group | `operator:facilitator` | **Overlay** (output) | Shift to diagnostic vocabulary mode (produce a teaching Vocabulary Guide: glossary + discussion prompts). **Built** — see `references/diagnostic-vocabulary.md`. |
 | G | We're co-authoring (multiple writers) | `operator:team` | **Fork** (intake) | Note conflicting-vision risk. **Gap: multi-party intake not yet built.** |
 | H | Use hybrid mode (author request only; never offered unprompted) | `execution:hybrid` | **Overlay** (execution) | Pass 0+1 reads full manuscript and builds a focus map; later passes read the outline + targeted excerpts as independent subagents. ~2–3x token cost. See `run-core.md` §Execution Mode. |
-| I | Use swarm mode (independent-lens verification, highest token cost) | `execution:swarm` | **Overlay** (execution) | Each pass runs as an independent subagent with full manuscript — architectural isolation for a verification pass. ~5x token cost (a 2026-06 N=1 re-test measured ~8.5×+ on long fiction and did not reproduce a depth advantage). Runs when the writer asks for it or picks it after a Q3/Q4 recommendation. See `run-core.md` §Execution Mode. |
+| I | Use swarm mode (independent-lens verification, highest token cost) | `execution:swarm` | **Overlay** (execution) | Each pass runs as an independent subagent with full manuscript — architectural isolation for a verification pass. ~5x token cost (a 2026-06 N=1 re-test measured ~8.5×+ on long fiction and did not reproduce a depth advantage). Runs when the writer asks for it, or picks it when it is offered on a limited-context host. Never suggest it where the standard single-agent read fits. See `run-core.md` §Execution Mode. |
 | J | No constraints — let's go | (none) | — | Proceed with standard workflow. |
 
 **Execution mode note:** For manuscripts over 40k words, §2b handles the execution mode question before §3. Options H and I below remain as a safety net — if the user didn't get §2b (shorter manuscript, direct command entry) but knows to ask for hybrid or swarm, these options catch it.

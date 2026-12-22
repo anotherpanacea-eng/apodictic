@@ -199,14 +199,14 @@ Internet-enabled research to validate comps, check facts, verify genre currency,
 
 APODICTIC selects its execution mode based on the available context window. On large-context frontier models, the default is **single-agent mode**: one subagent runs all passes sequentially in a single context, with the full manuscript in view throughout. This is the fastest and most token-efficient option, viable for manuscripts up to roughly 200,000 words.
 
-For a **final-round verification pass**, request **swarm mode**: each pass runs as an independent subagent loading the full manuscript. The gain is **architectural isolation** — each pass genuinely cannot see prior analysis until reconciliation, which eliminates anchoring bias — at approximately **5x the token cost**. Best reserved for final submission prep: an earlier validation reported ~2× findings, but a 2026-06 N=1 re-test on long fiction did not reproduce a depth advantage, so swarm's dependable value is verification isolation, not everyday yield.
+You can request **swarm mode**: each pass runs as an independent subagent loading the full manuscript. The gain is **architectural isolation** — each pass genuinely cannot see prior analysis until reconciliation, which eliminates anchoring bias — at approximately **5x the token cost**. An earlier validation reported ~2× findings, but two later tests on long fiction (2026-06 and 2026-12, one run each) found no advantage, so APODICTIC does not suggest it on models that can hold the whole book and every pass. It is the backup for models with limited context.
 
 On standard-context models, APODICTIC falls back to per-pass subagent dispatch with three tiers: **sequential** (each pass gets the full manuscript), **hybrid** (later passes get targeted excerpts via a focus map, ~2–3x cost), and **swarm** (parallel independent subagents, ~5x cost).
 
 **When to consider each mode:**
 
 - **Single-agent** (default on large-context models): Most manuscripts, quick diagnostics, budget-constrained runs.
-- **Swarm**: Final-round diagnostics before submission, or when prior runs produced findings that echo rather than complicate each other.
+- **Swarm**: When you ask for it, or as the backup on a standard-context model when a long book does not fit one read. Each pass still loads the whole book, so the book plus one pass must fit the model's window.
 - **Sequential / Hybrid**: Automatic on standard-context models; not typically needed on large-context models unless you prefer per-pass isolation.
 
 To invoke swarm: tell the editor "run this in swarm mode" at intake.
