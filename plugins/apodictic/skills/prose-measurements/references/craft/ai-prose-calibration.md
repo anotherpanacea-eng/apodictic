@@ -207,15 +207,16 @@ When the audit consumes SETEC JSON, parse the schema_version 1.0 envelope: read 
 - Exit code 2 (SETEC missing, the surface unknown, or SETEC below the surface's version floor): "Book-scale appendix: not available (it needs SETEC Voiceprint 2.1.0 or later)."
 - Any other failure with no JSON on stdout, or `available` false: "Book-scale appendix: could not run", with the envelope's `reason` in plain words when there is one.
 - `results.scale_band` is not `book`: the not-applicable line under **When to offer it**, and no numbers.
-- `results.reference.status` is anything but `ok`, or there is no `results.reference` block: "Book-scale appendix: not applicable. The shelf could not be used: N books were usable and M were shorter than the manuscript (`n_used`, `n_skipped_short`); the check needs at least 20 usable books." Show no other numbers.
+- A `warnings` entry saying token counts or token measures are unreliable for the script (scripts written without spaces between words, or with combining marks): "Book-scale appendix: not applicable. SETEC's word counting is unreliable for this script, so these measures can't be placed." Give that warning in plain words, and no numbers.
+- `results.reference.status` is anything but `ok`, or there is no `results.reference` block: "Book-scale appendix: not applicable. The shelf could not be used: N books were usable; M were shorter than the manuscript, D duplicated another book and C held the manuscript's own text. The check needs at least 20 usable books." (`n_used`, `n_skipped_short`, `n_skipped_duplicate`, `n_skipped_target_copy`; leave out any count that is zero.) Show no other numbers.
 - A descriptor is usable only when its entry in `results.reference.descriptors` and its measured value both have `status: ok`. The measured value of `distribution.X` is `results.tokens.distribution.X`, of `recurrence.X` is `results.tokens.recurrence.X`, and of `predictability.orderN.X` is field `X` of the row in `results.tokens.predictability.orders` whose `order` is N. Any descriptor below that is not usable gets its own line, "<descriptor in plain words>: not placed (status: <status>)", so nothing drops out silently. If none is usable: "Book-scale appendix: the shelf was usable, but the manuscript could not be placed on any of these measures."
 
-Never compare these numbers with the paper's published offsets.
+Give any other `warnings` entry in plain words under the shelf line. Never compare these numbers with the paper's published offsets.
 
 **Write the appendix.**
 
 - Heading: `## Appendix: Book-Scale Vocabulary and Recurrence (descriptive; separate from the AI-prose findings)`.
-- Open with the shelf: what it is in the writer's words and how many books were used (`results.reference.n_used`). Say in one sentence that each longer book was cut to the manuscript's length, so the comparison is with the opening stretch of each book of the same length. Then say where the manuscript sits.
+- Open with the shelf: what it is in the writer's words and how many books were used (`results.reference.n_used`, naming any left out as duplicates or copies of the manuscript). Say in one sentence that each longer book was cut to the manuscript's length, so the comparison is with the opening stretch of each book of the same length. Then say where the manuscript sits.
 - Place the manuscript in plain words, by each descriptor's mid-rank `percentile` in `results.reference.descriptors`: **lower quarter** (25 or below), **middle half** (above 25 and below 75) or **upper quarter** (75 or above). The summary uses these descriptors only, read in the direction given:
   - *Vocabulary range:* `distribution.heaps_exponent` (higher = the book keeps adding new words for longer).
   - *Repetition rhythm:* `recurrence.burstiness` (higher = returning tokens bunch together; lower = they come back at steadier intervals).
