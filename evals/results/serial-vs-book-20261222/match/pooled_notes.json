@@ -1,0 +1,294 @@
+[
+ {
+  "id": "Q01",
+  "statement": "The backstory of the scheming female lead's marriage is assumed from elsewhere, referred to from the opening and still withheld in the last part. Repair: supply the essential facts within this book, briefly, at the point where they raise the danger."
+ },
+ {
+  "id": "Q02",
+  "statement": "The hero never reacts on the page to the death of the guardian figure in the first half; a time jump skips it. Repair: give the death one brief, direct effect on him and let a later disclosure reopen it."
+ },
+ {
+  "id": "Q03",
+  "statement": "In the last third, one tense quarrel scene shifts into play-script layout with speaker labels and stage directions, then drops the form, without evident meaning. Repair: return it to the usual narrative form or make the theatrical layout clearly deliberate."
+ },
+ {
+  "id": "Q04",
+  "statement": "The scheming female lead's step from social manipulation to a grave crime near the ending comes abruptly, with no visible threshold. Repair: plant one or two earlier moments where she notices, and does not look away from, what a death would gain her."
+ },
+ {
+  "id": "Q05",
+  "statement": "In the second half the heroine holds proof of the antagonist's crime, tells no one, and fails to connect it to a later danger, so her silence reads as plot oversight. Repair: make the silence a visible decision and let later news test it."
+ },
+ {
+  "id": "Q06",
+  "statement": "The hero's one brave, costly act, a confession to an elder in the first half, is reported instead of shown. Repair: consider staging a short part of that interview, or let the following confrontation scene carry more of what was said."
+ },
+ {
+  "id": "Q07",
+  "statement": "The final chapter summarises a secondary household and ends on a legal note, leaving the opening's questions about the hero, his love interest and the inheritance unanswered. Repair: rebuild the close around the open promises, dramatise the decisive one, move or drop the legal note."
+ },
+ {
+  "id": "Q08",
+  "statement": "In the second half, essay-like narrator digressions open or interrupt three chapters at moments of pressure, delaying scenes the reader is waiting for. Repair: trim selectively at those three points, without removing the companionable narrating voice."
+ },
+ {
+  "id": "Q09",
+  "statement": "The first half is long for what it changes: the inciting reversal comes late, a run of social set pieces leaves relationships static, while the ending's crisis is tiny. Repair: compress or combine the set pieces and give the space to the last part."
+ },
+ {
+  "id": "Q10",
+  "statement": "At the moral hinge in the last third, the lead's response to a death she helped cause concerns only her rival, never the dead benefactor, leaving her nature undecided. Repair: give one brief unguarded moment about him that shows by action what she is."
+ },
+ {
+  "id": "Q11",
+  "statement": "Near the ending a secondary suitor reverses twice in one evening, from second-best affection to supreme love and from shock at the beloved's origins to acceptance, largely unseen. Repair: separate the two reversals in time, or let the reader into one of them."
+ },
+ {
+  "id": "Q12",
+  "statement": "Names are inconsistent throughout: first names, ranks and leftover earlier-draft surnames conflict, and two characters share a first name, confusing one scene. Repair: make a single name sheet, carry it through the text, and give the duplicated character his own name."
+ },
+ {
+  "id": "Q13",
+  "statement": "In the middle, minor creditor characters are drawn as stock ethnic stereotypes in the narrator's own voice, adding only the type. Repair: decide whether the type is needed; if period prejudice is wanted, give it to a character the book already judges."
+ },
+ {
+  "id": "Q14",
+  "statement": "At the ending, the narrator's sternest judgement falls on the victim while the hero's own cruelty and disloyalty pass without comment, misdirecting the book's irony. Repair: decide whom the final irony targets and let the hero's share of the harm be seen."
+ },
+ {
+  "id": "Q15",
+  "statement": "Several threads planted in the first half, concerning a rival admirer, a secondary woman's hidden past, a public quarrel and a rake's history, promise consequences that never arrive. Repair: choose which of them the ending will use and cut or shrink the others."
+ },
+ {
+  "id": "Q16",
+  "statement": "The antagonist's stated motive at the ending does not fit the motive shown earlier, blurring him just as he is judged. Repair: plant the later-claimed motive earlier, or let the text show that the final claim is an evasion."
+ },
+ {
+  "id": "Q17",
+  "statement": "In the last third the lead is found out three times, and the narrator announces her fall before the scene meant to accomplish it, lowering the climax's stakes. Repair: choose the fatal discovery, make the others lead to it, and cut the narrator's forecast."
+ },
+ {
+  "id": "Q18",
+  "statement": "A minor suitor in the middle of the book is introduced and dismissed so quickly that he puts no pressure on the heroine's choice. Repair: combine him with another character or give him one clear function."
+ },
+ {
+  "id": "Q19",
+  "statement": "In the last third, the central couple's separation rests on a chance overheard phrase, an unidentified hidden watcher and the husband's failure to ask anything, so it looks author-arranged. Repair: identify the watcher and give his silence a stronger reason."
+ },
+ {
+  "id": "Q20",
+  "statement": "After a fair opening accident, too many later turns through the middle and ending depend on chance, favouring the hero at no cost to him. Repair: keep the opening accident and make at least two later turns follow from something a character does."
+ },
+ {
+  "id": "Q21",
+  "statement": "The break between the two leads never happens on the page: in the last third the hero learns of her deceptions second-hand and simply leaves. Repair: stage a direct consequence between them, tied to the climax, where knowledge, obligation and desire meet."
+ },
+ {
+  "id": "Q22",
+  "statement": "The scheming female lead withholds crucial news from the hero through the first half, and a letter she began about it is never mentioned again; nobody questions her delay. Repair: resolve the letter and make her delay a visible choice with motive and cost."
+ },
+ {
+  "id": "Q23",
+  "statement": "In the middle and last third, several chapters open or pause on general essay-like reflection just where the reader awaits a consequence. Repair: shorten those that interrupt a pending question and keep those that belong to the satire."
+ },
+ {
+  "id": "Q24",
+  "statement": "The narrator's coy device of feigned uncertainty about the scheming female lead's thoughts is used on nearly every appearance throughout, so it dulls at moments of real decision. Repair: thin it in ordinary scenes so that it cuts at the important ones."
+ },
+ {
+  "id": "Q25",
+  "statement": "Key events of the last third, including an intercepted message and an inquiry, are referred to as known but never shown, so a reversal rests on unseen evidence. Repair: check for missing pages; otherwise stage the interception and plant the inquiry."
+ },
+ {
+  "id": "Q26",
+  "statement": "In the last third, the heroine recalls and acts on statements from a helper's deathbed confession that the scene itself does not contain. Repair: put the relied-upon facts about the secondary antagonist into the confession, or trim the later references."
+ },
+ {
+  "id": "Q27",
+  "statement": "Names left over from another version survive beside current ones throughout, for people, a place and heirloom inscriptions, and in one place break a clue. Repair: run a continuity pass on proper names, starting with the inscriptions readers will treat as clues."
+ },
+ {
+  "id": "Q28",
+  "statement": "The narrator's single ironic device, feigned belief in the lead's innocence with repeated pet epithets, is overused from the middle on and also announces plot. Repair: keep it where it adds meaning, cut repeats, and let it fall silent in the last chapters."
+ },
+ {
+  "id": "Q29",
+  "statement": "The central contest between the lead and her avenging rival is dropped in the last chapter: the rival exits mid-pursuit and the narrator waves away other outcomes. Repair: give her pursuit a shown result bearing on the lead's fall, then briefly place minor characters."
+ },
+ {
+  "id": "Q30",
+  "statement": "A young suitor's flirtation with the lead, built over several chapters in the middle, is replaced by reported constancy to her rival; the turn is skipped. Repair: show the turn, or leave an early trace that the later scene confirms."
+ },
+ {
+  "id": "Q31",
+  "statement": "Near the ending, the scheming female lead uses means she was explicitly kept from knowing about, with no moment showing how she learned of them. Repair: let the reader see, however lightly, when she learns what they are and who keeps them."
+ },
+ {
+  "id": "Q32",
+  "statement": "After a high point in the last third, three chapters of successive documents deliver the answers while the living characters mostly read, draining tension. Repair: cut overlap between documents, break them with reactions that change something, and state the family relationships clearly once."
+ },
+ {
+  "id": "Q33",
+  "statement": "A helper's happy ending with a secondary woman is announced on the last page without preparation; the two are hardly seen together. Repair: plant one or two moments in the middle chapters where he notices her."
+ },
+ {
+  "id": "Q34",
+  "statement": "At the ending, the employer who shared the lead's guilty wish pronounces judgement on her, and the book seems not to notice his complicity. Repair: let the final interview touch, by word, silence or object, his earlier proposal, so the reader knows whether he knows."
+ },
+ {
+  "id": "Q35",
+  "statement": "The opening spends four chapters on descriptive portraits before the lead first acts. Repair: let her act within the first scene and place the portraits of secondary characters around what she does, trimming and not replacing the leisurely voice."
+ },
+ {
+  "id": "Q36",
+  "statement": "In the opening, a clue-shaped remark about a minor professional figure's private knowledge is never used and he never reappears, so attentive readers wait in vain. Repair: close the loop or trim the remark."
+ },
+ {
+  "id": "Q37",
+  "statement": "In the middle, a house-visit sequence runs three chapters of comic guest conversation before it turns, delaying an awaited clash. Repair: trim the guests' conversation by about a quarter and bring the first clash between the two women forward."
+ },
+ {
+  "id": "Q38",
+  "statement": "A secondary character's guilty secret is unstable: the wrongdoing hinted in the first half differs from the one revealed in the last third, his guilt never settled. Repair: choose one version or link them causally, and let the rival learn the truth and decide."
+ },
+ {
+  "id": "Q39",
+  "statement": "A principal male character central to the first half vanishes without comment and is absent from his family's crisis in the second. Repair: say early in the second half where he is, let his absence be felt, and consider one dismissive line from the lead."
+ },
+ {
+  "id": "Q40",
+  "statement": "A coded message is printed differently in the first half and the last third, and the stated key reproduces neither, so the reader cannot work the puzzle. Repair: choose one message, recompute it from the key, and print it identically everywhere."
+ },
+ {
+  "id": "Q41",
+  "statement": "The opening builds a protagonist and a quest, then a time jump shows him without progress; he exits early in the second part and others solve it quickly. Repair: let his efforts or failures matter to the solution, and have survivors remember him."
+ },
+ {
+  "id": "Q42",
+  "statement": "The husband's past wrongs are pardoned at the ending before he answers for them: scenes where he might account are cut short, and discredited characters voice the harm. Repair: have him answer in his own words first, and let a trusted voice name the harm."
+ },
+ {
+  "id": "Q43",
+  "statement": "The hero's love interest enters late, is seen mostly through others, and vanishes after the middle, so the love story and the rivalry lack weight. Repair: strengthen her presence where her will affects outcomes and keep her in view through the last part."
+ },
+ {
+  "id": "Q44",
+  "statement": "After one costly choice in the first half, the hero stops acting; his later reversals of fortune and his discoveries all arrive through other people. Repair: give him at least one costly, plot-bearing decision in the middle and one in the last part."
+ },
+ {
+  "id": "Q45",
+  "statement": "Several small, clearly lit setups across the book, an object, a phrase, a withheld private meeting and a recurring personal record, are never paid off. Repair: pay off the record in the last pages, explain or cut the meeting, and cut the rest."
+ },
+ {
+  "id": "Q46",
+  "statement": "The last chapters skip two reunions that the plot has prepared and then summarise the lessons each character has learned. Repair: dramatise selectively, and trust the final image over the stated summary."
+ },
+ {
+  "id": "Q47",
+  "statement": "The heroine's feeling for her husband moves from repugnance to passionate love in the last third through one letter and a paragraph of summary, with nothing shown to change it. Repair: place observable stages of changed feeling between, and dramatise part of the summarised period."
+ },
+ {
+  "id": "Q48",
+  "statement": "Three recurring scene types in the middle chapters, a boor's insults, the hero's humiliations and a husband's denunciations, repeat without shifting power or adding information. Repair: keep the strongest instance of each and require every repeat to change what someone knows or can do."
+ },
+ {
+  "id": "Q49",
+  "statement": "The rival's change from bereaved daughter to pursuer in the last third happens between chapters and is only asserted. Repair: add a short passage, preferably after her reappearance scene, in which she works out what the earlier events meant."
+ },
+ {
+  "id": "Q50",
+  "statement": "A barely known relative rescues everyone near the ending, cancelling the second half's losses without any action by those saved. Repair: make the help depend on something the rival does, risks or gives up, or let it save less than everything."
+ },
+ {
+  "id": "Q51",
+  "statement": "Early in the second part the antagonist is introduced under one surname and then appears under another with no bridging line, so readers must guess they are one man. Repair: standardise the name across the affected chapters, after checking no alias was intended."
+ },
+ {
+  "id": "Q52",
+  "statement": "In the second half the narration places menace in the wronged subordinate women while pardoning the man who wronged them, undercutting its plea for sympathy. Repair: give the secondary antagonist's case a fair hearing, and let someone link the household's history to the wider conflict."
+ },
+ {
+  "id": "Q53",
+  "statement": "The hero's love interest has two different first names, one in the opening and another from the middle on, possibly a copying error. Repair: confirm the intended name and make it uniform, noting that it duplicates a name used for another character."
+ },
+ {
+  "id": "Q54",
+  "statement": "A chronology gap opens between the two halves: the months said to pass do not match how long the lead has been in her new post. Repair: change one of the two figures, or use the gap and say briefly what that time was like."
+ },
+ {
+  "id": "Q55",
+  "statement": "The lead works her devoted helper by the same beat four times, twice close together near the ending, and nothing new is learned after the second. Repair: merge the two late interviews or vary one's method, and let him briefly understand what he is doing."
+ },
+ {
+  "id": "Q56",
+  "statement": "Early in the second half, after the lead's vow, momentum collapses for six chapters of satirical digression, her aim unpursued and her scenes few. Repair: keep the necessary plants, compress the rest, fold backstory into scenes, and give her a visible aim at once."
+ },
+ {
+  "id": "Q57",
+  "statement": "The helper whose temptation decides the climax first appears in the last fifth and weakens within a handful of meetings. Repair: introduce him or his role earlier, or merge his function with a known character, and spread the stages of his weakening."
+ },
+ {
+  "id": "Q58",
+  "statement": "The central secret, promised from the first half, is solved in the last third and then changes nothing for anyone. Repair: give its content a cost or choice for at least one living character and settle who is told, or shrink its early promise."
+ },
+ {
+  "id": "Q59",
+  "statement": "A secondary antagonist whose act triggers the catastrophe in the middle then drops out; whether he acted on the lead's hint is never confirmed, and his earlier request goes nowhere. Repair: add one later moment showing his part; pay off or remove the request."
+ },
+ {
+  "id": "Q60",
+  "statement": "Through the last third the heroine wins every confrontation by the same radiant goodness, so results are foreknown and she is seen only from outside. Repair: let at least one encounter cost her or fail, and move description from her effect to her thought."
+ },
+ {
+  "id": "Q61",
+  "statement": "A continuity contradiction at the start of the second half miscounts a household's children, so the child who later becomes the key witness arrives as a correction. Repair: place that child in the household's first scene and let him notice something."
+ },
+ {
+  "id": "Q62",
+  "statement": "A morally mixed secondary woman disappears for most of the second half and returns already fallen, so the choice prepared in the middle is never seen. Repair: add one earlier moment, before her fall, in which she is seen choosing."
+ },
+ {
+  "id": "Q63",
+  "statement": "The rival's own manipulation in the first half, which provokes the lead's revenge, is excused by the narrator and then forgotten, flattening the likeness between the two women. Repair: let the rival face the likeness once at a cost, or let the lead say it."
+ },
+ {
+  "id": "Q64",
+  "statement": "The wedding and the private terms of the marriage happen off the page in the middle, and the terms are disclosed only once broken. Repair: let the reader see the promise made, or at least know its terms, before the scene where it breaks."
+ },
+ {
+  "id": "Q65",
+  "statement": "A secondary woman's engagement to a minor suitor, a complication through the middle, is dropped without an ending and later treated as long over. Repair: add a brief on-page end that belongs to her, as her first independent decision."
+ },
+ {
+  "id": "Q66",
+  "statement": "In the middle, two stretches step back in time to explain events whose outcome the reader already has, with little gain. Repair: move the explanatory interview ahead of the scene that reports it, or cut it to what the earlier account left out."
+ },
+ {
+  "id": "Q67",
+  "statement": "The hero's mother is introduced in the opening as a formidable figure of influence but dwindles to a soothing listener and is absent from the last part. Repair: let her use her influence once, successfully or not, or introduce her more modestly."
+ },
+ {
+  "id": "Q68",
+  "statement": "Several ages, dates and seasons disagree across the book, clustered around the family-history plot where readers will be counting, so slips can look like clues. Repair: run a chronology pass against a timeline, fixing first the date that touches the solution."
+ },
+ {
+  "id": "Q69",
+  "statement": "The plot's pivotal document is never made coherent: first-half versions go unaccounted for, the one that surfaces differs, and nobody asks about the female lead's part. Repair: decide what happened to each, reconcile them, and let the reader learn or suspect."
+ },
+ {
+  "id": "Q70",
+  "statement": "The lead's final scheme at the climax cannot be followed: its purpose, the recipient of the stolen document and how it is recovered are withheld or contradictory. Repair: settle recipient and aim, tell the reader before the errand, and show or report the recovery."
+ },
+ {
+  "id": "Q71",
+  "statement": "Too much of the climax is settled in one place on one day, a rescue, the antagonist's death and a discovery about the husband, relying on coincidence. Repair: make a helper's intention visible earlier and let a decision bring the heroine to the antagonist."
+ },
+ {
+  "id": "Q72",
+  "statement": "The otherwise all-seeing narrator coyly withholds one secondary male character's mind through the second half, hiding the feelings behind his later actions. Repair: decide on one policy for access to his thoughts and keep it."
+ },
+ {
+  "id": "Q73",
+  "statement": "In the last third, whether an heirloom object is dangerous is established, then disregarded by the heroine, then doubted, weakening a long setup. Repair: clarify how much she believes about it at the moment she chooses to wear it."
+ }
+]
