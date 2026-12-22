@@ -4,7 +4,7 @@
 
 > **An N=1 pilot has since run** this design ad-hoc on one long-fiction fixture (*Dungeon Crawler Carl* Book 1, 130K words) — see [`swarm-vs-single-eval-pilot/`](swarm-vs-single-eval-pilot/) (pre-registration, blind ground-truth key, label-blind scoring, comparison report). **Directional, not a verdict.** Outcome: on that fixture single-agent tied-or-edged swarm on real-issue recall (0.50 vs 0.44, noise-level at N=1) at ~8.5× less cost; swarm bought tighter severity calibration, not more recall. Per the pre-registered rule this lands on **"verification-insurance / single-default, cost-adjusted,"** which matches §2b's existing default. The pilot's cheap deliverable has been applied: §2b and `run-core.md` §Execution Mode keep swarm but reframe its everyday rationale to *verification isolation* (not "deeper analysis"); `run-core.md` §Execution Mode carries the `last re-validated: 2026-06` provenance note. A powered multi-fiction corpus is still needed before any firmer conclusion.
 
-> **A second test ran on 2026-12-22**, on a public-domain novel (B. L. Farjeon, *Basil and Annette*, 1890) with ten planted structural defects, 137K words after planting. Opus 5.6, one run per arm, letters scored twice with the mode hidden by Fable 5.2; the two scorings agreed on every defect.
+> **A second test ran on 2026-12-22**, on a public-domain novel (B. L. Farjeon, *Basil and Annette*, 1890) with ten planted structural defects, 137K words after planting. Opus 5.6, one run per arm, each letter scored twice by Fable 5.2 with the mode hidden; the two scorings agreed on every defect.
 >
 > | Arm | Defects named in the letter | New tokens | Cache reads |
 > |---|---|---|---|
@@ -12,7 +12,7 @@
 > | Single-agent, same passes | 10 | 3.9M | 28.5M |
 > | Single-agent, Passes 0-10 (side reading) | 9, plus 1 partial | 4.4M | 34.3M |
 >
-> **Limits:** one book, one run per arm, and scores near the ceiling, so a gap of one defect is within chance and subtler defects might separate the modes. The clean twin was not run, so false alarms were not measured. No limited-context model was tested. **Outcome:** swarm stays as the backup for hosts with limited context (owner decision, 2026-12-22). Routing no longer suggests it where the standard single-agent read fits (`run-core.md` §Quality-Risk Mode Selection, Scope).
+> **Limits:** one book, one run per arm, and scores near the ceiling, so a gap of one defect is within chance and subtler defects might separate the modes. The clean twin was not run, so false alarms were not measured. No limited-context model, six-POV book or thin prior run was tested. **Outcome:** swarm stays as the backup for hosts with limited context (owner decision, 2026-12-22). Routing no longer suggests it where the standard single-agent read fits (`run-core.md` §Quality-Risk Mode Selection, Scope).
 
 ## The claim under test
 
