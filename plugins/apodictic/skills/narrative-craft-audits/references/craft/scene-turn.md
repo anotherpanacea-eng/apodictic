@@ -167,7 +167,7 @@ Unit [X]: [Title/location]
 | **U1** | Montage/listing | Time-skips and summaries; may need different handling |
 | **U2** | POV drift | Multiple focal characters; can't assign goal/reaction cleanly |
 
-**Non-unit routing:** Flag as form and route to voice/meaning diagnostics rather than forcing goal-conflict-outcome. Vignettes and interludes may be intentional craft — classify, don't condemn.
+**Non-unit routing:** Flag as form and route to voice/meaning diagnostics rather than forcing goal-conflict-outcome. Vignettes and interludes may be intentional craft — classify, don't condemn. Classifying a unit does not excuse it from the Consequence Check in Step 4.
 
 ### Step 2: Scene Goal Audit
 
@@ -249,6 +249,8 @@ between the beginning and end of this unit?
 IF yes → unit turns
 IF no → O8
 ```
+
+**Consequence Check (every unit, including U0 and vignettes):** Name what is different at the end of the unit, then quote the later line that uses it: a fact, object, decision, changed relationship or new limit. For the final unit, name what the ending settles or changes. Restating a known position, repeating a refusal already given, letting time pass, or carrying out a plan the unit did not alter is not a change. A later line that only echoes the unit (the same object, image or joke seen again) is not a use; ask whether that later event would go differently if the unit were cut. Sitting between two tense units does not exempt it. If the unit changes nothing and nothing later uses it, list it as a finding at Should-Fix or higher: O8, or U0 for a vignette. If it may be a deliberate interlude, say so inside the finding and ask the writer; do not lower the severity or drop it unless the writer has already said so. A quiet unit whose small change is used later passes.
 
 **Disaster Pressure Test (high-signal):** Does the outcome create a new problem or sharper constraint? If the ending increases urgency, risk, cost, or uncertainty, it's generating disaster pressure. If not, track: consecutive units without disaster pressure almost always produce momentum stalls.
 

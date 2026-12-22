@@ -257,6 +257,13 @@ Classification rule:
 - **Semi** = influences 2 columns.
 - **Decorative** = influences 0–1 column.
 
+**Price Check (required when the text states a price or limit for a power or technology).** A stated price earns no load by being stated. List every use in the story's present (a loose end in backstory or practice uses is Could-Fix at most):
+
+| Use | Scene | Price due under the stated rule | Quoted line where it is paid, felt, weighed or avoided |
+|---|---|---|---|
+
+The quoted line can come later and can be quiet: a lapse, a changed habit, a thing the character can no longer do. If uses go by with no such line, and the text gives no reason they are exempt, list a finding under WC-4 or TI-2, at Should-Fix or higher when the price is central to the plot. Do not credit the silence as restraint; if it may be deliberate, say so inside the finding and ask the writer.
+
 ### Artifact C: Pressure Event Log (optional)
 
 Recommended for action-heavy or suspected late-collapse manuscripts.

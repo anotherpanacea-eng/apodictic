@@ -641,9 +641,11 @@ Examples:
 - Trusting in Ch 2, paranoid in Ch 7 (no betrayal between)
 - Competent in Ch 1, bumbling in Ch 4 (no explanation)
 
-IF opposite behaviors with cause → PASS
+IF opposite behaviors with cause → PASS (quote the cause)
 IF opposite behaviors without cause → FLAG: "Personality Transplant"
 ```
+
+**Quote the cause.** For each reversal of an established trait, rule or habit, quote the line, placed before or at the reversal, that brings it about. It can be quiet: a small event, a loss, a remark that lands, a pressure that builds. The following do not count as a cause: the reversal itself, its consequences, a satisfying arc shape, a general sense that the moment is urgent, or a motive you supplied. Then compare: quote the earlier moment when the character held to the trait, and ask what is new this time. A pressure they already faced and resisted on the page, or that differs only in degree, is not the cause; the cause is what changed in between. If you cannot quote one, list the reversal as a finding (Should-Fix; Must-Fix when it decides the climax). If the gap may be deliberate, say so inside the finding and put it to the writer as a question; do not pass it for that reason.
 
 **Fix:** Either establish the trigger for the shift or choose a consistent characterization.
 
