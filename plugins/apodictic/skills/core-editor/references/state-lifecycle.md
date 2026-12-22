@@ -218,4 +218,17 @@ Abandon Revision Round Protocol and run fresh full analysis when:
 - POV, tense, or timeline has changed
 - Core contract has shifted
 - Author reports "I basically rewrote it"
-- Previous diagnostic is >6 months old
+
+**Age alone is never a reason to reset.** When the previous diagnostic is more than 6 months old, check two things before anything is re-read:
+
+1. **The draft.** Run the comparison in `/start` step 2b (a) and (b): find the run folder, build the draft's text the way a snapshot is built, compare byte for byte. With no snapshot or no draft to compare, say in one line that the draft was not checked and ask the writer whether it has changed. Do not claim a comparison that did not run.
+2. **The goals.** Show the contract's goal, intended reader and promise in a line or two and ask: "It's been a while. Is this still what you want the book to do?"
+
+| Draft | Goals | What to do |
+|---|---|---|
+| Unchanged | Still right | Keep the diagnosis and resume. No pass runs again. |
+| Unchanged | Shifted | The contract has shifted: update it with the writer, then full analysis. |
+| Changed | Still right | Revision round, unless one of the triggers above fires. |
+| Changed | Shifted | Update the contract, then full analysis. |
+
+Say when the diagnosis was made, and let the writer ask for a fresh full read if they want one. Never start one because of the date.
