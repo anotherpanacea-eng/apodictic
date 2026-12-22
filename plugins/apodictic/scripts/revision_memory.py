@@ -82,6 +82,14 @@ def _read(path):
         return None
 
 
+def _bytes(path):
+    try:
+        with open(path, "rb") as fh:
+            return fh.read()
+    except OSError:
+        return None
+
+
 def _norm(text):
     t = (text or "").replace("\r\n", "\n").replace("\r", "\n")
     return t if t.endswith("\n") else t + "\n"
@@ -100,8 +108,13 @@ def _inside(root, rel):
     return path if path == base or path.startswith(base + os.sep) else None
 
 
+def _glob(folder, *pattern):
+    """Files matching pattern in folder, whose own name is taken literally (`Ferry [draft]` is no wildcard)."""
+    return sorted(glob.glob(os.path.join(glob.escape(folder), *pattern)))
+
+
 def memory_path(root):
-    found = sorted(glob.glob(os.path.join(root, MEMORY_GLOB)))
+    found = _glob(root, MEMORY_GLOB)
     return found[0] if found else None
 
 
@@ -113,7 +126,7 @@ def run_names(root):
 def draft_runs(root):
     """Run folders that hold a manuscript snapshot, in date order: the drafts, numbered from 1."""
     return [n for n in run_names(root)
-            if glob.glob(os.path.join(root, "runs", n, "*_Manuscript_Snapshot_*.md"))]
+            if _glob(os.path.join(root, "runs", n), "*_Manuscript_Snapshot_*.md")]
 
 
 def run_name(root, run):
@@ -130,8 +143,8 @@ def load_run(root, name, cache=None):
     if cache is not None and name in cache:
         return cache[name]
     folder = os.path.join(root, "runs", name)
-    snaps = sorted(glob.glob(os.path.join(folder, "*_Manuscript_Snapshot_*.md")))
-    ledgers = sorted(glob.glob(os.path.join(folder, "*_Findings_Ledger_*.md")))
+    snaps = _glob(folder, "*_Manuscript_Snapshot_*.md")
+    ledgers = _glob(folder, "*_Findings_Ledger_*.md")
     raw = _read(snaps[0]) if snaps else None
     data = {"snapshot": _norm(raw) if raw is not None else None,
             "findings": findings_of(_read(ledgers[0]) or "") if ledgers else []}
@@ -638,7 +651,7 @@ def _m4(root, ev, where, cache):
 
 def _w2(root):
     warns = []
-    for path in sorted(glob.glob(os.path.join(root, "runs", "*", "*_Editorial_Letter_*.md"))):
+    for path in _glob(root, "runs", "*", "*_Editorial_Letter_*.md"):
         text = _read(path) or ""
         head = _DECIDED_HEAD_RE.search(text)
         if not head:
@@ -698,7 +711,7 @@ def validate(root, strict=False):
         if state not in REVISIT_STATES or (mid, run) in answered:
             continue
         offered = any(re.search(r"<!--\s*revisit-offered:\s*%s\s*-->" % re.escape(mid), _read(p) or "")
-                      for p in glob.glob(os.path.join(root, "runs", run, "*.md")))
+                      for p in _glob(os.path.join(root, "runs", run), "*.md"))
         if not offered:
             warns.append("W1 %s is %s in runs/%s and no revisit offer was made" % (mid, state, run))
     warns += _w2(root)
@@ -713,36 +726,63 @@ def validate(root, strict=False):
 # ---------------------------------------------------------------- writers
 
 def _append(path, events):
+    with open(path, "a+b") as fh:  # a last line without its newline would swallow the first new event
+        if fh.tell() and (fh.seek(-1, os.SEEK_END), fh.read(1))[1] != b"\n":
+            fh.write(b"\n")
     with open(path, "a", encoding="utf-8", newline="\n") as fh:
         for ev in events:
             fh.write(_dumps(ev) + "\n")
 
 
+def _marker_line(mid, marker):
+    return "- Revision memory: %s recorded by the author. <!-- %s -->" % (mid, marker)
+
+
+def _unmark(root, events):
+    """Take these events' own markers out of the project-root files they cite. The line record() wrote goes
+    whole; anywhere else only the comment goes, and the author's words around it stay."""
+    for ev in events:
+        ref = ev.get("decision_ref") if isinstance(ev, dict) else None
+        mid, marker = (ev.get("memory_id"), ref.get("marker")) if isinstance(ref, dict) else (None, None)
+        name = ref.get("artifact") if mid else None
+        if not (isinstance(marker, str) and marker.split()[:2] == ["decision:", mid] and isinstance(name, str)
+                and re.match(r"^[^/\\]+\.md$", name)):  # a filed run is never edited
+            continue
+        path = _inside(root, name)
+        try:
+            before = (_bytes(path) or b"").decode("utf-8") if path else ""  # bytes: line endings stay as they are
+        except UnicodeDecodeError:
+            continue
+        lines = [re.sub(r"<!--\s*%s\s*-->" % re.escape(marker), "", line)
+                 for line in before.split("\n") if line.rstrip() != _marker_line(mid, marker)]
+        after = "\n".join(lines)
+        if after != before:
+            with open(path, "wb") as fh:
+                fh.write(after.encode("utf-8"))
+
+
 def forget(root, target):
-    """Drop every event for one entry (or the whole file), and its markers at the project root."""
+    """Drop every event for one entry (or the whole file), and those events' markers."""
     path = memory_path(root)
     if not path:
         return 0, ["forget: no memory file; nothing to forget"]
+    text = _read(path)
     if target == "--all":
+        gone = [ev for _n, ev, _err in load_events(path)]
         os.remove(path)
-        pattern = r"RM-[0-9]{2,}"
     else:
-        text = _read(path)
         if text is None:
             return 1, ["forget: cannot read %s; nothing was changed" % os.path.basename(path)]
+        gone = [json.loads(line) for line in text.split("\n") if _forgets(line, target)]
+        if not gone:
+            return 1, ["forget: no %s here; nothing was changed" % target]
         runs = {_field(line, "run") for line in text.split("\n") if _forgets(line, target)}
         # match events are recomputable; drop those runs' matches so the survivors re-match cleanly
         kept = [line for line in text.split("\n") if line.strip() and not _forgets(line, target)
                 and not (_field(line, "event") == "match" and _field(line, "run") in runs)]
         with open(path, "w", encoding="utf-8", newline="\n") as fh:
             fh.write("".join(line + "\n" for line in kept))
-        pattern = re.escape(target)
-    marker = re.compile(r"^.*<!--\s*decision:\s*%s\s.*?-->.*\n?" % pattern, re.MULTILINE)
-    for md in glob.glob(os.path.join(root, "*.md")):
-        text = _read(md)
-        if text is not None and marker.search(text):
-            with open(md, "w", encoding="utf-8", newline="\n") as fh:
-                fh.write(marker.sub("", text))
+    _unmark(root, gone)
     return 0, ["forget: %s removed" % ("all of memory" if target == "--all" else target)]
 
 
@@ -798,8 +838,9 @@ def record(root, run_arg, ask=input, out=print, now=None):
     path = memory_path(root)
     if path is None:
         stems = [os.path.basename(p).split("_Findings_Ledger_")[0]
-                 for p in glob.glob(os.path.join(root, "runs", run, "*_Findings_Ledger_*.md"))]
+                 for p in _glob(os.path.join(root, "runs", run), "*_Findings_Ledger_*.md")]
         path = os.path.join(root, "%s_Revision_Memory.jsonl" % (stems[0] if stems else "Project"))
+    start = _bytes(path)
     raw = load_events(path)
     events = usable(raw, root)
     entries = fold(events)
@@ -880,6 +921,9 @@ def record(root, run_arg, ask=input, out=print, now=None):
     if ask("Author, type yes to record these decisions: ").strip().lower() != "yes":
         out("--record: not confirmed; nothing was written.")
         return 1
+    if _bytes(path) != start:
+        out("--record: the memory changed while you were answering, so nothing was written. Run it again.")
+        return 1
     new, markers = [], []
     for item in plan:
         mid, kind = item["mid"], item["kind"]
@@ -906,7 +950,7 @@ def record(root, run_arg, ask=input, out=print, now=None):
             base.update(event="decide", decision=kind, finding=f,
                         fingerprint=fingerprint(data["snapshot"], f), **item["extra"])
         new.append(base)
-        markers.append("- Revision memory: %s recorded by the author. <!-- %s -->" % (mid, marker))
+        markers.append(_marker_line(mid, marker))
     _append(path, new)
     state = os.path.join(root, "Diagnostic_State.md")
     prior = _read(state) or ""
@@ -1183,6 +1227,47 @@ def run_self_test():
             "RM-02" not in (_read(os.path.join(gone_entry, "Diagnostic_State.md")) or "") and
             "RM-02" not in render(gone_entry, r3) and code == 0)
 
+        # forget takes out its own markers and nothing else the author keeps in the folder
+        spoken = fresh_copy(base, "forget-beside-words")
+        state_md = os.path.join(spoken, "Diagnostic_State.md")
+        marks = {m: re.search(r"<!-- decision: %s .*?-->" % m, _read(state_md)).group(0) for m in ("RM-01", "RM-02")}
+        shared = "- Revision memory: RM-01 recorded by the author. %s KEEP %s" % (marks["RM-01"], marks["RM-02"])
+        kept_lines = [ln for ln in _read(state_md).split("\n") if "RM-01" not in ln and "RM-02" not in ln]
+        with open(state_md, "wb") as fh:
+            fh.write("\r\n".join([shared, "<!-- decision: RM-01 private -->"] + kept_lines).encode("utf-8"))
+        _write(os.path.join(spoken, "Notes.md"), "Mine. %s\n" % marks["RM-01"])
+        forget(spoken, "RM-01")
+        want = [shared.replace(marks["RM-01"], ""), "<!-- decision: RM-01 private -->"] + kept_lines
+        chk("a13_forget_keeps_other_words_and_decisions", _bytes(state_md) == "\r\n".join(want).encode("utf-8")
+            and _read(os.path.join(spoken, "Notes.md")) == "Mine. %s\n" % marks["RM-01"])
+        before = {n: _bytes(os.path.join(spoken, n)) for n in ("Diagnostic_State.md", "Notes.md")}
+        before[memory_path(spoken)] = _bytes(memory_path(spoken))
+        chk("a13_forget_of_an_unknown_id_changes_nothing", forget(spoken, "RM-99")[0] == 1
+            and all(_bytes(os.path.join(spoken, n)) == b for n, b in before.items()))
+        # a folder's own name is not a pattern: `book[s]` must never reach `books`
+        literal, other = os.path.join(base, "book[s]"), os.path.join(base, "books")
+        shutil.copytree(ferry, literal)
+        shutil.copytree(ferry, other)
+        chk("bracketed_folder_is_read", validate(literal, strict=True)[0] == 0)
+        forget(literal, "--all")
+        chk("bracketed_folder_never_reaches_a_sibling", memory_path(literal) is None and memory_path(other) is not None)
+        # a forget that finishes while --record is still asking is not undone by it
+        busy = fresh_copy(base, "changed-while-asking")
+        r_ask, r_out = scripted_author(F_P2_01="m")
+        write_run(busy, "2027-04-04_opus55_core-de", _FERRY_DRAFTS[2],
+                  [_ferry_finding("F-P2-01", "Chapter 1", "a new problem", "Must-Fix", "HIGH")])
+
+        def meanwhile(text):
+            if text.startswith("Author, type yes"):
+                forget(busy, "--all")
+            return r_ask(text)
+        chk("record_refuses_a_stale_confirmation", record(busy, "2027-04-04_opus55_core-de", ask=meanwhile, out=r_out) == 1
+            and memory_path(busy) is None)
+        cut = fresh_copy(base, "no-final-newline")
+        whole = _read(memory_path(cut))
+        _write(memory_path(cut), whole.rstrip("\n"))
+        _append(memory_path(cut), [json.loads(whole.splitlines()[-1])])
+        chk("append_after_a_missing_final_newline", _read(memory_path(cut)) == whole + whole.splitlines()[-1] + "\n")
         broken = fresh_copy(base, "unreadable")
         with open(memory_path(broken), "ab") as fh:
             fh.write(b"\xff\xfe not utf-8\n")

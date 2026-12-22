@@ -1,0 +1,3 @@
+### Validators & Tools — Revision Memory file safety
+
+`revision-memory forget` now removes only the exact markers of the decision it forgets. Before, it deleted every line that mentioned the id, in every note at the project root, along with whatever else was on that line. Forgetting an id that has no decision now changes nothing. A project folder with brackets in its name (`Ferry [draft]`) is no longer read as a search pattern, which could reach a sibling folder. `--record` refuses to write if the memory changed while it was asking. Recording into a file whose last line has no line ending no longer runs two events together.
