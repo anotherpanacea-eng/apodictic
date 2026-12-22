@@ -219,16 +219,22 @@ Abandon Revision Round Protocol and run fresh full analysis when:
 - Core contract has shifted
 - Author reports "I basically rewrote it"
 
-**Age alone is never a reason to reset.** When the previous diagnostic is more than 6 months old, check two things before anything is re-read:
+**Age alone is never a reason to reset.** An old diagnosis gets the returning-writer check instead.
 
-1. **The draft.** Run the comparison in `/start` step 2b (a) and (b): find the run folder, build the draft's text the way a snapshot is built, compare byte for byte. With no snapshot or no draft to compare, say in one line that the draft was not checked and ask the writer whether it has changed. Do not claim a comparison that did not run.
-2. **The goals.** Show the contract's goal, intended reader and promise in a line or two and ask: "It's been a while. Is this still what you want the book to do?"
+### Returning-Writer Check
 
-| Draft | Goals | What to do |
+Run this once before resuming any finished diagnosis (an editorial letter or synthesis exists) that is more than 6 months old. Every way back in uses it: a bound project, a project found by the resume gate, and a project with only `Diagnostic_State.md`. Take the date from the diagnosis run folder, or else from the state file. If neither gives a date, ask the writer roughly when the letter was made.
+
+1. **The draft.** Find the run folder and compare the draft with its snapshot, as in `/start` step 2b (a) and (b). When there is no draft, no snapshot, or more than one folder the diagnosis could belong to, say in one line that the draft was not checked. Then ask the writer: "Has the draft changed since that letter: not at all, in places, or mostly rewritten?" Never claim a comparison that did not run.
+2. **The goals.** Show the contract's goal, intended reader and promise in a line or two and ask: "It's been a while. Is this still what you want the book to do?" With no contract on file, ask what the book is meant to do now and whether that has changed.
+
+| Draft | Goals | What happens next |
 |---|---|---|
-| Unchanged | Still right | Keep the diagnosis and resume. No pass runs again. |
-| Unchanged | Shifted | The contract has shifted: update it with the writer, then full analysis. |
-| Changed | Still right | Revision round, unless one of the triggers above fires. |
-| Changed | Shifted | Update the contract, then full analysis. |
+| Unchanged | Still right | **Resume** on the existing diagnosis, from the prompt this check interrupted. No pass runs again. |
+| Changed, no trigger above fires | Still right | **Revision round**: the round-trip chain when the project is eligible for it, otherwise Revision Round Intake. |
+| Changed, and a trigger above fires | Still right | **Full analysis** in a new run folder. |
+| Any | Shifted | Update the contract with the writer, then **full analysis** in a new run folder. |
+
+Only the first row goes back to the resume prompt. The others end it: name the row's next step, get the writer's yes, and start there, without offering "Resume" or "Continue" on the old diagnosis. A draft "mostly rewritten" is the "I basically rewrote it" trigger.
 
 Say when the diagnosis was made, and let the writer ask for a fresh full read if they want one. Never start one because of the date.
