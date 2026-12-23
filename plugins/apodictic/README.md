@@ -182,6 +182,17 @@ On standard-context models (<1M tokens), APODICTIC falls back to per-pass subage
 - **Sequential**: The standard read on standard-context models.
 - **Hybrid**: Only when you ask for it by name.
 
+**What a run uses.** Measured on public-domain novels with Claude Opus 5.6 at high effort, in the default mode:
+
+| Work | Book length | New tokens | Time |
+|---|---|---|---|
+| Full edit | 37,500 words | 1.5 to 2.5 million | 29 to 44 minutes |
+| Full edit | 73,000 words | 2.2 to 3.3 million | 38 to 48 minutes |
+| Full edit | 137,000 words | 4.4 million (one run) | 66 minutes |
+| Core edit | 137,000 words | 3.9 million (one run) | 51 minutes |
+
+A run also re-reads 7 to 11 times as many tokens from cache, which cost less each. Other models will differ. Short stories, single audits, `/ready`, `/coach` and `/triage-feedback` have not been measured yet; see [what is measured and what isn't](https://github.com/anotherpanacea-eng/apodictic/blob/main/docs/measured-run-costs.md).
+
 To invoke swarm: tell the editor "run this in swarm mode" at intake.
 
 ## Model Requirements
