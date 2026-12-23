@@ -113,7 +113,7 @@ Pick the row for the app you'll actually run APODICTIC in — that's the only th
 | **Claude Code (CLI / terminal)** | [Claude Code (CLI)](#claude-code-cli) | Two `/plugin` commands |
 | **Cowork (desktop app)** | [Cowork (Desktop App)](#cowork-desktop-app) | Add the marketplace from GitHub, then install |
 
-For Claude, Antigravity, Claude Code, and Cowork, start a fresh session and type `/start`. In Codex, run `apodictic-start`; in ChatGPT, select or mention the installed APODICTIC plugin.
+For Claude, Antigravity, and Cowork, start a fresh session and type `/start`. In Claude Code, type `/apodictic:start`. In Codex, run `apodictic-start`; in ChatGPT, select or mention the installed APODICTIC plugin.
 
 ### Claude plugin directory
 
@@ -186,8 +186,10 @@ APODICTIC also installs into Claude Code and Cowork through the plugin marketpla
 
 ```
 /plugin marketplace add anotherpanacea-eng/apodictic
-/plugin install apodictic@anotherpanacea-eng-apodictic
+/plugin install apodictic@apodictic
 ```
+
+Then start a fresh session and type `/apodictic:start`. Claude Code puts the plugin's name in front of its commands, so where this README says `/start`, `/ready` or `/coach`, type `/apodictic:start`, `/apodictic:ready` or `/apodictic:coach`.
 
 ### Cowork (Desktop App)
 
@@ -210,7 +212,7 @@ Or `/plugin marketplace update apodictic` from inside Claude Code (CLI). For Cow
 ## Your First Five Minutes
 
 1. **Install** APODICTIC for your host (see above), then start a fresh session.
-2. **Type `/start`.** It asks three plain-language questions — what you have (an idea, fragments, a partial draft, a complete draft, a series, or an argument-shaped piece like an op-ed or brief), what you want, and anything that should change how it works. For blind or batch runs, put your intake answers in `[Project]_Intake_Answers.md` before starting; the run will ask nothing and will mark what it inferred.
+2. **Type `/start`** (in Claude Code, `/apodictic:start`). It asks three plain-language questions — what you have (an idea, fragments, a partial draft, a complete draft, a series, or an argument-shaped piece like an op-ed or brief), what you want, and anything that should change how it works. For blind or batch runs, put your intake answers in `[Project]_Intake_Answers.md` before starting; the run will ask nothing and will mark what it inferred.
 3. **Give it your manuscript** when it asks — paste it, or point it at the file.
 4. **Read the editorial letter.** You get a structural diagnosis like the [samples above](#see-it-in-action): what's working, what isn't, ranked by severity, each with a class of solution. For an argument, the letter works from the claim, audience, and burden it inferred, and names missing warrants, scope drift, and unmet objections. It never rewrites your prose; drafting happens only in commands you run on purpose, such as `/reconstruct`. Individual audits keep their own local severity scales, and each maps onto Must-Fix, Should-Fix, or Could-Fix in the Findings Ledger. See the propagation table in [pass-dependencies.md](plugins/apodictic/skills/core-editor/references/pass-dependencies.md) (and [argument-audits-propagation.md](plugins/apodictic/skills/core-editor/references/argument-audits-propagation.md) for argument audits) for the exact mapping.
 5. **Decide what's next.** The letter ends by pointing you onward — a focused `/audit`, revision planning with `/coach`, or a submission-readiness check with `/ready`. For arguments, the usual next steps are `/audit argument-red-team` or `/audit argument-evidence`, and `/research citation-verifier` before anything goes out.
