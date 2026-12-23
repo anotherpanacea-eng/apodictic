@@ -257,15 +257,6 @@ Classification rule:
 - **Semi** = influences 2 columns.
 - **Decorative** = influences 0–1 column.
 
-**Price Check (required when the text states a price or limit for a power or technology).** A stated price earns no load by being stated. List every use in the story's present:
-
-| Use | Scene | Price due under the stated rule | Quoted line where it is paid, felt, weighed or avoided |
-|---|---|---|---|
-
-The quoted line can come later and can be quiet: a lapse, a changed habit, a thing the character can no longer do. If uses go by with no such line, and the text gives no reason they are exempt, list a finding under WC-4 or TI-2 at that flag's own default severity: Must-Fix when the power or its price is central to the plot, Should-Fix otherwise. Do not credit the silence as restraint; if it may be deliberate, say so inside the finding and ask the writer.
-
-Past uses are outside the table. If only their arithmetic is off (how many uses, how much should be left), that is Could-Fix at most. That cap does not cover a character who carries no mark of a past the story leans on; judge that under WC-4 as usual.
-
 ### Artifact C: Pressure Event Log (optional)
 
 Recommended for action-heavy or suspected late-collapse manuscripts.
@@ -431,7 +422,7 @@ Provide:
 
 ### Integration Map and Load-Bearing Ledger
 
-Complete one Integration Map for the manuscript. Complete one Load-Bearing Ledger for each major speculative element. These are the audit's primary evidence artifacts. Do not issue final severity without them. When the text states a price or limit, include the Price Check table.
+Complete one Integration Map for the manuscript. Complete one Load-Bearing Ledger for each major speculative element. These are the audit's primary evidence artifacts. Do not issue final severity without them.
 
 ### Flag Inventory
 

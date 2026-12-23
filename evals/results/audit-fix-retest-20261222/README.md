@@ -3,10 +3,13 @@
 An earlier test planted flaws in short passages. Character Architecture, Scene Turn and SFF Worldbuilding often noticed
 the flaw and excused it as deliberate. Each got one added check. This is the retest on new passages.
 
-**Result.** Character Architecture and Scene Turn meet the bar set in advance. SFF Worldbuilding does not, and in the
-wording now in the audit it found the flaw no more often than the old text did.
+**Result.** Character Architecture and Scene Turn meet the bar set in advance. SFF Worldbuilding does not, and
+its last wording found the flaw no more often than the old text did. That fix was taken out on 2026-12-23, so the SFF audit
+keeps its old text. Its scores stay here as the record of what was tried.
 
-## Wording now in the audits (round 3, six runs per cell)
+## Last wording (round 3, six runs per cell)
+
+The Character and Scene Turn wording below is what the audits now say. The SFF wording is not in use.
 
 A review of the round 2 wording found gaps by reading it: gradual change was not allowed as a cause, a cause revealed
 later could be flagged twice, a scene could be faulted for lacking a later use when only a sample had been read, a scene
