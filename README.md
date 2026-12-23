@@ -189,7 +189,7 @@ APODICTIC also installs into Claude Code and Cowork through the plugin marketpla
 /plugin install apodictic@apodictic
 ```
 
-Then start a fresh session and type `/apodictic:start`. Claude Code puts the plugin's name in front of its commands, so where this README says `/start`, `/ready` or `/coach`, type `/apodictic:start`, `/apodictic:ready` or `/apodictic:coach`.
+Then start a fresh session and type `/apodictic:start`. Claude Code puts the plugin's name in front of every plugin command, so where this README says `/start`, `/ready` or `/audit`, type `/apodictic:start`, `/apodictic:ready` or `/apodictic:audit`.
 
 ### Cowork (Desktop App)
 
@@ -199,11 +199,14 @@ Or download `apodictic.plugin` from the [latest release](https://github.com/anot
 
 ### Updating to a new version
 
+For Claude Code (CLI), run both commands in your terminal. The first refreshes the marketplace listing; the second updates the installed plugin.
+
 ```bash
 claude plugin marketplace update apodictic
+claude plugin update apodictic@apodictic
 ```
 
-Or `/plugin marketplace update apodictic` from inside Claude Code (CLI). For Cowork Desktop, use the marketplace's update control in the Customize panel.
+For Cowork Desktop, use the marketplace's update control in the Customize panel.
 
 **Then fully quit and relaunch Claude Code / Cowork** — a restart is required to apply the new version. The marketplace cache will refresh on update, but the running process keeps the previous version loaded until relaunched.
 
