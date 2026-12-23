@@ -18,6 +18,16 @@ All DE outputs are author-facing documents. Framework shorthand — pass numbers
 - ❌ "[HIGH CONFIDENCE]"
 - ✅ "All three evaluative lenses agree on this point, and the diagnosis survived a deliberate attempt to refute it against the text"
 
+### Output Language
+
+Write to the writer in the language they write to you in, unless they ask for another. Quote the manuscript in its own language and spelling.
+
+In a letter that is not in English:
+- **Keep in English only what the validators match:** the required section headings, the severity tokens, the sentences and phrases pinned in `run-synthesis.md` (including `estimated context utilization NN% per preflight`), and HTML-comment markers. Follow each heading with its translation (`## Protected Elements — Elementi da proteggere`), and explain each severity token and pinned sentence in the writer's language on first use.
+- **Translate everything else:** table headers, stress-test ratings, effort levels, audit labels and appendix prose. Translate the meaning. A literal "shelf", "pass", "gate" or "claim stands" reads as an error.
+- **Check wording by hand.** `tone-check` and `replacement-prose` look for English phrases, and `specificity-floor` reads only English number and hedge words. A pass from them says nothing about a letter in another language.
+- **Parse before you correct.** Before a finding or copyedit query rests on grammar, punctuation or period usage, name the clause it depends on and check that the sentence is not already correct. Dialogue dashes, guillemets, long periods and older spellings are not faults in themselves.
+
 ### Skill slugs are internal — name the command or the workflow move
 
 Which skill the framework loads is an implementation detail the writer never needs. In **writer-rendered prose and all generated author-facing output**, name the **command** (`/coach`, `/audit`, `/plot-coach`) or the **workflow move** ("run an audit next," "plan revision next"), never the skill slug. A backtick code-span naming a *command* is fine; a backtick code-span naming a *skill slug* in writer-facing prose is the leak — and a backticked slug wrapped inside a workflow noun ("the `specialized-audits` workflow") is still a slug.
