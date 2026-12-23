@@ -209,7 +209,7 @@ On standard-context models, APODICTIC falls back to per-pass subagent dispatch w
 - **Swarm**: Final-round diagnostics before submission, or when prior runs produced findings that echo rather than complicate each other.
 - **Sequential / Hybrid**: Automatic on standard-context models; not typically needed on large-context models unless you prefer per-pass isolation.
 
-**What a run uses.** Measured in Claude Code on public-domain novels with Claude Opus 5.6 at high effort, in the default mode:
+**What a run uses.** Measured on public-domain novels in Claude Code (Opus 5.6, high effort), in the default mode. No run on ChatGPT or Codex has been measured, so treat these as a rough guide:
 
 | Work | Book length | New tokens | Time |
 |---|---|---|---|
@@ -218,7 +218,7 @@ On standard-context models, APODICTIC falls back to per-pass subagent dispatch w
 | Full edit | 137,000 words | 4.4 million (one run) | 66 minutes |
 | Core edit | 137,000 words | 3.9 million (one run) | 51 minutes |
 
-A run also re-reads 7 to 11 times as many tokens from cache, which cost less each. Other models will differ. Short stories, single audits, readiness checks, coaching and feedback triage have not been measured yet; see [what is measured and what isn't](https://github.com/anotherpanacea-eng/apodictic/blob/main/docs/measured-run-costs.md).
+A run also re-reads 7 to 11 times as many tokens from cache, which cost less each. Short stories, single audits, readiness checks, coaching and feedback triage have not been measured yet; see [what is measured and what isn't](https://github.com/anotherpanacea-eng/apodictic/blob/main/docs/measured-run-costs.md).
 
 To invoke swarm: tell the editor "run this in swarm mode" at intake.
 
