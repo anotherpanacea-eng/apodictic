@@ -42,9 +42,9 @@ Readers construct *storyworld models* — integrated mental representations of a
 
 The cognitive architecture of cross-volume memory has three properties the audit must account for:
 
-*Gist persistence vs. detail decay.* Fuzzy-trace theory (Brainerd & Reyna, 2002) distinguishes verbatim memory (exact wording, specific details) from gist memory (meaning, relationships, patterns). Readers returning after a gap retain gist — "she was cautious," "magic costs something," "they had unresolved conflict" — but lose verbatim detail. Consequence: gist-level violations (personality shifts, rule changes, tonal breaks) are felt more acutely than detail-level violations (eye color, minor timeline discrepancies), even though detail violations are more objectively verifiable.
+*Gist persistence vs. detail decay.* Fuzzy-trace theory (Brainerd & Reyna, 2002) distinguishes verbatim memory (exact wording, specific details) from gist memory (meaning, relationships, patterns). On this account, readers returning after a gap should tend to retain gist — "she was cautious," "magic costs something," "they had unresolved conflict" — but lose verbatim detail. This brief's inference, not a finding of the cited article: gist-level violations (personality shifts, rule changes, tonal breaks) are probably felt more acutely than detail-level violations (eye color, minor timeline discrepancies), even though detail violations are more objectively verifiable.
 
-The reader who "feels something is off" but can't say what is experiencing a gist-level violation. The audit should weight consequence-level consistency more heavily than fact-level consistency, because consequence violations damage reader trust more reliably.
+The reader who "feels something is off" but can't say what is experiencing a gist-level violation. The audit should weight consequence-level consistency more heavily than fact-level consistency, because, on this brief's inference, consequence violations damage reader trust more reliably.
 
 *Schema-driven reconstruction.* Returning readers don't retrieve a complete state record — they reconstruct using genre schemas, character prototypes, and narrative expectations. A reader returning to a fantasy series activates "fantasy world" schemas that supply default assumptions. If the text established specific rules overriding those defaults, the reader may or may not remember the override. Implication: the more a world rule departs from genre defaults, the more carefully later volumes must re-establish it, because the reader's reconstruction will pull toward the default.
 
@@ -78,7 +78,7 @@ A strong diagnostic shortcut: **If Book 1 disappeared, would Book 2 have to beco
 
 **5. Thread Persistence and Promise Debt**
 
-Unresolved narrative threads function as stored obligations — Chekhov's gun extended across volumes. The cognitive mechanism is the Zeigarnik effect: incomplete tasks remain more cognitively active than completed ones. An unresolved thread occupies mental real estate, and the reader experiences its persistence as narrative tension.
+Unresolved narrative threads function as stored obligations — Chekhov's gun extended across volumes. The mechanism often cited is the Zeigarnik effect, the claim that incomplete tasks stay more cognitively active than completed ones, though a 2025 meta-analysis (Ghibellini & Meier) found no memory advantage for unfinished tasks, only a tendency to resume them. This brief treats an unresolved thread as a pull toward resumption, which the reader may experience as narrative tension.
 
 A thread can occupy five states across volumes:
 
@@ -227,7 +227,7 @@ Later volumes establish the new baseline rather than summarizing the whole canon
 
 Prior events actively constrain current choices, resources, relationships, and strategy. The carry-forward is not decorative backstory — it creates present-tense pressure.
 
-*Exemplar*: Robin Hobb's Realm of the Elderlings — the Skill and the Wit each carry consistent costs across six novels spanning decades. Fitz pays cumulative prices across volumes that compound rather than reset. Injuries limit options. Knowledge gained changes what characters attempt. Michael Connelly's Bosch series — Bosch ages in real time, relationships evolve irreversibly (his daughter Maddie develops across a dozen books), and his standing within the LAPD changes permanently. Prior cases and their fallout constrain future choices.
+*Exemplar*: Robin Hobb's Realm of the Elderlings — the Skill and the Wit each carry consistent costs across the nine Fitz novels, spanning decades. Fitz pays cumulative prices across volumes that compound rather than reset. Injuries limit options. Knowledge gained changes what characters attempt. Michael Connelly's Bosch series — Bosch ages in real time, relationships evolve irreversibly (his daughter Maddie develops across a dozen books), and his standing within the LAPD changes permanently. Prior cases and their fallout constrain future choices.
 
 *Anti-exemplar*: Robert Jordan's Wheel of Time (later middle volumes) — characters who were exhausted by specific feats in early volumes perform greater feats with less consequence later. Balefire, introduced with severe cosmological costs, gets used with increasing casualness.
 
@@ -237,7 +237,7 @@ Prior events actively constrain current choices, resources, relationships, and s
 
 A quiet thread still throws a shadow even when not foregrounded. The thread is referenced obliquely, implied by character behavior, or maintained through environmental pressure.
 
-*Exemplar*: Elena Ferrante's Neapolitan Quartet — the motif of "dissolving margins" (smarginatura) introduced in the first volume evolves in meaning across all four: childhood perceptual disturbance → class boundary erosion → identity dissolution → authorial control loss. The motif stays recognizable while its referent shifts. Tana French's Dublin Murder Squad — each novel's protagonist is drawn from the prior novel's ensemble, with previous cases casting long shadows that the text acknowledges without foregrounding.
+*Exemplar*: Elena Ferrante's Neapolitan Quartet — the motif of "dissolving margins" (smarginatura) introduced in the first volume evolves in meaning across all four: childhood perceptual disturbance → class boundary erosion → identity dissolution → authorial control loss. The motif stays recognizable while its referent shifts. Tana French's Dublin Murder Squad — each later novel's protagonist is drawn from an earlier novel's ensemble, with previous cases casting long shadows that the text acknowledges without foregrounding.
 
 *Anti-exemplar*: Patrick Rothfuss's Kingkiller Chronicle — the frame narrative creates obligations that multiply with each embedded story, but dormant threads receive no maintenance signal, creating mounting suspicion of abandonment.
 
@@ -257,7 +257,7 @@ Earlier rules generate later problems, not just later consistency checks. A syst
 
 Each ending pays something now and truthfully signals what kind of emotional future remains possible.
 
-*Exemplar*: Hilary Mantel's Wolf Hall trilogy — each volume closes with Cromwell having achieved something tangible while the reader feels the historical noose tightening. The hope signal is calibrated to historical knowledge: the reader knows the trajectory, but each ending makes Cromwell's continuing investment legible. Louise Penny's Gamache series — each mystery resolves satisfyingly (local payment) while Gamache's moral and institutional struggles advance incrementally (forward signal).
+*Exemplar*: Hilary Mantel's Wolf Hall trilogy — the first two volumes close with Cromwell having achieved something tangible while the reader feels the historical noose tightening, and the third closes the noose. The hope signal is calibrated to historical knowledge: the reader knows the trajectory, but each of those two endings makes Cromwell's continuing investment legible. Louise Penny's Gamache series — each mystery resolves satisfyingly (local payment) while Gamache's moral and institutional struggles advance incrementally (forward signal).
 
 *Anti-exemplar*: Janet Evanovich's Stephanie Plum series — each volume's ending resets the character to essentially the same state, providing resolution without forward signal. The love triangle and competence level remain static across 20+ books; long-term readers feel the stasis.
 
@@ -267,7 +267,7 @@ Each ending pays something now and truthfully signals what kind of emotional fut
 
 In revolving-protagonist or ensemble series, continuity is preserved not through character presence but through consequence persistence.
 
-*Exemplar*: Tana French's Dublin Murder Squad — each novel's new protagonist inherits a world changed by the previous protagonist's case. The prior investigation's consequences shape the new protagonist's professional environment and available resources. Gabriel Garcia Marquez's One Hundred Years of Solitude — seven generations of Buendias demonstrate causal inheritance as both realistic mechanism and mythic structure, where decisions made by founders echo through descendants who don't understand why they repeat them. Edward P. Jones's The Known World — traces how the institution of slavery creates causal chains that outlive every individual character.
+*Exemplar*: Tana French's Dublin Murder Squad — later protagonists can inherit a world changed by an earlier protagonist's case. The earlier investigation's consequences can shape the new protagonist's professional environment and available resources. Gabriel Garcia Marquez's One Hundred Years of Solitude — seven generations of Buendias demonstrate causal inheritance as both realistic mechanism and mythic structure, where decisions made by founders echo through descendants who don't understand why they repeat them. Edward P. Jones's The Known World — traces how the institution of slavery creates causal chains that outlive every individual character.
 
 *Anti-exemplar*: Ken Follett's Kingsbridge series — attempts generational causal inheritance but often resets emotional and social state between generations for the convenience of giving each volume's new protagonist a clean underdog arc. The cathedral persists, but the human causal chains are weaker than the architecture suggests they should be.
 
@@ -580,7 +580,8 @@ This is a design target, not a formal psychometric requirement. The standard is 
 - Ryan, Marie-Laure. (1991). *Possible Worlds, Artificial Intelligence, and Narrative Theory*. Indiana University Press. [Storyworld model construction]
 - Ryan, Marie-Laure. (2001). *Narrative as Virtual Reality: Immersion and Interactivity in Literature and Electronic Media*. Johns Hopkins University Press. [Mental simulation of fictional worlds]
 - Iser, Wolfgang. (1978). *The Act of Reading: A Theory of Aesthetic Response*. Johns Hopkins University Press. [Reader-text contract, gap-filling, serial cooperation]
-- Brainerd, C. J. & Reyna, V. F. (2002). "Fuzzy-Trace Theory and False Memory." *Current Directions in Psychological Science* 11(5): 164-169. [Gist vs. verbatim memory — why consequence violations outweigh detail violations]
+- Brainerd, C. J. & Reyna, V. F. (2002). "Fuzzy-Trace Theory and False Memory." *Current Directions in Psychological Science* 11(5): 164-169. [Gist vs. verbatim memory — basis for this brief's inference that consequence violations outweigh detail violations]
+- Ghibellini, R. & Meier, B. (2025). "Interruption, Recall and Resumption: A Meta-Analysis of the Zeigarnik and Ovsiankina Effects." *Humanities and Social Sciences Communications* 12: 962. [No memory advantage for unfinished tasks; a tendency to resume them]
 - Tan, Ed S. H. (1996). *Emotion and the Structure of Narrative Film: Film as an Emotion Machine*. Lawrence Erlbaum. [Anticipatory emotion, forward-directed engagement across gaps]
 - Tomashevsky, Boris. (1925). "Thematics." In *Russian Formalist Criticism: Four Essays*, trans. Lemon & Reis (1965). University of Nebraska Press. [Compositional motivation — growth vs. drift]
 - Eco, Umberto. (1979). *The Role of the Reader*. Indiana University Press. [Model reader, interpretive cooperation, serial expectations]
@@ -595,7 +596,7 @@ This is a design target, not a formal psychometric requirement. The standard is 
 
 - Alderson, Martha. (2011). *The Plot Whisperer*. Adams Media. [Series plotting, thread management across volumes]
 - Weiland, K. M. (2016). *Creating Character Arcs*. PenForASword Publishing. [Character state tracking across arcs]
-- Bickham, Jack M. (1993). *Writing and Selling Your Novel*. Writer's Digest Books. [Series structure, dual-track continuity in mystery/crime]
+- Bickham, Jack M. (1996). *Writing and Selling Your Novel*. Writer's Digest Books. [Series structure, dual-track continuity in mystery/crime]
 
 ---
 

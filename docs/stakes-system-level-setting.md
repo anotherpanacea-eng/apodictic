@@ -37,7 +37,7 @@ Stakes operate within cognitive limits of uncertainty management. Readers cannot
 
 Threats that are abstract, invisible, or mechanically vague do not register as stakes. They register as thematic weight. Thematic weight can enhance stakes; it cannot replace them.
 
-Risk appraisal follows a two-factor model adapted from cognitive psychology: *perceived severity* (how bad is the outcome?) and *perceived vulnerability* (how likely is it to happen to this character?). Both must be active for stakes to register as pressure. A threat that is severe but implausible (the sun will explode) or plausible but trivial (character might stub their toe) fails to create narrative stakes. Manuscripts that maximize severity language without establishing vulnerability produce the sensation of rhetorical alarm without structural pressure.
+Risk appraisal follows a two-factor model adapted from protection motivation theory (Rogers, 1975): *perceived severity* (how bad is the outcome?) and *perceived vulnerability* (how likely is it to happen to this character?). Both must be active for stakes to register as pressure. A threat that is severe but implausible (the sun will explode) or plausible but trivial (character might stub their toe) fails to create narrative stakes. Manuscripts that maximize severity language without establishing vulnerability produce the sensation of rhetorical alarm without structural pressure.
 
 The diagnostic problem: manuscripts often use abstract threat language ("everything is at stake," "the world might end") without modeling how readers should mentally simulate the threat. Consequence must be specific to be felt as pressure.
 
@@ -406,21 +406,22 @@ The audit should produce diagnostics on each channel, identify which channels ar
 **Narrative Theory & Cognitive Science**
 
 - Bruner, J. S. (1986). *Actual Minds, Possible Worlds*. Harvard University Press.
-- Damasio, A. R. (1994). *Descartes' Error: Emotion, Reason, and the Human Brain*. Penguin.
+- Damasio, A. R. (1994). *Descartes' Error: Emotion, Reason, and the Human Brain*. Putnam.
 - Tan, E. S. H. (1996). *Emotion and the Structure of Narrative Film: Film as an Emotion Machine*. Lawrence Erlbaum.
 - Clark, A. (1997). *Being There: Putting Brain, Body, and World Together Again*. MIT Press.
-- Lazarus, R. S. (1991). *Emotion and Adaptation*. Oxford University Press. [Cognitive appraisal of threat, severity-vulnerability model]
+- Lazarus, R. S. (1991). *Emotion and Adaptation*. Oxford University Press. [Cognitive appraisal of threat]
+- Rogers, R. W. (1975). "A Protection Motivation Theory of Fear Appeals and Attitude Change." *The Journal of Psychology* 91(1): 93-114. [Severity-vulnerability model]
 - Slovic, P. (1987). "Perception of Risk." *Science* 236(4799): 280-285. [Risk perception heuristics applicable to reader threat modeling]
 
 **Craft Theory & Story Structure**
 
 - Aristotle. *Poetics*. [Catharsis, probability, structural necessity]
-- Syd Field. (1984). *Screenplay: The Foundations of Screenwriting*. Delta.
+- Syd Field. (1984). *Screenplay: The Foundations of Screenwriting*. Dell.
 - Robert McKee. (1997). *Story: Substance, Structure, Style, and the Principles of Screenwriting*. HarperCollins.
 - John Truby. (2007). *The Anatomy of Story*. Faber and Faber.
 - Lisa Cron. (2012). *Wired for Story*. Ten Speed Press.
 - Shawn Coyne. (2015). *The Story Grid*. Black Irish Entertainment.
-- James Scott Bell. (2009). *The Art of Fiction*. Writer's Digest Books.
+- James Scott Bell. (2009). *The Art of War for Writers*. Writer's Digest Books.
 
 **Genre Analysis**
 

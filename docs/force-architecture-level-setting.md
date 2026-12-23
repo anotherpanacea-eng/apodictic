@@ -42,13 +42,13 @@ This brief answers five questions:
 
 ### 1.1 Force readability is a cognition problem
 
-Scene Perception and Event Comprehension Theory (SPECT) establishes that readers continuously construct and update a mental "situation model" by integrating new spatiotemporal data with existing event models. This requires coordinating two operations: mapping new information into the current model and shifting to construct new models when coherence gaps appear.
+Scene Perception and Event Comprehension Theory (SPECT) proposes that viewers of visual narratives continuously construct and update a mental "situation model" by integrating new spatiotemporal data with existing event models. This requires coordinating several operations, including mapping new information into the current model and shifting to construct new models when coherence gaps appear.
 
 During physical conflict, this cognitive mapping is placed under extreme stress. Readers must simultaneously generate predictive inferences (what will causally unfold next) and causal antecedent inferences (linking current action to prior narrative states). When prose delivers rapid kinetic sequences without first establishing a coherent spatial and temporal geometry, the reader experiences cognitive shear—overloaded processing capacity that prevents engagement with the emotional or thematic weight of the conflict.
 
 Event-indexing models (Zwaan, Langston, Graesser 1995) specify that readers maintain a situation model tracking five dimensions: protagonist/actor, spatial location, temporal framework, causal chain, and intentional goals. Force scenes stress all five simultaneously. When a scene drops one or more channels, the model degrades—readers do not experience "exciting chaos" but processing failure.
 
-Event segmentation theory (Zacks et al. 2007) adds that readers parse experience into discrete units at boundary points. In force scenes, the critical boundaries are:
+Event segmentation theory (Zacks et al. 2007) adds that people parse experience into discrete units at boundary points. In force scenes, the critical boundaries are:
 
 1. tactical shift (new constraint or approach),
 2. power-relation shift (who controls the encounter),
@@ -104,7 +104,7 @@ Violence is not intrinsically meaningful. Theoretical convergence:
 
 Arendt (*On Violence*) establishes the violence/power distinction: violence is instrumental, power is relational. Violence can destroy power structures but cannot create them. Force events that destroy but don't alter power relations are structurally incomplete.
 
-Scarry (*The Body in Pain*) argues that violence resists representation—bodily harm tends to unmake language and shared meaning. The text must represent what resists representation; the quality of that attempt is the craft.
+Scarry (*The Body in Pain*) argues that physical pain resists language—it tends to unmake language and shared meaning. The text must represent what resists representation; the quality of that attempt is the craft.
 
 Literary theory broadly categorizes fictional violence as either authorial (symbolic harm advancing theme) or character-imposed (harm within narrative reality). Violence functions as an existential stress test, stripping societal veneers to reveal core motives, fears, and capacities. The structural failure occurs when force operates independently of these semantic layers.
 
@@ -457,13 +457,13 @@ Anchor line:
 
 ### Core theory and research
 
-1. Scene Perception and Event Comprehension Theory (SPECT)—situation model construction and coherence under stress.
-2. Zwaan, Langston, Graesser (1995)—event-indexing, five-dimension situation model.
-3. Zacks et al. (2007)—event perception and segmentation theory.
+1. Scene Perception and Event Comprehension Theory (SPECT) (Loschky, Larson, Smith & Magliano, 2020)—event model construction in visual narratives.
+2. Zwaan, Langston, Graesser (1995), "The Construction of Situation Models in Narrative Comprehension: An Event-Indexing Model"—event-indexing, five-dimension situation model.
+3. Zacks et al. (2007), "Event Perception: A Mind-Brain Perspective"—event perception and segmentation theory.
 4. Sternberg—curiosity-suspense-surprise narrative framework.
 5. Clausewitz, *On War*—friction, fog, uncertainty under execution.
 6. Arendt, *On Violence*—power/violence distinction.
-7. Scarry, *The Body in Pain*—violence, meaning, representation.
+7. Scarry, *The Body in Pain*—physical pain, language, meaning.
 8. Hayakawa, *Language in Thought and Action*—abstraction ladder.
 9. Stark—coercive control framework, patterned harm.
 
@@ -485,7 +485,7 @@ Anchor line:
 7. Dinniman, *Dungeon Crawler Carl*—environmental comedy-as-friction.
 8. Wight, *Cradle*—advancement-cost coupling.
 9. Child, Reacher novels—preparation-as-suspense.
-10. Ludlum, *Bourne*—identity-through-combat.
+10. Ludlum, *The Bourne Identity*—identity-through-combat.
 11. King, *The Shining*—domestic-space contamination.
 12. Jones, *The Only Good Indians*—cultural-weight violence.
 13. Hammett, *Red Harvest*—consequence-networking.

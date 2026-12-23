@@ -27,7 +27,7 @@ The brief asks:
 
 Meir Sternberg's theory of narrative interest identifies three modes of reader engagement: **curiosity** (what happened? — directed at the past), **suspense** (what will happen? — directed at the future), and **surprise** (that's not what I expected — directed at the present moment of recognition). These are not genre categories; they are cognitive operations the text elicits from the reader.
 
-Building on Brewer and Lichtenstein's cognitive extensions of Sternberg, each mode operates through a specific frame mechanism:
+Yuan Yuan (2018) names a frame mechanism for each mode; the event orders below follow Brewer and Lichtenstein (1982):
 
 - **Curiosity** operates through **frame-matching**: a significant event (typically the crime) occurs early in the chronological sequence but is omitted from discourse. The reader is aware of the gap and reconstructs the missing frame from subsequent data.
 - **Suspense** operates through **frame-completion**: an initiating event introduces a high-stakes scenario, and the narrative places extensive discourse between this event and its outcome, forcing anticipation.
@@ -41,11 +41,11 @@ For audit design: this grounds the distinction between information that the read
 
 ### 1.2 Barthes and the hermeneutic code
 
-Roland Barthes' *S/Z* (1970) identifies the hermeneutic code as the narrative mechanism that poses a question, delays its answer, and manages that delay through specific operations: **snares** (deliberate misleading), **equivocations** (responses that seem to answer but don't), **partial answers** (fragments that advance understanding without resolving), **suspended answers** (deflections that maintain the question's pressure), and finally the **disclosure** (the answer itself).
+Roland Barthes' *S/Z* (1970) identifies the hermeneutic code as the narrative mechanism that poses a question, delays its answer, and manages that delay through operations that include **snares** (deliberate misleading), **equivocations** (mixtures of truth and misdirection), **partial answers** (fragments that advance understanding without resolving), **suspended answers** (answers begun and then halted), and finally the **disclosure** (the answer itself).
 
 Diagnostic conversion: this taxonomy of delay is directly diagnostic. A mystery that poses its central question but doesn't manage the delay through these operations — that simply withholds and then dumps — is architecturally impoverished. The reader experiences a gap (question), then stasis (nothing happens to the gap), then filling (answer). The middle section, where the hermeneutic code should be operating at maximum pressure, is empty.
 
-For audit design: Barthes' categories map to specific audit dimensions. Snares → Red Herring Integrity. Equivocations → Investigation Legibility (apparent answers that don't resolve). Partial answers → Reveal Choreography (sequencing of progressive understanding). Suspended answers → Information Economy (what's withheld and why). The hermeneutic code provides the theoretical basis for evaluating whether the space between question and answer is architecturally occupied or merely chronologically extended.
+For audit design: Barthes' categories map to specific audit dimensions. Snares → Red Herring Integrity. Equivocations → Investigation Legibility (answers that mix truth and misdirection). Partial answers → Reveal Choreography (sequencing of progressive understanding). Suspended answers → Information Economy (what's withheld and why). The hermeneutic code provides the theoretical basis for evaluating whether the space between question and answer is architecturally occupied or merely chronologically extended.
 
 ### 1.3 Eco and the model reader
 
@@ -81,7 +81,7 @@ Reader cognition in mystery/thriller operates through several mechanisms:
 
 **Predictive processing.** As in horror, the reader's brain is a prediction machine. Mystery/thriller exploits this by setting up expectations and then violating them in patterned ways. The violation must be surprising (prediction failed) but retrospectively coherent (prediction *should have* failed, because the evidence pointed elsewhere). Cheap surprise violates predictions randomly. Deep surprise violates predictions in ways that reorganize understanding.
 
-**Misdirection and attention management.** Cognitive research on misdirection (from magic performance studies — Kuhn, Rensink, et al.) shows that attention can be reliably directed away from critical information through: temporal manipulation (placing the critical move during a low-attention moment), spatial manipulation (drawing the eye elsewhere), and social manipulation (directing attention through gaze and gesture). These map directly to clue-hiding techniques in mystery fiction.
+**Misdirection and attention management.** Cognitive research on misdirection (from magic performance studies — Kuhn, Rensink, et al.) catalogs how magicians direct attention away from critical information through: temporal manipulation (placing the critical move during a low-attention moment), spatial manipulation (drawing the eye elsewhere), and social manipulation (directing attention through gaze and gesture). By analogy, these suggest clue-hiding techniques in mystery fiction.
 
 **The "click" of recognition.** The moment when disparate evidence reorganizes into a coherent picture is a specific cognitive event. It produces pleasure proportional to the prior work the reader has done. A "click" after sustained inference effort is deeply satisfying. A "click" after passive waiting is tepid. A "click" that doesn't come (because the evidence never coheres) produces frustration.
 
@@ -95,7 +95,7 @@ For audit design: these mechanisms ground the dimensional structure. Information
 
 **Patricia Highsmith** (*Plotting and Writing Suspense Fiction*): Highsmith emphasizes that suspense comes from the reader caring about what happens to the characters — suspense is an emotional state, not a plot device. A ticking clock in a room of strangers produces less suspense than a quiet conversation between people the reader loves. This grounds the audit's attention to emotional integration: clock mechanics and information economy must be embedded in character stakes, not floating above them.
 
-**Lee Child** (craft interviews): Child's insight about thriller pacing: the key is not "what happens next?" but "what's happening *now*?" The reader must feel that the present moment is dangerous, uncertain, or loaded — not that something interesting will happen eventually. This grounds the distinction between stated urgency and enacted urgency.
+**Lee Child** ("A Simple Way to Create Suspense"): Child's advice on suspense is to ask or imply a question early and delay the answer. The audit adds a second test: "what's happening *now*?" The reader must feel that the present moment is dangerous, uncertain, or loaded — not that something interesting will happen eventually. This grounds the distinction between stated urgency and enacted urgency.
 
 **Tana French** (craft practice): French demonstrates that literary mystery can sustain both puzzle architecture and literary ambition. The information economy operates through unreliable memory, social performance, and psychological self-deception — not just physical clues and alibis. This grounds the audit's attention to non-traditional information systems in literary hybrids.
 
@@ -225,7 +225,7 @@ Technique pattern: identity as puzzle domain, unreliable narration as architectu
 
 ### 3.6 Domestic thriller
 
-**Tana French** (*In the Woods*): Literary mystery where memory, trauma, and social identity operate as the information system. The investigation uncovers not a criminal but a character's own buried truth.
+**Tana French** (*In the Woods*): Literary mystery where memory, trauma, and social identity operate as the information system. The investigation uncovers a criminal but leaves the detective's own buried past unresolved.
 
 **Ruth Ware** (*In a Dark, Dark Wood*): Contained setting as information architecture. Physical isolation constrains information flow and forces closed-system puzzles.
 
@@ -342,8 +342,8 @@ Before calling systemic failure, confirm:
 ## Source Set
 
 ### Core criticism/theory
-1. Meir Sternberg, "Telling in Time" (narrative interest theory: curiosity, suspense, surprise).
-2. William Brewer & Edward Lichtenstein — cognitive frame extensions: frame-matching, frame-completion, frame-shifting.
+1. Meir Sternberg, "Telling in Time (II): Chronology, Teleology, Narrativity" (1992; narrative interest theory: curiosity, suspense, surprise).
+2. William F. Brewer & Edward H. Lichtenstein, "Stories Are to Entertain" (1982) — event orders; Yuan Yuan, "Framing Surprise, Suspense, and Curiosity" (2018) — frame-matching, frame-completion, frame-shifting.
 3. Roland Barthes, *S/Z* (1970) — hermeneutic code, delay operations.
 4. Umberto Eco, *The Role of the Reader* (1979) — model reader, textual cooperation.
 5. Tzvetan Todorov, "The Typology of Detective Fiction" (1966) — whodunit/thriller/suspense novel.
@@ -351,11 +351,11 @@ Before calling systemic failure, confirm:
 
 ### Cognitive and performance research
 7. Reader cognition: hypothesis formation, predictive processing, expectation violation.
-8. Misdirection: Kuhn & Rensink on attention management in magic performance.
+8. Misdirection: Gustav Kuhn et al., "A Psychologically-Based Taxonomy of Misdirection" (2014).
 
 ### Craft and practitioner references
 9. Patricia Highsmith, *Plotting and Writing Suspense Fiction* (1966/1983).
-10. Lee Child, craft interviews on thriller pacing.
+10. Lee Child, "A Simple Way to Create Suspense" (2012).
 11. Agatha Christie (technique extracted from works) — assumption exploitation.
 12. Tana French — literary mystery, unreliable memory, social investigation.
 13. Gillian Flynn — domestic thriller, epistemic warfare, identity as puzzle domain.
@@ -375,7 +375,7 @@ Before calling systemic failure, confirm:
 ## Design Conclusions
 
 This brief supports the full audit with:
-1. Dimension definitions grounded in theory (Sternberg/Brewer-Lichtenstein frame mechanics, Barthes, Eco, Todorov).
+1. Dimension definitions grounded in theory (Sternberg/Brewer-Lichtenstein/Yuan frame mechanics, Barthes, Eco, Todorov).
 2. Named flags with cognitive/theoretical provenance (28 failure modes across 6 dimensions).
 3. Subgenre calibration with named failure modes and false positive risks (9 modes).
 4. Distinguish matrix grounded in the difference between intentional rule-bending and execution failure (7 tests, 4 outcome classes).

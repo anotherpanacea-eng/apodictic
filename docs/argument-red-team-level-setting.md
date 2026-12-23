@@ -68,13 +68,13 @@ John Stuart Mill's defense of free expression in *On Liberty* (1859) provides th
 
 ### 4. Adversarial Collaboration and Steelmanning [DURABLE framework, INFERENCE application]
 
-Adversarial collaboration — formalized by Daniel Kahneman and first applied in his collaborations with Gary Klein — is a methodology for resolving disagreements by requiring each party to state the other's position in its strongest form before attacking it. The steelmanning requirement (as opposed to strawmanning) ensures that adversarial testing targets the argument's actual strengths, not a weakened caricature.
+Adversarial collaboration — named and formalized by Daniel Kahneman, who used it with Ralph Hertwig and Barbara Mellers (2001) and later with Gary Klein (2009) — is a methodology for resolving disagreements by having opponents agree on tests and carry out joint research. Steelmanning is a separate norm that this module pairs with it: state the other's position in its strongest form before attacking it. That requirement (as opposed to strawmanning) ensures that adversarial testing targets the argument's actual strengths, not a weakened caricature.
 
 **Why it matters for the Red Team:** The module's adversary must be a steelmanner. The Countercase Construction step (Step 1) constructs the adversary's best case, but it must also accurately represent the manuscript's position. An adversary who misrepresents the manuscript is engaging in strawmanning, not red-teaming. The Distinguish Framework's "Genuinely Vulnerable" classification requires that the adversary has correctly identified the manuscript's actual claim before attacking it.
 
 **Practical test:** For each vulnerability identified, the module should be able to state the manuscript's position accurately enough that the author would say "yes, that's what I'm arguing." If the adversary is attacking a position the author doesn't hold, the vulnerability is spurious.
 
-**Key insight [INFERENCE]:** Adversarial collaboration research shows that the most productive disagreements occur when both parties agree on what they disagree about. The Red Team module's value depends on this: it must correctly identify the manuscript's commitments before testing whether those commitments are defensible. The Distinguish Framework's Structural Test exists specifically to catch cases where the module's own adversary model has the wrong target.
+**Key insight [INFERENCE]:** Adversarial collaboration protocols have both parties agree in advance on what would settle the dispute, which suggests that disagreements are most productive when both sides agree on what they disagree about. The Red Team module's value depends on this: it must correctly identify the manuscript's commitments before testing whether those commitments are defensible. The Distinguish Framework's Structural Test exists specifically to catch cases where the module's own adversary model has the wrong target.
 
 ### 5. Institutional Adversarial Reading Traditions [DURABLE]
 
@@ -84,9 +84,9 @@ Several institutional traditions have formalized adversarial argument testing:
 
 **Academic peer review.** Reviewer 2 is the academy's adversarial mechanism. The best peer reviews identify the strongest objection, test the evidence against the claims, check methodological warrant, and ask whether the contribution is novel given the existing literature. The worst peer reviews substitute personal taste for structural analysis.
 
-**Intelligence red-teaming.** After the Iraq WMD failure, the intelligence community formalized "Red Team" and "Team B" exercises: groups explicitly tasked with arguing the opposing case to prevent groupthink and confirmation bias. The key lesson: red teams are most valuable when they have access to the same intelligence but are freed from the institutional incentive to reach the same conclusion.
+**Intelligence red-teaming.** The U.S. intelligence community has used separate groups to challenge its own analysis, including the "Team B" exercise (1976) and the CIA's Red Cell (created in September 2001), as a check on groupthink and confirmation bias. The key lesson: red teams are most valuable when they have access to the same intelligence but are freed from the institutional incentive to reach the same conclusion.
 
-**Devil's advocacy in deliberative bodies.** From the Catholic Church's *advocatus diaboli* (abolished in 1983 by John Paul II, leading to a dramatic increase in canonizations — a natural experiment in what happens when you remove the adversary) to parliamentary opposition, institutional adversarial roles serve a structural function that exceeds any individual's contribution.
+**Devil's advocacy in deliberative bodies.** From the Catholic Church's *advocatus diaboli* (its power was sharply reduced by John Paul II's 1983 reforms; canonizations then rose, though the process changed in other ways too) to parliamentary opposition, institutional adversarial roles serve a structural function that exceeds any individual's contribution.
 
 **Why it matters for the Red Team:** These traditions demonstrate that adversarial testing is most effective when it is:
 - Structured (not free-form hostility)

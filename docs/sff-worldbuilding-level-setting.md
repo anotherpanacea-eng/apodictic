@@ -29,13 +29,13 @@ In "On Fairy-Stories" (1947), Tolkien distinguishes between Coleridge's "willing
 - **Suspension of disbelief** asks the reader to permit implausibility. It's a concession model — the reader overlooks what doesn't work.
 - **Secondary belief** lets the reader inhabit causality, social order, and meaning as if native. It's an immersion production model — the writer builds a world that commands belief automatically.
 
-A consistent world that fails to achieve secondary belief feels constructed rather than inhabited. The craft mechanism is not logical rigor but experiential presence — the world must feel like it exists independently of the plot's needs.
+A consistent world that fails to achieve secondary belief feels constructed rather than inhabited. The craft mechanism is not logical rigor alone but experiential presence — the world must feel like it exists independently of the plot's needs.
 
 **Diagnostic takeaway:** The editorial question is not "does this hold together?" but "does this feel like a place someone lives in?" A world can pass every consistency check and still feel like a set.
 
 ### Suvin's Cognitive Estrangement
 
-Darko Suvin ("Metamorphoses of Science Fiction," 1979) argues that SF is defined not by plausibility but by a *novum* — a strange element that makes the reader see something about their actual world they couldn't perceive without it. The novum is not decoration; it's an instrument of meaning-making.
+Darko Suvin ("Metamorphoses of Science Fiction," 1979) argues that SF is defined not by plausibility alone but by a cognitively validated *novum* — a strange element that makes the reader see something about their actual world they couldn't perceive without it. The novum is not decoration; it's an instrument of meaning-making.
 
 Suvin's framework reframes the editorial question: not "is the speculative element cool?" but "does it create *cognitive work* for the reader?" If a world allows characters to think and act exactly as they would in 21st-century Earth, the novum is failing to cognitively estrange.
 
@@ -43,13 +43,13 @@ If the novum creates tactical novelty but no cognitive or thematic friction, est
 
 ### Delany: The Speculative Sentence
 
-Samuel R. Delany extends cognitive estrangement to the sentence level. In SF, every sentence is potentially dense with speculative implication — "The door dilated" embeds assumptions about architecture, automation, and social organization in three words. When speculative elements are confined to exposition blocks and don't enter the sentence, integration has failed at the prose level.
+Samuel R. Delany locates SF's difference at the sentence level. In SF, every sentence is potentially dense with speculative implication — Heinlein's "The door dilated" embeds assumptions about architecture, automation, and social organization in three words. When speculative elements are confined to exposition blocks and don't enter the sentence, integration has failed at the prose level.
 
 **Diagnostic takeaway:** Test whether the world enters the prose's operating logic, not just its vocabulary. Noun-swap prose (replace the SFF terms with Earth equivalents and nothing changes) is a sentence-level integration failure.
 
 ### Mendlesohn's Rhetorics of Fantasy
 
-Farah Mendlesohn ("Rhetorics of Fantasy," 2008) identifies four modes — portal-quest, immersive, intrusive, liminal — that are not genre categories but *relationship structures* between the reader/character and the world. Each demands a different exposition strategy:
+Farah Mendlesohn ("Rhetorics of Fantasy," 2008) identifies four modes — portal-quest, immersive, intrusion, liminal — that are less genre categories than *relationship structures* between the reader/character and the world. Each demands a different exposition strategy:
 
 - **Portal-quest:** Explicit wonder-building. Reader learns alongside an outsider protagonist. Exposition is earned by the character's discovery.
 - **Immersive:** The world is assumed normal by character and reader. Zero explanatory obligation. Exposition is a violation of the mode.
@@ -60,7 +60,7 @@ Farah Mendlesohn ("Rhetorics of Fantasy," 2008) identifies four modes — portal
 
 ### Jemisin: Worldbuilding as Characterization
 
-N.K. Jemisin's craft practice inverts the conventional hierarchy: worldbuilding is not the foundation that determines plot but the *consequence of character and ideology*. The Fifth Seasons in the Broken Earth trilogy aren't backdrop — they're the psychological architecture that shapes how every character processes trauma, power, and solidarity. The world's contempt for orogenes becomes the characters' self-contempt.
+N.K. Jemisin's craft practice inverts the conventional hierarchy: a story starts for her with a character, and worldbuilding matters because it *shapes character and ideology*. The Fifth Seasons in the Broken Earth trilogy aren't backdrop — they're the psychological architecture that shapes how every character processes trauma, power, and solidarity. The world's contempt for orogenes becomes the characters' self-contempt.
 
 **Diagnostic takeaway:** If characters feel flat despite rich worldbuilding, check whether the world is shaping their *cognition* — not just their circumstances. A world that constrains what characters can *do* but not how they *think* has failed to integrate.
 
@@ -72,7 +72,7 @@ Le Guin ("The Carrier Bag Theory of Fiction," 1986) reframes narrative away from
 
 ### Wolf: Transnarrative Specificity
 
-Mark J.P. Wolf ("Building Imaginary Worlds," 2012) argues that imaginary worlds should exceed the narrative that contains them — they should have enough structural specificity to sustain stories the author hasn't written. This reframes a common editorial complaint: worlds that feel generic often fail this test. They're thin enough to fit any story, so they're integral to none.
+Mark J.P. Wolf ("Building Imaginary Worlds," 2012) argues that imaginary worlds often exceed the narrative that contains them — they can have enough structural specificity to sustain stories the author hasn't written. This reframes a common editorial complaint: worlds that feel generic often fail this test. They're thin enough to fit any story, so they're integral to none.
 
 **Diagnostic takeaway:** Test whether the worldbuilding is specific enough to generate resistance, constraint, and unexpected consequences. Worlds that accommodate every plot need are worlds that constrain none.
 
@@ -159,12 +159,12 @@ Integration fails most often in:
 - **China Miéville, The City & The City:** The world's rule becomes the prose's operating logic.
 - **Gene Wolfe, Book of the New Sun:** Lexical and inferential demands force world-native reading behavior.
 - **Mervyn Peake, Gormenghast:** Sentence rhythm and sensory hierarchy encode institutional burden.
-- **Nnedi Okofor, Binti:** Cultural specificity → character perception → prose texture as evidence of world-shaped thinking.
+- **Nnedi Okorafor, Binti:** Cultural specificity → character perception → prose texture as evidence of world-shaped thinking.
 - **Vandana Singh, selected SF stories:** Scientific imagination and cultural atmosphere merge at line level.
 
 ### World-as-Social-Architecture
 - **Arkady Martine, A Memory Called Empire:** The Teixcalaanli Empire's aesthetic colonialism enters the protagonist's *desires*, not just her constraints. Bureaucratic/language systems drive identity and power tradeoffs. The empire's obsession with poetry dictates the prose's metaphors.
-- **Frank Herbert, Dune:** Ecology, religion, and resource systems create durable conflict geometry. The ecological scarcity of water creates the religious rites, economic power structures, and combat styles.
+- **Frank Herbert, Dune:** Ecology, religion, and resource systems create durable conflict geometry. The desert ecology (scarce water, sandworms, spice) shapes the religious rites, economic power structures, and combat styles.
 - **Cixin Liu, The Three-Body Problem:** Novum shock propagates through science, state, and civilizational strategy.
 
 ### Additional Positive Cases
@@ -286,13 +286,13 @@ The core distinguish insight: **integration quality is not about depth — it's 
 - J.R.R. Tolkien, "On Fairy-Stories" (1947)
 - S.T. Coleridge, "Biographia Literaria" (suspension framework context)
 - Darko Suvin, "Metamorphoses of Science Fiction" (1979)
-- Samuel R. Delany, "About 5,750 Words" (1969) and SF critical essays (reading-protocol arguments)
+- Samuel R. Delany, "About 5,750 Words" (1969, as "About Five Thousand One Hundred and Seventy Five Words"; revised 1977) and SF critical essays (reading-protocol arguments)
 - Farah Mendlesohn, "Rhetorics of Fantasy" (2008)
 - Mark J.P. Wolf, "Building Imaginary Worlds" (2012)
 
 ### Craft and Practice
 - Ursula K. Le Guin, "The Carrier Bag Theory of Fiction" (1986) and essays in "The Language of the Night"
-- N.K. Jemisin, worldbuilding craft lectures and essays
+- N.K. Jemisin, "Growing Your Iceberg" (worldbuilding workshop slides); "They Are Living Their Own Myths" (*Electric Literature* interview)
 - Brandon Sanderson, Laws of Magic (contrast framework, already represented in genre module)
 - Jo Walton, "incluing" as positive exposition technique
 
@@ -301,7 +301,7 @@ The core distinguish insight: **integration quality is not about depth — it's 
 - Ursula K. Le Guin, *The Left Hand of Darkness* (1969)
 - Ted Chiang, "Story of Your Life" (1998)
 - China Miéville, *The City & The City* (2009)
-- Nnedi Okofor, *Binti* (2015)
+- Nnedi Okorafor, *Binti* (2015)
 - Octavia Butler, *Parable of the Sower* (1993)
 - Arkady Martine, *A Memory Called Empire* (2019)
 - Yoko Ogawa, *The Memory Police* (1994)
@@ -309,7 +309,7 @@ The core distinguish insight: **integration quality is not about depth — it's 
 - Gabriel García Márquez, *One Hundred Years of Solitude* (1967)
 - Ann Leckie, *Ancillary Justice* (2013)
 - Gene Wolfe, *Book of the New Sun* (1980–1983)
-- Mervyn Peake, *Gormenghast* (1946–1959)
+- Mervyn Peake, Gormenghast novels (1946–1959)
 - Frank Herbert, *Dune* (1965)
 - Cixin Liu, *The Three-Body Problem* (2008)
 - Vandana Singh, selected SF stories
