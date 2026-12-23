@@ -56,7 +56,11 @@ The pattern is the one from the first ten: the report sees the spot, then decide
   said its meaning changes. That passage is the harder call.
 - **Banister.** It finds the problem. Its text gives no default severities, so most reports called it optional.
 
-## Proposed fixes (not written or tested)
+## Proposed fixes
+
+Update, 2026-12-23: fixes 1 to 4 were later written and retested. Female Interiority worked (6 of 6 against 0 of 6 before) and is in draft
+PR 516. Comedy gained too little (2 of 6), and Banister and Horror Craft gained nothing, so those three were left out. Fix 5 is still
+unwritten.
 
 1. **Female Interiority:** to classify a blank scene as intentional, quote the line that registers it and the line that
    shows its cost. Without both, list it under IT-6 at that flag's own default, Should-Fix for a single scene type.
@@ -96,9 +100,9 @@ One or two passages per audit, 1,100 to 1,400 words, all written, run and scored
 passage, not a general hit rate. Each audit was tested on one kind of flaw. Whether a joke, a silence or an early warning is a
 flaw is partly taste, more so than a forgotten injury, and no human editor has checked these passages.
 
-## What still has no test
+## What had no test at this point
 
-Seventeen of 43: shelf, series, interiority, narrative-decision, argument-decision, reception-risk, series-continuity,
+Seventeen of 43, since covered by [the third report](../audit-planted-flaws-3-20261223/README.md): shelf, series, interiority, narrative-decision, argument-decision, reception-risk, series-continuity,
 content-advisory, persona-divergence, pov-voice-profile, narrative-nonfiction, fanfic, supernatural-horror, grimdark,
 erotic, consent and adversarial-evidence-review.
 
