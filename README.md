@@ -184,6 +184,8 @@ APODICTIC also installs into Claude Code and Cowork through the plugin marketpla
 
 ### Claude Code (CLI)
 
+Run `claude` in your terminal, then enter these two commands one at a time inside Claude Code:
+
 ```
 /plugin marketplace add anotherpanacea-eng/apodictic
 /plugin install apodictic@apodictic
@@ -208,7 +210,7 @@ claude plugin update apodictic@apodictic
 
 For Cowork Desktop, use the marketplace's update control in the Customize panel.
 
-**Then fully quit and relaunch Claude Code / Cowork** — a restart is required to apply the new version. The marketplace cache will refresh on update, but the running process keeps the previous version loaded until relaunched.
+**Then apply the update.** In Claude Code, run `/reload-plugins` in an open session, or restart Claude Code. In Cowork, fully quit and relaunch the app. The running process keeps the previous version loaded until then.
 
 ---
 
