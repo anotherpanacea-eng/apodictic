@@ -47,11 +47,14 @@ import regression_diff as rd
 SCHEMA_ID = "apodictic.revision_decision.v1"
 UNDO_BY_HAND = """Until the next version, no command undoes a decision. To undo one by hand:
 1. Find [Project]_Revision_Memory.jsonl in the project folder. Make a copy first, and keep it outside that folder.
-2. Open the original in a plain-text editor. Delete every line that contains "memory_id": "RM-NN", with
-   your decision's number in place of NN. Also delete every line that contains "event": "match"; step 4
-   works those out again.
+2. Open the original in a plain-text editor. Each line is one record. Delete every line whose memory_id field
+   is your decision's number (RM-NN), and every line whose event field is match.
 3. Save, then run `revision-memory <project_root>` to check the file.
 4. Run `revision-memory match <project_root> <newest run> --write`.
+5. Run `revision-memory view <project_root>`. Your decision should be gone and the others still there. If not,
+   put your copy back.
+The stored match results for earlier drafts are lost. Your other decisions don't depend on them, and step 4
+works out the newest draft's again.
 To undo every decision, move the file out of the project folder.
 Letters already filed under runs/ keep their text."""
 MEMORY_GLOB = "*_Revision_Memory.jsonl"
@@ -723,7 +726,10 @@ def validate(root, strict=False):
 # ---------------------------------------------------------------- writers
 
 def _append(path, events):
+    text = _read(path) or ""
     with open(path, "a", encoding="utf-8", newline="\n") as fh:
+        if text and not text.endswith("\n") and events:
+            fh.write("\n")  # a hand edit can drop the last newline; keep one event to a line
         for ev in events:
             fh.write(_dumps(ev) + "\n")
 
@@ -1159,6 +1165,17 @@ def run_self_test():
                 code = main(["revision_memory.py", "forget", kept, target])
             chk("a13_forget_refused_%s" % target, code == 2 and UNDO_BY_HAND in said.getvalue()
                 and every_file() == before)
+
+        # An author's editor may save the memory file without its last newline.
+        edited = fresh_copy(base, "no-last-newline")
+        edit_memory(edited, lambda evs: evs.__setitem__(slice(None), [ev for ev in evs if ev["event"] != "match"]))
+        path = memory_path(edited)
+        text = _read(path).rstrip("\n")
+        _write(path, text)
+        with contextlib.redirect_stdout(io.StringIO()):
+            wrote = main(["revision_memory.py", "match", edited, r3, "--write"])
+        chk("append_after_a_missing_last_newline", wrote == 0 and _read(path).startswith(text + "\n{")
+            and validate(edited, strict=True)[0] == 0)
 
         # 14: pressure lint.
         hostile = fresh_copy(base, "pressure")

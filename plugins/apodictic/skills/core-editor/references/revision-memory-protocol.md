@@ -38,4 +38,4 @@ Revisit offers, the "Decided earlier" section and session plans must not count (
 
 ## Undoing a decision
 
-Until the next version, no command undoes a decision. When the author asks to undo or forget one, say so, and show them the steps that `revision-memory view <project_root>` prints: copy the memory file first, then edit it by hand. The author does this; the model never edits the file for them.
+Until the next version, no command undoes a decision. When the author asks to undo or forget one, say so, and show them the steps that `revision-memory view <project_root>` prints: copy the memory file first, edit it by hand, then check the result with `view`. The stored match results for earlier drafts are lost; the other decisions stay. The author does this; the model never edits the file for them.
