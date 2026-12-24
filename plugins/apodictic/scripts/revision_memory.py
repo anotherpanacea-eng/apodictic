@@ -1396,7 +1396,7 @@ def run_self_test():
 
         def deny(target):
             def opener(file, mode="r", *args, **kwargs):
-                if file == target and "r" in mode:
+                if "r" in mode and os.path.realpath(file) == os.path.realpath(target):  # Windows: 8.3 temp names
                     raise PermissionError(13, "Permission denied", file)
                 return real_open(file, mode, *args, **kwargs)
             return mock.patch("builtins.open", opener)
