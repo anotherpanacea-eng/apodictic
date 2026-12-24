@@ -197,9 +197,11 @@ the fragments into a dated `## vX.Y.Z` section at release time (and deletes them
 - **Codex 5.5 is the standing PR reviewer; don't merge out from under it.** Make
   the obvious fixes, then let its pass run. If only one agent has reviewed or a
   comment is unresolved, hold.
-- **Monday train.** Small changes that a Claude session and an outside model have both
-  cleared may land on a weekly train without a further ask. Fleet-coordination
-  `PATTERNS.md` §5 "The Monday train" says what may ride and what goes to the owner.
+- **Monday train.** Small changes may land on a weekly train without a further ask
+  once cleared by a Claude session that did not write them and by a model from a
+  different company than the author. Fleet-coordination `PATTERNS.md` §5 "The Monday
+  train" says what may ride and what goes to the owner. If you cannot read it, do not
+  land one. Every other train needs the owner's ask or yes.
 - **`gh` OAuth workflow-scope merge block (public repo).** A PR that touches
   `.github/workflows/` can't be merged with the `gh` OAuth token (403 "refusing to
   allow an OAuth App to create or update workflow"). Use GitHub's merge button or
@@ -215,7 +217,7 @@ the fragments into a dated `## vX.Y.Z` section at release time (and deletes them
 ### Standalone exception
 
 A change that cannot wait for the next train may be marked ready on its own after
-both reviews and local validation; CI then runs on it like a train.
+both reviews, local validation and the owner's yes; CI then runs on it like a train.
 
 ## CI
 
