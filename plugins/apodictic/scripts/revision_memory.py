@@ -388,9 +388,15 @@ def usable(events, root=None):
 
 
 def load_events(path):
+    """parse_events for the file as it is now; one that cannot be read has no events. Whatever goes on to
+    write or delete parses the copy it has already read, so that a second read cannot disagree with it."""
+    return parse_events(_read(path) or "")
+
+
+def parse_events(text):
     """[(lineno, obj_or_None, error_or_None)] for each non-blank line."""
     out = []
-    for n, line in enumerate((_read(path) or "").split("\n"), 1):
+    for n, line in enumerate(text.replace("\r\n", "\n").replace("\r", "\n").split("\n"), 1):
         if not line.strip():
             continue
         try:
@@ -744,19 +750,20 @@ def _replace(path, data):
     """Write one of the project's own files whole or not at all: a full disk leaves the old file as it was."""
     _check_writable(path)
     new = "%s.%d.new" % (path, os.getpid())
-    with open(new, "xb") as fh:
-        try:
+    old = os.path.exists(path)
+    # the copy of a private file is private from the start; a first file gets the usual permissions
+    fd = os.open(new, os.O_WRONLY | os.O_CREAT | os.O_EXCL | getattr(os, "O_BINARY", 0), 0o600 if old else 0o666)
+    try:
+        with os.fdopen(fd, "wb") as fh:  # closed before the rename: Windows cannot rename an open file
             fh.write(data)
             fh.flush()
             os.fsync(fh.fileno())
-            fh.close()  # Windows cannot rename an open file
-            if os.path.exists(path):
-                shutil.copymode(path, new)
-            os.replace(new, path)
-        except BaseException:
-            fh.close()
+        if old:
+            shutil.copymode(path, new)
+        os.replace(new, path)
+    finally:
+        if os.path.lexists(new):
             os.remove(new)
-            raise
 
 
 def _add(path, lines):
@@ -789,7 +796,21 @@ def _own_note(root, name):
         return None  # a filed run is never edited
     if os.path.normcase(named) != os.path.normcase(real):
         raise OSError("%s goes through a link to another file" % name)
-    return real
+    return _as_listed(base, real)
+
+
+def _as_listed(folder, path):
+    """path under the name its folder lists. Where case is ignored, two spellings are one file, and edited
+    apart the second would bring back what the first took out."""
+    names = os.listdir(folder)
+    if os.path.basename(path) in names:
+        return path
+    try:
+        this = os.stat(path)
+    except FileNotFoundError:
+        return path
+    same = [n for n in names if os.path.samestat(os.lstat(os.path.join(folder, n)), this)]
+    return os.path.join(folder, same[0]) if same else path
 
 
 def _unmark(root, events):
@@ -831,7 +852,7 @@ def forget(root, target):
         return 1, ["forget: cannot read %s; nothing was changed. Repair it, or delete it yourself" % name]
     lines = re.findall(r"[^\n]*\n|[^\n]+", text)  # each with its own line ending, so the rest stays byte for byte
     if target == "--all":
-        gone, kept = [ev for _n, ev, _err in load_events(path)], None
+        gone, kept = [ev for _n, ev, _err in parse_events(text)], None
     else:
         gone = [json.loads(line) for line in lines if _forgets(line, target)]
         if not gone:
@@ -910,13 +931,10 @@ def record(root, run_arg, ask=input, out=print, now=None):
     unreadable = "--record: cannot read %s; nothing was written." % os.path.basename(path)
     try:
         start = _bytes(path)
-    except OSError:
+        raw = parse_events((start or b"").decode("utf-8"))
+    except (OSError, UnicodeDecodeError):
         out(unreadable)
         return 1
-    if start is not None and _read(path) is None:
-        out(unreadable)
-        return 1
-    raw = load_events(path)
     events = usable(raw, root)
     entries = fold(events)
     stamp = (now or datetime.datetime.now(datetime.timezone.utc)).strftime("%Y-%m-%dT%H-%M")
@@ -1410,6 +1428,93 @@ def run_self_test():
                 code = attempt()
             chk("read_denied_refused_by_" + what, code == 1 and [_bytes(f) for f in denied_files] == before)
 
+        # a read that fails once, whichever one it is, neither empties the memory nor numbers it afresh
+        def deny_read(target, nth, seen):
+            def opener(file, mode="r", *args, **kwargs):
+                if "r" in mode and os.path.realpath(file) == os.path.realpath(target):
+                    seen.append(file)
+                    if len(seen) == nth:
+                        raise PermissionError(13, "Permission denied", file)
+                return real_open(file, mode, *args, **kwargs)
+            return mock.patch("builtins.open", opener)
+
+        def one_read_fails(tag, attempt, sound):
+            nth, ok = 1, True
+            while True:
+                flaky, seen = fresh_copy(base, "%s-%d" % (tag, nth)), []
+                files = [memory_path(flaky), os.path.join(flaky, "Diagnostic_State.md")]
+                held = [_bytes(f) for f in files]
+                with deny_read(files[0], nth, seen):
+                    code = attempt(flaky)
+                if len(seen) < nth:
+                    return ok and nth > 1  # every read has had its turn
+                ok = ok and ([_bytes(f) for f in files] == held if code else sound(flaky))
+                nth += 1
+
+        def record_once(root):
+            o_ask, o_out = scripted_author(F_P5_01="a")
+            return record(root, r1, ask=o_ask, out=o_out)
+
+        def ids_once(root):
+            made = [ev["memory_id"] for _n, ev, _e in load_events(memory_path(root)) if ev and ev["event"] == "decide"]
+            return len(made) == len(set(made))
+        chk("one_failed_read_in_forget_all", one_read_fails(
+            "flaky-all", lambda root: forget(root, "--all")[0],
+            lambda root: memory_path(root) is None and "decision: RM-" not in _read(os.path.join(root, "Diagnostic_State.md"))))
+        chk("one_failed_read_in_record", one_read_fails("flaky-record", record_once, ids_once))
+
+        # the copy of a private file is never readable by others, not even while it is being written
+        if os.name != "nt":
+            private, modes, real_fsync = fresh_copy(base, "private"), [], os.fsync
+            os.chmod(memory_path(private), 0o600)
+
+            def look(fd):
+                modes.append(os.fstat(fd).st_mode & 0o777)
+                real_fsync(fd)
+            with mock.patch.object(os, "fsync", look):
+                _replace(memory_path(private), b"{}\n")
+            chk("a_private_file_stays_private", modes == [0o600] and os.stat(memory_path(private)).st_mode & 0o777 == 0o600)
+
+        # a disk that is full at the flush is full at the close as well, and the copy still goes
+        packed = fresh_copy(base, "full-at-close")
+        listing, real_fdopen = sorted(os.listdir(packed)), os.fdopen
+
+        class Full(io.RawIOBase):
+            def __init__(self, fd):
+                self.under = real_fdopen(fd, "wb", 0)
+
+            def writable(self):
+                return True
+
+            def write(self, data):
+                raise OSError(28, "No space left on device")
+
+            def close(self):
+                self.under.close()
+                super().close()
+        with mock.patch.object(os, "fdopen", lambda fd, mode: io.BufferedWriter(Full(fd))):
+            code = forget(packed, "RM-01")[0]
+        chk("no_stray_copy_when_close_fails_too", code == 1 and sorted(os.listdir(packed)) == listing)
+
+        # where case is ignored, two spellings of one note are one file
+        cased = fresh_copy(base, "two-spellings")
+        note, other = os.path.join(cased, "Diagnostic_State.md"), os.path.join(cased, "diagnostic_state.md")
+
+        def respell(evs):
+            for ev in evs:
+                if ev["memory_id"] == "RM-02" and "decision_ref" in ev:
+                    ev["decision_ref"]["artifact"] = "diagnostic_state.md"
+        edit_memory(cased, respell)
+
+        def ignoring_case(real):
+            return lambda file, *args, **kwargs: real(
+                note if isinstance(file, str) and os.path.basename(file) == os.path.basename(other) else file, *args, **kwargs)
+        with mock.patch("builtins.open", ignoring_case(open)), mock.patch.object(os, "stat", ignoring_case(os.stat)), \
+                mock.patch.object(os, "lstat", ignoring_case(os.lstat)), mock.patch.object(os, "replace", (
+                    lambda src, dst, _real=os.replace: _real(src, note if os.path.basename(dst) == os.path.basename(other) else dst))):
+            code = forget(cased, "--all")[0]
+        chk("two_spellings_of_one_note_lose_every_marker", code == 0 and "decision: RM-" not in _read(note))
+
         # a write that fails part way leaves every file as it was, and no stray copy
         full = fresh_copy(base, "disk-full")
         listing, before = sorted(os.listdir(full)), [_bytes(os.path.join(full, os.path.basename(f))) for f in denied_files]
@@ -1539,10 +1644,11 @@ def main(argv):
         if not path:
             print("match: no memory file; nothing to match")
             return 0
-        if _read(path) is None:
+        text = _read(path)
+        if text is None:
             print("match: cannot read %s; nothing was matched" % os.path.basename(path))
             return 1
-        events = match_events(fold(usable(load_events(path), root)),
+        events = match_events(fold(usable(parse_events(text), root)),
                               run, load_run(root, run))
         for ev in events:
             print(_dumps(ev))
