@@ -201,7 +201,7 @@ APODICTIC selects its execution mode based on the available context window. On l
 
 For a **final-round verification pass**, request **swarm mode**: each pass runs as an independent subagent loading the full manuscript. The gain is **architectural isolation** — each pass genuinely cannot see prior analysis until reconciliation, which eliminates anchoring bias — at approximately **5x the token cost**. Best reserved for final submission prep: an earlier validation reported ~2× findings, but a 2026-06 N=1 re-test on long fiction did not reproduce a depth advantage, so swarm's dependable value is verification isolation, not everyday yield.
 
-On standard-context models, APODICTIC falls back to per-pass subagent dispatch with three tiers: **sequential** (each pass gets the full manuscript), **hybrid** (later passes get targeted excerpts via a focus map, ~2–3x cost), and **swarm** (parallel independent subagents, ~5x cost).
+On standard-context models, APODICTIC falls back to per-pass subagent dispatch with three tiers: **sequential** (each pass gets the full manuscript), **hybrid** (later passes get targeted excerpts via a focus map), and **swarm** (parallel independent subagents).
 
 **When to consider each mode:**
 
@@ -217,8 +217,9 @@ On standard-context models, APODICTIC falls back to per-pass subagent dispatch w
 | Full edit | 73,000 words | 2.2 to 3.3 million | 38 to 48 minutes |
 | Full edit | 137,000 words | 4.4 million (one run) | 66 minutes |
 | Core edit | 137,000 words | 3.9 million (one run) | 51 minutes |
+| Core edit in swarm mode | 137,000 words | 7.5 million (one run) | 69 minutes |
 
-A run also re-reads 7 to 11 times as many tokens from cache, which cost less each. Short stories, single audits, readiness checks, coaching and feedback triage have not been measured yet; see [what is measured and what isn't](https://github.com/anotherpanacea-eng/apodictic/blob/main/docs/measured-run-costs.md).
+A run also re-reads 7 to 11 times as many tokens from cache, which cost less each. Sequential mode has not been measured, and the one hybrid run was counted differently, so neither has a cost comparison. Short stories, single audits, readiness checks, coaching and feedback triage have not been measured yet; see [what is measured and what isn't](https://github.com/anotherpanacea-eng/apodictic/blob/main/docs/measured-run-costs.md).
 
 To invoke swarm: tell the editor "run this in swarm mode" at intake.
 
