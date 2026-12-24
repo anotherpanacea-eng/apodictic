@@ -864,7 +864,13 @@ def _replace(path, read, data):
     # the copy of a private file is private from the start; a first file gets the usual permissions
     fd = os.open(new, os.O_WRONLY | os.O_CREAT | os.O_EXCL | getattr(os, "O_BINARY", 0), 0o600 if old else 0o666)
     try:
-        with os.fdopen(fd, "wb") as fh:  # closed before the rename: Windows cannot rename an open file
+        try:
+            fh = os.fdopen(fd, "wb")
+        except BaseException:
+            with contextlib.suppress(OSError):
+                os.close(fd)
+            raise
+        with fh:  # closed before the rename: Windows cannot rename an open file
             fh.write(data)
             fh.flush()
             os.fsync(fh.fileno())
@@ -1583,6 +1589,14 @@ def run_self_test():
         def modes_of(root):
             return {n: os.stat(os.path.join(root, n)).st_mode & 0o777 for n in read_all(root)}
 
+        real_close, real_lstat = os.close, os.lstat
+
+        def held_open(root):
+            """Files of the project this process still has open (Linux only). Windows would refuse to replace them."""
+            fds = "/proc/self/fd"
+            links = [os.path.join(fds, n) for n in os.listdir(fds)] if os.path.isdir(fds) else []
+            return [p for p in links if os.path.realpath(p).startswith(os.path.realpath(root))]
+
         def stop_at(nth, root, seen):
             def wrap(real, at=0):
                 def call(*args, **kwargs):
@@ -1590,14 +1604,15 @@ def run_self_test():
                     if isinstance(name, int) or (isinstance(name, str) and os.path.realpath(name).startswith(real_root)):
                         seen.append(real)
                         if len(seen) == nth:
+                            if real is real_close:  # a close that fails has still given the file up
+                                real(*args)
                             raise PermissionError(13, "Permission denied")
                     return real(*args, **kwargs)
                 return call
             real_root, patches = os.path.realpath(root), [mock.patch("builtins.open", wrap(open))]
             patches += [mock.patch.object(os, n, wrap(getattr(os, n)))
-                        for n in ("open", "listdir", "fsync", "chmod", "replace", "remove", "close")]
+                        for n in ("open", "fdopen", "listdir", "fsync", "chmod", "replace", "remove", "close")]
             # realpath uses lstat itself, so only _check's calls are stopped
-            real_lstat = os.lstat
 
             def lstat(path, *args, **kwargs):
                 if sys._getframe(1).f_code is _check.__code__:
@@ -1638,6 +1653,8 @@ def run_self_test():
                 if len(seen) < nth:
                     break
                 left = read_all(root)
+                if held_open(root):
+                    problems.append("open after %d" % nth)
                 if left not in ([finished] if code == 0 else allowed) or validate(root, strict=True)[0] != 0 \
                         or any(mode != modes.get(n, mode) for n, mode in modes_of(root).items()):
                     problems.append(nth)
