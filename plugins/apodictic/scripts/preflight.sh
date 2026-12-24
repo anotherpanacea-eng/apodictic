@@ -93,7 +93,7 @@ EST_FULL_LOW=$(( EST_FULL * 80 / 100 / 100000 ))
 EST_FULL_HIGH=$(( (EST_FULL * 135 / 100 + 99999) / 100000 ))
 EST_FULL_RANGE="$(( EST_FULL_LOW / 10 )).$(( EST_FULL_LOW % 10 )) to $(( EST_FULL_HIGH / 10 )).$(( EST_FULL_HIGH % 10 )) million new tokens"
 if [ "$TOTAL_WORDS" -lt 37000 ]; then
-  EST_FULL_TEXT="not measured below 37,000 words; expect no more than the 1.5 to 2.5 million new tokens a 37,500-word novel used"
+  EST_FULL_TEXT="not measured below 37,000 words; for reference only, a 37,500-word novel used 1.5 to 2.5 million new tokens; the upper limit for a shorter piece is not known"
 elif [ "$TOTAL_WORDS" -gt 137000 ]; then
   EST_FULL_TEXT="${EST_FULL_RANGE}, projected from shorter books; nothing above 137,000 words has been measured"
 else
@@ -163,14 +163,14 @@ $(sample_pov "End (lines ${END_START}-$((END_START+200)))" "$END_START" 200)
 
 ## Per-Mode Token Cost Estimate
 - **Single-agent, full edit:** ${EST_FULL_TEXT}
-- **Single-agent, core edit** (Passes 0, 1, 2, 5, 8): quote the full-edit figure; the one measured run used 11% less than a full edit of the same book
+- **Single-agent, core edit** (Passes 0, 1, 2, 5, 8): no range of its own. Use the full-edit figure as a budgeting reference and tell the writer that is what it is. The one measured core edit used 3.9 million new tokens on a 137,000-word novel, 11% less than a full edit of the same book
 - **Sequential:** not measured
 - **Swarm:** one measured run, 7.5 million new tokens for a core edit of a 137,000-word novel, 1.9 times single-agent on the same passes
 - **Hybrid:** one run, about 4.3 million tokens on an 86,000-word novel, counted differently and so not comparable
 - **Notes:** New tokens are fresh input, cache writes and output, subagents included. Expect another
   7 to 11 times as many tokens re-read from cache in single-agent mode. Give the writer the whole
   figure before the run starts. Never quote the single-agent load above as the cost: it is the
-  context the run needs. Source: \`docs/measured-run-costs.md\`.
+  context the run needs. The range is an estimate, not a spending limit. Source: \`docs/measured-run-costs.md\`.
 
 ## Dispatch Recommendations
 - **Large-context mode (>=1M tokens):** ${RECOMMENDED_MODE_LARGE_CONTEXT}

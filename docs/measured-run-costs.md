@@ -36,7 +36,7 @@ Average new tokens for a full edit rise close to a straight line with length:
 
 `950,000 + 25 × words`
 
-That gives 1.89M, 2.78M and 4.38M at the three measured lengths, against 1.90M, 2.82M and 4.4M. `preflight.sh` prints a range from 0.8 to 1.35 times that figure, which holds all eleven runs. It is fitted to those runs, so it has not been tested on a new book. Above 137,000 words preflight calls it a projection. Below 37,000 words the line has no support, so preflight says "not measured" and gives the 37,534-word result as a ceiling.
+That gives 1.89M, 2.78M and 4.38M at the three measured lengths, against 1.90M, 2.82M and 4.4M. `preflight.sh` prints a range from 0.8 to 1.35 times that figure, which holds all eleven runs. It is fitted to those runs, so it has not been tested on a new book. Above 137,000 words preflight calls it a projection. Below 37,000 words the line has no support, so preflight says "not measured" and gives the 37,534-word result for reference only. That result is not a ceiling.
 
 The other modes get no formula. Sequential has never been measured, swarm has one comparable run, and hybrid has one that was counted differently.
 
