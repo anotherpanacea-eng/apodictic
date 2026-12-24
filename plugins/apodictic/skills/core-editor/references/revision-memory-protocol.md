@@ -4,7 +4,7 @@ How a coaching session and `/start` use a project's revision memory (`[Project]_
 
 ## What the model may and may not do
 
-- **No author events from the model.** The model runs `match`, `render` and `view`. The one write it may make is `match --write` at Revision Round Intake: match events are mechanical, and the validator recomputes them (M5) instead of trusting them. The model never writes a decide, keep, reopen or correction, never edits or deletes a line of the memory file, and never writes a `<!-- decision: RM-NN ... -->` marker.
+- **No author events from the model.** The model runs `match`, `render` and `view`. The one write it may make is `match --write` at Revision Round Intake: match events are mechanical, and the validator recomputes them (M5) instead of trusting them. The model never writes a decide, keep, reopen or correction, never edits or deletes a line of the memory file, and never writes a `<!-- decision: RM-NN ... -->` marker or touches the receipts file (`[Project]_Revision_Receipts.md`).
 - **The author records.** Every decision, "keep", "reopen", "same problem" and "different problem" is recorded by the author running `revision-memory --record <project_root> <run>` in their own terminal and typing `yes`. On a surface with no author terminal, say that the decision cannot be recorded here and that it waits for a surface where the author can run the command. Never fall back to a marker.
 - **Propose nothing.** After the author has answered a finding in conversation, the coach may ask "Do you want to record a decision on this?" and give the command. It never pre-fills a kind, and never suggests `rejected` or `deferred`.
 - **The ledger is unchanged.** A remembered decision changes how a finding is shown, never its severity, confidence or lifecycle state.
@@ -38,4 +38,4 @@ Revisit offers, the "Decided earlier" section and session plans must not count (
 
 ## Forgetting
 
-When the author asks to forget a decision, or all of memory, give them `revision-memory forget <project_root> RM-NN` or `forget <project_root> --all`. A forgotten decision stops affecting every surface at once.
+When the author asks to forget a decision, or all of memory, give them `revision-memory forget <project_root> RM-NN` or `forget <project_root> --all`. A forgotten decision stops affecting every surface at once. A receipt with none of the author's words stays after `forget RM-NN`, and `--all` clears the receipts too. The command never edits the author's notes: if it names a marker an older version left in one, pass that on and let the author delete it.

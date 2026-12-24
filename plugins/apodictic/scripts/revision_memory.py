@@ -4,7 +4,8 @@
 Spec: docs/revision-memory-across-drafts.md (increment 1, plugin side). One project file,
 `[Project]_Revision_Memory.jsonl`, holds apodictic.revision_decision.v1 events; the memory is
 the fold of all lines in order. Run folders (`runs/<date>_<model>_<kind>/`, filed by file_run.py)
-are read, never written.
+are read, never written, and so are the author's notes. `--record` leaves one receipt for each decision
+in a file of its own, `[Project]_Revision_Receipts.md`.
 
 Commands:
   revision_memory.py revision-memory <project_root> [--strict]    validate (below)
@@ -30,6 +31,7 @@ Exit: 0 clean / WARN-only, 1 ERROR (or WARN under --strict), 2 usage.
 """
 import contextlib
 import datetime
+import fnmatch
 import glob
 import hashlib
 import io
@@ -37,6 +39,7 @@ import json
 import os
 import re
 import shutil
+import stat
 import sys
 import tempfile
 from unittest import mock
@@ -46,6 +49,7 @@ import regression_diff as rd
 
 SCHEMA_ID = "apodictic.revision_decision.v1"
 MEMORY_GLOB = "*_Revision_Memory.jsonl"
+RECEIPTS_GLOB = "*_Revision_Receipts.md"
 AUTHOR_EVENTS = ("decide", "rebind", "reopen", "unbind")
 # Per-event fields beyond schema/memory_id/event/ts: (required, optional). Extend here, with the
 # schema enum, to add an event (AP-SCORE's `outcome`).
@@ -66,6 +70,10 @@ DISPOSITION_OF = {"rejected": "declined", "deferred": "deferred"}
 _DATE_RE = re.compile(r"^(\d{4}-\d{2}(?:-\d{2})?)$")
 _RUN_DATE_RE = re.compile(r"^(\d{4}-\d{2}-\d{2})_")
 _RM_RE = re.compile(r"^RM-([0-9]{2,})$")
+RECEIPTS_HEAD = ("<!-- Receipts for the decisions you recorded in APODICTIC's revision memory. They hold none of your "
+                 "words. Please don't edit this file: the tool stops at a line it did not write. -->")
+_RECEIPT_RE = re.compile(r"^- Revision memory: (RM-[0-9]{2,}) recorded by the author\. <!-- decision: \1 "
+                         r"(?:accepted|modified|rejected|deferred|keep|reopen|unbind) author \S+ [0-9a-f]{16} -->$")
 _DECIDED_HEAD_RE = re.compile(r"^#{1,6}\s+Decided earlier\s*$", re.IGNORECASE | re.MULTILINE)
 _PRESSURE_RE = re.compile(
     r"\b(?:still|again|you keep|keeps? (?:on )?(?:choosing|declining|refusing)|as noted before|as we said|"
@@ -93,6 +101,19 @@ def _bytes(path):
         return None
 
 
+def _decoded(path, data):
+    try:
+        return data.decode("utf-8")
+    except UnicodeDecodeError:
+        raise OSError("%s is not UTF-8 text" % os.path.basename(path)) from None
+
+
+def _text(path):
+    """The file's text with \\n line endings, or None if there is no such file; anything else raises OSError."""
+    data = _bytes(path)
+    return None if data is None else _decoded(path, data).replace("\r\n", "\n").replace("\r", "\n")
+
+
 def _norm(text):
     t = (text or "").replace("\r\n", "\n").replace("\r", "\n")
     return t if t.endswith("\n") else t + "\n"
@@ -116,8 +137,17 @@ def _glob(folder, *pattern):
     return sorted(glob.glob(os.path.join(glob.escape(folder), *pattern)))
 
 
+def _listed(folder, pattern):
+    """Files matching pattern directly in folder. Unlike _glob, a folder that cannot be read raises OSError."""
+    try:
+        names = os.listdir(folder)
+    except (FileNotFoundError, NotADirectoryError):
+        return []
+    return [os.path.join(folder, n) for n in sorted(names) if fnmatch.fnmatch(n, pattern) and not n.startswith(".")]
+
+
 def memory_path(root):
-    found = _glob(root, MEMORY_GLOB)
+    found = _listed(root, MEMORY_GLOB)
     return found[0] if found else None
 
 
@@ -129,7 +159,7 @@ def run_names(root):
 def draft_runs(root):
     """Run folders that hold a manuscript snapshot, in date order: the drafts, numbered from 1."""
     return [n for n in run_names(root)
-            if _glob(os.path.join(root, "runs", n), "*_Manuscript_Snapshot_*.md")]
+            if _listed(os.path.join(root, "runs", n), "*_Manuscript_Snapshot_*.md")]
 
 
 def run_name(root, run):
@@ -146,11 +176,11 @@ def load_run(root, name, cache=None):
     if cache is not None and name in cache:
         return cache[name]
     folder = os.path.join(root, "runs", name)
-    snaps = _glob(folder, "*_Manuscript_Snapshot_*.md")
-    ledgers = _glob(folder, "*_Findings_Ledger_*.md")
-    raw = _read(snaps[0]) if snaps else None
+    snaps = _listed(folder, "*_Manuscript_Snapshot_*.md")
+    ledgers = _listed(folder, "*_Findings_Ledger_*.md")
+    raw = _text(snaps[0]) if snaps else None
     data = {"snapshot": _norm(raw) if raw is not None else None,
-            "findings": findings_of(_read(ledgers[0]) or "") if ledgers else []}
+            "findings": findings_of(_text(ledgers[0]) or "") if ledgers else []}
     if cache is not None:
         cache[name] = data
     return data
@@ -378,19 +408,13 @@ def match_events(entries, run, data):
             for r in compute_matches(entries, run, data)]
 
 
-def usable(events, root=None):
-    """Event objects with no per-line M1 error. With root, also drop author events that fail M2:
-    an unattested decision never changes what the writer is shown (render, match, view, --record)."""
+def usable(events, root=None, texts=None):
+    """Event objects with no per-line M1 error. With root, also drop author events that fail M2 against the
+    texts _evidence read: an unattested decision never changes what the writer is shown."""
     good = [ev for _n, ev, err in events if err is None and isinstance(ev, dict) and not _line_errors(ev, "")]
     if root is None:
         return good
-    return [ev for ev in good if ev.get("event") not in AUTHOR_EVENTS or not _m2(root, ev, "")]
-
-
-def load_events(path):
-    """parse_events for the file as it is now; one that cannot be read has no events. Whatever goes on to
-    write or delete parses the copy it has already read, so that a second read cannot disagree with it."""
-    return parse_events(_read(path) or "")
+    return [ev for ev in good if ev.get("event") not in AUTHOR_EVENTS or not _m2(root, ev, "", texts)]
 
 
 def parse_events(text):
@@ -408,6 +432,78 @@ def parse_events(text):
 
 def _dumps(obj):
     return json.dumps(obj, ensure_ascii=False, sort_keys=True)
+
+
+class Memory:
+    """The project's memory and receipts, read once. A command works everything out from this copy, and
+    _commit writes only over files that still hold it. Raises OSError for a file that is there but cannot
+    be read, and for a receipts file with a line --record did not write."""
+
+    def __init__(self, root):
+        self.root = root
+        self.path = memory_path(root)
+        self.start = _bytes(self.path) if self.path else None
+        if self.path and self.start is None:
+            raise OSError("%s changed while it was being read" % os.path.basename(self.path))
+        self.text = _decoded(self.path, self.start or b"") if self.path else ""
+        self.events = parse_events(self.text)
+        self.receipts = {}  # path -> bytes
+        self.receipted = set()  # every id a receipt names, also one that was forgotten
+        for path in _listed(root, RECEIPTS_GLOB):
+            data = _bytes(path)
+            if data is not None:
+                self.receipts[path] = data
+                self.receipted |= _receipt_ids(path, _decoded(path, data))
+
+    def evidence(self):
+        """{real path: text or None} for every file an author event cites, each read once."""
+        texts = {os.path.realpath(p): _decoded(p, data) for p, data in self.receipts.items()}
+        for _n, ev, _err in self.events:
+            rel = _cited(ev)
+            path = _inside(self.root, rel)
+            if path is None:
+                continue
+            if path not in texts:
+                texts[path] = _text(path)
+            if _is_receipts(rel) and not _receipt_ids(path, texts[path] or ""):
+                raise OSError("%s is %s, but the memory holds decisions recorded in it. Restore it, or forget them"
+                              % (rel, "missing" if texts[path] is None else "empty"))
+        return texts
+
+    def require_receipts(self, texts):
+        """Before a write: a decision whose receipt is gone would silently count as never made."""
+        lost = sorted({ev["memory_id"] for ev in usable(self.events)
+                       if ev["event"] in AUTHOR_EVENTS and _is_receipts(_cited(ev)) and _m2(self.root, ev, "", texts)})
+        if lost:
+            raise OSError("%s: no receipt matches. Restore the receipts file, or forget and record again"
+                          % ", ".join(lost))
+
+
+def _cited(ev):
+    ref = ev.get("decision_ref") if isinstance(ev, dict) and ev.get("event") in AUTHOR_EVENTS else None
+    rel = ref.get("artifact") if isinstance(ref, dict) else None
+    return rel if isinstance(rel, str) else None
+
+
+def _is_receipts(rel):
+    return rel is not None and os.path.basename(rel).lower().endswith(RECEIPTS_GLOB[1:].lower())
+
+
+def _digest(ev):
+    """Ties a receipt to the one event the author confirmed: left without it, it vouches for no other."""
+    return _sha(_dumps({k: v for k, v in ev.items() if k != "decision_ref"}))[:16]
+
+
+def _receipt_ids(path, text):
+    ids = set()
+    for n, line in enumerate(text.replace("\r\n", "\n").split("\n"), 1):
+        hit = _RECEIPT_RE.match(line)
+        if hit:
+            ids.add(hit.group(1))
+        elif line.strip() and line != RECEIPTS_HEAD:
+            raise OSError("line %d of %s is not a receipt. Repair it, or move the line elsewhere"
+                          % (n, os.path.basename(path)))
+    return ids
 
 
 # ---------------------------------------------------------------- rendering
@@ -443,10 +539,10 @@ def _phrase(entry):
 
 def render(root, run):
     """The "Decided earlier" section for a run, or '' when no entry matched."""
-    path = memory_path(root)
-    if not path:
+    memory = Memory(root)
+    if not memory.path:
         return ""
-    entries = fold(usable(load_events(path), root))
+    entries = fold(usable(memory.events, root, memory.evidence()))
     names = draft_runs(root)
     draft = {name: i + 1 for i, name in enumerate(names)}
     lines, data = [], load_run(root, run)
@@ -495,10 +591,10 @@ _VIEW_WORDS = {"exact": "same quote", "anchored": "quote moved", "structural": "
 
 def view(root):
     """The writer's memory view: every remembered decision and where it stands (no coach-only copy)."""
-    path = memory_path(root)
-    if not path:
+    memory = Memory(root)
+    if not memory.path:
         return "No revision memory in this project.\n"
-    events = usable(load_events(path), root)
+    events = usable(memory.events, root, memory.evidence())
     entries, last = fold(events), {}
     for ev in events:
         if ev.get("event") == "match":
@@ -581,7 +677,7 @@ def _m1(events):
     return errs
 
 
-def _m2(root, ev, where):
+def _m2(root, ev, where, texts):
     errs = []
     if ev.get("decided_by") != "author":
         errs.append("M2 %s: decided_by is not author" % where)
@@ -591,7 +687,7 @@ def _m2(root, ev, where):
     if not isinstance(ref, dict):
         return errs + ["M2 %s: no decision_ref" % where]
     path = _inside(root, ref.get("artifact"))
-    text = _read(path) if path else None
+    text = texts.get(path)
     marker = ref.get("marker")
     if isinstance(marker, str) and _spans_comments(marker):
         return errs + ["M2 %s: marker %r is not the body of one comment" % (where, marker)]
@@ -605,6 +701,8 @@ def _m2(root, ev, where):
         run = (ev.get("finding") or {}).get("run") if kind == "decide" else ev.get("run")
         if marker.split()[1:3] != [ev.get("memory_id"), want] or ref.get("run") != run:
             errs.append("M2 %s: marker %r is not this %s %s on %s" % (where, marker, want, ev.get("memory_id"), run))
+        elif marker.split()[5:] not in ([], [_digest(ev)]):  # a marker in an older project's notes has none
+            errs.append("M2 %s: the receipt for %s is for a different event" % (where, ev.get("memory_id")))
     return errs
 
 
@@ -677,10 +775,17 @@ def _w2(root):
 
 
 def validate(root, strict=False):
-    path = memory_path(root)
-    if not path:
+    try:
+        return _validate(root, strict)
+    except OSError as exc:
+        return 1, ["ERROR: %s" % exc, "revision-memory: FAIL (not checked)"]
+
+
+def _validate(root, strict):
+    memory = Memory(root)
+    if not memory.path:
         return 0, ["revision-memory: PASS (no %s in %s)" % (MEMORY_GLOB, root)]
-    events = load_events(path)
+    events, texts = memory.events, memory.evidence()
     errs = ["M1 " + e for e in _m1(events)]
     warns = []
     good = [(n, ev) for n, ev, err in events
@@ -691,7 +796,7 @@ def validate(root, strict=False):
         where, kind = "line %d" % n, ev.get("event")
         unattested = False
         if kind in AUTHOR_EVENTS:
-            m2 = _m2(root, ev, where)
+            m2 = _m2(root, ev, where, texts)
             warns += m2
             unattested = bool(m2)
             answered.add((ev.get("memory_id"), ev.get("run")))
@@ -736,21 +841,26 @@ def validate(root, strict=False):
 
 # ---------------------------------------------------------------- writers
 
-def _check_writable(*paths):
-    """Raise OSError now, before anything has changed, if one of these cannot be written. A link is refused:
-    writing it would change some other file."""
-    for path in paths:
-        if os.path.lexists(path):
-            if os.path.islink(path) or os.stat(path).st_nlink > 1:
-                raise OSError("%s is a link to another file" % os.path.basename(path))
-            open(path, "ab").close()
+def _check(path, read):
+    """path's lstat, or None if there is no such file. Raises OSError if it no longer holds the bytes this
+    command read, or cannot be written. A link is refused: writing it would change some other file."""
+    try:
+        now = os.lstat(path)
+    except FileNotFoundError:
+        now = None
+    if now is not None:
+        if stat.S_ISLNK(now.st_mode) or now.st_nlink > 1:
+            raise OSError("%s is a link to another file" % os.path.basename(path))
+        os.close(os.open(path, os.O_WRONLY))
+    if _bytes(path) != read:
+        raise OSError("%s changed after it was read" % os.path.basename(path))
+    return now
 
 
-def _replace(path, data):
-    """Write one of the project's own files whole or not at all: a full disk leaves the old file as it was."""
-    _check_writable(path)
+def _replace(path, read, data):
+    """Write one of the tool's own files whole or not at all: a full disk leaves the old file as it was."""
+    old = _check(path, read)
     new = "%s.%d.new" % (path, os.getpid())
-    old = os.path.exists(path)
     # the copy of a private file is private from the start; a first file gets the usual permissions
     fd = os.open(new, os.O_WRONLY | os.O_CREAT | os.O_EXCL | getattr(os, "O_BINARY", 0), 0o600 if old else 0o666)
     try:
@@ -759,19 +869,33 @@ def _replace(path, data):
             fh.flush()
             os.fsync(fh.fileno())
         if old:
-            shutil.copymode(path, new)
+            os.chmod(new, stat.S_IMODE(old.st_mode))
+        _check(path, read)
         os.replace(new, path)
-    finally:
-        if os.path.lexists(new):
+    except BaseException:
+        with contextlib.suppress(OSError):
             os.remove(new)
+        raise
 
 
-def _add(path, lines):
-    """Append whole lines. A last line without its newline would swallow the first of them."""
-    if lines:
-        prior = _bytes(path) or b""
-        _replace(path, prior + ("" if not prior or prior.endswith(b"\n") else "\n").encode() + "".join(
-            line + "\n" for line in lines).encode("utf-8"))
+def _commit(changes):
+    """The only writer. changes is [(path, bytes as read, new bytes or None to delete)], in an order that is
+    safe to stop after any of them. Every file is checked before the first is written."""
+    for path, read, _new in changes:
+        _check(path, read)
+    for path, read, new in changes:
+        if new is None:
+            _check(path, read)
+            os.remove(path)
+        else:
+            _replace(path, read, new)
+
+
+def _added(prior, lines):
+    """prior with whole lines appended. A last line without its newline would swallow the first of them."""
+    prior = prior or b""
+    return prior + (b"" if not prior or prior.endswith(b"\n") else b"\n") + "".join(
+        line + "\n" for line in lines).encode("utf-8")
 
 
 def _marker_line(mid, marker):
@@ -788,90 +912,68 @@ def _comment_re(marker):
     return re.compile(r"<!--\s*%s\s*-->" % body)
 
 
-def _own_note(root, name):
-    """The project-root note an artifact name leads to, or None if it leads anywhere else."""
-    base = os.path.realpath(root)
-    named, real = os.path.normpath(os.path.join(base, name)), os.path.realpath(os.path.join(base, name))
-    if not any(os.path.dirname(p) == base and p.endswith(".md") for p in (named, real)):
-        return None  # a filed run is never edited
-    if os.path.normcase(named) != os.path.normcase(real):
-        raise OSError("%s goes through a link to another file" % name)
-    return _as_listed(base, real)
-
-
-def _as_listed(folder, path):
-    """path under the name its folder lists. Where case is ignored, two spellings are one file, and edited
-    apart the second would bring back what the first took out."""
-    names = os.listdir(folder)
-    if os.path.basename(path) in names:
-        return path
-    try:
-        this = os.stat(path)
-    except FileNotFoundError:
-        return path
-    same = [n for n in names if os.path.samestat(os.lstat(os.path.join(folder, n)), this)]
-    return os.path.join(folder, same[0]) if same else path
-
-
-def _unmark(root, events):
-    """Take these events' own markers out of the project-root files they cite. The line record() wrote goes
-    whole; anywhere else only the comment goes, and the author's words around it stay. Every file is read
-    before the first is written, and one that cannot be read raises OSError."""
-    before, after = {}, {}
-    for ev in events:
-        ref = ev.get("decision_ref") if isinstance(ev, dict) else None
-        mid, marker, name = (ev.get("memory_id"), ref.get("marker"), ref.get("artifact")) if isinstance(ref, dict) else (None,) * 3
-        if not (isinstance(marker, str) and isinstance(name, str)) or _spans_comments(marker) or marker.split()[:2] != ["decision:", mid]:
-            continue
-        path = _own_note(root, name)
-        if path is None:
-            continue
-        if path not in before:
-            try:
-                before[path] = after[path] = (_bytes(path) or b"").decode("utf-8")  # bytes: line endings stay as they are
-            except UnicodeDecodeError:
-                raise OSError("%s is not UTF-8 text" % os.path.basename(path)) from None
-        lines = [line for line in after[path].split("\n") if line.rstrip() != _marker_line(mid, marker)]
-        after[path] = _comment_re(marker).sub("", "\n".join(lines))
-    changed = [path for path in after if after[path] != before[path]]
-    _check_writable(*changed)
-    for path in changed:
-        _replace(path, after[path].encode("utf-8"))
+def _receipts_path(path):
+    return path[:-len(MEMORY_GLOB) + 1] + RECEIPTS_GLOB[1:]
 
 
 def forget(root, target):
-    """Drop every event for one entry (or the whole file), and those events' markers. The markers go first:
-    if one cannot be removed the memory still holds the decision, so forget can be run again."""
-    path = memory_path(root)
-    if not path:
-        return 0, ["forget: no memory file; nothing to forget"]
-    name = os.path.basename(path)
+    """Drop every event for one entry, or the whole memory. The memory goes first, in one write. One entry's
+    receipt stays, so that its id is not used again; --all then clears the receipts too."""
+    everything = target == "--all"
     try:
-        text = (_bytes(path) or b"").decode("utf-8")
-    except (OSError, UnicodeDecodeError):
-        return 1, ["forget: cannot read %s; nothing was changed. Repair it, or delete it yourself" % name]
-    lines = re.findall(r"[^\n]*\n|[^\n]+", text)  # each with its own line ending, so the rest stays byte for byte
-    if target == "--all":
-        gone, kept = [ev for _n, ev, _err in parse_events(text)], None
+        memory = Memory(root)
+        path = memory.path
+        others = {_receipts_path(p) for p in _listed(root, MEMORY_GLOB) if p != path}
+    except OSError as exc:
+        return 1, ["forget: %s; nothing was changed" % exc]
+    spare = [(p, data, None) for p, data in memory.receipts.items() if p not in others] if everything else []
+    if not path and not spare:
+        return 0, ["forget: no memory file; nothing to forget"]
+    lines = re.findall(r"[^\n]*\n|[^\n]+", memory.text)  # each with its own line ending, so the rest stays byte for byte
+    gone = [line for line in lines if everything or _forgets(line, target)]
+    if not gone and not everything:
+        return 1, ["forget: no %s here; nothing was changed" % target]
+    if everything:
+        change = [(path, memory.start, None)] if path else []
     else:
-        gone = [json.loads(line) for line in lines if _forgets(line, target)]
-        if not gone:
-            return 1, ["forget: no %s here; nothing was changed" % target]
-        runs = {_field(line, "run") for line in lines if _forgets(line, target)}
+        runs = {_field(line, "run") for line in gone}
         # match events are recomputable; drop those runs' matches so the survivors re-match cleanly
         kept = [line for line in lines if not _forgets(line, target)
                 and not (_field(line, "event") == "match" and _field(line, "run") in runs)]
+        change = [(path, memory.start, "".join(kept).encode("utf-8"))]
     try:
-        _check_writable(path)
-        _unmark(root, gone)
-        if kept is None:
-            os.remove(path)
-        else:
-            _replace(path, "".join(kept).encode("utf-8"))
+        for p, data, _new in spare:
+            _check(p, data)
+        _commit(change)
     except OSError as exc:
-        return 1, ["forget: %s. %s still holds %s; fix that and run forget again"
-                   % (exc, name, "everything" if kept is None else target)]
-    return 0, ["forget: %s removed" % ("all of memory" if target == "--all" else target)]
+        return 1, ["forget: %s. Nothing was changed; fix that and run forget again" % exc]
+    said = ["forget: %s removed" % ("all of memory" if everything else target)]
+    said += _left_in_notes(root, [ev for _n, ev, _err in parse_events("".join(gone))])
+    try:
+        _commit(spare)
+    except OSError as exc:
+        return 1, said + ["forget: the receipts could not be cleared (%s). They hold none of your words; "
+                          "run forget --all again" % exc]
+    kept_in = [os.path.basename(p) for p in memory.receipts if target in _receipt_ids(p, memory.receipts[p].decode("utf-8"))]
+    return 0, said + ["forget: %s keeps its receipt (the number, the kind of decision, the date and a checksum), "
+                      "so that %s is not used again" % (n, target) for n in kept_in]
+
+
+def _left_in_notes(root, events):
+    """Older versions put markers in the author's notes. The tool does not edit those; it says where they are."""
+    notes = set()
+    for ev in events:
+        rel = _cited(ev)
+        path, marker = _inside(root, rel), ev["decision_ref"].get("marker") if rel else None
+        if path is None or _is_receipts(rel) or not isinstance(marker, str):
+            continue
+        try:
+            if _comment_re(marker).search(_text(path) or ""):
+                notes.add((rel, marker))
+        except OSError:
+            notes.add((rel, marker))
+    return ["forget: this tool doesn't edit your notes. %s may still hold <!-- %s -->; it no longer does anything, "
+            "and you can delete it by hand" % note for note in sorted(notes)]
 
 
 def _field(line, key):
@@ -892,7 +994,7 @@ def _forgets(line, target):
 def _disposition_for(root, run, fid):
     for rel in (os.path.join("runs", run, "Diagnostic_State.meta.json"), "Diagnostic_State.meta.json"):
         try:
-            sidecar = json.loads(_read(os.path.join(root, rel)) or "")
+            sidecar = json.loads(_text(os.path.join(root, rel)) or "")
         except json.JSONDecodeError:
             continue
         execution = sidecar.get("execution") if isinstance(sidecar, dict) else None
@@ -905,6 +1007,14 @@ def _disposition_for(root, run, fid):
 
 def record(root, run_arg, ask=input, out=print, now=None):
     """The author records this round's decisions in their own terminal; a typed yes writes them."""
+    try:
+        return _record(root, run_arg, ask, out, now)
+    except OSError as exc:
+        out("--record: %s. No decision was recorded." % exc)
+        return 1
+
+
+def _record(root, run_arg, ask, out, now):
     if ask is input and (sys.stdin is None or not sys.stdin.isatty()):
         out("--record: refused. The author must run this in their own terminal; nothing was written.")
         return 1
@@ -923,23 +1033,20 @@ def record(root, run_arg, ask=input, out=print, now=None):
     if data["snapshot"] is None:
         out("--record: runs/%s has no manuscript snapshot" % run)
         return 1
-    path = memory_path(root)
+    memory = Memory(root)
+    path = memory.path
     if path is None:
         stems = [os.path.basename(p).split("_Findings_Ledger_")[0]
-                 for p in _glob(os.path.join(root, "runs", run), "*_Findings_Ledger_*.md")]
+                 for p in _listed(os.path.join(root, "runs", run), "*_Findings_Ledger_*.md")]
         path = os.path.join(root, "%s_Revision_Memory.jsonl" % (stems[0] if stems else "Project"))
-    unreadable = "--record: cannot read %s; nothing was written." % os.path.basename(path)
-    try:
-        start = _bytes(path)
-        raw = parse_events((start or b"").decode("utf-8"))
-    except (OSError, UnicodeDecodeError):
-        out(unreadable)
-        return 1
-    events = usable(raw, root)
+    receipts = _receipts_path(path)
+    texts = memory.evidence()
+    memory.require_receipts(texts)
+    events = usable(memory.events, root, texts)
     entries = fold(events)
     stamp = (now or datetime.datetime.now(datetime.timezone.utc)).strftime("%Y-%m-%dT%H-%M")
-    stored = [ev.get("memory_id") for _n, ev, _e in raw if isinstance(ev, dict)]  # unattested lines too
-    next_id = max([_rm_key(m)[0] for m in stored if isinstance(m, str) and _RM_RE.match(m)] + [0]) + 1
+    stored = [ev.get("memory_id") for _n, ev, _e in memory.events if isinstance(ev, dict)]  # unattested lines too
+    next_id = max([_rm_key(m)[0] for m in stored + sorted(memory.receipted) if isinstance(m, str) and _RM_RE.match(m)] + [0]) + 1
     pending, possible, settled = [], [], set()
     for row in compute_matches(entries, run, data):
         entry = entries[row["memory_id"]]
@@ -1014,12 +1121,10 @@ def record(root, run_arg, ask=input, out=print, now=None):
     if ask("Author, type yes to record these decisions: ").strip().lower() != "yes":
         out("--record: not confirmed; nothing was written.")
         return 1
-    new, markers = [], []
+    new, lines = [], []
     for item in plan:
         mid, kind = item["mid"], item["kind"]
-        marker = "decision: %s %s author %s" % (mid, kind, stamp)
         base = {"schema": SCHEMA_ID, "memory_id": mid, "decided_by": "author", "recorded_via": "terminal",
-                "decision_ref": {"run": run, "artifact": "Diagnostic_State.md", "marker": marker},
                 "ts": stamp}
         if kind == "keep":
             old = entries[mid]["finding"]
@@ -1039,25 +1144,33 @@ def record(root, run_arg, ask=input, out=print, now=None):
             f = anchored(data["snapshot"], finding_copy(run, item["finding"]))
             base.update(event="decide", decision=kind, finding=f,
                         fingerprint=fingerprint(data["snapshot"], f), **item["extra"])
+        marker = "decision: %s %s author %s %s" % (mid, kind, stamp, _digest(base))
+        base["decision_ref"] = {"run": run, "artifact": os.path.basename(receipts), "marker": marker}
         new.append(base)
-        markers.append(_marker_line(mid, marker))
-    try:
-        changed = _bytes(path) != start or memory_path(root) not in (None, path)
-    except OSError:
-        out(unreadable)
-        return 1
-    if changed:
-        out("--record: the memory changed while you were answering, so nothing was written. Run it again.")
-        return 1
-    state = os.path.join(root, "Diagnostic_State.md")
-    try:
-        _check_writable(path, state)
-        _add(state, markers)  # first: an event without its marker is ignored
-        _add(path, [_dumps(ev) for ev in new])
-    except OSError as exc:
-        out("--record: %s. No decision was recorded." % exc)
-        return 1
+        lines.append(_marker_line(mid, marker))
+    if memory_path(root) != memory.path:
+        raise OSError("the memory changed while you were answering")
+    held = memory.receipts.get(receipts)
+    _commit([(receipts, held, _added(held, lines if held else [RECEIPTS_HEAD] + lines)),  # first: a spare receipt is harmless
+             (path, memory.start, _added(memory.start, [_dumps(ev) for ev in new]))])
     out("--record: wrote %d event(s) to %s" % (len(new), os.path.basename(path)))
+    return 0
+
+
+def match(root, run, write=False, out=print):
+    """Print this run's match events; with write, append them to the memory."""
+    memory = Memory(root)
+    if not memory.path:
+        out("match: no memory file; nothing to match")
+        return 0
+    texts = memory.evidence()
+    if write:
+        memory.require_receipts(texts)
+    lines = [_dumps(ev) for ev in match_events(fold(usable(memory.events, root, texts)), run, load_run(root, run))]
+    if write and lines:
+        _commit([(memory.path, memory.start, _added(memory.start, lines))])
+    for line in lines:
+        out(line)
     return 0
 
 
@@ -1157,10 +1270,8 @@ def build_ferry(root):
     ask, out = scripted_author(F_P5_01="r", F_P8_01=["m", "Cutting the flashback instead of moving it."], F_P2_01="d")
     record(root, r1, ask=ask, out=out,
            now=datetime.datetime(2027, 1, 10, 15, 2, tzinfo=datetime.timezone.utc))
-    path = memory_path(root)
     for run in _FERRY_RUNS[1:]:
-        entries = fold(usable(load_events(path)))
-        _add(path, [_dumps(ev) for ev in match_events(entries, run, load_run(root, run))])
+        match(root, run, write=True, out=lambda *_a: None)
     r3 = _FERRY_RUNS[2]
     _write(os.path.join(root, "runs", r3, "Ferry_Editorial_Letter_%s.md" % r3.rsplit("_", 1)[0]),
            "# Development Edit: The Ferry (synthetic)\n\n## What Needs Work\n\n" + render(root, r3))
@@ -1177,7 +1288,7 @@ def run_self_test():
             failed.append(name)
 
     def rows(root, run):
-        entries = fold(usable(load_events(memory_path(root))))
+        entries = fold(usable(Memory(root).events))
         return {r["memory_id"]: r for r in compute_matches(entries, run, load_run(root, run))}
 
     def fresh_copy(base, tag):
@@ -1190,6 +1301,10 @@ def run_self_test():
         lines = [json.loads(line) for line in (_read(path) or "").splitlines() if line.strip()]
         fn(lines)
         _write(path, "".join(_dumps(ev) + "\n" for ev in lines))
+
+    def quietly(argv):
+        with contextlib.redirect_stdout(io.StringIO()):
+            return main(argv)
 
     r1, r2, r3 = _FERRY_RUNS
     with tempfile.TemporaryDirectory(prefix="revision-memory-") as base:
@@ -1238,13 +1353,13 @@ def run_self_test():
         got = rows(fix, r3)
         chk("author_unbinds_a_wrong_match", got["RM-02"]["matched_id"] != "F-P8-01" and
             "memory: RM-02" not in render(fix, r3) and validate(fix, strict=True)[0] == 0 and
-            any(ev["event"] == "decide" and ev["finding"]["id"] == "F-P8-01" for ev in usable(load_events(memory_path(fix)))))
+            any(ev["event"] == "decide" and ev["finding"]["id"] == "F-P8-01" for ev in usable(Memory(fix).events)))
         dup2 = fresh_copy(base, "confirm")
         snap = glob.glob(os.path.join(dup2, "runs", r2, "*_Manuscript_Snapshot_*.md"))[0]
         _write(snap, _read(snap) + "\n" + _Q_KEEP + "\n")
         ask, out = scripted_author(RM_01="s")  # RM-01's duplicated-quote possibility is the same problem
         record(dup2, r2, ask=ask, out=out)
-        events = usable(load_events(memory_path(dup2)))
+        events = usable(Memory(dup2).events)
         asked = []
         record(dup2, r2, ask=lambda p: asked.append(p) or "", out=lambda *_a: None)
         chk("author_confirms_a_possibility", any(ev["event"] == "rebind" and ev["memory_id"] == "RM-01"
@@ -1321,163 +1436,289 @@ def run_self_test():
         chk("a12_forged_match_fails_M5", code == 1 and any("M5" in ln and "RM-02" in ln for ln in lines))
 
         # 13: forget.
-        gone_entry = fresh_copy(base, "forget")
-        forget(gone_entry, "RM-02")
-        code, _lines = validate(gone_entry, strict=True)
-        chk("a13_forget", "RM-02" not in (_read(memory_path(gone_entry)) or "") and
-            "RM-02" not in (_read(os.path.join(gone_entry, "Diagnostic_State.md")) or "") and
-            "RM-02" not in render(gone_entry, r3) and code == 0)
+        def read_all(root):
+            """Every file in the project, by its path there."""
+            return {os.path.relpath(os.path.join(d, n), root): _bytes(os.path.join(d, n))
+                    for d, _dirs, names in os.walk(root) for n in names}
 
-        # forget takes out its own markers and nothing else the author keeps in the folder
-        spoken = fresh_copy(base, "forget-beside-words")
-        state_md = os.path.join(spoken, "Diagnostic_State.md")
-        marks = {m: re.search(r"<!-- decision: %s .*?-->" % m, _read(state_md)).group(0) for m in ("RM-01", "RM-02")}
-        shared = "- Revision memory: RM-01 recorded by the author. %s KEEP %s" % (marks["RM-01"], marks["RM-02"])
-        kept_lines = [ln for ln in _read(state_md).split("\n") if "RM-01" not in ln and "RM-02" not in ln]
-        with open(state_md, "wb") as fh:
-            fh.write("\r\n".join([shared, "<!-- decision: RM-01 private -->"] + kept_lines).encode("utf-8"))
-        _write(os.path.join(spoken, "Notes.md"), "Mine. %s\n" % marks["RM-01"])
-        forget(spoken, "RM-01")
-        want = [shared.replace(marks["RM-01"], ""), "<!-- decision: RM-01 private -->"] + kept_lines
-        chk("a13_forget_keeps_other_words_and_decisions", _bytes(state_md) == "\r\n".join(want).encode("utf-8")
-            and _read(os.path.join(spoken, "Notes.md")) == "Mine. %s\n" % marks["RM-01"])
-        before = {n: _bytes(os.path.join(spoken, n)) for n in ("Diagnostic_State.md", "Notes.md")}
-        before[memory_path(spoken)] = _bytes(memory_path(spoken))
-        chk("a13_forget_of_an_unknown_id_changes_nothing", forget(spoken, "RM-99")[0] == 1
-            and all(_bytes(os.path.join(spoken, n)) == b for n, b in before.items()))
+        def confirmed(root):
+            memory = Memory(root)
+            return fold(usable(memory.events, root, memory.evidence()))
+
+        memory_name, receipts_name, r4 = "Ferry_Revision_Memory.jsonl", "Ferry_Revision_Receipts.md", "2027-04-04_opus55_core-de"
+        april = datetime.datetime(2027, 4, 4, 9, 0, tzinfo=datetime.timezone.utc)
+
+        def with_new_finding(tag):
+            root = fresh_copy(base, tag)
+            write_run(root, r4, _FERRY_DRAFTS[2], [_ferry_finding("F-P2-01", "Chapter 1", "a new problem", "Must-Fix", "HIGH")])
+            return root
+
+        def record_new(root, run=r4, during=None, **answers):
+            asks, out = scripted_author(**(answers or {"F_P2_01": "m"}))
+
+            def ask(text):
+                if during and text.startswith("Author, type yes"):
+                    during()
+                return asks(text)
+            return record(root, run, ask=ask, out=out, now=april)
+
+        gone_entry = fresh_copy(base, "forget")
+        said = "\n".join(forget(gone_entry, "RM-02")[1])
+        code, _lines = validate(gone_entry, strict=True)
+        chk("a13_forget", "RM-02" not in _read(memory_path(gone_entry)) and "RM-02" not in render(gone_entry, r3)
+            and code == 0 and receipts_name in said)
+        before = read_all(gone_entry)
+        chk("a13_forget_of_an_unknown_id_changes_nothing", forget(gone_entry, "RM-99")[0] == 1 and read_all(gone_entry) == before)
+        gone_all = fresh_copy(base, "forget-all")
+        kept_files = {n: b for n, b in read_all(gone_all).items() if n not in (memory_name, receipts_name)}
+        chk("a13_forget_all_clears_memory_and_receipts", forget(gone_all, "--all")[0] == 0 and read_all(gone_all) == kept_files)
+        last = with_new_finding("forgotten-id")
+        forget(last, "RM-03")
+        record_new(last)
+        chk("a_forgotten_id_is_not_used_again", sorted(confirmed(last)) == ["RM-01", "RM-02", "RM-04"])
+
+        # a project whose markers an older version put in the author's notes
+        older = fresh_copy(base, "older")
+        marks = ["<!-- decision: RM-%02d %s author 2027-01-10T15-02 -->" % (n, kind)
+                 for n, kind in enumerate(("rejected", "modified", "deferred"), 1)]
+
+        def cite_the_note(evs):
+            for ev, mark in zip([ev for ev in evs if ev["event"] == "decide"], marks):
+                ev["decision_ref"].update(artifact="Diagnostic_State.md", marker=mark[5:-4])
+        edit_memory(older, cite_the_note)
+        os.remove(os.path.join(older, receipts_name))
+        note = os.path.join(older, "Diagnostic_State.md")
+        with open(note, "wb") as fh:
+            fh.write(("Mine. %s My words.\r\n%s\r\n<!--\r\n%s\r\n-->" % (marks[0], marks[1], marks[2][5:-4])).encode("utf-8"))
+        words = _bytes(note)
+        chk("older_markers_still_count", validate(older, strict=True)[0] == 0 and len(confirmed(older)) == 3)
+        write_run(older, r4, _FERRY_DRAFTS[2], [_ferry_finding("F-P2-01", "Chapter 1", "a new problem", "Must-Fix", "HIGH")])
+        chk("record_works_beside_older_markers", record_new(older) == 0 and len(confirmed(older)) == 4 and _bytes(note) == words)
+        code, said = forget(older, "RM-01")
+        chk("forget_names_an_older_marker_and_leaves_the_note", code == 0 and _bytes(note) == words
+            and any("Diagnostic_State.md" in ln and marks[0] in ln for ln in said) and "RM-01" not in confirmed(older))
+        chk("forget_all_leaves_the_note", forget(older, "--all")[0] == 0 and _bytes(note) == words
+            and memory_path(older) is None)
+        span = fresh_copy(base, "spanning-marker")
+        longer = "decision: RM-01 rejected author x --> KEEP <!-- y"
+        edit_memory(span, lambda evs: evs[0]["decision_ref"].update(artifact="Diagnostic_State.md", marker=longer))
+        _write(os.path.join(span, "Diagnostic_State.md"), "<!-- %s -->\n" % longer)
+        chk("spanning_marker_fails_m2", any("M2" in ln and "one comment" in ln for ln in validate(span)[1]))
+
+        # a receipt vouches for the one event the author confirmed, and is no decision by itself
+        spare = with_new_finding("spare-receipt")
+        real_replace = os.replace
+
+        def no_memory_write(src, dst):
+            if os.path.basename(dst) == memory_name:
+                raise OSError(28, "No space left on device")
+            real_replace(src, dst)
+        before, attempted = _bytes(memory_path(spare)), []
+        real_commit = _commit
+
+        def keep_attempt(changes):
+            attempted.extend(changes)
+            real_commit(changes)
+        with mock.patch.object(os, "replace", no_memory_write), mock.patch.dict(globals(), _commit=keep_attempt):
+            code = record_new(spare)
+        chk("a_spare_receipt_is_no_decision", code == 1 and "RM-04" in _read(os.path.join(spare, receipts_name))
+            and _bytes(memory_path(spare)) == before and sorted(confirmed(spare)) == ["RM-01", "RM-02", "RM-03"]
+            and "RM-04" not in view(spare) and "memory: RM-04" not in render(spare, r4) and validate(spare, strict=True)[0] == 0)
+        meant = json.loads(attempted[1][2].decode("utf-8").splitlines()[-1])
+        for what, change in (("another_note", {"note": "words the author never wrote"}),
+                             ("another_finding", {"finding": dict(meant["finding"], mechanism="another problem")}),
+                             ("another_id", {"memory_id": "RM-05"})):
+            forged = os.path.join(base, "forged-" + what)
+            shutil.copytree(spare, forged)
+            edit_memory(forged, lambda evs, c=change: evs.append(dict(meant, **c)))
+            chk("a_spare_receipt_does_not_confirm_" + what, len(confirmed(forged)) == 3
+                and any("M2" in ln for ln in validate(forged, strict=True)[1]))
+        chk("recording_again_takes_a_new_id", record_new(spare) == 0
+            and sorted(confirmed(spare)) == ["RM-01", "RM-02", "RM-03", "RM-05"] and validate(spare, strict=True)[0] == 0)
+
+        # a receipts file that is damaged, emptied or missing stops the command; it never counts as empty
+        def harm(receipts, how):
+            whole = _bytes(receipts)
+            if how == "missing":
+                os.remove(receipts)
+                return
+            with open(receipts, "wb") as fh:
+                fh.write({"not-utf-8": whole + b"\xff\n", "cut-short": whole[:-30], "empty": b"",
+                          "a-line-of-the-author's": whole + b"My words.\n",
+                          "one-receipt-lost": b"".join(whole.splitlines(True)[:-1])}[how])
+        for how in ("not-utf-8", "cut-short", "a-line-of-the-author's", "empty", "missing", "one-receipt-lost"):
+            harmed = with_new_finding("receipts-" + how)
+            harm(os.path.join(harmed, receipts_name), how)
+            before, refused = read_all(harmed), True
+            attempts = [lambda: record_new(harmed), lambda: quietly(["", "match", harmed, r4, "--write"]),
+                        lambda: validate(harmed, strict=True)[0]]
+            if how != "one-receipt-lost":
+                attempts += [lambda: quietly(["", "render", harmed, r3]), lambda: quietly(["", "view", harmed])]
+            if how in ("not-utf-8", "cut-short", "a-line-of-the-author's"):
+                attempts += [lambda: forget(harmed, "RM-01")[0], lambda: forget(harmed, "--all")[0]]
+            for attempt in attempts:
+                refused = refused and attempt() == 1 and read_all(harmed) == before
+            chk("stops_at_receipts_" + how, refused)
+
+        # a memory that is not UTF-8 is never emptied, and checking it does not pass
+        broken = fresh_copy(base, "unreadable")
+        with open(memory_path(broken), "ab") as fh:
+            fh.write(b"\xff\xfe not utf-8\n")
+        before = read_all(broken)
+        for name, attempt in (("record", lambda: record_new(broken, r1, F_P5_01="a")),
+                              ("match", lambda: quietly(["", "match", broken, r1, "--write"])),
+                              ("check", lambda: validate(broken)[0]),
+                              ("forget", lambda: forget(broken, "RM-02")[0]),
+                              ("forget_all", lambda: forget(broken, "--all")[0])):
+            chk("unreadable_memory_refused_by_" + name, attempt() == 1 and read_all(broken) == before)
+
+        # stop each command once at every file operation it makes. If it says it finished, the result is the
+        # one an undisturbed run gives; if not, the memory is as it was, and the worst left over is a receipt.
+        def private(root):
+            for name in (memory_name, receipts_name):
+                if os.path.exists(os.path.join(root, name)):
+                    os.chmod(os.path.join(root, name), 0o600)
+            return root
+
+        def modes_of(root):
+            return {n: os.stat(os.path.join(root, n)).st_mode & 0o777 for n in read_all(root)}
+
+        def stop_at(nth, root, seen):
+            def wrap(real, at=0):
+                def call(*args, **kwargs):
+                    name = args[at] if len(args) > at else None
+                    if isinstance(name, int) or (isinstance(name, str) and os.path.realpath(name).startswith(real_root)):
+                        seen.append(real)
+                        if len(seen) == nth:
+                            raise PermissionError(13, "Permission denied")
+                    return real(*args, **kwargs)
+                return call
+            real_root, patches = os.path.realpath(root), [mock.patch("builtins.open", wrap(open))]
+            patches += [mock.patch.object(os, n, wrap(getattr(os, n)))
+                        for n in ("open", "listdir", "fsync", "chmod", "replace", "remove", "close")]
+            # realpath uses lstat itself, so only _check's calls are stopped
+            real_lstat = os.lstat
+
+            def lstat(path, *args, **kwargs):
+                if sys._getframe(1).f_code is _check.__code__:
+                    seen.append(real_lstat)
+                    if len(seen) == nth:
+                        raise PermissionError(13, "Permission denied")
+                return real_lstat(path, *args, **kwargs)
+            stack = contextlib.ExitStack()
+            for patch in patches + [mock.patch.object(os, "lstat", lstat)]:
+                stack.enter_context(patch)
+            return stack
+
+        def first_project(tag):
+            root = os.path.join(base, tag)
+            write_run(root, r1, _FERRY_DRAFTS[0], _FERRY_LEDGERS[0][:2])
+            _write(os.path.join(root, "Diagnostic_State.md"), "My words.\n")
+            return root
+
+        for what, make, attempt in (
+                ("a_first_record", first_project, lambda root: record_new(root, r1, F_P5_01="a", F_P8_01="m")),
+                ("record", with_new_finding, record_new),
+                ("match", with_new_finding, lambda root: quietly(["", "match", root, r4, "--write"])),
+                ("forget", with_new_finding, lambda root: forget(root, "RM-02")[0]),
+                ("forget_all", with_new_finding, lambda root: forget(root, "--all")[0])):
+            whole = private(make("stop-%s-0" % what))
+            start = read_all(whole)
+            ok, nth = attempt(whole) == 0, 1
+            finished, modes, problems = read_all(whole), modes_of(whole), []
+            allowed = [start]
+            if what in ("a_first_record", "record"):
+                allowed.append(dict(start, **{receipts_name: finished[receipts_name]}))
+            if what == "forget_all":
+                allowed.append({n: b for n, b in start.items() if n != memory_name})
+            while True:
+                root, seen = private(make("stop-%s-%d" % (what, nth))), []
+                with stop_at(nth, root, seen):
+                    code = attempt(root)
+                if len(seen) < nth:
+                    break
+                left = read_all(root)
+                if left not in ([finished] if code == 0 else allowed) or validate(root, strict=True)[0] != 0 \
+                        or any(mode != modes.get(n, mode) for n, mode in modes_of(root).items()):
+                    problems.append(nth)
+                if code and attempt(root) != 0:  # once the trouble has passed, the same command finishes
+                    problems.append(-nth)
+                nth += 1
+            chk("stopped_anywhere_in_%s (%d places)" % (what, nth - 1), ok and nth > 10 and not problems)
+
+        # a link is never written through
+        for name in (memory_name, receipts_name):
+            linked, theirs = with_new_finding("linked-" + name), os.path.join(base, "theirs-" + name)
+            shutil.copyfile(os.path.join(linked, name), theirs)
+            os.remove(os.path.join(linked, name))
+            os.link(theirs, os.path.join(linked, name))
+            before, code = (read_all(linked), _bytes(theirs)), record_new(linked)
+            chk("a_linked_file_is_refused_" + name, code == 1 and forget(linked, "--all")[0] == 1
+                and (read_all(linked), _bytes(theirs)) == before)
+
         # a folder's own name is not a pattern: `book[s]` must never reach `books`
         literal, other = os.path.join(base, "book[s]"), os.path.join(base, "books")
         shutil.copytree(ferry, literal)
         shutil.copytree(ferry, other)
+        before = read_all(other)
         chk("bracketed_folder_is_read", validate(literal, strict=True)[0] == 0)
         forget(literal, "--all")
-        chk("bracketed_folder_never_reaches_a_sibling", memory_path(literal) is None and memory_path(other) is not None)
-        # a forget that finishes while --record is still asking is not undone by it
-        busy = fresh_copy(base, "changed-while-asking")
-        r_ask, r_out = scripted_author(F_P2_01="m")
-        write_run(busy, "2027-04-04_opus55_core-de", _FERRY_DRAFTS[2],
-                  [_ferry_finding("F-P2-01", "Chapter 1", "a new problem", "Must-Fix", "HIGH")])
+        chk("bracketed_folder_never_reaches_a_sibling", memory_path(literal) is None and read_all(other) == before)
 
-        def meanwhile(text):
-            if text.startswith("Author, type yes"):
-                forget(busy, "--all")
-            return r_ask(text)
-        chk("record_refuses_a_stale_confirmation", record(busy, "2027-04-04_opus55_core-de", ask=meanwhile, out=r_out) == 1
-            and memory_path(busy) is None)
-        cut = fresh_copy(base, "no-final-newline")
-        whole = _read(memory_path(cut))
-        _write(memory_path(cut), whole.rstrip("\n"))
-        _add(memory_path(cut), [whole.splitlines()[-1]])
-        chk("append_after_a_missing_final_newline", _read(memory_path(cut)) == whole + whole.splitlines()[-1] + "\n")
-        # what stays in the memory stays byte for byte
+        # a change made while the author is answering, or while a command is working, is not undone
+        busy = with_new_finding("changed-while-asking")
+        chk("record_refuses_a_stale_confirmation", record_new(busy, during=lambda: forget(busy, "--all")) == 1
+            and memory_path(busy) is None and not _listed(busy, RECEIPTS_GLOB))
+        for name, attempt in (("forget", lambda root: forget(root, "RM-01")[0]),
+                              ("forget_all", lambda root: forget(root, "--all")[0]),
+                              ("match", lambda root: quietly(["", "match", root, r4, "--write"]))):
+            busy = with_new_finding("changed-under-" + name)
+
+            def after_a_change(changes, root=busy):
+                with open(os.path.join(root, memory_name), "ab") as fh:
+                    fh.write(b"\n")
+                real_commit(changes)
+            before = _bytes(memory_path(busy)) + b"\n"
+            with mock.patch.dict(globals(), _commit=after_a_change):
+                code = attempt(busy)
+            chk("a_change_in_between_stops_" + name, code == 1 and _bytes(memory_path(busy)) == before)
+        # two first recordings at once: the second to finish refuses
+        fresh = os.path.join(base, "two-first-recordings")
+        for draft, stem in ((r1, "Ferry"), (r2, "Boat")):
+            write_run(fresh, draft, _FERRY_DRAFTS[0], [_ferry_finding("F-P5-01", "Chapter 1", "a problem", "Must-Fix", "HIGH")], project=stem)
+        chk("a_second_first_recording_refuses", record_new(
+            fresh, r1, during=lambda: record_new(fresh, r2, F_P5_01="a"), F_P5_01="a") == 1
+            and len(_listed(fresh, MEMORY_GLOB)) == 1 and validate(fresh, strict=True)[0] == 0)
+
+        # what stays in the memory stays byte for byte, and appending never joins two lines
         crlf = fresh_copy(base, "crlf")
-        three = [ln.encode("utf-8") for ln in _read(memory_path(crlf)).split("\n") if '"event": "decide"' in ln or '"event":"decide"' in ln][:3]
+        three = [ln.encode("utf-8") for ln in _read(memory_path(crlf)).split("\n") if '"event": "decide"' in ln]
         with open(memory_path(crlf), "wb") as fh:
             fh.write(b"\r\n".join(three))
         forget(crlf, "RM-02")
         chk("forget_keeps_the_other_lines_byte_for_byte", len(three) == 3 and _bytes(memory_path(crlf)) == three[0] + b"\r\n" + three[2])
-        # an artifact named another way is the same file
-        dotted = fresh_copy(base, "dotted-artifact")
-        _write(memory_path(dotted), _read(memory_path(dotted)).replace("Diagnostic_State.md", "./Diagnostic_State.md"))
-        chk("dotted_artifact_validates", validate(dotted, strict=True)[0] == 0)
-        forget(dotted, "RM-01")
-        chk("forget_finds_a_dotted_artifact", "RM-01" not in _read(os.path.join(dotted, "Diagnostic_State.md")))
-        # a marker is one comment: a longer one would take the words between two comments with it
-        span = fresh_copy(base, "spanning-marker")
-        span_md = os.path.join(span, "Diagnostic_State.md")
-        longer = "%s --> KEEP <!-- %s" % (marks["RM-01"][5:-4], marks["RM-02"][5:-4])
-
-        def widen(evs):
-            next(ev for ev in evs if ev["memory_id"] == "RM-01" and "decision_ref" in ev)["decision_ref"]["marker"] = longer
-        edit_memory(span, widen)
-        _write(span_md, "A <!-- %s --> B\n" % longer + _read(span_md))
-        chk("spanning_marker_fails_m2", any("M2" in ln and "one comment" in ln for ln in validate(span)[1]))
-        forget(span, "RM-01")
-        chk("forget_keeps_what_a_spanning_marker_covers", "KEEP %s B" % marks["RM-02"] in _read(span_md))
-        # a marker that cannot be removed stops forget before the memory changes; a link is never written through
-        stuck, theirs = fresh_copy(base, "stuck"), os.path.join(base, "theirs.md")
-        stuck_md = os.path.join(stuck, "Diagnostic_State.md")
-        shutil.copyfile(stuck_md, theirs)
-        os.remove(stuck_md)
-        os.link(theirs, stuck_md)
-        before = (_bytes(theirs), _bytes(memory_path(stuck)))
-        chk("forget_refuses_a_linked_file", forget(stuck, "RM-01")[0] == 1
-            and (_bytes(theirs), _bytes(memory_path(stuck))) == before)
-        shutil.copyfile(theirs, stuck_md + ".tmp")
-        os.replace(stuck_md + ".tmp", stuck_md)
-        chk("forget_can_be_run_again", forget(stuck, "RM-01")[0] == 0 and "RM-01" not in _read(stuck_md)
-            and "RM-01" not in _read(memory_path(stuck)) and _bytes(theirs) == before[0])
-        # a file that is there but cannot be read is not a missing one
-        denied = fresh_copy(base, "read-denied")
-        denied_files = [memory_path(denied), os.path.join(denied, "Diagnostic_State.md")]
-        before, real_open = [_bytes(f) for f in denied_files], open
-
-        def deny(target):
-            def opener(file, mode="r", *args, **kwargs):
-                if "r" in mode and os.path.realpath(file) == os.path.realpath(target):  # Windows: 8.3 temp names
-                    raise PermissionError(13, "Permission denied", file)
-                return real_open(file, mode, *args, **kwargs)
-            return mock.patch("builtins.open", opener)
-        d_ask, d_out = scripted_author(F_P5_01="a")
-        for what, target, attempt in (
-                ("forget_all", denied_files[0], lambda: forget(denied, "--all")[0]),
-                ("forget", denied_files[0], lambda: forget(denied, "RM-01")[0]),
-                ("record", denied_files[0], lambda: record(denied, r1, ask=d_ask, out=d_out)),
-                ("forget_of_a_note", denied_files[1], lambda: forget(denied, "RM-01")[0])):
-            with deny(target):
-                code = attempt()
-            chk("read_denied_refused_by_" + what, code == 1 and [_bytes(f) for f in denied_files] == before)
-
-        # a read that fails once, whichever one it is, neither empties the memory nor numbers it afresh
-        def deny_read(target, nth, seen):
-            def opener(file, mode="r", *args, **kwargs):
-                if "r" in mode and os.path.realpath(file) == os.path.realpath(target):
-                    seen.append(file)
-                    if len(seen) == nth:
-                        raise PermissionError(13, "Permission denied", file)
-                return real_open(file, mode, *args, **kwargs)
-            return mock.patch("builtins.open", opener)
-
-        def one_read_fails(tag, attempt, sound):
-            nth, ok = 1, True
-            while True:
-                flaky, seen = fresh_copy(base, "%s-%d" % (tag, nth)), []
-                files = [memory_path(flaky), os.path.join(flaky, "Diagnostic_State.md")]
-                held = [_bytes(f) for f in files]
-                with deny_read(files[0], nth, seen):
-                    code = attempt(flaky)
-                if len(seen) < nth:
-                    return ok and nth > 1  # every read has had its turn
-                ok = ok and ([_bytes(f) for f in files] == held if code else sound(flaky))
-                nth += 1
-
-        def record_once(root):
-            o_ask, o_out = scripted_author(F_P5_01="a")
-            return record(root, r1, ask=o_ask, out=o_out)
-
-        def ids_once(root):
-            made = [ev["memory_id"] for _n, ev, _e in load_events(memory_path(root)) if ev and ev["event"] == "decide"]
-            return len(made) == len(set(made))
-        chk("one_failed_read_in_forget_all", one_read_fails(
-            "flaky-all", lambda root: forget(root, "--all")[0],
-            lambda root: memory_path(root) is None and "decision: RM-" not in _read(os.path.join(root, "Diagnostic_State.md"))))
-        chk("one_failed_read_in_record", one_read_fails("flaky-record", record_once, ids_once))
+        cut = with_new_finding("no-final-newline")
+        for name in (memory_name, receipts_name):
+            whole = _bytes(os.path.join(cut, name))
+            with open(os.path.join(cut, name), "wb") as fh:
+                fh.write(whole.rstrip(b"\n"))
+        chk("append_after_a_missing_final_newline", record_new(cut) == 0 and len(confirmed(cut)) == 4
+            and validate(cut, strict=True)[0] == 0)
 
         # the copy of a private file is never readable by others, not even while it is being written
         if os.name != "nt":
-            private, modes, real_fsync = fresh_copy(base, "private"), [], os.fsync
-            os.chmod(memory_path(private), 0o600)
+            hidden, modes, real_fsync = private(fresh_copy(base, "private")), [], os.fsync
 
             def look(fd):
                 modes.append(os.fstat(fd).st_mode & 0o777)
                 real_fsync(fd)
             with mock.patch.object(os, "fsync", look):
-                _replace(memory_path(private), b"{}\n")
-            chk("a_private_file_stays_private", modes == [0o600] and os.stat(memory_path(private)).st_mode & 0o777 == 0o600)
+                forget(hidden, "RM-01")
+            chk("a_private_file_stays_private", modes == [0o600] and os.stat(memory_path(hidden)).st_mode & 0o777 == 0o600)
 
         # a disk that is full at the flush is full at the close as well, and the copy still goes
-        packed = fresh_copy(base, "full-at-close")
-        listing, real_fdopen = sorted(os.listdir(packed)), os.fdopen
+        packed, real_fdopen = fresh_copy(base, "full-at-close"), os.fdopen
+        before = read_all(packed)
 
         class Full(io.RawIOBase):
             def __init__(self, fd):
@@ -1494,104 +1735,7 @@ def run_self_test():
                 super().close()
         with mock.patch.object(os, "fdopen", lambda fd, mode: io.BufferedWriter(Full(fd))):
             code = forget(packed, "RM-01")[0]
-        chk("no_stray_copy_when_close_fails_too", code == 1 and sorted(os.listdir(packed)) == listing)
-
-        # where case is ignored, two spellings of one note are one file
-        cased = fresh_copy(base, "two-spellings")
-        note, other = os.path.join(cased, "Diagnostic_State.md"), os.path.join(cased, "diagnostic_state.md")
-
-        def respell(evs):
-            for ev in evs:
-                if ev["memory_id"] == "RM-02" and "decision_ref" in ev:
-                    ev["decision_ref"]["artifact"] = "diagnostic_state.md"
-        edit_memory(cased, respell)
-
-        def ignoring_case(real):
-            return lambda file, *args, **kwargs: real(
-                note if isinstance(file, str) and os.path.basename(file) == os.path.basename(other) else file, *args, **kwargs)
-        with mock.patch("builtins.open", ignoring_case(open)), mock.patch.object(os, "stat", ignoring_case(os.stat)), \
-                mock.patch.object(os, "lstat", ignoring_case(os.lstat)), mock.patch.object(os, "replace", (
-                    lambda src, dst, _real=os.replace: _real(src, note if os.path.basename(dst) == os.path.basename(other) else dst))):
-            code = forget(cased, "--all")[0]
-        chk("two_spellings_of_one_note_lose_every_marker", code == 0 and "decision: RM-" not in _read(note))
-
-        # a write that fails part way leaves every file as it was, and no stray copy
-        full = fresh_copy(base, "disk-full")
-        listing, before = sorted(os.listdir(full)), [_bytes(os.path.join(full, os.path.basename(f))) for f in denied_files]
-        write_run(full, "2027-04-04_opus55_core-de", _FERRY_DRAFTS[2],
-                  [_ferry_finding("F-P2-01", "Chapter 1", "a new problem", "Must-Fix", "HIGH")])
-        for step in ("fsync", "replace"):
-            f_ask, f_out = scripted_author(F_P2_01="m")
-            for what, attempt in (("forget", lambda: forget(full, "RM-01")[0]),
-                                  ("record", lambda: record(full, "2027-04-04_opus55_core-de", ask=f_ask, out=f_out))):
-                with mock.patch.object(os, step, side_effect=OSError(28, "No space left on device")):
-                    code = attempt()
-                chk("failed_%s_keeps_files_in_%s" % (step, what), code == 1 and sorted(os.listdir(full)) == listing
-                    and [_bytes(os.path.join(full, os.path.basename(f))) for f in denied_files] == before)
-
-        # a note that is not UTF-8 stops forget; once repaired, forget can be run again
-        latin = fresh_copy(base, "latin-1-note")
-        latin_md = os.path.join(latin, "Diagnostic_State.md")
-        good, memory = _bytes(latin_md), _bytes(memory_path(latin))
-        with open(latin_md, "wb") as fh:
-            fh.write(b"caf\xe9\n" + good)
-        chk("forget_refuses_a_note_it_cannot_decode", forget(latin, "RM-01")[0] == 1
-            and _bytes(latin_md) == b"caf\xe9\n" + good and _bytes(memory_path(latin)) == memory)
-        with open(latin_md, "wb") as fh:
-            fh.write(good)
-        chk("forget_after_the_note_is_repaired", forget(latin, "RM-01")[0] == 0 and "RM-01" not in _read(latin_md)
-            and "RM-01" not in _read(memory_path(latin)))
-
-        # forget finds every comment that M2 accepts, also one spread over lines
-        spread = fresh_copy(base, "marker-over-lines")
-        spread_md = os.path.join(spread, "Diagnostic_State.md")
-        rest = [ln for ln in _read(spread_md).split("\n") if "RM-01" not in ln]
-        with open(spread_md, "wb") as fh:
-            fh.write("\r\n".join(["Mine <!--", marks["RM-01"][5:-4], "--> too"] + rest).encode("utf-8"))
-        chk("marker_over_lines_validates", validate(spread, strict=True)[0] == 0)
-        forget(spread, "RM-01")
-        chk("forget_removes_a_marker_over_lines", _bytes(spread_md) == "\r\n".join(["Mine  too"] + rest).encode("utf-8"))
-
-        # `alias/../Diagnostic_State.md` leads into a filed run when alias is a link: the root note is not the one cited
-        if os.name != "nt":  # Windows resolves `..` before links
-            aliased = fresh_copy(base, "aliased")
-            os.makedirs(os.path.join(aliased, "runs", r1, "sub"))
-            os.symlink(os.path.join("runs", r1, "sub"), os.path.join(aliased, "alias"))
-            shutil.copyfile(os.path.join(aliased, "Diagnostic_State.md"), os.path.join(aliased, "runs", r1, "Diagnostic_State.md"))
-            _write(memory_path(aliased), _read(memory_path(aliased)).replace(
-                '"Diagnostic_State.md"', '"alias/../Diagnostic_State.md"'))
-            chk("aliased_artifact_validates", validate(aliased, strict=True)[0] == 0)
-            files = [memory_path(aliased), os.path.join(aliased, "Diagnostic_State.md"),
-                     os.path.join(aliased, "runs", r1, "Diagnostic_State.md")]
-            before = [_bytes(f) for f in files]
-            chk("forget_refuses_a_redirected_artifact", forget(aliased, "RM-01")[0] == 1
-                and [_bytes(f) for f in files] == before)
-
-        # two first recordings at once: the second to finish refuses
-        fresh = os.path.join(base, "two-first-recordings")
-        for draft, stem in ((r1, "Ferry"), (r2, "Boat")):
-            write_run(fresh, draft, _FERRY_DRAFTS[0], [_ferry_finding("F-P5-01", "Chapter 1", "a problem", "Must-Fix", "HIGH")], project=stem)
-        boat_ask, boat_out = scripted_author(F_P5_01="a")
-        first_ask, first_out = scripted_author(F_P5_01="a")
-
-        def overtaken(text):
-            if text.startswith("Author, type yes"):
-                record(fresh, r2, ask=boat_ask, out=boat_out)
-            return first_ask(text)
-        chk("a_second_first_recording_refuses", record(fresh, r1, ask=overtaken, out=first_out) == 1
-            and len(_glob(fresh, MEMORY_GLOB)) == 1 and validate(fresh, strict=True)[0] == 0)
-        broken = fresh_copy(base, "unreadable")
-        with open(memory_path(broken), "ab") as fh:
-            fh.write(b"\xff\xfe not utf-8\n")
-        before = open(memory_path(broken), "rb").read()
-        chk("a13_forget_never_empties_an_unreadable_file", forget(broken, "RM-02")[0] == 1
-            and open(memory_path(broken), "rb").read() == before)
-        files = [memory_path(broken), os.path.join(broken, "Diagnostic_State.md")]
-        held, (b_ask, b_out) = [_bytes(f) for f in files], scripted_author(F_P5_01="a")
-        for name, attempt in (("record", lambda: record(broken, r1, ask=b_ask, out=b_out)),
-                              ("match", lambda: main(["", "match", broken, r1, "--write"])),
-                              ("forget_all", lambda: forget(broken, "--all")[0])):
-            chk("unreadable_memory_refused_by_" + name, attempt() == 1 and [_bytes(f) for f in files] == held)
+        chk("no_stray_copy_when_close_fails_too", code == 1 and read_all(packed) == before)
 
         # 14: pressure lint.
         hostile = fresh_copy(base, "pressure")
@@ -1618,6 +1762,14 @@ USAGE = ("Usage: revision_memory.py revision-memory <project_root> [--strict] | 
 
 
 def main(argv):
+    try:
+        return _main(argv)
+    except OSError as exc:
+        print("ERROR: %s; nothing was changed" % exc)
+        return 1
+
+
+def _main(argv):
     args = list(argv[1:])
     if "--self-test" in args:
         return run_self_test()
@@ -1640,25 +1792,7 @@ def main(argv):
         if args[0] == "render":
             sys.stdout.write(render(root, run))
             return 0
-        path = memory_path(root)
-        if not path:
-            print("match: no memory file; nothing to match")
-            return 0
-        text = _read(path)
-        if text is None:
-            print("match: cannot read %s; nothing was matched" % os.path.basename(path))
-            return 1
-        events = match_events(fold(usable(parse_events(text), root)),
-                              run, load_run(root, run))
-        for ev in events:
-            print(_dumps(ev))
-        if "--write" in args:
-            try:
-                _add(path, [_dumps(ev) for ev in events])
-            except OSError as exc:
-                print("match: %s; nothing was written" % exc)
-                return 1
-        return 0
+        return match(root, run, write="--write" in args)
     elif len([a for a in args if a != "--strict"]) == 1 and os.path.isdir([a for a in args if a != "--strict"][0]):
         code, lines = validate([a for a in args if a != "--strict"][0], strict)
     else:
