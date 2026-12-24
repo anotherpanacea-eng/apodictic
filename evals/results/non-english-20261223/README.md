@@ -92,7 +92,7 @@ The Italian story (with its paragraphs repaired) and the Spanish essay were reru
 | Clear misreadings of the text | several | still at least one in each |
 
 So the rule fixes the language of the letter. It does not stop misreadings. Much of what is left in English is text the validators
-require. The Italian rerun also hit the crash in the table above by translating a pinned phrase, so the rule now names that phrase. A review after the reruns found two more spots where a translation would fail a validator, the Synthesis Coverage table and the Results Guide questions. The rule now names those too. A later review found that translating an audit name, an audit signal or a verdict band makes `audit-signal-propagation` or `severity-floor` pass without checking, and that `riga 120` or `Capitolo 2` does not count as a locator; both were reproduced, and the rule now covers them. None of this later wording has been rerun on a manuscript.
+require. The Italian rerun also hit the crash in the table above by translating a pinned phrase, so the rule now names that phrase. A review after the reruns found two more spots where a translation would fail a validator, the Synthesis Coverage table and the Results Guide questions. The rule now names those too. A later review found that translating an audit name, an audit signal or a verdict band makes `audit-signal-propagation` or `severity-floor` pass without checking, and that `riga 120` or `Capitolo 2` does not count as a locator; a translated `Severity:` label skips the evidence check, even when the translation only sits between the word and its colon. All were reproduced, and the rule now covers them. None of this later wording has been rerun on a manuscript.
 
 ## Two sentences for the README
 
