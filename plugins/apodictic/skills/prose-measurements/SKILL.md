@@ -43,5 +43,7 @@ warnings: no measurement establishes authorship, argument soundness or prose
 quality by itself. SETEC's word lists, readability formula, thresholds and
 reference averages are English, and it gives no warning on other languages. For
 a manuscript that is not in English, report its bands and scores as N/A and
-rely on the close reading. The SETEC script group and vendored client stay
-colocated under `scripts/`; research lookups belong to `../research-verification/SKILL.md`.
+rely on the close reading. This overrides any protocol step that asks for a
+score, a comparison with reference averages or a pre-flag; Argument Decision
+structure labels may still be reported as observations. The SETEC script group
+and vendored client stay colocated under `scripts/`; research lookups belong to `../research-verification/SKILL.md`.

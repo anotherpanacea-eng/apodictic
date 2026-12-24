@@ -1,8 +1,8 @@
 # Italian, Spanish, French and German manuscripts, 2026-12-23
 
 **Result.** The edit works in all four languages. Eight of eight runs finished, saved the manuscript intact, wrote to the
-writer in the right language and quoted accurately. Three things go wrong: the automatic prose measurements are English and
-don't say so, several checks pass without having checked anything, and the letters mix in English labels and sometimes
+writer in the right language and quoted accurately, apart from one wrong word in each of the two German letters.
+Three things go wrong: the automatic prose measurements are English and don't say so, several checks pass without having checked anything, and the letters mix in English labels and sometimes
 misread a sentence.
 
 Tested: apodictic `c199724` (v2.20.0 plus later changes), SETEC 2.1.0, Opus 5.6. The manuscripts are public-domain pieces of 960 to 2,560 words.
@@ -78,8 +78,8 @@ These wrong claims were checked against the manuscripts and are real:
 ## What changed, and the retest
 
 1. `output-policy.md` has a language rule: what stays in English, what to translate, which checks prove nothing, and "parse before you correct".
-2. `refutation_check.py` counts « » and „.
-3. The prose-measurements skill says to report SETEC scores as N/A outside English.
+2. `refutation_check.py` counts « ».
+3. The prose-measurements skill and the language rule say to report SETEC scores as N/A outside English, including in a full edit's rhythm pass.
 
 The Italian story (with its paragraphs repaired) and the Spanish essay were rerun on the new text:
 
@@ -92,13 +92,13 @@ The Italian story (with its paragraphs repaired) and the Spanish essay were reru
 | Clear misreadings of the text | several | still at least one in each |
 
 So the rule fixes the language of the letter. It does not stop misreadings. Much of what is left in English is text the validators
-require. The Italian rerun also hit the crash in the table above by translating a pinned phrase, so the rule now names that phrase. A review after the reruns found two more spots where a translation would fail a validator, the Synthesis Coverage table and the Results Guide questions. The rule now names those too; that last wording has not been rerun.
+require. The Italian rerun also hit the crash in the table above by translating a pinned phrase, so the rule now names that phrase. A review after the reruns found two more spots where a translation would fail a validator, the Synthesis Coverage table and the Results Guide questions. The rule now names those too. A later review found that translating an audit name, an audit signal or a verdict band makes `audit-signal-propagation` or `severity-floor` pass without checking, and that `riga 120` or `Capitolo 2` does not count as a locator; both were reproduced, and the rule now covers them. None of this later wording has been rerun on a manuscript.
 
 ## Two sentences for the README
 
 `README.md` is held by draft PR 513, so these are not in this change:
 
-> APODICTIC has been tested on short pieces in Italian, Spanish, French and German: it quotes them accurately and writes back in your language, though some headings stay in English and you should double-check any advice about grammar. Its automatic prose measurements are built for English, so ignore those scores in other languages.
+> APODICTIC has been tested on short pieces in Italian, Spanish, French and German: it writes back in your language and nearly always quotes the text exactly (two German quotations had a wrong word), though some headings stay in English and you should double-check any advice about grammar. Its automatic prose measurements are built for English, so ignore those scores in other languages.
 
 ## Left for later
 
