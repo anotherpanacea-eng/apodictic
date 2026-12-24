@@ -209,7 +209,7 @@ _INTAKE_VOICE = {
     "revision-memory": (
         "revision_memory.py",
         "<project_root> [--strict] | revision-memory match|render <project_root> <run> [--write] "
-        "| revision-memory --record <project_root> <run> | revision-memory forget <project_root> RM-NN|--all "
+        "| revision-memory --record <project_root> <run> "
         "| --self-test",
     ),
 }

@@ -19,7 +19,7 @@
       "properties": {
         "run":      {"type": "string"},
         "artifact": {"type": "string", "$comment": "path relative to the project root of the file that carries the marker"},
-        "marker":   {"type": "string", "$comment": "the marker body, e.g. 'decision: RM-03 deferred author 2027-01-10T15-02 <checksum of the event>'; markers from before the receipts file have no checksum"}
+        "marker":   {"type": "string", "$comment": "the marker body, e.g. 'decision: RM-03 decide author 2027-01-10T15-02'"}
       }
     },
     "note":        {"type": "string", "maxLength": 280, "$comment": "the author's own words, modified decisions only"},
