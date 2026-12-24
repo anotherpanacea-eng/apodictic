@@ -39,6 +39,7 @@ import re
 import shutil
 import sys
 import tempfile
+from unittest import mock
 
 import apodictic_artifacts as art
 import regression_diff as rd
@@ -83,10 +84,12 @@ def _read(path):
 
 
 def _bytes(path):
+    """The file's bytes, or None if there is no such file. A file that is there but cannot be read raises
+    OSError: taken for a missing one, it would be deleted or numbered afresh."""
     try:
         with open(path, "rb") as fh:
             return fh.read()
-    except OSError:
+    except FileNotFoundError:
         return None
 
 
@@ -588,7 +591,7 @@ def _m2(root, ev, where):
         return errs + ["M2 %s: marker %r is not the body of one comment" % (where, marker)]
     if text is None:
         errs.append("M2 %s: decision_ref artifact %r does not resolve" % (where, ref.get("artifact")))
-    elif not isinstance(marker, str) or not re.search(r"<!--\s*%s\s*-->" % re.escape(marker), text):
+    elif not isinstance(marker, str) or not _comment_re(marker).search(text):
         errs.append("M2 %s: marker %r not found in %s" % (where, marker, ref.get("artifact")))
     else:
         kind = ev.get("event")
@@ -727,27 +730,41 @@ def validate(root, strict=False):
 
 # ---------------------------------------------------------------- writers
 
-def _open(path, mode):
-    """Open one of the project's own files to write it, never a link: that would change some other file."""
-    if os.path.lexists(path) and (os.path.islink(path) or os.stat(path).st_nlink > 1):
-        raise OSError("%s is a link to another file" % os.path.basename(path))
-    return open(path, mode)
-
-
 def _check_writable(*paths):
-    """Raise OSError now, before anything has changed, if one of these cannot be written."""
+    """Raise OSError now, before anything has changed, if one of these cannot be written. A link is refused:
+    writing it would change some other file."""
     for path in paths:
         if os.path.lexists(path):
-            _open(path, "ab").close()
+            if os.path.islink(path) or os.stat(path).st_nlink > 1:
+                raise OSError("%s is a link to another file" % os.path.basename(path))
+            open(path, "ab").close()
+
+
+def _replace(path, data):
+    """Write one of the project's own files whole or not at all: a full disk leaves the old file as it was."""
+    _check_writable(path)
+    new = "%s.%d.new" % (path, os.getpid())
+    with open(new, "xb") as fh:
+        try:
+            fh.write(data)
+            fh.flush()
+            os.fsync(fh.fileno())
+            fh.close()  # Windows cannot rename an open file
+            if os.path.exists(path):
+                shutil.copymode(path, new)
+            os.replace(new, path)
+        except BaseException:
+            fh.close()
+            os.remove(new)
+            raise
 
 
 def _add(path, lines):
     """Append whole lines. A last line without its newline would swallow the first of them."""
     if lines:
         prior = _bytes(path) or b""
-        with _open(path, "ab") as fh:
-            fh.write(("" if not prior or prior.endswith(b"\n") else "\n").encode() + "".join(
-                line + "\n" for line in lines).encode("utf-8"))
+        _replace(path, prior + ("" if not prior or prior.endswith(b"\n") else "\n").encode() + "".join(
+            line + "\n" for line in lines).encode("utf-8"))
 
 
 def _marker_line(mid, marker):
@@ -758,27 +775,47 @@ def _spans_comments(marker):
     return "-->" in marker or "<!--" in marker
 
 
+def _comment_re(marker):
+    """The comment whose body is this marker, in a file with any line endings."""
+    body = r"(?:\r\n|\r|\n)".join(re.escape(part) for part in marker.split("\n"))
+    return re.compile(r"<!--\s*%s\s*-->" % body)
+
+
+def _own_note(root, name):
+    """The project-root note an artifact name leads to, or None if it leads anywhere else."""
+    base = os.path.realpath(root)
+    named, real = os.path.normpath(os.path.join(base, name)), os.path.realpath(os.path.join(base, name))
+    if not any(os.path.dirname(p) == base and p.endswith(".md") for p in (named, real)):
+        return None  # a filed run is never edited
+    if os.path.normcase(named) != os.path.normcase(real):
+        raise OSError("%s goes through a link to another file" % name)
+    return real
+
+
 def _unmark(root, events):
     """Take these events' own markers out of the project-root files they cite. The line record() wrote goes
-    whole; anywhere else only the comment goes, and the author's words around it stay."""
-    base = os.path.realpath(root)
+    whole; anywhere else only the comment goes, and the author's words around it stay. Every file is read
+    before the first is written, and one that cannot be read raises OSError."""
+    before, after = {}, {}
     for ev in events:
         ref = ev.get("decision_ref") if isinstance(ev, dict) else None
         mid, marker, name = (ev.get("memory_id"), ref.get("marker"), ref.get("artifact")) if isinstance(ref, dict) else (None,) * 3
         if not (isinstance(marker, str) and isinstance(name, str)) or _spans_comments(marker) or marker.split()[:2] != ["decision:", mid]:
             continue
-        path = os.path.normpath(os.path.join(base, name))
-        if os.path.dirname(path) != base or not path.endswith(".md"):  # a filed run is never edited
+        path = _own_note(root, name)
+        if path is None:
             continue
-        try:
-            before = (_bytes(path) or b"").decode("utf-8")  # bytes: line endings stay as they are
-        except UnicodeDecodeError:
-            continue
-        after = "\n".join(re.sub(r"<!--\s*%s\s*-->" % re.escape(marker), "", line)
-                          for line in before.split("\n") if line.rstrip() != _marker_line(mid, marker))
-        if after != before:
-            with _open(path, "wb") as fh:
-                fh.write(after.encode("utf-8"))
+        if path not in before:
+            try:
+                before[path] = after[path] = (_bytes(path) or b"").decode("utf-8")  # bytes: line endings stay as they are
+            except UnicodeDecodeError:
+                raise OSError("%s is not UTF-8 text" % os.path.basename(path)) from None
+        lines = [line for line in after[path].split("\n") if line.rstrip() != _marker_line(mid, marker)]
+        after[path] = _comment_re(marker).sub("", "\n".join(lines))
+    changed = [path for path in after if after[path] != before[path]]
+    _check_writable(*changed)
+    for path in changed:
+        _replace(path, after[path].encode("utf-8"))
 
 
 def forget(root, target):
@@ -790,7 +827,7 @@ def forget(root, target):
     name = os.path.basename(path)
     try:
         text = (_bytes(path) or b"").decode("utf-8")
-    except UnicodeDecodeError:
+    except (OSError, UnicodeDecodeError):
         return 1, ["forget: cannot read %s; nothing was changed. Repair it, or delete it yourself" % name]
     lines = re.findall(r"[^\n]*\n|[^\n]+", text)  # each with its own line ending, so the rest stays byte for byte
     if target == "--all":
@@ -809,8 +846,7 @@ def forget(root, target):
         if kept is None:
             os.remove(path)
         else:
-            with _open(path, "wb") as fh:
-                fh.write("".join(kept).encode("utf-8"))
+            _replace(path, "".join(kept).encode("utf-8"))
     except OSError as exc:
         return 1, ["forget: %s. %s still holds %s; fix that and run forget again"
                    % (exc, name, "everything" if kept is None else target)]
@@ -871,9 +907,14 @@ def record(root, run_arg, ask=input, out=print, now=None):
         stems = [os.path.basename(p).split("_Findings_Ledger_")[0]
                  for p in _glob(os.path.join(root, "runs", run), "*_Findings_Ledger_*.md")]
         path = os.path.join(root, "%s_Revision_Memory.jsonl" % (stems[0] if stems else "Project"))
-    start = _bytes(path)
+    unreadable = "--record: cannot read %s; nothing was written." % os.path.basename(path)
+    try:
+        start = _bytes(path)
+    except OSError:
+        out(unreadable)
+        return 1
     if start is not None and _read(path) is None:
-        out("--record: cannot read %s; nothing was written." % os.path.basename(path))
+        out(unreadable)
         return 1
     raw = load_events(path)
     events = usable(raw, root)
@@ -982,7 +1023,12 @@ def record(root, run_arg, ask=input, out=print, now=None):
                         fingerprint=fingerprint(data["snapshot"], f), **item["extra"])
         new.append(base)
         markers.append(_marker_line(mid, marker))
-    if _bytes(path) != start or memory_path(root) not in (None, path):
+    try:
+        changed = _bytes(path) != start or memory_path(root) not in (None, path)
+    except OSError:
+        out(unreadable)
+        return 1
+    if changed:
         out("--record: the memory changed while you were answering, so nothing was written. Run it again.")
         return 1
     state = os.path.join(root, "Diagnostic_State.md")
@@ -1343,6 +1389,79 @@ def run_self_test():
         os.replace(stuck_md + ".tmp", stuck_md)
         chk("forget_can_be_run_again", forget(stuck, "RM-01")[0] == 0 and "RM-01" not in _read(stuck_md)
             and "RM-01" not in _read(memory_path(stuck)) and _bytes(theirs) == before[0])
+        # a file that is there but cannot be read is not a missing one
+        denied = fresh_copy(base, "read-denied")
+        denied_files = [memory_path(denied), os.path.join(denied, "Diagnostic_State.md")]
+        before, real_open = [_bytes(f) for f in denied_files], open
+
+        def deny(target):
+            def opener(file, mode="r", *args, **kwargs):
+                if file == target and "r" in mode:
+                    raise PermissionError(13, "Permission denied", file)
+                return real_open(file, mode, *args, **kwargs)
+            return mock.patch("builtins.open", opener)
+        d_ask, d_out = scripted_author(F_P5_01="a")
+        for what, target, attempt in (
+                ("forget_all", denied_files[0], lambda: forget(denied, "--all")[0]),
+                ("forget", denied_files[0], lambda: forget(denied, "RM-01")[0]),
+                ("record", denied_files[0], lambda: record(denied, r1, ask=d_ask, out=d_out)),
+                ("forget_of_a_note", denied_files[1], lambda: forget(denied, "RM-01")[0])):
+            with deny(target):
+                code = attempt()
+            chk("read_denied_refused_by_" + what, code == 1 and [_bytes(f) for f in denied_files] == before)
+
+        # a write that fails part way leaves every file as it was, and no stray copy
+        full = fresh_copy(base, "disk-full")
+        listing, before = sorted(os.listdir(full)), [_bytes(os.path.join(full, os.path.basename(f))) for f in denied_files]
+        write_run(full, "2027-04-04_opus55_core-de", _FERRY_DRAFTS[2],
+                  [_ferry_finding("F-P2-01", "Chapter 1", "a new problem", "Must-Fix", "HIGH")])
+        for step in ("fsync", "replace"):
+            f_ask, f_out = scripted_author(F_P2_01="m")
+            for what, attempt in (("forget", lambda: forget(full, "RM-01")[0]),
+                                  ("record", lambda: record(full, "2027-04-04_opus55_core-de", ask=f_ask, out=f_out))):
+                with mock.patch.object(os, step, side_effect=OSError(28, "No space left on device")):
+                    code = attempt()
+                chk("failed_%s_keeps_files_in_%s" % (step, what), code == 1 and sorted(os.listdir(full)) == listing
+                    and [_bytes(os.path.join(full, os.path.basename(f))) for f in denied_files] == before)
+
+        # a note that is not UTF-8 stops forget; once repaired, forget can be run again
+        latin = fresh_copy(base, "latin-1-note")
+        latin_md = os.path.join(latin, "Diagnostic_State.md")
+        good, memory = _bytes(latin_md), _bytes(memory_path(latin))
+        with open(latin_md, "wb") as fh:
+            fh.write(b"caf\xe9\n" + good)
+        chk("forget_refuses_a_note_it_cannot_decode", forget(latin, "RM-01")[0] == 1
+            and _bytes(latin_md) == b"caf\xe9\n" + good and _bytes(memory_path(latin)) == memory)
+        with open(latin_md, "wb") as fh:
+            fh.write(good)
+        chk("forget_after_the_note_is_repaired", forget(latin, "RM-01")[0] == 0 and "RM-01" not in _read(latin_md)
+            and "RM-01" not in _read(memory_path(latin)))
+
+        # forget finds every comment that M2 accepts, also one spread over lines
+        spread = fresh_copy(base, "marker-over-lines")
+        spread_md = os.path.join(spread, "Diagnostic_State.md")
+        rest = [ln for ln in _read(spread_md).split("\n") if "RM-01" not in ln]
+        with open(spread_md, "wb") as fh:
+            fh.write("\r\n".join(["Mine <!--", marks["RM-01"][5:-4], "--> too"] + rest).encode("utf-8"))
+        chk("marker_over_lines_validates", validate(spread, strict=True)[0] == 0)
+        forget(spread, "RM-01")
+        chk("forget_removes_a_marker_over_lines", _bytes(spread_md) == "\r\n".join(["Mine  too"] + rest).encode("utf-8"))
+
+        # `alias/../Diagnostic_State.md` leads into a filed run when alias is a link: the root note is not the one cited
+        if os.name != "nt":  # Windows resolves `..` before links
+            aliased = fresh_copy(base, "aliased")
+            os.makedirs(os.path.join(aliased, "runs", r1, "sub"))
+            os.symlink(os.path.join("runs", r1, "sub"), os.path.join(aliased, "alias"))
+            shutil.copyfile(os.path.join(aliased, "Diagnostic_State.md"), os.path.join(aliased, "runs", r1, "Diagnostic_State.md"))
+            _write(memory_path(aliased), _read(memory_path(aliased)).replace(
+                '"Diagnostic_State.md"', '"alias/../Diagnostic_State.md"'))
+            chk("aliased_artifact_validates", validate(aliased, strict=True)[0] == 0)
+            files = [memory_path(aliased), os.path.join(aliased, "Diagnostic_State.md"),
+                     os.path.join(aliased, "runs", r1, "Diagnostic_State.md")]
+            before = [_bytes(f) for f in files]
+            chk("forget_refuses_a_redirected_artifact", forget(aliased, "RM-01")[0] == 1
+                and [_bytes(f) for f in files] == before)
+
         # two first recordings at once: the second to finish refuses
         fresh = os.path.join(base, "two-first-recordings")
         for draft, stem in ((r1, "Ferry"), (r2, "Boat")):
