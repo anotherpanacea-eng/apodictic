@@ -182,7 +182,7 @@ On standard-context models (<1M tokens), APODICTIC falls back to per-pass subage
 - **Sequential**: The standard read on standard-context models.
 - **Hybrid**: Only when you ask for it by name.
 
-**What a run uses.** Measured on public-domain novels with Claude Opus 5.6 at high effort, in the default mode:
+**What a run uses.** Measured on public-domain novels with Claude Opus 5.6 at high effort, in the default mode unless a row says otherwise:
 
 | Work | Book length | New tokens | Time |
 |---|---|---|---|
@@ -192,7 +192,7 @@ On standard-context models (<1M tokens), APODICTIC falls back to per-pass subage
 | Core edit | 137,000 words | 3.9 million (one run) | 51 minutes |
 | Core edit in swarm mode | 137,000 words | 7.5 million (one run) | 69 minutes |
 
-A run also re-reads 7 to 11 times as many tokens from cache, which cost less each. Sequential mode has not been measured, and the one hybrid run was counted differently, so neither has a cost comparison. Other models will differ. Short stories, single audits, `/ready`, `/coach` and `/triage-feedback` have not been measured yet; see [what is measured and what isn't](https://github.com/anotherpanacea-eng/apodictic/blob/main/docs/measured-run-costs.md).
+A run in the default mode also re-reads 7 to 11 times as many tokens from cache, which cost less each; the swarm run re-read about 5 times as many. Sequential mode has not been measured, and the one hybrid run was counted differently, so neither has a cost comparison. Other models will differ. Short stories, single audits, `/ready`, `/coach` and `/triage-feedback` have not been measured yet; see [what is measured and what isn't](https://github.com/anotherpanacea-eng/apodictic/blob/main/docs/measured-run-costs.md).
 
 To invoke swarm: tell the editor "run this in swarm mode" at intake.
 

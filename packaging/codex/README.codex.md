@@ -209,7 +209,7 @@ On standard-context models, APODICTIC falls back to per-pass subagent dispatch w
 - **Swarm**: Final-round diagnostics before submission, or when prior runs produced findings that echo rather than complicate each other.
 - **Sequential / Hybrid**: Automatic on standard-context models; not typically needed on large-context models unless you prefer per-pass isolation.
 
-**What a run uses.** Measured on public-domain novels in Claude Code (Opus 5.6, high effort), in the default mode. No run on ChatGPT or Codex has been measured, so treat these as a rough guide:
+**What a run uses.** Measured on public-domain novels in Claude Code (Opus 5.6, high effort), in the default mode unless a row says otherwise. No run on ChatGPT or Codex has been measured, so treat these as a rough guide:
 
 | Work | Book length | New tokens | Time |
 |---|---|---|---|
@@ -219,7 +219,7 @@ On standard-context models, APODICTIC falls back to per-pass subagent dispatch w
 | Core edit | 137,000 words | 3.9 million (one run) | 51 minutes |
 | Core edit in swarm mode | 137,000 words | 7.5 million (one run) | 69 minutes |
 
-A run also re-reads 7 to 11 times as many tokens from cache, which cost less each. Sequential mode has not been measured, and the one hybrid run was counted differently, so neither has a cost comparison. Short stories, single audits, readiness checks, coaching and feedback triage have not been measured yet; see [what is measured and what isn't](https://github.com/anotherpanacea-eng/apodictic/blob/main/docs/measured-run-costs.md).
+A run in the default mode also re-reads 7 to 11 times as many tokens from cache, which cost less each; the swarm run re-read about 5 times as many. Sequential mode has not been measured, and the one hybrid run was counted differently, so neither has a cost comparison. Short stories, single audits, readiness checks, coaching and feedback triage have not been measured yet; see [what is measured and what isn't](https://github.com/anotherpanacea-eng/apodictic/blob/main/docs/measured-run-costs.md).
 
 To invoke swarm: tell the editor "run this in swarm mode" at intake.
 
