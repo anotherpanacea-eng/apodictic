@@ -11,3 +11,5 @@ Fourteen audits have a second pair, written after the first round. Results and m
 `../../results/audit-planted-flaws-20261222/README.md`, `../../results/audit-planted-flaws-2-20261222/README.md` and
 `../../results/audit-planted-flaws-3-20261223/README.md`. These are data for occasional runs. No validator or CI step
 reads them. A reader being tested must not see `key.md`, the twin, or this file.
+The names here give the answer away, so copy each passage into its own folder under a neutral name first. The recorded runs did this: each
+reader got `manuscript.md` (or `chapter-1.md` to `chapter-4.md`) in a numbered folder.

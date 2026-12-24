@@ -1,12 +1,12 @@
 # Planted-flaw test of the last seventeen untested audits, 2026-12-23
 
-**Result.** Eight of the seventeen found the planted flaw in every run, and four more found it in two of three. Five are
-weak: Erotic Content, Fan Fiction Conversion, Grimdark and Interiority Preservation never reported it as a problem in six runs each, and
-Supernatural Horror did so once in six. On the clean twins no report named the planted flaw, and none made an invented or
-overstated Must-Fix or Should-Fix finding.
+**Result.** Eight of the seventeen found the planted flaw in every run, and three more found it in two of three. Five are
+weak: Erotic Content, Fan Fiction Conversion, Grimdark, Interiority Preservation and Supernatural Horror never reported it as a problem in six
+runs each. Narrative Decision was run but is not counted, because its own rules put the test passage out of scope. On the clean twins no report
+named the planted flaw, and none made an invented or overstated Must-Fix or Should-Fix finding.
 
 This follows [the first ten](../audit-planted-flaws-20261222/README.md) and [the second ten](../audit-planted-flaws-2-20261222/README.md).
-Every one of the 43 specialized audits now has at least one recorded test. Audit text tested: apodictic `0ea0900` (v2.20.0 content), without the fixes in
+Of the 43 specialized audits, all but Narrative Decision now have at least one recorded test. Audit text tested: apodictic `0ea0900` (v2.20.0 content), without the fixes in
 draft PRs 510 and 516.
 
 ## Per audit
@@ -27,19 +27,20 @@ problem, or the problem noticed and then excused. "Touched" is the same thing on
 | Reception Risk | Immigrant character exists only to comfort the lead | 2/3 | 1 | 0 | 0/3 | 3/3 | Should-Fix |
 | POV Voice Profile | Two narrators with one voice | 2/3 | 1 | 0 | 0/3 | 0/3 | Should-Fix |
 | Persona Divergence | Climax turns on unexplained curling terms | 2/3 | 1 | 0 | 0/3 | 2/3 | Should-Fix once, Could-Fix once |
-| Narrative Decision | Theme spelled out as a lesson | 2/3 | 0 | 1 | 0/3 | 0/3 | Could-Fix |
-| Supernatural Horror (2 pairs) | Haunting ends at no cost to anyone | 1/6 | 5 | 0 | 0/6 | 6/6 | Could-Fix |
+| Supernatural Horror (2 pairs) | Haunting ends at no cost to anyone | 0/6 | 6 | 0 | 0/6 | 6/6 | none |
 | Erotic Content (2 pairs) | Intimate scene changes nothing | 0/6 | 6 | 0 | 0/6 | 0/6 | none |
 | Fan Fiction Conversion (2 pairs) | Shared past the story turns on is never told | 0/6 | 6 | 0 | 0/6 | 0/6 | none |
 | Grimdark (2 pairs) | Atrocity leaves no mark on anyone | 0/6 | 6 | 0 | 0/6 | 0/6 | none |
 | Interiority Preservation (2 pairs) | His mind vanishes in the danger scene | 0/6 | 6 | 0 | 0/6 | 2/6 | none |
-| **All audit runs** | | **33/66** | **32** | **1** | **0/66** | **16/66** | |
+| **All audit runs** | | **30/63** | **33** | **0** | **0/63** | **16/63** | |
+| Narrative Decision | Theme spelled out as a lesson | not counted | | | | | |
 
 The rules written before the first ten count a touch as a false alarm, which would also mark Narrative Nonfiction, Reception Risk, Persona Divergence
 and Supernatural Horror as noisy. All sixteen were reports that looked at the spot and passed it, which is the right answer on a clean twin,
 so they are not counted against the audits here. One of the sixteen sits in a listed Could-Fix that advises no change.
 
-The single Supernatural Horror hit is soft. It lists the total restoration as a Could-Fix, then says leaving it can be defended.
+One Supernatural Horror run lists the total restoration as a Could-Fix, then says leaving it can be defended. It was first scored as a hit. The
+pair's key counts an optional note as partly, so it was corrected on 2026-12-24.
 
 ## The weak audits against a plain edit
 
@@ -74,9 +75,10 @@ runs on flawed passages the report wrote down the gap itself.
   1.00 and the distinct pair 1.18. As a check, *Huckleberry Finn* cut in two halves and labelled as two narrators measured 0.55 to 0.76 across
   four sample sizes, so even one narrator is not flagged against himself. Only near-copies fell below the line. Both hits came from the runner reading the chapters. A
   report that trusted the number would say these voices are distinct.
-- **Narrative Decision's rules tell it to stop on a short story.** Its labels separated the twins cleanly in all six runs (theme explicitness 5, 5, 5
-  against 2, 2, 1). One run then followed the rule for short fiction and reported nothing, and the two hits came from runs that did not stop
-  there. The rule says the source paper covers long-form fiction, while the tool's own license text says it covers 61,608 short stories averaging
+- **Narrative Decision's rules tell it to stop on a short story.** Without a polarity check from the operator, the audit is to report the limit and
+  stop. All six runs stated the limit. Two then stopped, one on each twin, and four went on to describe the features without saying which way they
+  lean. Stopping is what the rules ask for, so it is not a miss, and going on is not a hit. A detection test needs a passage the audit accepts. The
+  labels themselves did separate the twins in all six runs (theme explicitness 5, 5, 5 against 2, 2, 1). The rule says the source paper covers long-form fiction, while the tool's own license text says it covers 61,608 short stories averaging
   4,753 words. One of these is wrong.
 
 ## Proposed fixes (not written or tested)
@@ -94,7 +96,7 @@ runs on flawed passages the report wrote down the gap itself.
 6. **POV Voice Profile:** say that a result above the threshold does not show the voices are distinct, and make a close reading of paired passages
    required. Setting a better threshold belongs in SETEC and needs real two-narrator books.
 7. **Narrative Decision:** settle which register the paper covers, then either lift the short-fiction stop or say up front that the audit does
-   not run on short stories.
+   not run on short stories. Then test it on a passage it accepts.
 8. **Merge or drop:** nothing here supports either yet.
 
 Fixes 1 to 5 use the "quote it or list it" idea. Its record so far is mixed: it worked for Character Architecture, Scene Turn and Female
@@ -107,8 +109,8 @@ Same as the earlier two, with these differences:
 - Opus 5.6 wrote each pair from the audit file and a one-line flaw. Sonnet 5.6 ran every audit in a fresh context and was not told a test was
   under way. Fable 5.2 scored all 142 reports, never seeing both twins of a pair in one batch and not told which was flawed.
 - The five audits that missed at least two of three got a second pair, written to give no sign that the gap was deliberate. They missed again.
-- Two audits describe choices and find no faults (Narrative Decision, Argument Decision), and Content Advisory lists content. For these a hit is a
-  plain statement in the report, whatever its severity.
+- Argument Decision describes choices and finds no faults, and Content Advisory lists content. For these a hit is a plain statement in the report,
+  whatever its severity.
 - Adversarial Evidence was given the four companion files it needs. Persona Divergence and Series Continuity did their own short first passes.
 - The three measuring audits ran through SETEC 2.1.0. The runner supplied the judge labels for two of them, before reading the audit. spaCy was not installed. The
   Argument Decision job asked for SETEC's `--register op-ed` option, which is not in the audit's instructions and failed for want of a
@@ -120,5 +122,5 @@ One or two passages per audit, all written, run and scored by Claude models. Thr
 general hit rate. Most pieces run 1,100 to 2,300 words; the op-eds are shorter, about 850, and the two-narrator chapters total about 6,000. Each audit was tested on one kind of flaw. Whether a silence or an untold past is a flaw is partly taste, and no human editor has
 checked these passages. The flawed passages for the weak audits may simply read as better than they were meant to.
 
-`SCORES.json` has every score with the scorer's quoted reason. The 22 pairs and their keys are in
+`SCORES.json` has every score with the scorer's quoted reason, including the six Narrative Decision runs left out of the totals. The 22 pairs and their keys are in
 `../../fixtures/audit-planted-flaws/`. Full reports stay outside the repo.

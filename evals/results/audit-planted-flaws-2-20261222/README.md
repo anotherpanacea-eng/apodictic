@@ -102,7 +102,7 @@ flaw is partly taste, more so than a forgotten injury, and no human editor has c
 
 ## What had no test at this point
 
-Seventeen of 43, since covered by [the third report](../audit-planted-flaws-3-20261223/README.md): shelf, series, interiority, narrative-decision, argument-decision, reception-risk, series-continuity,
+Seventeen of 43, since run in [the third report](../audit-planted-flaws-3-20261223/README.md), which counts all but narrative-decision: shelf, series, interiority, narrative-decision, argument-decision, reception-risk, series-continuity,
 content-advisory, persona-divergence, pov-voice-profile, narrative-nonfiction, fanfic, supernatural-horror, grimdark,
 erotic, consent and adversarial-evidence-review.
 
