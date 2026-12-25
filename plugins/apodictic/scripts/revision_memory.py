@@ -14,8 +14,9 @@ Commands:
   revision_memory.py --record <project_root> <run>                author records decisions (terminal,
                                                                   typed yes; the only decide writer)
   revision_memory.py view <project_root>                          the writer's memory view
-  revision_memory.py forget <project_root> (RM-NN | --all)        drop an entry, or all of memory
   revision_memory.py --self-test
+
+No command undoes a decision in this version; UNDO_BY_HAND says how the author can.
 
 Checks (M1 is always an ERROR; the rest WARN, ERROR under --strict):
   M1 schema, closed keys, per-event fields, unique decide per entry, event order.
@@ -44,6 +45,18 @@ import apodictic_artifacts as art
 import regression_diff as rd
 
 SCHEMA_ID = "apodictic.revision_decision.v1"
+UNDO_BY_HAND = """Until the next version, no command undoes a decision. To undo one by hand:
+1. Find [Project]_Revision_Memory.jsonl in the project folder. Make a copy first, and keep it outside that folder.
+2. Open the original in a plain-text editor. Each line is one record. Delete every line whose memory_id field
+   is your decision's number (RM-NN), and every line whose event field is match.
+3. Save, then run `revision-memory <project_root>` to check the file.
+4. Run `revision-memory match <project_root> <newest run> --write`.
+5. Run `revision-memory view <project_root>`. Your decision should be gone and the others still there. If not,
+   put your copy back.
+The stored match results for earlier drafts are lost. Your other decisions don't depend on them, and step 4
+works out the newest draft's again.
+To undo every decision, move the file out of the project folder.
+Letters already filed under runs/ keep their text."""
 MEMORY_GLOB = "*_Revision_Memory.jsonl"
 AUTHOR_EVENTS = ("decide", "rebind", "reopen", "unbind")
 # Per-event fields beyond schema/memory_id/event/ts: (required, optional). Extend here, with the
@@ -482,7 +495,7 @@ def view(root):
         if ev.get("event") == "match":
             last[ev["memory_id"]] = ev
     draft = {name: i + 1 for i, name in enumerate(draft_runs(root))}
-    lines = ["# Revision memory", "", "Forget one with `forget <project> RM-NN`, or all with `forget <project> --all`.", "",
+    lines = ["# Revision memory", "", UNDO_BY_HAND, "",
              "| Entry | Where | Decision | Made on | Last checked | Match | Evidence |",
              "|---|---|---|---|---|---|---|"]
     for mid in sorted(entries, key=_rm_key):
@@ -713,52 +726,12 @@ def validate(root, strict=False):
 # ---------------------------------------------------------------- writers
 
 def _append(path, events):
+    text = _read(path) or ""
     with open(path, "a", encoding="utf-8", newline="\n") as fh:
+        if text and not text.endswith("\n") and events:
+            fh.write("\n")  # a hand edit can drop the last newline; keep one event to a line
         for ev in events:
             fh.write(_dumps(ev) + "\n")
-
-
-def forget(root, target):
-    """Drop every event for one entry (or the whole file), and its markers at the project root."""
-    path = memory_path(root)
-    if not path:
-        return 0, ["forget: no memory file; nothing to forget"]
-    if target == "--all":
-        os.remove(path)
-        pattern = r"RM-[0-9]{2,}"
-    else:
-        text = _read(path)
-        if text is None:
-            return 1, ["forget: cannot read %s; nothing was changed" % os.path.basename(path)]
-        runs = {_field(line, "run") for line in text.split("\n") if _forgets(line, target)}
-        # match events are recomputable; drop those runs' matches so the survivors re-match cleanly
-        kept = [line for line in text.split("\n") if line.strip() and not _forgets(line, target)
-                and not (_field(line, "event") == "match" and _field(line, "run") in runs)]
-        with open(path, "w", encoding="utf-8", newline="\n") as fh:
-            fh.write("".join(line + "\n" for line in kept))
-        pattern = re.escape(target)
-    marker = re.compile(r"^.*<!--\s*decision:\s*%s\s.*?-->.*\n?" % pattern, re.MULTILINE)
-    for md in glob.glob(os.path.join(root, "*.md")):
-        text = _read(md)
-        if text is not None and marker.search(text):
-            with open(md, "w", encoding="utf-8", newline="\n") as fh:
-                fh.write(marker.sub("", text))
-    return 0, ["forget: %s removed" % ("all of memory" if target == "--all" else target)]
-
-
-def _field(line, key):
-    try:
-        value = json.loads(line).get(key)
-    except (json.JSONDecodeError, AttributeError):
-        return None
-    return value if isinstance(value, str) else None
-
-
-def _forgets(line, target):
-    try:
-        return json.loads(line).get("memory_id") == target
-    except (json.JSONDecodeError, AttributeError):
-        return False
 
 
 def _disposition_for(root, run, fid):
@@ -1175,20 +1148,34 @@ def run_self_test():
         code, lines = validate(hostile, strict=True)
         chk("a12_forged_match_fails_M5", code == 1 and any("M5" in ln and "RM-02" in ln for ln in lines))
 
-        # 13: forget.
-        gone_entry = fresh_copy(base, "forget")
-        forget(gone_entry, "RM-02")
-        code, _lines = validate(gone_entry, strict=True)
-        chk("a13_forget", "RM-02" not in (_read(memory_path(gone_entry)) or "") and
-            "RM-02" not in (_read(os.path.join(gone_entry, "Diagnostic_State.md")) or "") and
-            "RM-02" not in render(gone_entry, r3) and code == 0)
+        # 13: this version has no forget command; asking for one changes nothing.
+        kept = fresh_copy(base, "no-forget")
 
-        broken = fresh_copy(base, "unreadable")
-        with open(memory_path(broken), "ab") as fh:
-            fh.write(b"\xff\xfe not utf-8\n")
-        before = open(memory_path(broken), "rb").read()
-        chk("a13_forget_never_empties_an_unreadable_file", forget(broken, "RM-02")[0] == 1
-            and open(memory_path(broken), "rb").read() == before)
+        def every_file():
+            found = {}
+            for folder, _dirs, names in os.walk(kept):
+                for name in names:
+                    with open(os.path.join(folder, name), "rb") as fh:
+                        found[os.path.join(folder, name)] = fh.read()
+            return found
+        before = every_file()
+        for target in ("RM-02", "--all"):
+            said = io.StringIO()
+            with contextlib.redirect_stdout(said):
+                code = main(["revision_memory.py", "forget", kept, target])
+            chk("a13_forget_refused_%s" % target, code == 2 and UNDO_BY_HAND in said.getvalue()
+                and every_file() == before)
+
+        # An author's editor may save the memory file without its last newline.
+        edited = fresh_copy(base, "no-last-newline")
+        edit_memory(edited, lambda evs: evs.__setitem__(slice(None), [ev for ev in evs if ev["event"] != "match"]))
+        path = memory_path(edited)
+        text = _read(path).rstrip("\n")
+        _write(path, text)
+        with contextlib.redirect_stdout(io.StringIO()):
+            wrote = main(["revision_memory.py", "match", edited, r3, "--write"])
+        chk("append_after_a_missing_last_newline", wrote == 0 and _read(path).startswith(text + "\n{")
+            and validate(edited, strict=True)[0] == 0)
 
         # 14: pressure lint.
         hostile = fresh_copy(base, "pressure")
@@ -1210,8 +1197,8 @@ def run_self_test():
 # ---------------------------------------------------------------- CLI
 
 USAGE = ("Usage: revision_memory.py revision-memory <project_root> [--strict] | match <project_root> <run> [--write] "
-         "| render <project_root> <run> | view <project_root> | --record <project_root> <run> | forget <project_root> (RM-NN|--all) "
-         "| --self-test")
+         "| render <project_root> <run> | view <project_root> | --record <project_root> <run> "
+         "| --self-test\n\n" + UNDO_BY_HAND)
 
 
 def main(argv):
@@ -1223,9 +1210,7 @@ def main(argv):
     strict = "--strict" in args
     if args and args[0] == "--record" and len(args) == 3:
         return record(args[1], args[2])
-    if args and args[0] == "forget" and len(args) == 3 and (args[2] == "--all" or _RM_RE.match(args[2])):
-        code, lines = forget(args[1], args[2])
-    elif args and args[0] == "view" and len(args) == 2:
+    if args and args[0] == "view" and len(args) == 2:
         sys.stdout.write(view(args[1]))
         return 0
     elif args and args[0] in ("match", "render") and len([a for a in args if a != "--write"]) == 3:

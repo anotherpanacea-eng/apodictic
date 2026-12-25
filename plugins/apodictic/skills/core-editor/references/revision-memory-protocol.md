@@ -36,6 +36,6 @@ Before choosing the session's work, run `revision-memory match <project_root> <l
 
 Revisit offers, the "Decided earlier" section and session plans must not count ("third draft running"), must not use "still", "again", "you keep" or "as noted before", and must not compare the author with other writers. The W2 lint checks the letter section. Elsewhere the rule holds without a lint.
 
-## Forgetting
+## Undoing a decision
 
-When the author asks to forget a decision, or all of memory, give them `revision-memory forget <project_root> RM-NN` or `forget <project_root> --all`. A forgotten decision stops affecting every surface at once.
+Until the next version, no command undoes a decision. When the author asks to undo or forget one, say so, and show them the steps that `revision-memory view <project_root>` prints: copy the memory file first, edit it by hand, then check the result with `view`. The stored match results for earlier drafts are lost; the other decisions stay. The author does this; the model never edits the file for them.
