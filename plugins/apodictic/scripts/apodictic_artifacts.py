@@ -162,8 +162,8 @@ def draft_key(run_folder, sidecar=None):
         return "."
     try:
         return draft_name(os.path.relpath(real, os.path.dirname(os.path.realpath(sidecar)))) or UNCLEAR_DRAFT
-    except ValueError:  # another drive on Windows
-        return "."
+    except ValueError:  # another drive on Windows: no path from the sidecar leads there
+        return UNCLEAR_DRAFT
 
 
 def draft_ledgers(run_folder):

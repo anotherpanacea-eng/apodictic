@@ -193,7 +193,7 @@ def sidecar_state(sidecar_text, draft="."):
     ex = meta.get("execution", {}) if isinstance(meta, dict) else {}
     states, _records = art.draft_marks(ex, draft)
     last = ex.get("run_folder") if isinstance(ex, dict) else None
-    elsewhere = art.draft_name(last) not in (None, ".", draft)
+    elsewhere = isinstance(last, str) and last not in ("", ".") and art.draft_name(last) != draft
     return states, None if elsewhere or not isinstance(ex, dict) else ex.get("phase"), True
 
 
@@ -604,6 +604,11 @@ def run_self_test():
     check("w1_skipped_when_last_gate_was_another_draft",
           trace(ledger, letter_clean, last_gate("runs/d1"), strict=True, draft="runs/d2")[0] == 0
           and trace(ledger, letter_clean, last_gate("runs/d2"), strict=True, draft="runs/d2")[0] == 1)
+
+    # ...or was about a folder that no draft's name can spell; with none stored, or ".", it still applies
+    check("w1_skipped_when_last_gate_folder_names_no_draft",
+          [trace(ledger, letter_clean, last_gate(folder), strict=True, draft="runs/d2")[0]
+           for folder in ("archive/runs/d1", "D:/work/d1", "", ".", None)] == [0, 0, 1, 1, 1])
 
     # a plan's marker about another draft's finding is not a dangling reference on this one
     check("another_drafts_marker_is_not_a_revision_reference",

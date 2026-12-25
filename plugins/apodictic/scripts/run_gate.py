@@ -483,8 +483,11 @@ def _record_marks(event, phase, run_folder, manifest, resolved, sidecar):
         return []
     draft = art.draft_for_marks(run_folder, sidecar)
     if draft == art.UNCLEAR_DRAFT:
-        return ["no finding marks recorded: this run folder holds more than one Findings Ledger, so "
-                "a finding number there is not clear"]
+        return ["no finding marks recorded: " + (
+            "this run folder holds more than one Findings Ledger, so a finding number there is not clear"
+            if len(art.draft_ledgers(run_folder)) > 1 else
+            "this run folder is outside the project, so its marks can't be tied to a draft. Move it into "
+            "the project's runs/ folder and clear the gate again")]
     left_out = []
     event["draft"] = draft
     if art.event_draft(event) is None:
@@ -1799,6 +1802,24 @@ def run_self_test():
     check("two_ledgers_in_a_folder_record_nothing", any("more than one Findings Ledger" in ln for ln in said)
           and marks(state_of(twice), "states", "runs/d2") == both
           and not any("state=delivered" in ln for ln in _ft.run([os.path.join(twice, "runs", "d2")])[1]))
+    # A run folder on another Windows drive, reached through a link: no path from the sidecar leads to
+    # it, so it isn't the project root (`.`) and nothing is recorded.
+    split = project(events=[dict(on("d1", "run_spot_check", both), run_folder=".", draft=".")])
+    away = os.path.join(split, "away")
+    os.makedirs(away)
+    write(split, "away/Proj_Findings_Ledger_away.md", ledger2)
+    write(split, "away/Proj_Revision_Report_away.md", "<!-- resolved: F-P5-01 in: . -->\n<!-- declined: F-P5-02 in: . — r -->\n")
+    event, relpath = {"run_folder": away}, os.path.relpath
+
+    def other_drive(*_args):
+        raise ValueError("path is on mount 'D:', start on mount 'C:'")
+    try:
+        os.path.relpath = other_drive
+        said = _record_marks(event, "revision_round", away, manifest, {}, os.path.join(split, "Diagnostic_State.meta.json"))
+    finally:
+        os.path.relpath = relpath
+    check("a_run_folder_on_another_drive_records_nothing", event == {"run_folder": away, "finding_deltas": {}}
+          and len(said) == 1 and "outside the project" in said[0] and "Ledger" not in said[0])
     # An archived project folder keeps its marks: a draft is named by its folder under runs/.
     moved = tempfile.mkdtemp()
     made.append(moved)
