@@ -11,6 +11,8 @@ Load `../skills/revision-coach/SKILL.md` and follow `../skills/revision-coach/re
 
 **What to probe:** `LOW`/`UNCERTAIN` findings, Unresolved Questions, `risk_if_fixed` tradeoffs, and locked findings (Must-Fix/Should-Fix at HIGH/MEDIUM) worth checking before a costly revision. A locked finding gets an experiential probe that never asks whether the problem exists and never names its mechanism ("What did you understand to be the reason she left?"). Unprompted open questions come first. Readers never vote on a verdict: answers reach a finding only through Feedback Triage's re-analysis and the author's own disposition choice.
 
+**First,** run `../skills/revision-coach/SKILL.md` §Before Using a Diagnosis: the diagnosis may be old.
+
 **Mode selection:**
 
 1. **No Findings Ledger / `Diagnostic_State.md` at the project root** → run `/start` first; the instrument needs a diagnosis to harvest uncertainty from.

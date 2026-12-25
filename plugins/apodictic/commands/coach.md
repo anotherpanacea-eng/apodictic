@@ -9,6 +9,8 @@ Load `../skills/revision-coach/SKILL.md`. Follow the coaching protocol in `../sk
 
 **Mode selection:**
 
+**First, the diagnosis's age.** For every mode below except Learning Mode, a brain break and a state-less Stuck-Point run, run `../skills/revision-coach/SKILL.md` §Before Using a Diagnosis. A returning writer reaches Momentum Tracking or Session Planning only after it.
+
 0. **First word of the argument is "learn", "lesson", or "syllabus"** → Learning Mode. Follow `../skills/revision-coach/references/syllabus.md`. Works with or without a diagnosis, so check this before rule 1.
 
 0b. **The writer asks for a brain break** (an exercise away from the manuscript, for example `/coach brain break`) → give one, per `../skills/revision-coach/references/structural-prompt-library.md` §Brain Breaks. Works with or without a diagnosis, so check this before rule 1 too. Writes nothing.

@@ -9,6 +9,8 @@ Load `../skills/revision-coach/SKILL.md` and follow `../skills/revision-coach/re
 
 **Firewall:** the coach structures and prioritizes feedback and routes *validation* of a claim to a targeted Core Editor pass (it never runs passes or re-diagnoses itself). A claim our analysis confirms becomes a candidate finding for the ledger.
 
+**First,** run `../skills/revision-coach/SKILL.md` §Before Using a Diagnosis: the diagnosis may be old.
+
 **Mode selection:**
 
 1. **No `Diagnostic_State.md` at the project root** → run the validation passes you need via `/start` first, or proceed in "structure-only" triage (capture + conflict-resolve now; mark every item `assessment: pending` until a pass confirms it).
