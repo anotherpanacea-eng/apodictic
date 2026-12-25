@@ -867,40 +867,81 @@ def _problems(root, lines, ev):
     return [e.split(": ", 1)[-1] for e in errs]
 
 
-def _from_earlier_draft(record, run):
-    """Finding numbers repeat between drafts and dispositions are never removed, so a record made before this draft is
-    about another finding. A day's grace: the run folder has a local date, the record a UTC one."""
+def _recorded_at(record):
+    """When the coach's record was made, or None unless it gives a full time with its zone."""
+    try:
+        made = datetime.datetime.fromisoformat(str(record.get("ts")).replace("Z", "+00:00"))
+    except ValueError:
+        return None
+    return made if made.tzinfo else None
+
+
+def _days_after_draft(record, run):
+    """Days from the draft's date to the record's (0 for an undated run folder), or None if the record has no date."""
     try:
         made = datetime.date.fromisoformat(str(record.get("ts"))[:10])
-        return made + datetime.timedelta(days=1) < datetime.date.fromisoformat(_run_date(run) or "")
+        return (made - datetime.date.fromisoformat(_run_date(run))).days if _run_date(run) else 0
     except ValueError:
-        return False
+        return None
+
+
+def _filed_disposition(root, rel, fid):
+    """The author's disposition for a finding number in one sidecar -> (record or None, whether it was since revised)."""
+    try:
+        sidecar = json.loads(_read(os.path.join(root, *rel.split("/"))) or "")
+    except json.JSONDecodeError:
+        return None, False
+    execution = sidecar.get("execution") if isinstance(sidecar, dict) else None
+    table = execution.get("finding_dispositions") if isinstance(execution, dict) else None
+    record = table.get(fid) if isinstance(table, dict) else None
+    if not isinstance(record, dict) or record.get("source") != "author":
+        return None, False
+    states = execution.get("finding_states")
+    return record, isinstance(states, dict) and states.get(fid) == "revised"
 
 
 def _disposition_for(root, run, fid):
-    """The author's disposition that applies to a finding of this draft -> (sidecar path, record), or (None, None).
-    That is the copy filed with the draft or, for the newest draft, the project's live record where it has moved on.
-    A record from an earlier draft doesn't apply, nor does one for a finding that has been revised since."""
-    best, best_says = (None, None), None
-    rels = ["runs/%s/Diagnostic_State.meta.json" % run]
-    if draft_runs(root)[-1:] == [run]:
-        rels.append("Diagnostic_State.meta.json")
-    for rel in rels:
-        try:
-            sidecar = json.loads(_read(os.path.join(root, *rel.split("/"))) or "")
-        except json.JSONDecodeError:
-            continue
-        execution = sidecar.get("execution") if isinstance(sidecar, dict) else None
-        table = execution.get("finding_dispositions") if isinstance(execution, dict) else None
-        record = table.get(fid) if isinstance(table, dict) else None
-        if not isinstance(record, dict) or record.get("source") != "author" or _from_earlier_draft(record, run):
-            continue
-        states = execution.get("finding_states")
-        revised = isinstance(states, dict) and states.get(fid) == "revised"
-        says = "revised" if revised else (record.get("disposition"), record.get("trigger"))
-        if says != best_says:
-            best, best_says = ((None, None) if revised else (rel, record)), says
-    return best
+    """The author's disposition that applies to a finding of this draft -> (sidecar path, record, unclear). The first two
+    are None if there is none; unclear says why it can't be told, and what to do.
+    It is the copy filed with the draft or, for the newest draft, the project's live record if that was made later.
+    Finding numbers repeat between drafts and dispositions are never removed, so one from an earlier draft doesn't apply,
+    nor does one for a finding that has been revised since."""
+    drafts = draft_runs(root)
+    newest = drafts[-1:] == [run]
+    earlier = drafts[:drafts.index(run)] if run in drafts else []
+    filed_before = [_filed_disposition(root, "runs/%s/Diagnostic_State.meta.json" % d, fid)[0] for d in earlier]
+    reused = any(f["id"] == fid for d in earlier for f in load_run(root, d)["findings"])
+    again = "Ask the coach to record it again"
+    stuck = "This draft's own copy can't be changed, so decide the finding on a later draft"
+    found = []
+    for rel in ["runs/%s/Diagnostic_State.meta.json" % run] + ["Diagnostic_State.meta.json"] * newest:
+        record, revised = _filed_disposition(root, rel, fid)
+        days = _days_after_draft(record, run) if record else None
+        # a day's grace: the run folder has a local date, the record a UTC one
+        if record and record not in filed_before and (days is None or days >= -1):
+            says = "revised" if revised else _says(record.get("disposition"), record.get("trigger"))
+            found.append((rel, record, says, reused and (days is None or days < 0)))
+    if not found:
+        return None, None, None
+    pick, live = found[0], found[-1]
+    if live[2] != pick[2]:
+        times = [_recorded_at(f[1]) for f in (pick, live)]
+        if live[2] == "revised":
+            pick = live
+        elif None in times or times[0] == times[1]:
+            return None, None, ("the coach's records for %s disagree and their times don't show which is newer: %s in this "
+                                "draft's folder, %s in the project's. %s" % (fid, pick[2], live[2], again if times[0] else stuck))
+        elif times[1] > times[0]:
+            pick = live
+    elif pick[3]:
+        pick = live  # the coach has recorded the same again
+    rel, record, says, doubtful = pick
+    if says == "revised":
+        return None, None, None
+    if doubtful:
+        return None, None, ("the coach's record has %s as %s, but it isn't dated on or after this draft and an earlier draft "
+                            "has a finding with the same number. %s" % (fid, says, again if newest else stuck))
+    return rel, record, None
 
 
 def _says(word, trigger):
@@ -979,7 +1020,8 @@ def record(root, run_arg, only=None, ask=input, out=print, now=None):
         fresh, clash = ev["event"] == "decide", None
         if fresh or ev["event"] == "rebind" and label in by_id:
             said = ev if fresh else entries[mid]
-            clash = _conflict(said["decision"], said.get("trigger"), label, _disposition_for(root, run, label)[1], fresh)
+            _rel, coach, unclear = _disposition_for(root, run, label)
+            clash = unclear or _conflict(said["decision"], said.get("trigger"), label, coach, fresh)
         problems = [clash] if clash else _problems(root, memory.lines + [(0, e, None) for _label, e in plan], ev)
         if problems:
             out("  This can't be recorded, so it was skipped: %s." % "; ".join(problems))
@@ -1001,7 +1043,9 @@ def record(root, run_arg, only=None, ask=input, out=print, now=None):
 
     def reopen(row):
         done = propose(row["memory_id"], row["matched_id"] or "-", event="reopen", run=run)
-        coach = _disposition_for(root, run, row["matched_id"])[1]
+        _rel, coach, unclear = _disposition_for(root, run, row["matched_id"])
+        if done and unclear:
+            out("  Before you decide it again: %s." % unclear)
         if done and coach:
             out("  The coach's record still has %s as %s, so coaching skips it until it is marked revised, or until the "
                 "next draft." % (row["matched_id"], _says(coach.get("disposition"), coach.get("trigger"))))
@@ -1067,7 +1111,7 @@ def record(root, run_arg, only=None, ask=input, out=print, now=None):
             if note:
                 extra["note"] = note
         if kind in DISPOSITION_OF:
-            rel, rec = _disposition_for(root, run, f["id"])
+            rel, rec, _unclear = _disposition_for(root, run, f["id"])
             if rec:
                 extra["disposition_ref"] = {"file": rel, "id": f["id"]}
                 if kind == "deferred":
@@ -1458,7 +1502,7 @@ def run_self_test():
                                  {"disposition": "deferred", "trigger": "2027-03"})
         coach = {"none": None, "declined": declined, "deferred June": june, "deferred March": march,
                  "declined, since revised": dict(declined, state="revised"),
-                 "declined on an earlier draft": dict(declined, ts="2026-12-01T09:00:00Z")}
+                 "declined on an earlier draft": dict(declined, ts="2027-01-08T23:00:00Z")}
         lapsed = {"none", "declined, since revised", "declined on an earlier draft"}
         agrees = {"decide": {"a": lapsed, "m": lapsed, "r": {"declined"}, "d": {"deferred June", "deferred March"}},
                   "keep": {"a": lapsed, "m": lapsed, "r": lapsed | {"declined"}, "d": lapsed | {"deferred June"}}}
@@ -1484,11 +1528,11 @@ def run_self_test():
         live = os.path.join(base, "live-record")
         write_run(live, r1, _FERRY_DRAFTS[0], _FERRY_LEDGERS[0])
         filed = side(live, r1, **march)
-        side(live, **june)
+        side(live, ts="2027-01-10T16:00:00Z", **june)
         told(live, r1, F_P5_01="d")
         chk("a_changed_deferral_date_is_used", Memory(live).events[0]["trigger"] == "2027-06"
             and validate(live, strict=True)[0] == 0)
-        side(live, **declined)
+        side(live, ts="2027-01-10T17:00:00Z", **declined)
         told(live, r1, "RM-01", RM_01="reopen")
         chk("a_deferral_can_become_a_rejection", "RM-02: rejected (F-P5-01)" in told(live, r1, F_P5_01="r")[1]
             and validate(live, strict=True)[0] == 0)
@@ -1504,6 +1548,38 @@ def run_self_test():
         write_run(live, r2, _FERRY_DRAFTS[1], _FERRY_LEDGERS[1])
         told(live, r1, "RM-03", RM_03="reopen")
         chk("the_live_record_says_nothing_about_an_older_draft", "RM-04: accepted (F-P5-01)" in told(live, r1, F_P5_01="a")[1])
+
+        # Where it isn't clear which of the coach's records applies, nothing is recorded until the coach records it again.
+        def deferred_until(filed, at_project, run=r1, before=None):
+            """The trigger --record stores for a deferral on this draft, or None if it was refused as unclear."""
+            root = tempfile.mkdtemp(dir=base)
+            if run == r2:  # draft 2 has another finding numbered F-P5-02 on draft 1, unless before is ""
+                reused = _FERRY_LEDGERS[0] if before == "" else [dict(_FERRY_LEDGERS[0][0], id="F-P5-02")]
+                write_run(root, r1, _FERRY_DRAFTS[0], reused)
+                if before:
+                    side(root, r1, id="F-P5-02", **before)
+            write_run(root, run, _FERRY_DRAFTS[run == r2], _FERRY_LEDGERS[run == r2])
+            for where, change in ((run, filed), (None, at_project)):
+                if change:
+                    side(root, where, id="F-P5-02" if run == r2 else "F-P5-01", **change)
+            said = told(root, run, **{"F_P5_02" if run == r2 else "F_P5_01": "d"})[1]
+            stored = [ev["trigger"] for ev in Memory(root).events]
+            return (stored or ["again"] if "Ask the coach to record it again" in said else stored or [said])[0]
+
+        noon, three, night = ("2027-01-10T12:00:00Z", "2027-01-10T15:00:00Z", "2027-02-06T23:00:00Z")
+        at = lambda record, ts: dict(record, ts=ts)  # noqa: E731
+        chk("the_later_of_two_records_is_used", deferred_until(at(june, three), at(march, noon)) == "2027-06"
+            and deferred_until(at(june, noon), at(march, three)) == "2027-03")
+        chk("records_that_differ_need_times_that_differ", {deferred_until(at(june, three), at(march, ts)) for ts in (
+            three, "", "yesterday", "2027-01-10", "2027-01-10T16:00:00")} == {"again"})
+        chk("a_filed_copy_without_a_time_can't_be_settled", "on a later draft" in deferred_until(at(june, "?"), at(march, three)))
+        chk("the_day_before_a_draft_is_unclear_if_the_number_was_used_before", deferred_until(None, at(june, night), r2) == "again"
+            and deferred_until(at(june, night), None, r2) == "again" and deferred_until(at(june, "?"), None, r2) == "again")
+        chk("the_day_before_a_draft_is_fine_for_a_new_number", deferred_until(None, at(june, night), r2, "") == "2027-06")
+        chk("recording_it_again_settles_it", {deferred_until(at(june, night), at(change, "2027-02-07T09:00:00Z"), r2)
+                                              for change in (june, march)} == {"2027-06", "2027-03"})
+        chk("a_record_filed_with_an_earlier_draft_is_that_draft's", "has no deferred record for F-P5-02" in deferred_until(
+            None, at(june, night), r2, at(june, night)))
 
         # The same number decided again after a reopening: only the line that stands now is checked against the record.
         twice = os.path.join(base, "decided-twice")
