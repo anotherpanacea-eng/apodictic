@@ -242,6 +242,11 @@
       "omitted_capability": "revision-memory validation is unavailable in desktop: no signed, brokered leaf; the desktop engine gets its own port (RVM-1 increment 3, after AP-RUN)."
     },
     {
+      "id": "author-scorebook",
+      "desktop_disposition": "not-yet-supported",
+      "omitted_capability": "author-scorebook is unavailable in desktop: no signed, brokered leaf; it reads run folders and revision memory, which desktop does not write yet."
+    },
+    {
       "id": "style-explanation",
       "desktop_disposition": "not-yet-supported",
       "omitted_capability": "style-explanation validation is unavailable in desktop: no signed, brokered leaf."

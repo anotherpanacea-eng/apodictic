@@ -1,6 +1,6 @@
 {
   "$id": "apodictic.feedback_item.v1",
-  "$comment": "Source of truth for the apodictic:feedback_item block (Feedback Triage workflow). Validated by scripts/apodictic_artifacts.py (stdlib subset checker) via scripts/feedback_triage.py. `assessment` is whether APODICTIC's own analysis confirmed the external claim; `triage` is the disposition (kept orthogonal to the canonical Must-Fix/Should-Fix/Could-Fix severity scale on purpose). Closed-key (additionalProperties:false) enforced by the engine (Harness Contracts v2): all optional fields (conflicts_with, evidence_refs, maps_to, and the revise-and-resubmit fields source_ref, response_status, response_locations, response_reason) are declared, so a misspelled field now fails. Declared closed in schemas/_coverage.json. `maps_to` (Increment 2) is the structured finding-id link, cross-checked against the Findings Ledger by feedback-triage. See docs/feedback-triage.md.",
+  "$comment": "Source of truth for the apodictic:feedback_item block (Feedback Triage workflow). Validated by scripts/apodictic_artifacts.py (stdlib subset checker) via scripts/feedback_triage.py. `assessment` is whether APODICTIC's own analysis confirmed the external claim; `triage` is the disposition (kept orthogonal to the canonical Must-Fix/Should-Fix/Could-Fix severity scale on purpose). Closed-key (additionalProperties:false) enforced by the engine (Harness Contracts v2): all optional fields (conflicts_with, evidence_refs, maps_to, bears_on, and the revise-and-resubmit fields source_ref, response_status, response_locations, response_reason) are declared, so a misspelled field now fails. Declared closed in schemas/_coverage.json. `maps_to` (Increment 2) is the structured finding-id link, cross-checked against the Findings Ledger by feedback-triage. See docs/feedback-triage.md.",
   "title": "APODICTIC feedback item (apodictic.feedback_item.v1)",
   "type": "object",
   "required": ["schema", "id", "source", "claim", "assessment", "triage", "disposition"],
@@ -15,6 +15,16 @@
     "conflicts_with": {"type": "array", "items": {"type": "string"}},
     "evidence_refs": {"type": "array", "items": {"type": "string"}},
     "maps_to": {"type": "string", "pattern": "^F-[A-Za-z0-9]+-[0-9]{2,}$", "$comment": "Optional (Feedback Triage Increment 2). A Finding Lifecycle ID (apodictic.finding.v1.id) this feedback item maps to in the Findings Ledger — the structured successor to the prose 'maps to F-…' link. Additive: a feedback item without it stays valid. feedback-triage cross-checks it against the ledger when one is supplied (E5 dangling maps_to = a phantom finding ref; W4 = a `validated` item carrying no maps_to). Same F-<ORIGIN>-<NN> pattern as the finding id it references."},
+    "bears_on": {
+      "type": "object",
+      "required": ["finding", "verdict"],
+      "additionalProperties": false,
+      "$comment": "Optional (Author Scorebook). What the note says about a finding that was in the ledger BEFORE the note arrived: whether that finding held up. Not maps_to (which says only that the note concerns a finding) and not assessment (which says whether APODICTIC confirmed the reader). The tool may propose it; it counts only once the writer confirms it with author-scorebook record. See docs/author-scorebook.md.",
+      "properties": {
+        "finding": {"type": "string", "pattern": "^F-[A-Za-z0-9]+-[0-9]{2,}$"},
+        "verdict": {"enum": ["confirms", "contradicts"]}
+      }
+    },
     "source_ref": {"type": "string", "$comment": "Optional (revise-and-resubmit). The point's number in its source, e.g. R2.3 or Agent ¶4. In R&R mode each source point keeps its own item. See docs/revise-and-resubmit.md."},
     "response_status": {"enum": ["addressed", "partly", "declined", "open"], "$comment": "Optional (revise-and-resubmit). The writer's recorded response; absent means open. Never proposed by the tool. feedback-triage E6/W6."},
     "response_locations": {"type": "array", "items": {"type": "string"}, "$comment": "Optional (revise-and-resubmit). Where in the revised draft the point was addressed."},
