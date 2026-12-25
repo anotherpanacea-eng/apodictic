@@ -235,6 +235,7 @@ Give the run folder when the work rests on one particular diagnosis: the writer 
 
 - **not needed**: carry on.
 - **DUE**: ask the questions below. Use only the run folder it names, with that folder's own contract and snapshot.
+- **WHICH RUN**: the folder given was not found, or holds no letter. Nothing has been checked yet. Run it again with the right folder, or with none for the newest diagnosis.
 - **ASK WHEN**: the diagnosis has no date. Look in Session History for the session that produced the letter and use its date. If none says so, ask the writer roughly when the letter was made. Never use a later date: not the last session's, a coaching session's, or the state file's own. If the answer is 6 months or less, record the line below with the letter's date in place of today's, and carry on. Otherwise, or if the writer doesn't know, ask the questions below.
 
 With no Python, work out the same answer by hand, and still do it before relying on the diagnosis: the chosen folder, or the newest one under `runs/` that holds an editorial letter or synthesis (a synthesis read manifest is neither), dated by the folder's name; then any `returning-check` line about it in `Diagnostic_State.md`.

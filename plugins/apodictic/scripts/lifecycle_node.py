@@ -85,6 +85,15 @@ def _run_folders(project_root, run_folder=None):
     return sorted((f for f in folders if os.path.isdir(f)), key=lambda f: os.path.basename(os.path.normpath(f)))
 
 
+def find_run(project_root, given):
+    """The run folder meant by `given`, however it is spelled: "runs/<name>" or a bare name in this project, or a
+    path. Returned as given when there is no such folder, so that the caller can say so."""
+    if not given:
+        return None
+    places = (os.path.join(project_root, given), os.path.join(project_root, "runs", given), given)
+    return next((p for p in places if os.path.isdir(p)), given)
+
+
 def _letter_exists(project_root, run_folder=None):
     """True if a synthesis/editorial letter exists for the project."""
     return bool(project_root and os.path.isfile(os.path.join(project_root, "SYNTHESIS.md"))
@@ -126,13 +135,17 @@ def _date(text):
 def returning_check(project_root, run_folder=None, today=None):
     """What to do about a finished diagnosis's age -> [lines]. Letter, date, contract and snapshot all come
     from one run folder: the one given, when it holds a letter, or else the newest that does. A run still underway
-    changes nothing here: this is about the finished diagnosis. A date that isn't known is asked for, never taken from a later session."""
+    changes nothing here: this is about the finished diagnosis. A given folder that isn't there, or holds no letter,
+    gets no answer about another run in its place. A date that isn't known is asked for, never taken from a later session."""
     head = "  returning-writer check: "
     today = today or datetime.date.today()
     if not _letter_exists(project_root, run_folder):
         return [head + "not needed (no finished diagnosis)"]
+    if run_folder and not _files(run_folder, _LETTER_RE):
+        return [head + "WHICH RUN (%s %s: give the folder of the diagnosis the work rests on, or no folder for the newest)"
+                % (run_folder, "holds no letter" if os.path.isdir(run_folder) else "was not found")]
     found = [f for f in _run_folders(project_root, run_folder) if _files(f, _LETTER_RE)]
-    if run_folder and _files(run_folder, _LETTER_RE):
+    if run_folder:
         found = [run_folder]  # the work rests on this diagnosis, whatever is newer
     dated = [f for f in found if _date(os.path.basename(os.path.normpath(f)))]
     folder = (dated or found or [None])[-1]
@@ -195,9 +208,9 @@ def run(paths):
     sidecar_path = paths[0]
     if os.path.isdir(sidecar_path):
         sidecar_path = os.path.join(sidecar_path, "Diagnostic_State.meta.json")
-    run_folder = paths[1] if len(paths) > 1 else None
     sidecar = _read_json(sidecar_path)
     project_root = os.path.dirname(os.path.abspath(sidecar_path))
+    run_folder = find_run(project_root, paths[1] if len(paths) > 1 else None)
     node, reason = derive_node(sidecar, project_root=project_root, run_folder=run_folder)
     # a project with no sidecar is `cold`, and can still hold a finished diagnosis to come back to
     return 0, ["lifecycle-node: %s" % node, "  reason: %s" % reason] + returning_check(project_root, run_folder)
@@ -327,8 +340,7 @@ def run_self_test():
                 chk("unfinished_run_is_diagnosing_%s_%s" % (label, key),
                     node(sc, project_root=d) == "diagnosing")
         # that run doesn't hide the older diagnosis's age from anything that still rests on it
-        chk("an_unfinished_run_does_not_stop_the_check", "DUE (runs/%s" % old in check()
-            and "DUE (runs/%s" % old in check(run=new))
+        chk("an_unfinished_run_does_not_stop_the_check", "DUE (runs/%s" % old in check())
         chk("coaching_on_the_old_run_is_not_an_unfinished_one", node(coaching, project_root=d) == "diagnosed"
             and node(dict(coaching, last_session={"run_folder": new}), project_root=d) == "diagnosed")
         chk("the_run_the_sidecar_names_is_the_one_that_counts",
@@ -338,6 +350,15 @@ def run_self_test():
         chk("a_finished_new_run_is_not_due", "not needed (runs/%s: made" % new in check())
         chk("an_older_diagnosis_the_writer_chose_is_checked_by_its_own_age", "DUE (runs/%s" % old in check(run=old)
             and "its contract: runs/%s/" % old in check(run=old) and "its snapshot: runs/%s/" % old in check(run=old))
+        # a chosen folder is found however it is spelled, and never swapped for another run
+        for given, said in ((os.path.join(d, "runs", old), "DUE (runs/" + old), ("runs/" + old, "DUE (runs/" + old),
+                            (old, "DUE (runs/" + old), ("runs/gone", "WHICH RUN (runs/gone was not found"),
+                            (os.path.join(d, "runs", "gone"), "was not found")):
+            chk("a_chosen_folder_%s" % os.path.relpath(given, d) if os.path.isabs(given) else "a_chosen_name_%s" % given,
+                said in run([d, given])[1][2])
+        put("runs", "2026-12-22_opus56_core-de", "Ferry_Contract_2026-12-22_opus56.md")
+        chk("a_chosen_folder_with_no_letter_says_so", "holds no letter" in run([d, "runs/2026-12-22_opus56_core-de"])[1][2])
+        shutil.rmtree(os.path.join(d, "runs", "2026-12-22_opus56_core-de"))
         # once per return: an answer about this diagnosis holds for six months, one about another doesn't
         shutil.rmtree(os.path.join(d, "runs", new))
         for about, day, due in ((old, "2026-12-01", False), (old, "2026-05-01", True), ("other", "2026-12-01", True),
