@@ -66,6 +66,7 @@ _LETTER_RE = re.compile(r"(?:^|_)(?:Synthesis|Editorial_Letter)" + _LABEL)
 _CONTRACT_RE = re.compile(r"(?:^|_)Contract" + _LABEL)
 _SNAPSHOT_RE = re.compile(r"(?:^|_)Manuscript_Snapshot" + _LABEL)
 _CHECKED_RE = re.compile(r"<!--\s*returning-check:\s*(\S+)\s+(\d{4}-\d{2}-\d{2})\s*-->")
+_OUTGROWN_RE = re.compile(r"<!--\s*returning-check:\s*(\S+)\s+outgrown\s+(\S+)\s*-->")
 _BEFORE_THE_LETTER = ("run_passes", "run_synthesis", "run_audits")
 
 
@@ -156,9 +157,13 @@ def returning_check(project_root, run_folder=None, today=None):
         made = None
     try:
         with open(os.path.join(project_root, "Diagnostic_State.md"), encoding="utf-8") as fh:
-            asked = [_date(day) for which, day in _CHECKED_RE.findall(fh.read()) if which == name]
+            state = fh.read()
     except (OSError, UnicodeDecodeError):
-        asked = []
+        state = ""
+    outgrown = [day for which, day in _OUTGROWN_RE.findall(state) if which == name]
+    if outgrown:  # the writer said so: neither date can settle this letter again
+        return [head + "DUE (%s is outgrown, %s: plan nothing from it)" % (name, outgrown[-1])]
+    asked = [_date(day) for which, day in _CHECKED_RE.findall(state) if which == name]
     asked = max((d for d in asked if d and d <= today), default=None)
     if any(d and (today - d).days <= 183 for d in (made, asked)):
         return [head + "not needed (%s: %s)" % (name, "made %s" % made if not asked or made and made > asked
@@ -377,6 +382,13 @@ def run_self_test():
                                 (old, "2027-05-01", True), (old, "2026-13-45", True)):
             put("Diagnostic_State.md", text="# State\n<!-- returning-check: runs/%s %s -->\n" % (about, day))
             chk("asked_%s_%s" % (about, day), ("DUE" in check()) == due)
+        # an outgrown letter stays so, however recent it or a later line about it is
+        for about, due in ((old, True), ("other", False)):
+            put("Diagnostic_State.md", text="<!-- returning-check: runs/%s outgrown 2026-11-30 -->\n"
+                                            "<!-- returning-check: runs/%s 2026-12-01 -->\n" % (about, old))
+            chk("outgrown_%s_after_a_later_line" % about, ("is outgrown" in check()) == due and ("DUE" in check()) == due)
+        put("Diagnostic_State.md", text="<!-- returning-check: runs/%s outgrown 2026-01-20 -->" % old)
+        chk("a_recent_letter_can_be_outgrown", "is outgrown" in check("2026-02-01"))
         os.remove(os.path.join(d, "Diagnostic_State.md"))
         chk("a_date_still_to_come_is_not_a_date", "ASK WHEN" in check("2025-12-25"))
         # no date anywhere: ask
@@ -387,6 +399,8 @@ def run_self_test():
         chk("a_root_synthesis_alone_is_asked_about", "ASK WHEN (SYNTHESIS.md" in check() and "its snapshot: none on file" in check())
         put("Diagnostic_State.md", text="<!-- returning-check: SYNTHESIS.md 2026-12-20 -->")
         chk("and_asked_once", "not needed (SYNTHESIS.md: checked, 2026-12-20)" in check())
+        put("Diagnostic_State.md", text="<!-- returning-check: SYNTHESIS.md 2026-12-20 -->\n<!-- returning-check: SYNTHESIS.md outgrown 2026-12-20 -->")
+        chk("a_root_synthesis_can_be_outgrown", "DUE (SYNTHESIS.md is outgrown" in check())
         chk("a_chosen_folder_is_checked_even_with_no_finished_diagnosis",
             "WHICH RUN" in "\n".join(returning_check(os.path.join(d, "empty"), "runs/gone")))
         chk("cli_takes_a_project_folder", run([d])[1][0] == "lifecycle-node: cold" and "SYNTHESIS.md" in run([d])[1][2])

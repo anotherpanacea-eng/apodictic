@@ -58,7 +58,7 @@ When gardening is required (or when the user accepts the advisory):
 - The full Author Decisions section (always active — these are live revision commitments)
 - **Active finding dispositions** — the declined/deferred markers and their reason lines (§Finding Dispositions): load-bearing state, never archived — they are what prevents re-flagging (same class as the Author Decisions section)
 - All coaching log entries (append-only, not compressed — the revision coach depends on the full log; the disposition markers ride along)
-- The newest "Returning check still open" entry for each run folder (§Returning-Writer Check), kept whole
+- Every `returning-check` line, and the newest "Returning check still open" entry for each diagnosis, kept whole (§Returning-Writer Check)
 - The current Mode section
 
 ### What Gardening Compresses
@@ -234,7 +234,7 @@ Abandon Revision Round Protocol and run fresh full analysis when:
 - Core contract has shifted
 - Author reports "I basically rewrote it"
 
-Delete any `returning-check` line about the old diagnosis (§Returning-Writer Check), so that nobody coaches from it before the new letter exists.
+As soon as the writer says any of these, record the old diagnosis as outgrown, however recent it is and whether or not they want the new analysis now (§Returning-Writer Check, "Outgrown"). Nothing is planned from it after that.
 
 **Age alone is never a reason to reset.** An old diagnosis gets the returning-writer check instead.
 
@@ -249,7 +249,7 @@ python scripts/validate.py lifecycle-node <project_root> [run_folder]
 Give the run folder when the work rests on one particular diagnosis: the writer chose it, or it is the coach's diagnostic basis. Without one, the command takes the newest. If the choice changes, run it again. Read its `returning-writer check` line. It works with or without a sidecar, and it is the only place that decides:
 
 - **not needed**: carry on.
-- **DUE**: ask the questions below. Use only the run folder it names, with that folder's own contract and snapshot.
+- **DUE**: ask the questions below. Use only the run folder it names, with that folder's own contract and snapshot. When it says **outgrown**, don't ask them: see "Outgrown" below.
 - **WHICH RUN**: the folder given was not found, or holds no letter. Nothing has been checked yet. Run it again with the right folder, or with none for the newest diagnosis.
 - **ASK WHEN**: the diagnosis has no date. Look in Session History for the session that produced the letter and use its date. If none says so, ask the writer roughly when the letter was made. Never use a later date: not the last session's, a coaching session's, or the state file's own. If the answer is 6 months or less, record the line below with the letter's date in place of today's, and carry on. Otherwise, or if the writer doesn't know, ask the questions below.
 
@@ -275,11 +275,11 @@ A pending gate is still resolved first. A writer in execution mode who only want
 - when a revision round's report is filed, unless the round ended in a full analysis
 - for a letter that turns out to be 6 months old or less, as under **ASK WHEN** above
 
-When the goals have shifted or a reset trigger fires, delete any such line about the old diagnosis, whether or not the check was due. The new letter takes over once it exists.
+**Outgrown.** When the goals have shifted or a reset trigger fires, add `<!-- returning-check: <run folder or SYNTHESIS.md> outgrown <today> -->` in the same place, even when the check wasn't due, and even when the writer declines the full analysis or stops there. It outranks the letter's age and any other line about that letter, and has no end date; a new letter takes over once it exists. On a later visit, say what the writer told you and ask in one question whether it is still so. If it is, the next step is the full analysis; a writer who doesn't want one yet can still update the contract. If they have gone back to the old draft or goals, delete the line and run the command again.
 
-**When it ends any other way,** leave the line out: the writer stops early, declines the next step, or takes only the marked-up copy. Write an entry under Session History that starts "Returning check still open", with the run folder, the date, the writer's answers (including roughly when the letter was made, if they said) and any step they agreed to. The check is still due next time. Use the newest such entry then if it names the same run folder, is newer than any line about that folder, and is no more than 6 months old: don't ask the questions again. Compare the draft again, say what they answered, ask in one question whether it still holds, and go on from the same row of the table. Ask afresh only about what has changed since.
+**When it ends any other way,** write no such dated line (an outgrown letter still gets its own): the writer stops early, declines the next step, or takes only the marked-up copy. Write an entry under Session History that starts "Returning check still open", with the diagnosis the command named (its run folder, or `SYNTHESIS.md`), the date, the writer's answers (including roughly when the letter was made, if they said), any question not yet answered, any step they agreed to, and how much of it is done. The check is still due next time. Use the newest such entry then if it names the same diagnosis, is newer than any line about it, and is no more than 6 months old: don't ask again what they answered. Compare the draft again, say what they answered, ask in one question whether it still holds, and ask about whatever has changed since or was never answered. Choose a row of the table only when both the draft and the goals are answered. Then go on from what is left of its next step: a writer who already has the marked-up copy is offered the rest of the round, not another copy.
 
-**The old letter is still the writer's to use.** If they want to work from it anyway, say in one line what may no longer fit, then go on as for **Resume** for this session. Leave the line out and add the choice to the entry.
+**Declining the revision round.** When the draft changed, no trigger fired and the goals are still right, the writer can work from the old letter without the round. If they ask to, say in one line what may no longer fit, then go on as for **Resume** for this session. Leave the line out and add the choice to the entry. An outgrown letter can't be used this way.
 
 1. **The draft.** Compare the draft with the snapshot the command names, built and compared as in `/start` step 2b (b). When they match, say so and ask only whether that file is the writer's latest draft. When they differ, say where. When there is no draft, or no snapshot in that folder, say in one line that the draft was not checked. Unless the match settled it, ask the writer: "Has the draft changed since that letter: not at all, in places, or mostly rewritten?" Never claim a comparison that did not run. If the draft changed in places, also ask what the triggers above need and the comparison can't show: whether the point of view, tense or timeline changed, and whether more than about 40% of the structure did.
 2. **The goals.** Show that run's contract in a line or two: its goal and promise, and its intended reader if it names one. Ask: "It's been a while. Is this still what you want the book to do?" With no contract on file, ask what the book is meant to do now and whether that has changed.
