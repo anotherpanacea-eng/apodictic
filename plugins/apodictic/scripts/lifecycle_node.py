@@ -23,7 +23,8 @@ node in the first draft). Each node's signal:
   revising      revision_progress.steps_complete > 0
   diagnosed     a synthesis/editorial letter exists: {project_root}/SYNTHESIS.md or, in
                 {project_root}/runs/*/, *_Synthesis_<runlabel>.md or *_Editorial_Letter_<runlabel>.md
-                (project_root = the sidecar's dir; an optional run_folder arg is an extra search location)
+                (project_root = the sidecar's dir; run_folder chooses which
+                diagnosis the returning-writer check is about; the node doesn't depend on it)
   diagnosing    default — mode == "diagnostic" and nothing above matched
 
 It also prints the returning-writer check (state-lifecycle.md §Returning-Writer Check): whether the
@@ -76,28 +77,28 @@ def _files(folder, pattern):
     return [n for n in names if pattern.search(n) and os.path.isfile(os.path.join(folder, n))]
 
 
-def _run_folders(project_root, run_folder=None):
+def _run_folders(project_root):
     """Every run folder, oldest first by its name, which starts with its date."""
     runs = os.path.join(project_root, "runs") if project_root else ""
-    folders = [os.path.join(runs, n) for n in (os.listdir(runs) if os.path.isdir(runs) else [])]
-    if run_folder and os.path.abspath(run_folder) not in map(os.path.abspath, folders):
-        folders.append(run_folder)
-    return sorted((f for f in folders if os.path.isdir(f)), key=lambda f: os.path.basename(os.path.normpath(f)))
+    return [os.path.join(runs, n) for n in (sorted(os.listdir(runs)) if os.path.isdir(runs) else [])
+            if os.path.isdir(os.path.join(runs, n))]
 
 
 def find_run(project_root, given):
-    """The run folder meant by `given`, however it is spelled: "runs/<name>" or a bare name in this project, or a
-    path. Returned as given when there is no such folder, so that the caller can say so."""
-    if not given:
-        return None
-    places = (os.path.join(project_root, given), os.path.join(project_root, "runs", given), given)
-    return next((p for p in places if os.path.isdir(p)), given)
+    """The run folder of THIS project meant by `given` ("runs/<name>", a bare name, or a full path), or None.
+    A folder in another project, or in the current folder, is never it."""
+    runs = os.path.join(project_root, "runs")
+    for place in (os.path.join(project_root, given or ""), os.path.join(runs, given or "")):  # a full path stays itself
+        place = os.path.abspath(place)
+        if given and os.path.isdir(place) and os.path.isdir(runs) and os.path.samefile(os.path.dirname(place), runs):
+            return place
+    return None
 
 
-def _letter_exists(project_root, run_folder=None):
+def _letter_exists(project_root):
     """True if a synthesis/editorial letter exists for the project."""
     return bool(project_root and os.path.isfile(os.path.join(project_root, "SYNTHESIS.md"))
-                or any(_files(f, _LETTER_RE) for f in _run_folders(project_root, run_folder)))
+                or any(_files(f, _LETTER_RE) for f in _run_folders(project_root)))
 
 
 def _next_action(sidecar):
@@ -105,11 +106,11 @@ def _next_action(sidecar):
     return na.get("key") if isinstance(na, dict) else na  # tolerate the bare-string form
 
 
-def unfinished_run(sidecar, project_root, run_folder=None):
+def unfinished_run(sidecar, project_root):
     """The run folder the project is in the middle of (passes begun, no letter yet), or None."""
     if not project_root or _next_action(sidecar) not in _BEFORE_THE_LETTER:
         return None
-    folders = _run_folders(project_root, run_folder)
+    folders = _run_folders(project_root)
     last = sidecar.get("last_session")
     last = last if isinstance(last, dict) else {}
     name, label = last.get("run_folder"), last.get("runlabel")
@@ -139,14 +140,14 @@ def returning_check(project_root, run_folder=None, today=None):
     gets no answer about another run in its place. A date that isn't known is asked for, never taken from a later session."""
     head = "  returning-writer check: "
     today = today or datetime.date.today()
-    if not _letter_exists(project_root, run_folder):
-        return [head + "not needed (no finished diagnosis)"]
-    if run_folder and not _files(run_folder, _LETTER_RE):
+    chosen = find_run(project_root, run_folder)
+    if run_folder and not (chosen and _files(chosen, _LETTER_RE)):
         return [head + "WHICH RUN (%s %s: give the folder of the diagnosis the work rests on, or no folder for the newest)"
-                % (run_folder, "holds no letter" if os.path.isdir(run_folder) else "was not found")]
-    found = [f for f in _run_folders(project_root, run_folder) if _files(f, _LETTER_RE)]
-    if run_folder:
-        found = [run_folder]  # the work rests on this diagnosis, whatever is newer
+                % (run_folder, "holds no letter" if chosen else "was not found in this project")]
+    if not _letter_exists(project_root):
+        return [head + "not needed (no finished diagnosis)"]
+    # the work rests on the chosen diagnosis, whatever is newer
+    found = [chosen] if chosen else [f for f in _run_folders(project_root) if _files(f, _LETTER_RE)]
     dated = [f for f in found if _date(os.path.basename(os.path.normpath(f)))]
     folder = (dated or found or [None])[-1]
     name = "runs/" + os.path.basename(os.path.normpath(folder)) if folder else "SYNTHESIS.md"
@@ -172,7 +173,7 @@ def returning_check(project_root, run_folder=None, today=None):
     return lines
 
 
-def derive_node(sidecar, project_root=None, run_folder=None):
+def derive_node(sidecar, project_root=None):
     """Return (node, reason) by first-match precedence. TOTAL: any input resolves to a known node.
 
     Defensive against malformed-but-readable sidecars (a non-dict top level, or fields with the
@@ -187,7 +188,7 @@ def derive_node(sidecar, project_root=None, run_folder=None):
         return "execution", "mode == execution"
     if _next_action(sidecar) == "pre_writing":
         return "pre_writing", "next_action key == pre_writing"
-    unfinished = unfinished_run(sidecar, project_root, run_folder)
+    unfinished = unfinished_run(sidecar, project_root)
     if unfinished:
         return "diagnosing", "runs/%s has no letter yet" % os.path.basename(os.path.normpath(unfinished))
     readiness = sidecar.get("readiness")
@@ -197,7 +198,7 @@ def derive_node(sidecar, project_root=None, run_folder=None):
     steps = rp.get("steps_complete", 0) if isinstance(rp, dict) else 0
     if isinstance(steps, int) and steps > 0:
         return "revising", "revision_progress.steps_complete == %d" % steps
-    if _letter_exists(project_root, run_folder):
+    if _letter_exists(project_root):
         return "diagnosed", "synthesis/editorial letter present"
     return "diagnosing", "no higher-precedence signal; no letter yet (default)"
 
@@ -210,8 +211,8 @@ def run(paths):
         sidecar_path = os.path.join(sidecar_path, "Diagnostic_State.meta.json")
     sidecar = _read_json(sidecar_path)
     project_root = os.path.dirname(os.path.abspath(sidecar_path))
-    run_folder = find_run(project_root, paths[1] if len(paths) > 1 else None)
-    node, reason = derive_node(sidecar, project_root=project_root, run_folder=run_folder)
+    run_folder = paths[1] if len(paths) > 1 else None
+    node, reason = derive_node(sidecar, project_root=project_root)
     # a project with no sidecar is `cold`, and can still hold a finished diagnosis to come back to
     return 0, ["lifecycle-node: %s" % node, "  reason: %s" % reason] + returning_check(project_root, run_folder)
 
@@ -236,8 +237,8 @@ def run_self_test():
     chk("non_utf8_read_json_returns_none", _read_json(_nu) is None)
     os.unlink(_nu)
 
-    def node(sidecar, project_root=None, run_folder=None):
-        return derive_node(sidecar, project_root=project_root, run_folder=run_folder)[0]
+    def node(sidecar, project_root=None):
+        return derive_node(sidecar, project_root=project_root)[0]
 
     base = {"schema": "apodictic.diagnostic-state.v1", "mode": "diagnostic",
             "next_action": {"key": "run_passes", "description": ""},
@@ -358,6 +359,17 @@ def run_self_test():
                 said in run([d, given])[1][2])
         put("runs", "2026-12-22_opus56_core-de", "Ferry_Contract_2026-12-22_opus56.md")
         chk("a_chosen_folder_with_no_letter_says_so", "holds no letter" in run([d, "runs/2026-12-22_opus56_core-de"])[1][2])
+        # working inside another project that has a run of the same name, or giving its full path
+        other, was = os.path.join(d, "other"), os.getcwd()
+        put("other", "runs", "2026-12-23_opus56_core-de", "Other_Editorial_Letter_2026-12-23_opus56.md")
+        os.chdir(other)
+        try:
+            said = [run([d, given])[1][2] for given in ("runs/2026-12-23_opus56_core-de", "2026-12-23_opus56_core-de", ".",
+                                                        "runs", os.path.join(other, "runs", "2026-12-23_opus56_core-de"))]
+        finally:
+            os.chdir(was)
+        chk("a_run_of_another_project_is_never_used", all("was not found in this project" in ln for ln in said))
+        shutil.rmtree(other)
         shutil.rmtree(os.path.join(d, "runs", "2026-12-22_opus56_core-de"))
         # once per return: an answer about this diagnosis holds for six months, one about another doesn't
         shutil.rmtree(os.path.join(d, "runs", new))
@@ -375,6 +387,8 @@ def run_self_test():
         chk("a_root_synthesis_alone_is_asked_about", "ASK WHEN (SYNTHESIS.md" in check() and "its snapshot: none on file" in check())
         put("Diagnostic_State.md", text="<!-- returning-check: SYNTHESIS.md 2026-12-20 -->")
         chk("and_asked_once", "not needed (SYNTHESIS.md: answered, 2026-12-20)" in check())
+        chk("a_chosen_folder_is_checked_even_with_no_finished_diagnosis",
+            "WHICH RUN" in "\n".join(returning_check(os.path.join(d, "empty"), "runs/gone")))
         chk("cli_takes_a_project_folder", run([d])[1][0] == "lifecycle-node: cold" and "SYNTHESIS.md" in run([d])[1][2])
     finally:
         shutil.rmtree(d, ignore_errors=True)
