@@ -80,6 +80,11 @@ _PRESSURE_RE = re.compile(
 
 # ---------------------------------------------------------------- reading
 
+def _glob(folder, *parts):
+    """Files matching parts under a folder whose own name may hold brackets ("Novel [draft]")."""
+    return glob.glob(os.path.join(glob.escape(folder), *parts))
+
+
 def _read(path):
     try:
         with open(path, encoding="utf-8") as fh:
@@ -107,7 +112,7 @@ def _inside(root, rel):
 
 
 def _found_memory(root):
-    return sorted(glob.glob(os.path.join(root, MEMORY_GLOB)))
+    return sorted(_glob(root, MEMORY_GLOB))
 
 
 def memory_path(root):
@@ -201,7 +206,7 @@ def run_names(root):
 def draft_runs(root):
     """Run folders that hold a manuscript snapshot, in date order: the drafts, numbered from 1."""
     return [n for n in run_names(root)
-            if glob.glob(os.path.join(root, "runs", n, "*_Manuscript_Snapshot_*.md"))]
+            if _glob(root, "runs", n, "*_Manuscript_Snapshot_*.md")]
 
 
 def run_name(root, run):
@@ -218,8 +223,8 @@ def load_run(root, name, cache=None):
     if cache is not None and name in cache:
         return cache[name]
     folder = os.path.join(root, "runs", name)
-    snaps = sorted(glob.glob(os.path.join(folder, "*_Manuscript_Snapshot_*.md")))
-    ledgers = sorted(glob.glob(os.path.join(folder, "*_Findings_Ledger_*.md")))
+    snaps = sorted(_glob(folder, "*_Manuscript_Snapshot_*.md"))
+    ledgers = sorted(_glob(folder, "*_Findings_Ledger_*.md"))
     raw = _read(snaps[0]) if snaps else None
     data = {"snapshot": _norm(raw) if raw is not None else None,
             "findings": findings_of(_read(ledgers[0]) or "") if ledgers else []}
@@ -645,7 +650,8 @@ def _m2(ev, where):
     if "checksum" not in ev:
         errs.append("M2 %s: it has no checksum, so nothing shows that the author confirmed it" % where)
     elif ev["checksum"] != checksum(ev):
-        errs.append("M2 %s: it changed after the author confirmed it (the checksum doesn't fit)" % where)
+        errs.append("M2 %s: it changed after the author confirmed it (the checksum doesn't fit). Put the line back as "
+                    "it was, or remove it and record the decision again" % where)
     return errs
 
 
@@ -705,7 +711,7 @@ def _m4(root, ev, where, cache):
 
 def _w2(root):
     warns = []
-    for path in sorted(glob.glob(os.path.join(root, "runs", "*", "*_Editorial_Letter_*.md"))):
+    for path in sorted(_glob(root, "runs", "*", "*_Editorial_Letter_*.md")):
         text = _read(path) or ""
         head = _DECIDED_HEAD_RE.search(text)
         if not head:
@@ -760,10 +766,11 @@ def validate(root, strict=False):
                 want = recomputed[key].get(ev.get("memory_id"))
                 got = {k: ev.get(k) for k in ("matched_id", "grade", "state")}
                 if want is None or got != {k: want[k] for k in got}:
-                    warns.append("M5 %s: stored match %s for %s does not recompute (recomputed: %s). "
-                                 "To store it afresh, run `revision-memory match <project_root> %s --write`"
+                    fix = ("To store it afresh, run `revision-memory match <project_root> %s --write`" % name if want else
+                           "Put that decision's line back if it was changed or removed; otherwise remove this line")
+                    warns.append("M5 %s: stored match %s for %s does not recompute (recomputed: %s). %s"
                                  % (where, _dumps(got), ev.get("memory_id"),
-                                    _dumps({k: want[k] for k in got}) if want else "no active entry", name))
+                                    _dumps({k: want[k] for k in got}) if want else "no active entry", fix))
                 last_match[ev.get("memory_id")] = (ev.get("run"), ev.get("state"))
             continue
         if not unattested:  # the same effective memory match and render use
@@ -772,7 +779,7 @@ def validate(root, strict=False):
         if state not in REVISIT_STATES or (mid, run) in answered:
             continue
         offered = any(re.search(r"<!--\s*revisit-offered:\s*%s\s*-->" % re.escape(mid), _read(p) or "")
-                      for p in glob.glob(os.path.join(root, "runs", run, "*.md")))
+                      for p in _glob(root, "runs", run, "*.md"))
         if not offered:
             warns.append("W1 %s is %s in runs/%s and no revisit offer was made" % (mid, state, run))
     warns += _w2(root)
@@ -873,7 +880,7 @@ def record(root, run_arg, only=None, ask=input, out=print, now=None):
         return 1
     if memory.path is None:
         stems = [os.path.basename(p).split("_Findings_Ledger_")[0]
-                 for p in glob.glob(os.path.join(root, "runs", run, "*_Findings_Ledger_*.md"))]
+                 for p in _glob(root, "runs", run, "*_Findings_Ledger_*.md")]
         memory.path = os.path.join(root, "%s_Revision_Memory.jsonl" % (stems[0] if stems else "Project"))
     for line in memory.notices():
         out(line)
@@ -1237,6 +1244,9 @@ def run_self_test():
         chk("a9_changed_line_fails_M2", code == 1 and any("M2 line 1: it changed" in ln for ln in lines))
         chk("a9_unattested_decision_is_named_and_not_applied", "memory: RM-01" not in render(hostile, r2)
             and "Line 1 of Ferry_Revision_Memory.jsonl isn't used" in view(hostile))
+        stale = [ln for ln in lines if "M5" in ln and "for RM-01 " in ln]
+        chk("a9_matches_of_a_changed_decision_say_what_helps", len(stale) == 2
+            and all("remove this line" in ln and "--write" not in ln for ln in stale))
         before, stdin = _read(memory_path(hostile)), sys.stdin
         sys.stdin = io.StringIO("r\nyes\n")  # an agent piping answers is not an author at a terminal
         try:
@@ -1323,6 +1333,12 @@ def run_self_test():
         before = every_file(mind)
         chk("reopen_needs_an_active_decision", told(mind, r2, "RM-01")[0] == 1 and told(mind, r2, "RM-77")[0] == 1
             and every_file(mind) == before)
+
+        # Brackets in the project folder's name are part of the name, not a search pattern.
+        bracketed = fresh_copy(base, "Novel [draft]")
+        code, said = told(bracketed, r2, "RM-01", RM_01="reopen")
+        chk("a_folder_name_with_brackets_works", code == 0 and view(bracketed).count("| RM-0") == 3
+            and validate(bracketed, strict=True)[0] == 0)
 
         # Enter means "not now": a skipped revisit offer must not turn into a second decision.
         skipped = fresh_copy(base, "skipped")
