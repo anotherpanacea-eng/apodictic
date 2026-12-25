@@ -156,10 +156,13 @@ def draft_name(raw):
 
 def draft_key(run_folder, sidecar=None):
     """The name marks use for this run folder: "runs/<folder>", or the path from the sidecar's
-    folder when it is not under a runs/ folder ("." when the two are the same)."""
+    folder when it is not under a runs/ folder ("." when the two are the same). A link is named after
+    the folder it leads to, unless the project has a different folder of that name: then it is unclear."""
     real = os.path.realpath(run_folder)
     if os.path.basename(os.path.dirname(real)) == "runs":
-        return "runs/" + os.path.basename(real)
+        name = "runs/" + os.path.basename(real)
+        own = os.path.join(os.path.dirname(os.path.realpath(sidecar)), "runs", os.path.basename(real)) if sidecar else real
+        return UNCLEAR_DRAFT if os.path.exists(own) and not os.path.samefile(own, real) else name
     if not sidecar:
         return "."
     try:
@@ -181,6 +184,11 @@ def why_unclear(run_folder):
     """Why draft_for_marks gave UNCLEAR_DRAFT for this run folder, in words for the author."""
     if len(draft_ledgers(run_folder)) > 1:
         return "this run folder holds more than one Findings Ledger, so a finding number there is not clear"
+    real = os.path.realpath(run_folder)
+    if os.path.basename(os.path.dirname(real)) == "runs":
+        return ("this run folder is a different one from the project's own runs/%s, which has the same name, so its "
+                "marks can't be tied to a draft. Move it into the project's runs/ folder under a name of its own and "
+                "run this again" % os.path.basename(real))
     return ("this run folder is outside the project, so its marks can't be tied to a draft. Move it into the "
             "project's runs/ folder and run this again")
 

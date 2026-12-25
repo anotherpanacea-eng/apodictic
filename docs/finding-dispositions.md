@@ -34,7 +34,7 @@ This section overrides the rest of the spec, and the other specs that cite `exec
 - **Older projects.** `finding_states` and `finding_dispositions` stay in the file as history; nothing writes them and no decision reads them. From an event with no `draft`, only `locked` and `delivered` count, on the event's own run folder, because the gate always took those from that folder's ledger. The author is asked once which old marks still stand (`state-lifecycle.md` §Marks from before drafts were named). An untouched older project still passes every check it passed before: what can't be tied to a draft becomes a note, for as long as the project has no `finding_marks` and no event with a `draft`. `tests/fixtures/before-draft-labels/` holds the released examples as they shipped, to keep this true.
 - **Coaching History.** Older deferral records still back an observation made from them alone, with a note that it is history. They never join a draft's own records, so a streak on the current draft starts from its own.
 - **Revision memory** still checks a recorded decision against the older map when that is what it cites.
-- **Two ledgers in one run folder** make its numbers unclear, so no mark counts there.
+- **Two ledgers in one run folder** make its numbers unclear, so no mark counts there. The same holds for a linked run folder when the project has a different folder with the name of the one it leads to.
 
 **Where a mark or a number settles something.** Each place reads through `parse_resolved_markers`, `parse_disposition_markers`, `mentions` or `draft_marks` in `apodictic_artifacts.py`:
 

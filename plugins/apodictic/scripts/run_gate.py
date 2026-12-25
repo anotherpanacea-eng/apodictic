@@ -1830,6 +1830,47 @@ def run_self_test():
         os.path.relpath = relpath
     check("a_run_folder_on_another_drive_records_nothing", event == {"run_folder": away, "finding_deltas": {}}
           and len(said) == 1 and "outside the project" in said[0] and "Ledger" not in said[0])
+    # A linked run folder is named after the folder it leads to. When the project has a different folder of
+    # that name, nothing is recorded or counted, or this draft's marks would settle that one's findings.
+    def link(target, path):
+        if os.name == "nt":
+            import _winapi  # a junction needs no special right
+            _winapi.CreateJunction(target, path)
+        else:
+            os.symlink(target, path, target_is_directory=True)
+
+    def through_link(at, target, label):
+        """Clear a linked run folder -> (d1's marks unchanged, all marks, every tool's words)."""
+        root, far = project(events=drafted[:1]), tempfile.mkdtemp()
+        made.append(far)
+        shutil.rmtree(os.path.join(root, "runs", "d2"))
+        os.makedirs(os.path.join(far, "runs", target))
+        write(far, "runs/%s/Proj_Findings_Ledger_far.md" % target, ledger2)
+        write(far, "runs/%s/Proj_Revision_Report_far.md" % target,
+              "# Revision Report\n<!-- resolved: F-P5-01 in: %s -->\n<!-- declined: F-P5-02 in: %s — r -->\n" % (label, label))
+        here = os.path.join(root, *at.split("/"))
+        link(os.path.join(far, "runs", target), here)
+        folds = os.path.isdir(os.path.join(root, "runs", target))
+        cmd_gate("revision_round", here, manifest, write=True)
+        code, said = cmd_attest("revision_round", here, manifest, write=True)
+        told = [said, _ft.run([here], strict=True)[1], _dc.run([here])[1]]
+        found = state_of(root)["finding_marks"]
+        return code == 0 and found["runs/d1"] == {"states": both}, found, told, folds
+
+    def clash(result):
+        kept, found, told, _folds = result
+        return kept and list(found) == ["runs/d1"] and all(
+            any("has the same name" in ln for ln in said) and not any("outside the project" in ln for ln in said) for said in told)
+    for at in ("runs/d2", "linked"):
+        for label in ("runs/d1", "runs/d2"):
+            check("a_link_to_a_namesake_of_another_draft_records_nothing %s %s" % (at, label), clash(through_link(at, "d1", label)))
+    kept, found, _told, _folds = through_link("runs/d2", "d2", "runs/d2")
+    check("a_link_to_its_own_name_still_records", kept and found["runs/d2"] == {"states": {"F-P5-01": "revised"}})
+    # Only capitals differ: Windows (and usually macOS) has one folder for both names, so they clash. On
+    # Linux they are two folders, and the marks go to runs/D1 alone.
+    result = through_link("runs/d2", "D1", "runs/D1")
+    check("capitals_clash_where_the_system_ignores_them", (os.name != "nt" or result[3]) and (
+        clash(result) if result[3] else result[0] and result[1]["runs/D1"] == {"states": {"F-P5-01": "revised"}}))
     # An archived project folder keeps its marks: a draft is named by its folder under runs/.
     moved = tempfile.mkdtemp()
     made.append(moved)
