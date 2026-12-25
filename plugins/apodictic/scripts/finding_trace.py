@@ -9,7 +9,7 @@ dimension: cross-artifact REFERENTIAL INTEGRITY + sidecar lifecycle COHERENCE.
 
   E1 dangling reference   a letter HTML-comment / severity_calibration citation to an
                           F-... ID that is not in the ledger (typo / phantom).
-  E2 phantom sidecar      execution.finding_states key that is not a ledger ID.
+  E2 phantom sidecar      a finding_marks state, on this draft, that is not a ledger ID.
   E3 invalid state        finding_states value not in {locked, delivered, revised}.
   E4 dangling revision    a revision-plan / coaching artifact cites an F-... ID not in the ledger.
   W1 lifecycle coverage   once synthesis has cleared (sidecar phase >= run_synthesis),
@@ -19,7 +19,7 @@ dimension: cross-artifact REFERENTIAL INTEGRITY + sidecar lifecycle COHERENCE.
                           is present (advisory; ERROR under --strict). A Must-Fix the letter
                           withdrew on counter-evidence (`<!-- override: softness-downgrade
                           F-... — refuted: ... -->`, run-synthesis.md Step 6b) is exempt.
-  E5 phantom completion   a completed-revision artifact MENTIONS a ledger ID whose finding_states
+  E5 phantom completion   a completed-revision artifact MENTIONS a ledger ID whose state on this draft
                           is "revised" but carries no `<!-- resolved: F-... -->` marker for it (the
                           in-scope report and the rolling sidecar disagree; IDs not in the report
                           are out of scope — a finding resolved in an earlier round is left alone).
@@ -70,10 +70,10 @@ _SYNTH_CLEARED_PHASES = ("run_synthesis", "run_spot_check")
 # the apodictic_artifacts --self-test (fid_re_lockstep) pins it byte-equal to FID_RE.
 _ID_RE = art.FID_RE if art is not None else re.compile(r"(?<![\w-])F-[A-Za-z0-9]+-[0-9]{2,}(?![\w-])")
 _COMMENT_RE = re.compile(r"<!--(.*?)-->", re.DOTALL)
-# Explicit resolution marker in a completed-revision artifact: `<!-- resolved: F-XX-NN -->`.
+# Explicit resolution marker in a completed-revision artifact:
+# `<!-- resolved: F-XX-NN in: runs/<folder> -->` (grammar: apodictic_artifacts.parse_resolved_markers).
 # A bare mention (e.g. a finding listed under "Flags still present") is NOT a resolution claim,
 # so completion (E5/W3) keys on this marker, not on any F-... token in the report.
-_RESOLVED_RE = re.compile(r"<!--\s*resolved:(.*?)-->", re.DOTALL | re.IGNORECASE)
 
 # Editorial-letter filename globs (output-structure.md naming).
 _LETTER_GLOBS = ("*_Core_DE_Synthesis_*.md", "*_Full_DE_*.md", "*_Editorial_Letter_*.md")
@@ -143,17 +143,17 @@ def revision_cited_ids(text):
     return set(_ID_RE.findall(text)) if text else set()
 
 
-def resolved_cited_ids(text):
+def resolved_cited_ids(text, draft=None, unlabelled=False):
     """F-... IDs explicitly marked resolved in a completed-revision artifact via
-    `<!-- resolved: F-XX-NN -->` markers. A bare mention (a finding under "Flags still present"
-    or "New issues introduced") is NOT a resolution claim and is excluded — only an explicit
-    marker counts a finding as a completed revision."""
-    ids = set()
-    if not text:
-        return ids
-    for body in _RESOLVED_RE.findall(text):
-        ids.update(_ID_RE.findall(body))
-    return ids
+    `<!-- resolved: F-XX-NN in: runs/<folder> -->` markers. A bare mention (a finding under "Flags
+    still present" or "New issues introduced") is NOT a resolution claim and is excluded.
+
+    With `draft`, only markers that name that draft count: a finding number restarts with each
+    draft. `unlabelled` adds the markers that name none. Without `draft`, every marker counts."""
+    if not text or art is None:
+        return set()
+    return {m["id"] for m in art.parse_resolved_markers(text)
+            if draft is None or m["draft"] == draft or (unlabelled and m["draft"] is None)}
 
 
 def retcon_source_ids(text):
@@ -172,8 +172,9 @@ def retcon_source_ids(text):
     return ids
 
 
-def sidecar_state(sidecar_text):
-    """(finding_states dict, phase, parse_ok) from a Diagnostic_State.meta.json.
+def sidecar_state(sidecar_text, draft="."):
+    """(this draft's finding states, phase, parse_ok) from a Diagnostic_State.meta.json. phase is
+    None while the project's last gate was about another draft: it says nothing about this one.
     parse_ok is False when a *discovered* sidecar is present but not valid JSON — the
     caller must treat that as an error, not a clean empty lifecycle state."""
     try:
@@ -181,8 +182,10 @@ def sidecar_state(sidecar_text):
     except (ValueError, TypeError):
         return {}, None, False
     ex = meta.get("execution", {}) if isinstance(meta, dict) else {}
-    fs = ex.get("finding_states") or {}
-    return (fs if isinstance(fs, dict) else {}), ex.get("phase"), True
+    states, _records = art.draft_marks(ex, draft)
+    last = ex.get("run_folder") if isinstance(ex, dict) else None
+    elsewhere = isinstance(last, str) and last not in ("", ".") and art.draft_name(last) != draft
+    return states, None if elsewhere or not isinstance(ex, dict) else ex.get("phase"), True
 
 
 def event_advanced_revised_ids(sidecar_text, run_folder, sidecar_path):
@@ -228,7 +231,7 @@ def event_advanced_revised_ids(sidecar_text, run_folder, sidecar_path):
 
 
 def trace(ledger_text, letter_text, sidecar_text, revision_texts=None, completion_texts=None,
-          retcon_texts=None, strict=False, event_advanced=None):
+          retcon_texts=None, strict=False, event_advanced=None, draft="."):
     """Run the cross-artifact trace. Returns (code, lines).
 
     revision_texts   = ALL revision-stage artifacts (session plans + completed revisions) — the
@@ -243,6 +246,9 @@ def trace(ledger_text, letter_text, sidecar_text, revision_texts=None, completio
                        comp_mentioned to comp_mentioned ∪ event_advanced. The E5 PREDICATE and the
                        resolved_ids union are unchanged — only the iteration set grows. None/empty
                        (the ungoverned default) leaves behaviour byte-identical.
+    draft            = the draft the ledger belongs to (art.draft_for_marks). A mark that names
+                       another draft is not about this ledger, and one that names none is unclear:
+                       neither counts.
     """
     lines, errs, warns = [], [], []
 
@@ -252,25 +258,27 @@ def trace(ledger_text, letter_text, sidecar_text, revision_texts=None, completio
 
     have_letter = letter_text is not None
     have_sidecar = sidecar_text is not None
-    revision_texts = revision_texts or []
+    revision_texts = [art.without_other_drafts(t, draft) for t in revision_texts or []]
     have_revision = bool(revision_texts)
-    completion_texts = completion_texts or []
+    completion_texts = [art.without_other_drafts(t, draft) for t in completion_texts or []]
     have_completion = bool(completion_texts)
     cited = letter_cited_ids(letter_text) if have_letter else set()
     rev_cited = set()
     for rt in revision_texts:
         rev_cited |= revision_cited_ids(rt)
     resolved_ids = set()    # explicitly resolved (<!-- resolved: ID -->) in a completion artifact
+    unlabelled = set()      # marked resolved with no draft named: counts for nothing
     comp_mentioned = set()  # any F-... token (bare) in a completion artifact — E5's in-scope set
     for ct in completion_texts:
-        resolved_ids |= resolved_cited_ids(ct)
+        resolved_ids |= resolved_cited_ids(ct, draft)
+        unlabelled |= {m["id"] for m in art.parse_resolved_markers(ct) if m["draft"] is None}
         comp_mentioned |= revision_cited_ids(ct)
     retcon_texts = retcon_texts or []
     have_retcon = bool(retcon_texts)
     retcon_sources = set()  # F-... `source` refs declared on retcon_item blocks (F3)
     for rt in retcon_texts:
         retcon_sources |= retcon_source_ids(rt)
-    finding_states, phase, sc_ok = sidecar_state(sidecar_text) if have_sidecar else ({}, None, True)
+    finding_states, phase, sc_ok = sidecar_state(sidecar_text, draft) if have_sidecar else ({}, None, True)
     event_advanced = set(event_advanced or ())  # M1c: governed event-scope extension of E5 (empty by default)
 
     # E1 — dangling reference (letter cites an ID not in the ledger)
@@ -298,16 +306,16 @@ def trace(ledger_text, letter_text, sidecar_text, revision_texts=None, completio
     if have_sidecar and sc_ok:
         for fid in sorted(finding_states):
             if fid not in inv:
-                errs.append("E2 phantom sidecar state: finding_states[%s] — not in the ledger" % fid)
+                errs.append("E2 phantom sidecar state: states[%s] — not in the ledger" % fid)
             if finding_states[fid] not in _STATES:
-                errs.append("E3 invalid state: finding_states[%s]=%r (expected %s)"
+                errs.append("E3 invalid state: states[%s]=%r (expected %s)"
                             % (fid, finding_states[fid], "/".join(_STATES)))
     # W1 — lifecycle coverage (only once synthesis has cleared, and the sidecar parsed)
     synth_cleared = sc_ok and phase in _SYNTH_CLEARED_PHASES
     if have_sidecar and sc_ok and synth_cleared:
         for fid in sorted(inv):
             if inv[fid] in _SYNTH_BOUND and fid not in finding_states:
-                warns.append("W1 coverage: %s (%s) locked but has no finding_states entry"
+                warns.append("W1 coverage: %s (%s) locked but has no recorded state"
                              % (fid, inv[fid]))
     # W2 — revision follow-through coverage (a Must-Fix not picked up by any revision plan)
     if have_revision:
@@ -318,8 +326,8 @@ def trace(ledger_text, letter_text, sidecar_text, revision_texts=None, completio
     # E5 — phantom completion: an in-scope contradiction — a completed-revision artifact *mentions*
     # a `revised` ledger finding (bare, e.g. under "Flags still present") but carries no
     # `<!-- resolved: ID -->` marker for it, so the report and the sidecar disagree. Scoped to IDs
-    # the current report actually mentions (comp_mentioned): the sidecar's finding_states is a
-    # rolling all-session map, so a finding resolved in an EARLIER (out-of-scope) round is durably
+    # the current report actually mentions (comp_mentioned): this draft's marks span all its
+    # sessions, so a finding resolved in an EARLIER (out-of-scope) round is durably
     # `revised` but simply won't appear in this report — and must not be flagged (PR #32 review P1).
     # M1c widens the SCOPE (not the predicate) on governed sidecars: an id advanced to `revised` by
     # THIS run's clearing event (event_advanced) is in scope too — so a marker removed AFTER the
@@ -329,9 +337,9 @@ def trace(ledger_text, letter_text, sidecar_text, revision_texts=None, completio
     if have_sidecar and sc_ok:
         for fid in sorted(comp_mentioned | event_advanced):
             if finding_states.get(fid) == "revised" and fid in inv and fid not in resolved_ids:
-                errs.append("E5 phantom completion: finding_states[%s]=revised but the completed-"
-                            "revision artifact mentions it without a <!-- resolved: %s --> marker "
-                            "— the report and the sidecar disagree" % (fid, fid))
+                errs.append("E5 phantom completion: states[%s]=revised but the completed-"
+                            "revision artifact mentions it without a <!-- resolved: %s in: %s --> marker "
+                            "— the report and the sidecar disagree" % (fid, fid, draft))
     # W3 — completion follow-through: a finding explicitly marked resolved in a completed round
     # whose lifecycle was not advanced to `revised`. Keys on the resolved marker (so a
     # still-present mention never triggers it). Needs a parseable sidecar to judge against.
@@ -339,7 +347,7 @@ def trace(ledger_text, letter_text, sidecar_text, revision_texts=None, completio
         for fid in sorted(resolved_ids):
             if fid in inv and finding_states.get(fid) != "revised":
                 warns.append("W3 completion: %s marked resolved in a completed-revision artifact "
-                             "but finding_states[%s]=%r (expected 'revised')"
+                             "but states[%s]=%r (expected 'revised')"
                              % (fid, fid, finding_states.get(fid)))
 
     # Per-ID trace report
@@ -368,6 +376,9 @@ def trace(ledger_text, letter_text, sidecar_text, revision_texts=None, completio
             rev_mark = "—"
         lines.append("  %-12s sev=%-9s state=%-9s letter=%-7s rev=%s" % (fid, inv[fid], state, mark, rev_mark))
 
+    for fid in sorted((unlabelled & set(inv)) - resolved_ids):
+        lines.append("  note: %s is marked resolved, but the marker names no draft, so it counts as "
+                     "open. If it is about this draft, write `<!-- resolved: %s in: %s -->`" % (fid, fid, draft))
     for e in errs:
         lines.append("  ERROR: %s" % e)
     for w in warns:
@@ -467,7 +478,8 @@ def run(paths, strict=False):
     event_advanced = event_advanced_revised_ids(sidecar_text, run_folder, sidecar) if sidecar else set()
     return trace(_read(ledger), _read(letter) if letter else None, sidecar_text,
                  revision_texts=revision_texts, completion_texts=completion_texts,
-                 retcon_texts=retcon_texts, strict=strict, event_advanced=event_advanced)
+                 retcon_texts=retcon_texts, strict=strict, event_advanced=event_advanced,
+                 draft=art.draft_for_marks(run_folder, sidecar))
 
 
 # ---------------------------------------------------------------- self-test
@@ -511,7 +523,7 @@ def run_self_test():
     letter_dangling = letter_clean + "Also a typo'd ref. <!-- finding: F-P5-99 -->\n"
 
     def sidecar(states, phase="run_synthesis"):
-        return json.dumps({"execution": {"phase": phase, "finding_states": states}})
+        return json.dumps({"execution": {"phase": phase, "finding_marks": {".": {"states": states}}}})
 
     sc_ok = sidecar({"F-P5-01": "locked", "F-P5-02": "locked"})
     sc_phantom = sidecar({"F-P5-01": "locked", "F-XX-09": "locked"})
@@ -545,6 +557,18 @@ def run_self_test():
     code, _ = trace(ledger, letter_clean, sc_presynth)
     check("w1_skipped_presynthesis", code == 0)
 
+    # ...and while the project's last gate was about another draft, whose phase says nothing here
+    def last_gate(folder):
+        return json.dumps({"execution": {"phase": "run_synthesis", "run_folder": folder, "finding_marks": {}}})
+    check("w1_skipped_when_last_gate_was_another_draft",
+          trace(ledger, letter_clean, last_gate("runs/d1"), strict=True, draft="runs/d2")[0] == 0
+          and trace(ledger, letter_clean, last_gate("runs/d2"), strict=True, draft="runs/d2")[0] == 1)
+
+    # a plan's marker about another draft's finding is not a dangling reference on this one
+    check("another_drafts_marker_is_not_a_revision_reference",
+          trace(ledger, letter_clean, sc_ok, strict=True, revision_texts=[
+              "Session 1: fix F-P5-01. <!-- deferred: F-P5-09 in: runs/old until: draft 3 — later -->"])[0] == 0)
+
     # present-but-malformed sidecar is an ERROR (not a clean empty lifecycle state)
     code, lines = trace(ledger, letter_clean, "{ not valid json")
     check("malformed_sidecar_errors", code == 1 and any("E0 unparseable" in ln for ln in lines))
@@ -572,8 +596,8 @@ def run_self_test():
     sc_revised = sidecar({"F-P5-01": "revised", "F-P5-02": "locked"})
     sc_delivered = sidecar({"F-P5-01": "delivered", "F-P5-02": "delivered"})
     # Completion = an explicit `<!-- resolved: ID -->` marker (NOT a bare mention).
-    rev_done_01 = "# Revision Report\n## Flags resolved\nPacing now lands. <!-- resolved: F-P5-01 -->"
-    rev_done_02 = "# Revision Report\n## Flags resolved\nStakes reworked. <!-- resolved: F-P5-02 -->"
+    rev_done_01 = "# Revision Report\n## Flags resolved\nPacing now lands. <!-- resolved: F-P5-01 in: . -->"
+    rev_done_02 = "# Revision Report\n## Flags resolved\nStakes reworked. <!-- resolved: F-P5-02 in: . -->"
     # A legitimate report naming a worked-but-unresolved finding (no resolved marker).
     rev_still_present = ("# Revision Report\n## Flags still present\nF-P5-01 remains present; the "
                          "attempted fix did not land.\n")
@@ -581,7 +605,7 @@ def run_self_test():
     # E5 phantom completion: the in-scope report MENTIONS F-P5-01 (still present, no resolved
     # marker) but the sidecar marks it revised -> the report and the sidecar disagree.
     rev_contradict = ("# Revision Report\n## Flags still present\nF-P5-01 remains present.\n"
-                      "## Flags resolved\nStakes reworked. <!-- resolved: F-P5-02 -->")
+                      "## Flags resolved\nStakes reworked. <!-- resolved: F-P5-02 in: . -->")
     code, lines = trace(ledger, letter_clean, sc_revised,
                         revision_texts=[rev_contradict], completion_texts=[rev_contradict])
     check("e5_phantom_completion",
@@ -605,7 +629,7 @@ def run_self_test():
     # (i) POSITIVE — post-clear tampering. A governed clearing event advanced F-P5-01 to revised,
     # its resolved marker has since been REMOVED, and the id is mentioned NOWHERE in the current
     # report. Silent under the old comp-mention scope; caught once F-P5-01 is event_advanced.
-    rev_no_mention = "# Revision Report\n## Flags resolved\nStakes reworked. <!-- resolved: F-P5-02 -->"
+    rev_no_mention = "# Revision Report\n## Flags resolved\nStakes reworked. <!-- resolved: F-P5-02 in: . -->"
     code, lines = trace(ledger, letter_clean, sc_revised,
                         revision_texts=[rev_no_mention], completion_texts=[rev_no_mention],
                         event_advanced={"F-P5-01"})
@@ -621,7 +645,7 @@ def run_self_test():
     # completion artifact B, but its <!-- resolved --> marker lives in SIBLING completion artifact A
     # of the same run. The resolved_ids union across ALL completion artifacts sees the marker -> the
     # id is in resolved_ids -> stays PASS even under the widened scope.
-    comp_a_marker = "# Revision Report A\n## Flags resolved\n<!-- resolved: F-P5-01 -->"
+    comp_a_marker = "# Revision Report A\n## Flags resolved\n<!-- resolved: F-P5-01 in: . -->"
     comp_b_mention = "# Revision Report B\n## Notes\nF-P5-01 came up again in discussion.\n"
     code, lines = trace(ledger, letter_clean, sc_revised,
                         revision_texts=[comp_a_marker, comp_b_mention],
@@ -638,7 +662,7 @@ def run_self_test():
           code == 0 and not any("E5 phantom" in ln for ln in lines))
 
     # event_advanced_revised_ids: ungoverned sidecar (no gate_events) -> empty set (byte-identity guard)
-    ung = json.dumps({"execution": {"finding_states": {"F-P5-01": "revised"}}})
+    ung = json.dumps({"execution": {"finding_marks": {".": {"states": {"F-P5-01": "revised"}}}}})
     check("m1c_event_advanced_ungoverned_empty",
           event_advanced_revised_ids(ung, os.getcwd(), os.path.join(os.getcwd(), "Diagnostic_State.meta.json")) == set())
 
@@ -717,7 +741,7 @@ def run_self_test():
     with open(os.path.join(d, "Proj_Session_Plan_run.md"), "w", encoding="utf-8", newline="") as fh:
         fh.write("# Session 1\nAddress F-P5-01 (pacing) and F-P5-02 (stakes).\n")
     with open(os.path.join(d, "Proj_Revision_Report_run.md"), "w", encoding="utf-8", newline="") as fh:
-        fh.write("# Revision Report\n## Flags resolved\nPacing now lands. <!-- resolved: F-P5-01 -->\n")
+        fh.write("# Revision Report\n## Flags resolved\nPacing now lands. <!-- resolved: F-P5-01 in: . -->\n")
     with open(os.path.join(d, "Proj_Retcon_Plan_run.md"), "w", encoding="utf-8", newline="") as fh:
         fh.write(retcon("F-P5-02"))   # F3: source resolves to the ledger -> no E6
     rc_code, rc_lines = run([d])
@@ -736,7 +760,7 @@ def run_self_test():
     # so its marker must not advance any finding to rev=done. Genuine regression guard: pre-fix
     # the broad *_Revision_*.md glob classified a calendar as a completion.
     with open(os.path.join(d, "Proj_Revision_Calendar_run.md"), "w", encoding="utf-8", newline="") as fh:
-        fh.write("# Revision Calendar\n<!-- resolved: F-P5-01 -->\n")
+        fh.write("# Revision Calendar\n<!-- resolved: F-P5-01 in: . -->\n")
     check("calendar_not_completion",
           not any("rev=done" in ln for ln in run([os.path.join(d, "Proj_Findings_Ledger_run.md"),
                                                   os.path.join(d, "Proj_Revision_Calendar_run.md")])[1]))
@@ -751,7 +775,7 @@ def run_self_test():
     # governed sidecar: state_version 2 + a clearing revision_round event for THIS run folder ("."),
     # finding_deltas advancing F-P5-01 to revised; folded finding_states carries revised.
     gov = {"execution": {"state_version": 2, "phase": "revision_round",
-                         "finding_states": {"F-P5-01": "revised"},
+                         "finding_marks": {".": {"states": {"F-P5-01": "revised"}}},
                          "gate_events": [
                              {"gate": "revision_round", "result": "passed", "provenance": "mechanical",
                               "run_folder": ".", "attested_contract": [], "attested_items": [],
@@ -761,13 +785,13 @@ def run_self_test():
         json.dump(gov, fh)
     # a completion report that mentions F-P5-02 only (F-P5-01 marker removed, not mentioned)
     with open(os.path.join(dm, "Proj_Revision_Report_run.md"), "w", encoding="utf-8", newline="") as fh:
-        fh.write("# Revision Report\n## Flags resolved\n<!-- resolved: F-P5-02 -->\n")
+        fh.write("# Revision Report\n## Flags resolved\n<!-- resolved: F-P5-02 in: . -->\n")
     mc_code, mc_lines = run([dm])
     check("m1c_run_folder_event_scope_e5",
           mc_code == 1 and any("E5 phantom" in ln and "F-P5-01" in ln for ln in mc_lines))
     # sibling artifact carrying the F-P5-01 marker clears it (resolved_ids union) -> back to PASS
     with open(os.path.join(dm, "Proj_Revision_Report_sibling.md"), "w", encoding="utf-8", newline="") as fh:
-        fh.write("# Revision Report (sibling)\n<!-- resolved: F-P5-01 -->\n")
+        fh.write("# Revision Report (sibling)\n<!-- resolved: F-P5-01 in: . -->\n")
     mc2_code, _ = run([dm])
     check("m1c_run_folder_sibling_marker_clears", mc2_code == 0)
 

@@ -198,7 +198,8 @@ def triage(text, ledger_text=None, strict=False):
     # OWNERSHIP BOUNDARY (W3 vs disposition-check DP2.2): W3 is feedback-triage-ARTIFACT-scoped
     # advisory — it never reads the sidecar; DP2.2 is sidecar-scoped ledger-integrity — it never
     # reads triage artifacts. The matching comment lives at DP2.2 in disposition_check.py.
-    marker_ids = ({m["id"] for m in art.parse_disposition_markers(text)}
+    # A marker that names no draft counts for nothing (finding numbers restart with each draft).
+    marker_ids = ({m["id"] for m in art.parse_disposition_markers(text) if m["draft"]}
                   if art is not None and hasattr(art, "parse_disposition_markers") else set())
     if art is not None:
         visible = re.sub(r"<!--.*?-->", "", text, flags=re.S)
@@ -215,7 +216,7 @@ def triage(text, ledger_text=None, strict=False):
                 cited.update(art.FID_RE.findall(ref))
         for led_id in sorted(cited - marker_ids):
             warns.append("W3 unreconciled decline: declined feedback %s maps to engine finding %s "
-                         "but no disposition was recorded — the decline lives only in this artifact"
+                         "but no disposition that names its draft was recorded — the decline lives only in this artifact"
                          % (fid, led_id))
 
     # E5 dangling maps_to / W4 unmapped validated (Increment 2) — the structured finding-id link,
@@ -460,7 +461,9 @@ def run_self_test():
     check("w3_unreconciled_decline_fires",
           code_w == 0 and any("W3 unreconciled decline" in ln and "F-P5-01" in ln for ln in lines_w))
     check("w3_strict_fails", triage(declined_ref, strict=True)[0] == 1)
-    reconciled = declined_ref + "\n<!-- declined: F-P5-01 — reader claim refuted by the diagnosis -->\n"
+    reconciled = declined_ref + "\n<!-- declined: F-P5-01 in: runs/d1 — reader claim refuted by the diagnosis -->\n"
+    check("w3_marker_without_a_draft_still_fires",
+          any("W3" in ln for ln in triage(reconciled.replace(" in: runs/d1", ""))[1]))
     code_w, lines_w = triage(reconciled)
     check("w3_marker_reconciles", code_w == 0 and not any("W3" in ln for ln in lines_w))
     offered = declined_ref + "\nRecord a decline of F-P5-01? (yes / no)\n" \

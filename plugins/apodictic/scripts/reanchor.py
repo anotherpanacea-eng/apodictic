@@ -606,12 +606,15 @@ def disposition(paths, strict=False):
     # RT3 — confirmed-writes-only: a resolved marker in this folder's Revision Report(s) whose id the
     # prior manifest annotates (the RA3 partition — the ids a disposition row CAN govern; RT1 bars
     # rows for anything else) must have a confirm-resolved row. Marker parse: finding_trace.
-    # resolved_cited_ids — the SSoT (never a local reimplementation). Markers for un-annotated ledger
+    # resolved_cited_ids — the SSoT (never a local reimplementation). Only markers about the PRIOR
+    # draft: one that names this run's draft closes one of its own findings. Markers for un-annotated ledger
     # findings carry no anchor evidence either way and stay governed by rev-a2 / finding-trace.
     confirm_ok = {fid for fid, _a, _r, dec in rows if dec == "confirm-resolved"}
+    prior_folder = prior if os.path.isdir(prior) else os.path.dirname(os.path.abspath(prior))
+    prior_draft = ft.art.draft_key(prior_folder, ft._walk_up_sidecar(prior_folder))
     resolved_ids = set()
     for rp in sorted(glob.glob(os.path.join(this_run, _REVISION_REPORT_GLOB))):
-        resolved_ids |= ft.resolved_cited_ids(_read(rp) or "")
+        resolved_ids |= ft.resolved_cited_ids(_read(rp) or "", prior_draft, unlabelled=True)
     for rid in sorted(resolved_ids):
         if rid in fid_class and rid not in confirm_ok:
             errs.append("RT3 confirmed-writes-only: `<!-- resolved: %s -->` in a Revision Report has no "
@@ -1145,6 +1148,16 @@ def _disposition_self_test(chk, dd):
     rep = report + "<!-- resolved: F-HOLD-01 -->\n"
     code, lines = disposition([pri, new_snap, cur_folder(aligned_record + token, rep=rep)])
     chk("dispo_rt3_unconfirmed_marker", code == 1 and any("RT3" in x and "F-HOLD-01" in x for x in lines))
+
+    # The report may also close this run's own F-HOLD-01; that marker names this run's draft.
+    runs = os.path.join(dd, "runs")
+    os.makedirs(runs)
+    own = cur_folder(aligned_record + token, rep=report)
+    os.rename(own, os.path.join(runs, "r2"))
+    own = os.path.join(runs, "r2")
+    with open(os.path.join(own, "X_Revision_Report_r2.md"), "a", encoding="utf-8", newline="") as fh:
+        fh.write("<!-- resolved: F-HOLD-01 in: runs/r2 -->\n")
+    chk("dispo_rt3_own_draft_marker_is_not_a_close", disposition([pri, new_snap, own])[0] == 0)
 
     # W1 pending rows: advisory by default, ERROR under --strict.
     pend = aligned_record.replace(

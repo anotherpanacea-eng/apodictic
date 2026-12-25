@@ -3,11 +3,16 @@
 
 `validate.py disposition-check <run_folder|sidecar> [readiness_assessment] [--strict]` shells out
 here. A finding disposition (`declined`/`deferred`) is an author decision recorded as an OVERLAY on
-the finding lifecycle — the sidecar map `execution.finding_dispositions` mirroring the pinned
-durable markers (`<!-- declined: F-… — reason -->` / `<!-- deferred: F-… until: trigger — reason
--->`, grammar SSoT: `apodictic_artifacts.parse_disposition_markers`). This validator owns the
+the finding lifecycle — the sidecar map `execution.finding_marks[<draft>].dispositions` mirroring
+the pinned durable markers (`<!-- declined: F-… in: runs/<folder> — reason -->` / `<!-- deferred:
+F-… in: runs/<folder> until: trigger — reason -->`, grammar SSoT: `apodictic_artifacts.parse_disposition_markers`). This validator owns the
 artifact-side audit; `run_gate.py --check-state` owns the log-side one for governed projects
 (the finding-trace / gate-state ownership split).
+
+Finding numbers restart with each draft, so a mark counts only on the draft it names. The draft
+checked is the run folder that holds the ledger: the assessment's own folder when it has one, else
+the newest ledger's. A mark that names no draft (every mark made before drafts were named) sets
+nothing aside; a note lists each one that matches this ledger, so the coach can ask the author.
 
   DP0 record shape     every `finding_dispositions` record validates against
                        apodictic.finding_disposition.v1 (closed-key); `trigger` present iff
@@ -42,6 +47,8 @@ artifact-side audit; `run_gate.py --check-state` owns the log-side one for gover
                        rule applied to an exemption gate): an uncorroborated 'revised' leaves
                        the disposition ACTIVE everywhere — DP1 still owes its caveat, DP2.5
                        still audits sync (WARN; ERROR under --strict).
+                       2.7 a mark names a run folder that has no Findings Ledger, so it can never
+                       count (a misspelled draft) (WARN; ERROR under --strict).
 
 Marker homes: the project Diagnostic_State.md Coaching Log, `*_Revision_Report_*.md`, and
 `*_Feedback_Triage_*.md`. Each artifact is optional; a missing one skips its dimension (no false
@@ -167,7 +174,10 @@ def _resolve(paths):
     else:
         scan = []
     if scan:
-        ledger = ledger or _newest(_glob_multi(scan, _LEDGER_GLOB))
+        # The verdict is about the draft the assessment sits with, whatever file is newest on disk.
+        assessment = assessment or _newest(_glob_multi(scan, _ASSESS_GLOB))
+        beside = _glob_multi([os.path.dirname(os.path.abspath(assessment))], _LEDGER_GLOB) if assessment else []
+        ledger = ledger or _newest(beside) or _newest(_glob_multi(scan, _LEDGER_GLOB))
         if letter is None and ft is not None:
             for g in ft._LETTER_GLOBS:
                 letter = _newest(_glob_multi(scan, g))
@@ -175,7 +185,6 @@ def _resolve(paths):
                     break
         reports = reports or _glob_multi(scan, _REPORT_GLOB)
         triages = triages or _glob_multi(scan, _TRIAGE_GLOB)
-        assessment = assessment or _newest(_glob_multi(scan, _ASSESS_GLOB))
     if state_md is None and sidecar:
         cand = os.path.join(os.path.dirname(sidecar) or ".", _STATE_MD)
         if os.path.exists(cand):
@@ -217,11 +226,14 @@ def _validate_record(fid, rec, where, schema):
 
 
 def check(sidecar_obj, ledger_text, letter_text, report_texts, triage_texts, state_text,
-          assessment_text, strict=False, sidecar_parse_ok=True, *, evidence_texts=None):
+          assessment_text, strict=False, sidecar_parse_ok=True, *, evidence_texts=None, draft=".",
+          drafts=None):
     """Run the disposition audit over already-read inputs. Returns (code, lines).
 
     evidence_texts = archived completion artifacts (project root + runs/*) read for DP2.6
-    supersedence corroboration ONLY — never merged into report_texts (DP2.1/DP2.5 scoping)."""
+    supersedence corroboration ONLY — never merged into report_texts (DP2.1/DP2.5 scoping).
+    draft = the draft the ledger belongs to; drafts = every draft in the project that has a ledger
+    (None when the project's folders were not read, which skips DP2.7)."""
     lines, errs, warns, notes = [], [], [], []
     if art is None or ft is None:
         return 2, ["disposition-check: apodictic_artifacts/finding_trace unavailable — cannot run"]
@@ -231,13 +243,13 @@ def check(sidecar_obj, ledger_text, letter_text, report_texts, triage_texts, sta
                     "JSON — the disposition map cannot be verified")
         sidecar_obj = None
     ex = (sidecar_obj or {}).get("execution") or {}
-    records = ex.get("finding_dispositions") or {}
-    if not isinstance(records, dict):
-        errs.append("DP0: execution.finding_dispositions must be an object (map F-id -> record)")
-        records = {}
-    finding_states = ex.get("finding_states") or {}
-    if not isinstance(finding_states, dict):
-        finding_states = {}
+    ex = ex if isinstance(ex, dict) else {}
+    marks = ex.get("finding_marks")
+    if marks is not None and not (isinstance(marks, dict) and all(
+            isinstance(m, dict) and all(isinstance(m.get(k, {}), dict) for k in ("states", "dispositions"))
+            for m in marks.values())):
+        errs.append("DP0: execution.finding_marks must map each draft to {states, dispositions}")
+    finding_states, records = art.draft_marks(ex, draft)
     # Governed = the sidecar carries a non-empty gate_events log (state-lifecycle.md's dual-writer
     # split). Non-empty, so the template's default empty list does not read as governed.
     governed = bool(ex.get("gate_events"))
@@ -248,23 +260,37 @@ def check(sidecar_obj, ledger_text, letter_text, report_texts, triage_texts, sta
                     + [("revision-report", t) for t in (report_texts or [])]
                     + [("feedback-triage", t) for t in (triage_texts or [])])
     marker_homes = [(h, t) for h, t in marker_homes if t is not None]
-    markers = {}         # fid -> last-seen marker dict (kind/trigger/reason)
+    markers = {}         # fid -> last-seen marker dict (kind/trigger/reason) on this draft
+    unlabelled = {}      # fid -> what an unclear mark says; it counts for nothing
+    for fid, rec in (ex.get("finding_dispositions") or {}).items() if isinstance(ex.get("finding_dispositions"), dict) else ():
+        if isinstance(rec, dict) and rec.get("disposition") in ("declined", "deferred"):
+            unlabelled[fid] = rec["disposition"]
+    old_states = ex.get("finding_states")
+    unlabelled.update((fid, st) for fid, st in (old_states if isinstance(old_states, dict) else {}).items() if st == "revised")
+    named = set(marks) if isinstance(marks, dict) else set()
     report_marker_ids = set()  # dispositions asserted by the run's completion artifacts (DP2.1)
     for home, text in marker_homes:
         for m in art.parse_disposition_markers(text):
+            if m["draft"] is None:
+                unlabelled[m["id"]] = m["kind"]
+            else:
+                named.add(m["draft"])
+            if m["draft"] != draft:
+                continue
             markers[m["id"]] = dict(m, home=home)
             if home == "revision-report":
                 report_marker_ids.add(m["id"])
 
     resolved_ids = set()
     for t in (report_texts or []):
-        resolved_ids |= ft.resolved_cited_ids(t)
+        resolved_ids |= ft.resolved_cited_ids(t, draft)
+        unlabelled.update((m["id"], "resolved") for m in art.parse_resolved_markers(t) if m["draft"] is None)
     # Supersedence corroboration surface: the run's own resolved markers PLUS the archived
     # completion artifacts (evidence_texts — corroboration-only; never folded into resolved_ids
     # or report_marker_ids, so DP2.1's same-run scoping stays exact).
     corroborated = set(resolved_ids)
     for t in (evidence_texts or []):
-        corroborated |= ft.resolved_cited_ids(t)
+        corroborated |= ft.resolved_cited_ids(t, draft)
 
     def active(fid):
         # Supersedence (read-time precedence): finding_states is checked FIRST, everywhere — but
@@ -287,7 +313,7 @@ def check(sidecar_obj, ledger_text, letter_text, report_texts, triage_texts, sta
     schema = art.load_schema(_SCHEMA_ID)
     for fid in sorted(records):
         errs.extend("DP0 %s" % e for e in
-                    _validate_record(fid, records[fid], "finding_dispositions[%s]" % fid, schema))
+                    _validate_record(fid, records[fid], "finding_marks[%s].dispositions[%s]" % (draft, fid), schema))
 
     # ---- DP1 — declined/deferred Must-Fix caveat (the /ready teeth) ----------------------
     # Active set = sidecar records ∪ markers (governed lag means a marker can precede its record).
@@ -344,7 +370,7 @@ def check(sidecar_obj, ledger_text, letter_text, report_texts, triage_texts, sta
     if have_ledger:
         for fid in sorted(records):
             if fid not in inv:
-                errs.append("DP2.2 phantom: finding_dispositions[%s] — not in the ledger" % fid)
+                errs.append("DP2.2 phantom: disposition of %s — not in the ledger" % fid)
     elif records:
         notes.append("no findings ledger present — DP2.2 phantom / DP2.3 severity / DP2.4 tally skipped")
     # 2.3 severity immutability: the record schema is closed-key with NO severity field (a
@@ -391,10 +417,10 @@ def check(sidecar_obj, ledger_text, letter_text, report_texts, triage_texts, sta
                                  "(governed lag, not divergence)" % (markers[fid]["kind"], fid))
                 else:
                     warns.append("DP2.5 marker without record: active %s marker for %s has no "
-                                 "finding_dispositions entry" % (markers[fid]["kind"], fid))
+                                 "record for %s" % (markers[fid]["kind"], fid, draft))
         for fid in sorted(records):
             if active(fid) and fid not in markers:
-                warns.append("DP2.5 record without marker: active finding_dispositions[%s] has no "
+                warns.append("DP2.5 record without marker: active disposition of %s has no "
                              "disposition marker in any home — the markers are the canonical source" % fid)
     # 2.6 uncorroborated supersedence — the recompute backstop for the active() exemption (the
     # PR #161 recorded-field rule): a dispositioned id whose finding_states says 'revised' with no
@@ -404,11 +430,23 @@ def check(sidecar_obj, ledger_text, letter_text, report_texts, triage_texts, sta
     # over-disclosed. Dispositioned ids only — an undispositioned 'revised' consumes no exemption.
     for fid in sorted(dispositioned):
         if finding_states.get(fid) == "revised" and fid not in corroborated:
-            warns.append("DP2.6 uncorroborated supersedence: finding_states[%s]=revised but no "
-                         "<!-- resolved: %s --> marker in any reachable completion artifact — "
+            warns.append("DP2.6 uncorroborated supersedence: states[%s]=revised but no "
+                         "<!-- resolved: %s in: %s --> marker in any reachable completion artifact — "
                          "the disposition is treated as ACTIVE (DP1 caveat still owed, DP2.5 sync "
                          "still audited). If genuinely revised, make the completion report "
-                         "reachable (run folder, project root, or runs/ archives)" % (fid, fid))
+                         "reachable (run folder, project root, or runs/ archives)" % (fid, fid, draft))
+
+    # 2.7 a mark on a draft that has no ledger: a misspelled folder, or one that is gone.
+    for name in sorted(named - set(drafts)) if drafts is not None else ():
+        warns.append("DP2.7 unknown draft: a mark names %s, which has no Findings Ledger, so it "
+                     "counts for nothing" % name)
+    # Marks that name no draft count for nothing, so the finding is open. Show the ones the author
+    # may still mean, until a mark that names this draft answers them.
+    for fid in sorted(set(unlabelled) & set(inv)):
+        if fid not in markers and fid not in records and fid not in resolved_ids:
+            notes.append("%s is marked %s, but the mark names no draft, so it counts as open. Ask the "
+                         "author whether it still stands for %s, unless the Coaching Log says you have" % (
+                             fid, unlabelled[fid], draft))
 
     # ---- report --------------------------------------------------------------------------
     lines.append("disposition-check: %d record(s), %d marker(s)%s"
@@ -452,6 +490,14 @@ def run(paths, strict=False):
             sc_ok = raw is not None and isinstance(sidecar_obj, dict)
         except ValueError:
             sidecar_obj, sc_ok = None, False
+    home = os.path.dirname(os.path.abspath(ledger)) if ledger else (
+        paths[0] if os.path.isdir(paths[0]) else None)
+    draft = art.draft_for_marks(home, sidecar) if home else art.UNCLEAR_DRAFT
+    drafts = None
+    if sidecar:
+        root = os.path.dirname(sidecar) or "."
+        drafts = {art.draft_key(d, sidecar) for d in [root] + glob.glob(os.path.join(root, "runs", "*"))
+                  if art.draft_ledgers(d)} | {draft}
     return check(sidecar_obj,
                  _read(ledger) if ledger else None,
                  _read(letter) if letter else None,
@@ -460,7 +506,8 @@ def run(paths, strict=False):
                  _read(state_md) if state_md else None,
                  _read(assessment) if assessment else None,
                  strict=strict, sidecar_parse_ok=sc_ok,
-                 evidence_texts=[t for t in (_read(e) for e in evidence) if t is not None])
+                 evidence_texts=[t for t in (_read(e) for e in evidence) if t is not None],
+                 draft=draft, drafts=drafts)
 
 
 # ---------------------------------------------------------------- self-test
@@ -502,7 +549,7 @@ def run_self_test():
         return r
 
     def sidecar(dispositions, states=None, triage=None, governed=False):
-        ex = {"finding_states": states or {}, "finding_dispositions": dispositions}
+        ex = {"finding_marks": {".": {"states": states or {}, "dispositions": dispositions}}}
         if governed:
             ex["gate_events"] = [{"gate": "run_synthesis", "result": "mechanical-passed",
                                   "provenance": "mechanical", "ts": "t"}]
@@ -512,8 +559,8 @@ def run_self_test():
         return sc
 
     coaching = ("## Coaching Log\n"
-                "<!-- declined: F-P5-01 — abstraction is the register -->\n"
-                "<!-- deferred: F-DP-02 until: beta reads back — waiting on reader signal -->\n")
+                "<!-- declined: F-P5-01 in: . — abstraction is the register -->\n"
+                "<!-- deferred: F-DP-02 in: . until: beta reads back — waiting on reader signal -->\n")
     states_delivered = {"F-P5-01": "delivered", "F-DP-02": "delivered", "F-P5-03": "delivered"}
     both = {"F-P5-01": rec("F-P5-01"), "F-DP-02": rec("F-DP-02", "deferred")}
     caveat = ("## Readiness Verdict: CONDITIONALLY VIABLE\n"
@@ -577,7 +624,7 @@ def run_self_test():
     # corroborating completion artifact (a <!-- resolved --> report): supersedence is recomputed
     # from evidence, never trusted (docs/disposition-supersedence-recompute.md).
     sup_states = dict(states_delivered, **{"F-P5-01": "revised"})
-    code, lines = go(states=sup_states, reports=["<!-- resolved: F-P5-01 -->\n"],
+    code, lines = go(states=sup_states, reports=["<!-- resolved: F-P5-01 in: . -->\n"],
                      assessment="**Deferred Must-Fixes:** F-DP-02 — until: beta reads back\n")
     check_("dp1_superseded_exempt", code == 0)
     # KEYSTONE (the exploit repro, pre-fix exit 0): the SAME shape with the corroborating report
@@ -588,13 +635,13 @@ def run_self_test():
            and any("DP2.6" in ln for ln in lines))
     # archived-round evidence (project root / runs/* — the rolling-map shape): the resolved
     # marker arrives via evidence_texts only -> exempt, no DP2.6
-    code, lines = go(states=sup_states, evidence=["# Old report\n<!-- resolved: F-P5-01 -->\n"],
+    code, lines = go(states=sup_states, evidence=["# Old report\n<!-- resolved: F-P5-01 in: . -->\n"],
                      assessment="**Deferred Must-Fixes:** F-DP-02 — until: beta reads back\n")
     check_("dp1_archived_evidence_exempt",
            code == 0 and not any("DP2.6" in ln for ln in lines))
     # a Should-Fix disposition needs no caveat (lower tiers are informational)
     only_should = {"F-P5-03": rec("F-P5-03")}
-    code, _ = go(dispositions=only_should, state="<!-- declined: F-P5-03 — style call -->",
+    code, _ = go(dispositions=only_should, state="<!-- declined: F-P5-03 in: . — style call -->",
                  assessment="## Readiness Verdict: READY\n")
     check_("dp1_should_fix_no_caveat_needed", code == 0)
     # marker-only active disposition (no record yet) still forces the caveat — the laundering
@@ -608,19 +655,19 @@ def run_self_test():
            code == 0 and any("severity unresolvable" in ln for ln in lines))
 
     # ---- DP2 ----
-    report_contra = ("# Revision Report\n<!-- resolved: F-P5-01 -->\n"
-                     "<!-- declined: F-P5-01 — but also resolved? -->\n")
+    report_contra = ("# Revision Report\n<!-- resolved: F-P5-01 in: . -->\n"
+                     "<!-- declined: F-P5-01 in: . — but also resolved? -->\n")
     code, lines = go(reports=[report_contra])
     check_("dp2_1_contradiction",
            code == 1 and any("DP2.1 contradiction" in ln and "F-P5-01" in ln for ln in lines))
     # legitimate supersedence: an OLD Coaching-Log decline + a new report resolving it (state revised)
     code, lines = go(states=dict(states_delivered, **{"F-P5-01": "revised"}),
-                     reports=["# Revision Report\n<!-- resolved: F-P5-01 -->\n"])
+                     reports=["# Revision Report\n<!-- resolved: F-P5-01 in: . -->\n"])
     check_("dp2_1_supersedence_not_contradiction",
            code == 0 and not any("DP2.1" in ln for ln in lines))
     phantom = dict(both); phantom["F-ZZ-99"] = rec("F-ZZ-99")
     code, lines = go(dispositions=phantom,
-                     state=coaching + "<!-- declined: F-ZZ-99 — phantom -->\n")
+                     state=coaching + "<!-- declined: F-ZZ-99 in: . — phantom -->\n")
     check_("dp2_2_phantom", code == 1 and any("DP2.2 phantom" in ln and "F-ZZ-99" in ln for ln in lines))
     letter_cal = ('# Letter\n<!-- apodictic:severity_calibration\n'
                   '{"schema":"apodictic.severity_calibration.v1","id":"F-P5-01","locked":"Should-Fix",'
@@ -644,11 +691,11 @@ def run_self_test():
     check_("dp2_5_governed_lag_exempt",
            code == 0 and any("governed lag" in ln for ln in lines)
            and not any("DP2.5 marker without record" in ln for ln in lines))
-    code, lines = go(state="## Coaching Log\n<!-- declined: F-P5-01 — abstraction is the register -->\n")
+    code, lines = go(state="## Coaching Log\n<!-- declined: F-P5-01 in: . — abstraction is the register -->\n")
     check_("dp2_5_record_without_marker_warns",
            code == 0 and any("DP2.5 record without marker" in ln and "F-DP-02" in ln for ln in lines))
     check_("dp2_5_record_without_marker_strict",
-           go(state="## Coaching Log\n<!-- declined: F-P5-01 — abstraction is the register -->\n",
+           go(state="## Coaching Log\n<!-- declined: F-P5-01 in: . — abstraction is the register -->\n",
               strict=True)[0] == 1)
 
     # ---- DP2.6 (supersedence recompute — docs/disposition-supersedence-recompute.md) ----
@@ -658,21 +705,21 @@ def run_self_test():
     check_("dp2_6_uncorroborated_warns",
            code == 0 and any("DP2.6 uncorroborated supersedence" in ln and "F-P5-01" in ln for ln in lines))
     check_("dp2_6_strict_escalates", go(states=sup_states, strict=True)[0] == 1)
-    code, lines = go(states=sup_states, reports=["<!-- resolved: F-P5-01 -->\n"])
+    code, lines = go(states=sup_states, reports=["<!-- resolved: F-P5-01 in: . -->\n"])
     check_("dp2_6_corroborated_clean", code == 0 and not any("DP2.6" in ln for ln in lines))
     # a fabricated 'revised' must NOT silence the DP2.5 sync audit (pre-fix it did): F-DP-02's
     # record has no marker anywhere AND its state is fabricated 'revised' -> both warns fire
     fab_states = dict(states_delivered, **{"F-DP-02": "revised"})
     code, lines = go(states=fab_states,
-                     state="## Coaching Log\n<!-- declined: F-P5-01 — abstraction is the register -->\n")
+                     state="## Coaching Log\n<!-- declined: F-P5-01 in: . — abstraction is the register -->\n")
     check_("dp2_5_not_suppressed_by_fabricated_revised",
            code == 0 and any("DP2.5 record without marker" in ln and "F-DP-02" in ln for ln in lines)
            and any("DP2.6" in ln and "F-DP-02" in ln for ln in lines))
     # corroboration is evidence-ONLY: a resolved marker present only in evidence_texts must not
     # enter resolved_ids -> no DP2.1 contradiction with a same-run disposition marker (DP2.1's
     # same-run scoping stays exact; with a leak this exact shape would ERROR)
-    code, lines = go(reports=["# R\n<!-- declined: F-P5-01 — still declining -->\n"],
-                     evidence=["<!-- resolved: F-P5-01 -->\n"])
+    code, lines = go(reports=["# R\n<!-- declined: F-P5-01 in: . — still declining -->\n"],
+                     evidence=["<!-- resolved: F-P5-01 in: . -->\n"])
     check_("dp2_1_evidence_not_leaked", code == 0 and not any("DP2.1" in ln for ln in lines))
 
     # ---- gardening (state-lifecycle.md §State Gardening) ----
@@ -680,8 +727,8 @@ def run_self_test():
     # file; a SUPERSEDED disposition compressed to the one-line archive form must NOT parse as an
     # active marker (it is prose, not an HTML comment).
     gardened = ("## Coaching Log\n"
-                "<!-- declined: F-P5-01 — abstraction is the register -->\n"
-                "<!-- deferred: F-DP-02 until: beta reads back — waiting on reader signal -->\n"
+                "<!-- declined: F-P5-01 in: . — abstraction is the register -->\n"
+                "<!-- deferred: F-DP-02 in: . until: beta reads back — waiting on reader signal -->\n"
                 "## Archived\n"
                 "- F-P5-03: declined session 2, later revised session 5. "
                 "Full record: Diagnostic_State_Archive_2026-06-01T10-00.md\n")
@@ -726,9 +773,11 @@ def run_self_test():
     os.makedirs(cur)
     os.makedirs(old)
     with open(os.path.join(d2, "Diagnostic_State.meta.json"), "w", encoding="utf-8", newline="") as fh:
-        json.dump(sidecar(both, dict(sup_states)), fh)
+        sc2 = sidecar(both, dict(sup_states))
+        sc2["execution"]["finding_marks"] = {"runs/cur": sc2["execution"]["finding_marks"].pop(".")}
+        json.dump(sc2, fh)
     with open(os.path.join(d2, _STATE_MD), "w", encoding="utf-8", newline="") as fh:
-        fh.write(coaching)
+        fh.write(coaching.replace("in: .", "in: runs/cur"))
     with open(os.path.join(cur, "P_Findings_Ledger_run.md"), "w", encoding="utf-8", newline="") as fh:
         fh.write(ledger)
     with open(os.path.join(cur, "Submission_Readiness_Assessment_2026-07-02.md"), "w",
@@ -736,9 +785,39 @@ def run_self_test():
         fh.write("**Deferred Must-Fixes:** F-DP-02 — until: beta reads back\n")
     old_report = os.path.join(old, "P_Revision_Report_old.md")
     with open(old_report, "w", encoding="utf-8", newline="") as fh:
-        fh.write("# Revision Report\n<!-- resolved: F-P5-01 -->\n")
+        fh.write("# Revision Report\n<!-- resolved: F-P5-01 in: runs/cur -->\n")
     # the archived earlier-round report corroborates the 'revised' state -> exempt (rolling map)
     check_("run_folder_archived_evidence_exempt", run([cur])[0] == 0)
+    # a later draft's folder, however new its files, is not what this assessment is about
+    later = os.path.join(d2, "runs", "zlater")
+    os.makedirs(later)
+    with open(os.path.join(later, "P_Findings_Ledger_run.md"), "w", encoding="utf-8", newline="") as fh:
+        fh.write(ledger)
+    os.utime(os.path.join(later, "P_Findings_Ledger_run.md"), (4e9, 4e9))
+    root_sidecar = os.path.join(d2, "Diagnostic_State.meta.json")
+    check_("the_assessments_own_draft_is_checked",
+           any("F-DP-02" in ln and "active" in ln for ln in run([root_sidecar])[1])
+           and run([root_sidecar], strict=True)[0] == 0)
+    # on the later draft the same numbers are other findings: nothing is set aside there
+    check_("another_drafts_marks_set_nothing_aside", "0 record(s), 0 marker(s)" in run([later])[1][0])
+    # the older draft's F-P5-01 was fixed: that doesn't bear out "revised" for this one
+    for text, code in ((" in: runs/old", 1), ("", 1), (" in: runs/cur", 0)):
+        with open(old_report, "w", encoding="utf-8", newline="") as fh:
+            fh.write("# Revision Report\n<!-- resolved: F-P5-01%s -->\n" % text)
+        check_("only_this_drafts_marker_corroborates [%s]" % text, run([cur])[0] == code)
+    # a mark on a folder that has no ledger can never count: say so
+    with open(os.path.join(d2, _STATE_MD), "a", encoding="utf-8", newline="") as fh:
+        fh.write("<!-- declined: F-P5-01 in: runs/curr — misspelled -->\n")
+    check_("dp2_7_unknown_draft", any("DP2.7" in ln and "runs/curr" in ln for ln in run([cur])[1])
+           and run([cur], strict=True)[0] == 1)
+    # an older project's "revised" that names no draft is shown too, so the author can be asked
+    with open(root_sidecar, encoding="utf-8") as fh:
+        older = json.load(fh)
+    older["execution"].update(finding_marks={}, finding_dispositions={},
+                              finding_states={"F-P5-01": "revised", "F-DP-02": "delivered"})
+    check_("an_old_revised_state_is_asked_about", [
+        ln.split(" is marked ")[1].split(",")[0] for ln in check(older, ledger, None, [], [], None, None)[1]
+        if " is marked " in ln] == ["revised"])
     # delete the archive -> the same tree is the fabrication shape: DP1 blocks + DP2.6 names it
     os.unlink(old_report)
     code, lines2 = run([cur])

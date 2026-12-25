@@ -123,10 +123,10 @@ def history_cases(scripts):
              "count": 3, "evidence": ["F-P5-01 deferred @ session 1", "F-P5-01 deferred @ session 2",
                                       "F-P5-01 deferred @ session 3"], "observation": text}
         art = "<!-- coaching-history: opted-in -->\n\n<!-- apodictic:coaching_observation\n%s\n-->" % json.dumps(o)
-        side = {"project": "P", "coaching_history_seq": 1, "execution": {"finding_dispositions": {
+        side = {"project": "P", "coaching_history_seq": 1, "execution": {"finding_marks": {"runs/d1": {"dispositions": {
             "F-P5-01": {"schema": "apodictic.finding_disposition.v1", "id": "F-P5-01", "disposition": "deferred",
                         "reason": "held", "source": "author", "session": 3, "ts": "2026-01-01",
-                        "trigger": "next pass", "sessions": [1, 2, 3]}}}}
+                        "trigger": "next pass", "sessions": [1, 2, 3]}}}}}}
         try:
             code, lines = ch.check(art, sidecar_obj=side, strict=True)
         except Exception as e:  # API drift on a tree

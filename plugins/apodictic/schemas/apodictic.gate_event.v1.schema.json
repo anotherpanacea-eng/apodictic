@@ -18,9 +18,10 @@
     "attested_contract": {"type": "array", "items": {"type": "string"}},
     "attested_snapshots": {"type": "object"},
     "artifact_digests": {"type": "object"},
+    "draft": {"type": "string", "$comment": "the draft this clear's finding_deltas and disposition_deltas are about (\"runs/<folder>\", apodictic_artifacts.draft_key). An event without it predates draft-named marks: only its locked/delivered deltas count, on its own run_folder."},
     "finding_deltas": {"type": "object"},
     "refutation_eligible": {"type": "array", "items": {"type": "string"}, "$comment": "run_synthesis clearing events only: Must-Fix plus HIGH Should-Fix ids at lock, read by refutation-coverage for the cap-bound exemption (AP-HYB-1b)."},
-    "disposition_deltas": {"type": "object", "$comment": "{F-id: apodictic.finding_disposition.v1 record}, frozen at revision_round clear time from the run's disposition markers (docs/finding-dispositions.md); only on a clearing passed; folds into execution.finding_dispositions last-event-wins"},
+    "disposition_deltas": {"type": "object", "$comment": "{F-id: apodictic.finding_disposition.v1 record}, frozen at revision_round clear time from the run's disposition markers (docs/finding-dispositions.md); only on a clearing passed; folds into execution.finding_marks[draft].dispositions last-event-wins"},
     "migrated": {"type": "boolean"},
     "note": {"type": "string"}
   }

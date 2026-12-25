@@ -17,6 +17,26 @@ the resume flow should display dispositions).
 
 ---
 
+## Amendment (2026-12-25): a mark belongs to one draft
+
+This section overrides the rest of the spec, and the other specs that cite `execution.finding_states` or `execution.finding_dispositions`.
+
+**The fault.** A finding number is unique only within one draft's ledger. The next draft starts numbering again, but the two sidecar maps and the markers were keyed by the number alone. So a new draft's `F-P5-01` inherited whatever the last draft's `F-P5-01` was marked: "fixed", "declined" or "deferred". The coach then skipped it, and `disposition-check --strict` and `finding-trace --strict` both passed.
+
+**The rule.** A mark counts only for the finding with the same number on the same draft. A mark that names no draft, or an unclear one, counts for nothing, and the finding stays open. So a finding may be shown again, but is never silently skipped.
+
+- **The draft** is the run folder whose Findings Ledger holds the finding, written `runs/<folder>` (`apodictic_artifacts.draft_key`; `.` when the ledger sits beside the sidecar, as in the fixtures).
+- **Markers** name it: `<!-- declined: F-P5-01 in: runs/<folder> — reason -->`, `<!-- deferred: F-P5-01 in: runs/<folder> until: trigger — reason -->`, `<!-- resolved: F-P5-01 in: runs/<folder> -->`.
+- **The sidecar** keeps `execution.finding_marks["runs/<folder>"]` = `{states, dispositions}`. Every script reads it through `apodictic_artifacts.draft_marks`.
+- **The gate log.** A clearing event carries `draft`. The gate records only markers that name the run folder being cleared, and prints each one it left out with the reason.
+- **Older projects.** `finding_states` and `finding_dispositions` stay in the file as history; nothing writes them and no decision reads them. From an event with no `draft`, only `locked` and `delivered` count, on the event's own run folder, because the gate always took those from that folder's ledger. The author is asked once which old marks still stand (`state-lifecycle.md` §Marks from before drafts were named). An untouched older project still passes `gate --check-state` and `finding-trace`.
+- **Revision memory** still checks a recorded decision against the older map when that is what it cites.
+- **Two ledgers in one run folder** make its numbers unclear, so no mark counts there.
+
+**The limit.** The label is a folder name. If someone deletes a filed run and reuses its folder's name, or replaces a filed ledger with one that is numbered differently, old marks attach to the new findings. The instructions allow neither: `runs/` is an immutable archive, `file_run.py` refuses a folder that exists, and a ledger is only added to during its own run.
+
+**Not built.** Carrying a mark to the next draft. Today the author sets a finding aside again on each draft. The planned step shows the pairs `regression-diff` finds and asks; a pairing never writes a mark.
+
 ## Problem & verified evidence (anchors re-verified 2026-07-01)
 
 - `plugins/apodictic/skills/revision-coach/SKILL.md:94` (stalled off-ramp, verbatim): *"(There is no engine-level "declined" finding state today; the Coaching Log note is the durable record.)"* — a deliberately-set-aside finding survives only as prose a later session must remember to read.

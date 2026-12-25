@@ -2,6 +2,8 @@
 
 **Status:** Increments 1–4 **built** (Increment 4 = the cooperative finding-ID slice, paired with Runner-Governed Execution Increment 4's M1). Roadmap: `ROADMAP.md` → Harness Engineering → Finding Lifecycle IDs. Implementation: `scripts/finding_trace.py`, `validate.sh finding-trace`, the `finding-trace` row in the `run_spot_check` gate (`schemas/execution-gates.v1.json`), the clearing-report trace + `T4-watch` line in `run_gate.py` (+ canonical `--check-all` gate).
 
+> **Amended 2026-12-25.** Finding numbers restart with each draft, so states and dispositions are now kept per draft in `execution.finding_marks["runs/<folder>"]`, and every marker names its draft with `in: runs/<folder>`. `finding-trace` reads only the marks of the draft whose ledger it is tracing. See `docs/finding-dispositions.md` §Amendment (2026-12-25), which wins where this spec differs.
+
 Every material finding already carries a durable **Finding Lifecycle ID** — `apodictic.finding.v1.id`, pattern `F-<ORIGIN>-<NN>` (e.g. `F-P5-01`, `F-DP-02`), described in the schema's `$comment` as following the finding *pass → ledger → Deficit Lock → editorial letter → revision/coaching*. The ID exists; this track makes the **lifecycle itself auditable by ID** instead of prose matching.
 
 ## What already exists (and what owns what)

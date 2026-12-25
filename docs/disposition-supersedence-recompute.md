@@ -2,6 +2,9 @@
 
 **Status:** **Built** (this PR; spec-review pass 1 folded 2026-07-02, verdict BUILD-READY-WITH-FIXES, 0 P1). Built in `disposition_check.py` (recomputed `active()`, `evidence_texts` corroboration surface, DP2.6) + `validate.sh` hostile arm 4, both mirrored; `docs/finding-dispositions.md` §Schema 2 amendment.
 <!-- built-when: plugins/apodictic/scripts/disposition_check.py contains "DP2.6" -->
+
+> **Amended 2026-12-25.** Finding numbers restart with each draft, so states and dispositions are now kept per draft in `execution.finding_marks["runs/<folder>"]`, and every marker names its draft with `in: runs/<folder>`. A resolved marker corroborates `revised` only when it names the same draft. See `docs/finding-dispositions.md` §Amendment (2026-12-25), which wins where this spec differs.
+
 **Provenance:** sibling-sweep of the PR #161 Codex P1 (fabricated refutation budget, fixed in
 `scripts/refutation_check.py` commit `7085daa` — *"recompute, don't trust: the recorded-field rule
 applied to an exemption gate"*). This spec applies the same rule to the one other exemption path
