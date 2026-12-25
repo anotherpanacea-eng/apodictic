@@ -233,7 +233,8 @@ python scripts/validate.py lifecycle-node <project_root>
 
 Read its `returning-writer check` line. It works with or without a sidecar, and it is the only place that decides:
 
-- **not needed** or **not now**: carry on. "Not now" means a newer run has begun and has no letter yet. Finish or leave that run first; the older letter is not the current diagnosis.
+- **not needed**: carry on.
+- **NOT NOW**: a newer run has begun and has no letter yet. Only that run may carry on. Before anything that relies on the older letter, ask the writer: finish that run, or leave it? **Finish** goes to the run's stored next step. **Leave** keeps its folder and files as they are; in `Diagnostic_State.meta.json`, set `next_action` to `coaching`, point `last_session.run_folder` and `runlabel` at the newest run that has a letter, set `contract_hash` from that run's contract (`python scripts/validate.py contract-hash <contract_file>`), note it in Session History, and run the command again. It then judges the older diagnosis by its own age. If the writer doesn't choose, do neither.
 - **DUE**: ask the questions below. Use only the run folder it names, with that folder's own contract and snapshot.
 - **ASK WHEN**: the diagnosis has no date. Look in Session History for the session that produced the letter and use its date. If none says so, ask the writer roughly when the letter was made. Never use a later date: not the last session's, a coaching session's, or the state file's own. If the answer is 6 months or less, record the line below with the letter's date in place of today's, and carry on. Otherwise, or if the writer doesn't know, ask the questions below.
 

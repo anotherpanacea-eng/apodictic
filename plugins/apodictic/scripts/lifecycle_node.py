@@ -105,7 +105,7 @@ def unfinished_run(sidecar, project_root, run_folder=None):
     last = last if isinstance(last, dict) else {}
     name, label = last.get("run_folder"), last.get("runlabel")
     if isinstance(name, str) and name.strip():
-        name = os.path.basename(os.path.normpath(name))
+        name = re.split(r"[\\/]", name.strip().rstrip("\\/"))[-1]  # a path saved on Windows is read elsewhere too
         mine = [f for f in folders if os.path.basename(os.path.normpath(f)) == name]
     else:  # an older sidecar names no folder: the one its runlabel picks out, or else the newest with a contract
         mine = [f for f in folders if isinstance(label, str) and label
@@ -132,7 +132,7 @@ def returning_check(sidecar, project_root, run_folder=None, today=None):
         return [head + "not needed (no finished diagnosis)"]
     unfinished = unfinished_run(sidecar if isinstance(sidecar, dict) else {}, project_root, run_folder)
     if unfinished:
-        return [head + "not now (runs/%s has no letter yet: finish or leave that run first)"
+        return [head + "NOT NOW (runs/%s has no letter yet: ask the writer whether to finish that run or leave it)"
                 % os.path.basename(os.path.normpath(unfinished))]
     found = [f for f in _run_folders(project_root, run_folder) if _files(f, _LETTER_RE)]
     dated = [f for f in found if _date(os.path.basename(os.path.normpath(f)))]
@@ -320,17 +320,23 @@ def run_self_test():
         # a new run has begun: its passes come first, whatever older runs left behind
         put("runs", new, "Ferry_Contract_2026-12-20_opus56.md")
         older = {"readiness": [{"dimension": "query"}], "revision_progress": {"steps_complete": 2}}
-        for label, last in (("named", {"run_folder": new}), ("by_runlabel", {"runlabel": "2026-12-20_opus56"}), ("newest", {})):
+        for label, last in (("named", {"run_folder": new}), ("path", {"run_folder": "runs/%s/" % new}),
+                            ("windows_path", {"run_folder": "runs\\" + new}), ("by_runlabel", {"runlabel": "2026-12-20_opus56"}), ("newest", {})):
             for key in ("run_passes", "run_synthesis", "run_audits"):
                 sc = dict(base, next_action={"key": key}, last_session=last, **older)
                 chk("unfinished_run_is_diagnosing_%s_%s" % (label, key),
-                    node(sc, project_root=d) == "diagnosing" and "not now (runs/%s" % new in check(sc))
+                    node(sc, project_root=d) == "diagnosing" and "NOT NOW (runs/%s" % new in check(sc))
         chk("coaching_on_the_old_run_is_not_an_unfinished_one", node(coaching, project_root=d) == "diagnosed"
             and "DUE (runs/%s" % old in check(coaching))
         chk("only_a_step_before_the_letter_means_unfinished",
             node(dict(coaching, last_session={"run_folder": new}), project_root=d) == "diagnosed")
         chk("the_run_the_sidecar_names_is_the_one_that_counts",
             node(dict(base, last_session={"run_folder": old}), project_root=d) == "diagnosed")
+        # the writer leaves that run: its folder stays, and the older diagnosis is asked about again
+        begun = dict(base, last_session={"run_folder": new})
+        left = dict(begun, next_action={"key": "coaching"}, last_session={"run_folder": old})
+        chk("leaving_an_unfinished_run_brings_the_check_back", "NOT NOW" in check(begun)
+            and "DUE (runs/%s" % old in check(left) and node(left, project_root=d) == "diagnosed")
         # its letter arrives: the new diagnosis is the one that counts
         put("runs", new, "Ferry_Core_DE_Synthesis_2026-12-20_opus56.md")
         chk("a_finished_new_run_is_not_due", "not needed (runs/%s: made" % new in check(coaching))
