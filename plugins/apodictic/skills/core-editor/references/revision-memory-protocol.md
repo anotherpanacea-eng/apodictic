@@ -4,8 +4,8 @@ How a coaching session and `/start` use a project's revision memory (`[Project]_
 
 ## What the model may and may not do
 
-- **No author events from the model.** The model runs `match`, `render` and `view`. The one write it may make is `match --write` at Revision Round Intake: match events are mechanical, and the validator recomputes them (M5) instead of trusting them. The model never writes a decide, keep, reopen or correction, never edits or deletes a line of the memory file, and never writes a `<!-- decision: RM-NN ... -->` marker.
-- **The author records.** Every decision, "keep", "reopen", "same problem" and "different problem" is recorded by the author running `revision-memory --record <project_root> <run>` in their own terminal and typing `yes`. On a surface with no author terminal, say that the decision cannot be recorded here and that it waits for a surface where the author can run the command. Never fall back to a marker.
+- **No author events from the model.** The model runs `match`, `render` and `view`. The one write it may make is `match --write` at Revision Round Intake: match events are mechanical, and the validator recomputes them (M5) instead of trusting them. The model never writes a decide, keep, reopen or correction, never edits or deletes a line of the memory file, and never adds an author's line to it by any other route.
+- **The author records.** Every decision, "keep", "reopen", "same problem" and "different problem" is recorded by the author running `revision-memory --record <project_root> <run>` in their own terminal and typing `yes`. On a surface with no author terminal, say that the decision cannot be recorded here and that it waits for a surface where the author can run the command. Never record it another way.
 - **Propose nothing.** After the author has answered a finding in conversation, the coach may ask "Do you want to record a decision on this?" and give the command. It never pre-fills a kind, and never suggests `rejected` or `deferred`.
 - **The ledger is unchanged.** A remembered decision changes how a finding is shown, never its severity, confidence or lifecycle state.
 
@@ -36,6 +36,8 @@ Before choosing the session's work, run `revision-memory match <project_root> <l
 
 Revisit offers, the "Decided earlier" section and session plans must not count ("third draft running"), must not use "still", "again", "you keep" or "as noted before", and must not compare the author with other writers. The W2 lint checks the letter section. Elsewhere the rule holds without a lint.
 
-## Undoing a decision
+## When the author changes their mind
 
-Until the next version, no command undoes a decision. When the author asks to undo or forget one, say so, and show them the steps that `revision-memory view <project_root>` prints: copy the memory file first, edit it by hand, then check the result with `view`. The stored match results for earlier drafts are lost; the other decisions stay. The author does this; the model never edits the file for them.
+The author can reopen any decision, whether or not anything changed: `revision-memory --record <project_root> <newest run> RM-NN` in their own terminal, then "reopen". To decide the finding afresh, they run the command once more without the number. Nothing is erased; the file keeps the earlier decision and the reopening.
+
+When the author asks to forget a decision or remove their words, say that no command does that, and show them what `revision-memory view <project_root>` prints: the name of the file, and how to remove lines or the whole file by hand. The author does this; the model never edits the file for them.

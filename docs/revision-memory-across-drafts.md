@@ -52,7 +52,7 @@ The gaps, in order of cost to the writer:
 For each decision the author confirms:
 
 - the decision kind, the author's optional note (their words, at most 280 characters), and the deferral trigger if any;
-- **who decided**: always `author`, plus a pointer to where the author said it (run folder, artifact, marker). A decision the system proposed and the author has not confirmed is never written;
+- **who decided**: always `author`, how they confirmed it (`recorded_via`), and a checksum of the line as they confirmed it. A decision the system proposed and the author has not confirmed is never written;
 - the finding as it stood: run, per-run id, origin, chapter token, mechanism, severity, confidence, and `evidence_quote` when the finding had one;
 - the fingerprint: SHA-256 of the run's manuscript snapshot, the anchor kind (`quote`, `chapter` or `document`), and for a quote anchor the SHA-256 of the paragraph that contains it (blank-line-delimited block of the LF-normalized snapshot);
 - for rejected and deferred, a pointer to that run's `finding_disposition.v1` record, so the two cannot disagree;
@@ -90,7 +90,7 @@ The coaching firewall (`skills/core-editor/references/firewall.md`) already forb
 4. **Revisit only on a reason.** A remembered decision is raised as a revisit offer only when its evidence changed (§ Staleness), its deferral trigger fired, or the author asks. Each offer is made once per round, as one neutral line with two answers: reopen or keep. "Keep" rebinds the fingerprint to the new draft, and the offer does not repeat until the evidence changes again.
 5. **No pressure language.** The "Decided earlier" section and revisit offers must not count ("third draft running"), must not use "still", "again", "you keep", "as noted before", and must not compare the author with other writers. Counting a pattern across sessions belongs to coaching history, which is opt-in and has its own rules.
 6. **The model proposes nothing into memory.** It may ask "Do you want to record a decision on this?" after the author has answered; it may not pre-fill a decision, and it never proposes `rejected` or `deferred` (the roundtrip rule, `state-lifecycle.md` § Round-Trip Re-Anchoring step 4, extended to all four kinds).
-7. **Undoing a decision is done by hand for now.** The first build had a `forget` command, taken out before any release. Until the next version no command undoes a decision; the author can copy the memory file and then edit it (§ As built, "Undoing a decision"). A removed entry stops affecting presentation at once.
+7. **The author can always change their mind, and nothing is erased.** `--record <project_root> <run> RM-NN` offers keep or reopen on one decision, whether or not its evidence changed. A reopened entry stops affecting presentation at once. No command deletes a decision; an author who wants their words gone edits or deletes the file themselves (§ Privacy).
 
 ## Staleness: when the evidence changes
 
@@ -109,7 +109,7 @@ Chapter- and document-level entries have no paragraph hash. For them only `findi
 
 ## Storage and schema sketch
 
-**Where.** One file at the project root, `[Project]_Revision_Memory.jsonl`, beside the Diagnostic State and the README Run Archive. Run folders stay as `file_run.py` filed them: memory points into them and never writes into them. The tool only appends to the file. Only the author, by hand, removes lines from it.
+**Where.** One file at the project root, `[Project]_Revision_Memory.jsonl`, beside the Diagnostic State and the README Run Archive. Run folders stay as `file_run.py` filed them: memory points into them and never writes into them. The tool only adds lines to that file, and it writes no other file: nothing goes into the author's own notes. Only the author, by hand, removes lines from it.
 
 **Events.** Each line is one `apodictic.revision_decision.v1` event; the current memory is the fold of all lines in order.
 
@@ -120,7 +120,8 @@ Chapter- and document-level entries have no paragraph hash. For them only `findi
   "event": "decide",
   "decision": "modified",
   "decided_by": "author",
-  "decision_ref": {"run": "2027-01-10_opus_core-de", "artifact": "Ferry_Coaching_Log.md", "marker": "decision: RM-03"},
+  "recorded_via": "terminal",
+  "checksum": "…",
   "note": "Cutting the flashback instead of moving it.",
   "finding": {
     "run": "2027-01-10_opus_core-de", "id": "F-P4-02", "origin": "P4", "chapter": "ch-07",
@@ -137,22 +138,22 @@ Chapter- and document-level entries have no paragraph hash. For them only `findi
 - `event` is one of `decide`, `match` (the run, new id, grade and staleness state found), `rebind` (author kept the decision against new evidence; carries the new fingerprint), `reopen` (author reopened; the entry stops applying until a new `decide`), and `unbind` (author said a match was wrong).
 - Closed keys. `decided_by` has one value, `author`. There is no severity, confidence-override or fix-text field, so memory cannot relieve severity or carry generated prose (the anti-laundering property of `finding_disposition.v1`).
 - `trigger` is required iff `decision` is `deferred`. `disposition_ref` is required iff the decision is `rejected` or `deferred`, and must resolve to that run's `finding_disposition.v1` record for `finding.id`, with `declined` matching `rejected`.
-- `decision_ref.marker` names an author-confirmation marker in a coach, triage or report artifact, written only after the author answered (`<!-- decision: RM-03 author 2027-01-10T15-02 -->`), sequenced like the roundtrip `disposition-confirmed` token.
+- `checksum` is on every author event: the SHA-256 of the event without that key, written as JSON with sorted keys, `, ` and `: ` separators, and UTF-8 text left unescaped. A line that is only reformatted still fits.
 
 **Validator `revision-memory`** (advisory by default, ERROR under `--strict`, the house pattern):
 
 - **M1** schema, closed keys, unique `memory_id`, event order (no `match` before `decide`).
-- **M2** author attestation: `decision_ref` resolves to the cited marker in the cited artifact. This closes D10 for memory.
+- **M2** author attestation: `decided_by` is `author`, `recorded_via` names an author action, and the checksum fits the line. This closes D10 for memory.
 - **M3** agreement: rejected and deferred entries agree with their run's disposition record.
 - **M4** fingerprint recompute: `snapshot_sha256` matches the cited run's snapshot, and a quote anchor's quote and paragraph hash recompute from it.
-- **M5** match recompute: given the memory file and the new run folder, the grades and staleness states recompute byte for byte (the `roundtrip-disposition` RT1 pattern; the stored `match` events are checked, never trusted).
+- **M5** match recompute: given the memory file and the new run folder, the grades and staleness states recompute byte for byte (the `roundtrip-disposition` RT1 pattern; the stored `match` events are checked, never trusted). The file only grows, so the last `match` for an entry and run is the one that counts.
 - **W1** stale or trigger-fired entries not yet offered this round.
 - **W2** pressure lint on the rendered "Decided earlier" section and revisit lines (§ Surfacing rule 5). A small phrase list is leaky, as the audit found for B4, so W2 is a backstop under the prose rule.
 
-**Attestation strength.** M2 proves that a marker exists in an artifact. It cannot prove that the author, rather than the model writing that artifact, put it there: a coach log or triage report is model output, so a marker in it is only as good as the rule that the model writes it after the author answers. The reconstruction gate's author record (§ What exists today) is stronger, because the decision is entered by an author action outside any model's output. Two ways to use it here, for owner question 7 (answered 2026-12-13: author action):
+**Attestation strength.** The first design had M2 look for a marker in a coach log or triage report. That proves only that the marker exists: such a file is model output, so a marker in it is only as good as the rule that the model writes it after the author answers. The reconstruction gate's author record (§ What exists today) is stronger, because the decision is entered by an author action outside any model's output. Two ways to use it here, for owner question 7 (answered 2026-12-13: author action):
 
-- **Marker only (as drafted).** Cheapest. Matches the roundtrip `disposition-confirmed` token. M2 catches a missing or malformed marker, not a forged one.
-- **Author action writes the event.** In the CLI, a `revision_memory.py --record` step that lists the round's decisions and asks the author to confirm them with one typed `yes`, as `--record-relaxation` does for a relaxation. The author chooses each kind and types each note at the prompt; neither is a command argument, so the model pre-fills nothing (§ Surfacing 6). In the plugin this stops unattended recording through the command only; the memory file stays in the model's write scope. In the desktop engine, which owns the file, the guarantee is real. A surface with no author terminal does not silently fall back to the marker: it records nothing under this option, says why, and leaves the decision to be confirmed on a surface that can take an author action. Falling back would quietly weaken the attestation the owner chose. In the desktop engine (AP-RUN), the author's own click in the decision UI writes the `decide` event. The artifact marker stays as a pointer, and M2 checks both.
+- **Marker only (the first design; not used).** Cheapest. Matches the roundtrip `disposition-confirmed` token. M2 would catch a missing or malformed marker, not a forged one.
+- **Author action writes the event.** In the CLI, a `revision_memory.py --record` step that lists the round's decisions and asks the author to confirm them with one typed `yes`, as `--record-relaxation` does for a relaxation. The author chooses each kind and types each note at the prompt; neither is a command argument, so the model pre-fills nothing (§ Surfacing 6). In the plugin this stops unattended recording through the command only; the memory file stays in the model's write scope. In the desktop engine, which owns the file, the guarantee is real. A surface with no author terminal does not silently fall back to the marker: it records nothing under this option, says why, and leaves the decision to be confirmed on a surface that can take an author action. Falling back would quietly weaken the attestation the owner chose. In the desktop engine (AP-RUN), the author's own click in the decision UI writes the `decide` event. The first build also kept the marker, as a pointer. It was dropped (owner, 2026-12-25): the same command wrote both a moment apart, so it proved nothing more, and it put lines into the author's own notes. The event carries a checksum instead, which shows that a line changed after the author confirmed it. Like the marker, it does not stop a program that sets out to forge one.
 
 Either way the rule in § Surfacing 6 holds: the model proposes nothing into memory.
 
@@ -163,7 +164,7 @@ Either way the rule in § Surfacing 6 holds: the model proposes nothing into mem
 - **Local only.** The memory file lives in the project folder. Nothing is uploaded, synced or shared, and no memory content goes into telemetry, eval logs or fleet artifacts.
 - **Minimal text.** Memory holds at most the one quote line already in the ledger, the mechanism line, and the author's own optional note. Everything else is ids, hashes and enums.
 - **Writer-visible.** A plain "memory view" (the coaching-history H5 rule: no coach-only shadow) lists every entry with its decision, grade and state.
-- **Deletable by hand.** The file is plain text in the author's own project folder, and they can remove lines or the whole file; downstream views recompute. Coaching history, when the writer has opted in, recomputes too (H6).
+- **Deletable by hand.** The file is plain text in the author's own project folder, and they can remove lines or the whole file; downstream views recompute. `view` names the file, gives the steps, and says that letters already filed under `runs/` may quote a note. Coaching history, when the writer has opted in, recomputes too (H6).
 - **Not a training corpus.** Memory records are never used as training or evaluation data. This keeps RVM-1 apart from the retired VD-8 data lane.
 - **Spec and pilot material are synthetic or public.** No private manuscripts and no paid work, per the card.
 
@@ -179,7 +180,7 @@ One synthetic project, "The Ferry" (two short chapters, the cast the firewall au
 6. **Duplicated quote.** The quote now appears twice. The match falls to `structural` and is shown as a possibility only.
 7. **Keep then quiet.** The author answers "keep" to an offer. The fingerprint rebinds, and on an unchanged next draft no offer repeats.
 8. **Modified route.** A modified entry with a note; the session plan offers no task built on the original `fix_class` for that finding (manual walk-through recorded in the build PR, since plans have no validator).
-9. **Hostile: no author.** An entry with `decided_by` absent, or a `decision_ref` whose marker does not exist, fails M2 under `--strict`.
+9. **Hostile: no author.** An entry with `decided_by` absent, or a line that changed after the author confirmed it, fails M2 under `--strict`.
 10. **Hostile: severity smuggle.** An entry carrying `severity_override`, or `fix_text`, fails M1.
 11. **Hostile: disagreeing disposition.** An entry says `rejected` while the run's disposition record for that id is `deferred`; M3 fails.
 12. **Hostile: forged match.** A stored `match` event says `exact` where the recompute finds `structural`; M5 fails.
@@ -227,14 +228,18 @@ The card proposes 20 projects and 200 episodes. An **episode** is one revision-r
 
 Built 2026-12-17 on the plugin side. Where the spec left a detail open, the build settled it this way:
 
-- **Commands.** `revision_memory.py <project_root> [--strict]` validates; `match <project_root> <run> [--write]` grades every active entry against a filed run and prints (or appends) `match` events; `render <project_root> <run>` prints the letter's "Decided earlier" section; `--record <project_root> <run>` is the author's terminal step. All are reachable as `validate.sh revision-memory ...`.
-- **`--record` is the only writer of author events.** It refuses unless stdin is a terminal, asks the author for each kind and note, shows the list, and writes nothing until the author types `yes`. It also takes "keep" or "reopen" for a pending revisit offer, writing `rebind` or `reopen`. A rejected or deferred decision needs the author's `finding_disposition.v1` record for that run (the run folder's filed sidecar, else the project sidecar); `--record` does not write dispositions, so the coach's existing path stays the one disposition writer. Each event carries `recorded_via: terminal` and a marker line appended to the project's `Diagnostic_State.md`, which M2 checks.
+- **Commands.** `revision_memory.py <project_root> [--strict]` validates; `match <project_root> <run> [--write]` grades every active entry against a filed run and prints (or appends) `match` events; `render <project_root> <run>` prints the letter's "Decided earlier" section; `--record <project_root> <run> [RM-NN]` is the author's terminal step; `view <project_root>` shows the writer everything. All are reachable as `validate.sh revision-memory ...`.
+- **`--record` is the only writer of author events.** It refuses unless stdin is a terminal, asks the author for each kind and note, shows the list, and writes nothing until the author types `yes`. It also takes "keep" or "reopen" for a pending revisit offer, writing `rebind` or `reopen`. A rejected or deferred decision needs the author's `finding_disposition.v1` record for that run (the run folder's filed sidecar, else the project sidecar); `--record` does not write dispositions, so the coach's existing path stays the one disposition writer. Each event carries `recorded_via: terminal` and a `checksum`, which M2 checks. Pressing Enter at an offer means "not now": the decision stands, and its finding is not offered for a second one in that session. Before anything goes on the list to confirm, the checks M1 to M4 run on it; an event they would reject is refused with the reason.
 - **Schema details.** `disposition_ref` is `{file, id}`: a sidecar path under the project root and the F-id in its `execution.finding_dispositions`. `match` events take the run date as `ts`, so the matcher's output is byte-identical across runs (arm 15). A `rebind` carries the new finding, and keeps the entry's quote when the new finding has none and the quote is still unique, so an author's "keep" does not lose the anchor.
 - **Grades and states.** A due ISO-date trigger (a real `YYYY-MM` or `YYYY-MM-DD` date) makes a deferred entry `trigger-fired` whether or not it matched this round, until the author answers "keep" on a run dated on or after the trigger; after that it stays quiet (§ Surfacing rule 4). "Keep" on an entry that matched nothing rebinds the decision as it was. A duplicated quote matches `structural` at best and makes no staleness claim (it is shown as a possibility). Severity, confidence and mechanism are compared before the quote, so `finding-changed` wins over `evidence-edited`.
-- **Effective memory.** An author event that fails M2 (no marker, wrong kind or run in its marker) is left out of the memory that `match`, `render`, `view` and `--record` use, so an unattested decision never changes what the writer is shown. An `anchored` match needs a real chapter; a draft with no chapter headings reaches `exact` or `structural` only. Drafts are numbered over run folders that hold a manuscript snapshot.
+- **Effective memory.** An author event that fails M2 (no checksum, or one that does not fit) is left out of the memory that `match`, `render`, `view` and `--record` use, so an unattested decision never changes what the writer is shown. Each command names the lines it leaves out. An `anchored` match needs a real chapter; a draft with no chapter headings reaches `exact` or `structural` only. Drafts are numbered over run folders that hold a manuscript snapshot.
 - **Checks.** M1 is always an ERROR; M2 to M5, W1 and W2 warn by default and fail under `--strict` (the canonical run is strict). W2, the pressure lint, was pulled forward from increment 2 because the letter section ships now; it reads only the "Decided earlier" section of filed letters, with quoted manuscript text and comments removed. W1 counts a `<!-- revisit-offered: RM-NN -->` comment in any file of that run, or an author event for the entry on that run, as the offer.
 - **Recording.** A quote that is not unique in the draft being recorded is dropped from the stored finding, so the entry anchors at chapter or document level (reanchor's refusal). M4 also checks that the stored finding's id, origin, chapter, mechanism, severity and confidence are the ones in that run's ledger, so a hand-raised severity cannot silence later `finding-changed` offers.
-- **Undoing a decision.** No command does it until the next version. The command's help and `view` print the steps for the author: copy the memory file, delete the decision's lines and every match line by hand, check the file, rerun `match --write` for the newest run, then check with `view` that only that decision is gone. The stored match results for earlier drafts are lost; the other decisions don't depend on them. Filed letters under `runs/` keep the text they were delivered with, since memory never writes into run folders. The decision's marker line in `Diagnostic_State.md` can stay; it holds the id, kind and time, and nothing reads it once the entry is gone. A removed id can be reused by a later decision.
+- **Changing one's mind.** `--record <project_root> <run> RM-NN` shows one active decision and takes keep or reopen. It adds one line. The finding can then be decided afresh, even in the round it was first decided in.
+- **Adding to the file.** The memory file is read once, as bytes. Before writing, the command checks that the file is still what it read, that the project holds one memory file, and that the file is not a link. It then appends all the new lines in one write and flushes them to disk, so earlier lines and the file's own permissions stay as they were. Two sessions that write at the same moment can still pick the same number; no line is lost, and M1 reports it.
+- **Unreadable lines.** Each line is read on its own, so one bad line does not spoil the rest. A last line that is not complete JSON is an unfinished write. Reading commands leave out a line they cannot read and name it. `--record` and `match --write` stop until the author fixes or removes it. A complete last line with no newline counts, and the next write starts on a new line.
+- **Failed writes.** The command reads the file again and says, by number, which decisions are in it and which are not. A complete line is a decision the author confirmed, so it counts. If the terminal goes away after the write, the decisions are saved and the command reports success.
+- **Linked run folders.** A run folder that is a link is followed when reading, as the author set it up. Nothing under `runs/` is written.
 - **Acceptance arms.** `revision_memory.py --self-test` builds the Ferry project and runs arms 1-7 and 9-15; arm 9 also checks that `--record` with piped input writes nothing. Arm 8 (modified route in the session plan) needs the coach and moves to increment 2. The canonical Ferry fixture lives at `skills/core-editor/references/example-revision-memory/` and passes `--strict` in `--check-all`.
 
 ## As built (increment 2, script side)
@@ -242,7 +247,7 @@ Built 2026-12-17 on the plugin side. Where the spec left a detail open, the buil
 Owner go-ahead 2026-12-17. Built so far:
 
 - **Author corrections in `--record`.** For an anchored or structural match the author answers "same problem" or "different problem". "Different" writes `unbind` for this run, and the finding is then offered for a fresh decision. "Same" on a structural possibility writes `rebind` (the one-click confirmation of owner question 6). An exact quote match is not asked, and nothing is asked again about an entry the author already answered for this draft. A wrong match that also carries a revisit offer takes "different problem" too.
-- **Memory view.** `revision_memory.py view <project_root>` prints every entry in plain words: where it is, the decision and note, the draft it was made on, and how the last check went. It reads only the memory file and the run folder names.
+- **Memory view.** `revision_memory.py view <project_root>` prints every entry in plain words: where it is, the decision and note, the draft it was made on, and how the last check went. The match columns are worked out for the newest draft each time, not read from stored `match` events. A note shows as the author wrote it.
 
 - **Coach and `/start` protocol.** `skills/core-editor/references/revision-memory-protocol.md` holds the whole session behavior: the per-result table (stands, possibility, revisit offer, silent), the modified-route rule behind arm 8, the `/start` summary line and memory-view offer, and the read-only rule for the model.
 
@@ -258,6 +263,6 @@ Answered by the owner on 2026-12-13:
 4. **Note length and form:** a free-text author note of up to 280 characters is allowed on a modified decision.
 5. **Phase A corpus:** a public-domain corpus with scripted personas is acceptable.
 6. **Chapter-level decisions:** always a one-click confirmation; never applied automatically.
-7. **Attestation strength:** author action. A `decide` event is written only by an author action (terminal `yes` in the CLI, the author's click in the desktop engine). The artifact marker alone is not enough; it stays as a pointer.
+7. **Attestation strength:** author action. A `decide` event is written only by an author action (terminal `yes` in the CLI, the author's click in the desktop engine). The artifact marker alone is not enough. (It first stayed as a pointer; on 2026-12-25 the owner agreed to drop it.)
 
 No owner questions remain open.
