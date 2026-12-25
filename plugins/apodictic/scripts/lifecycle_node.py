@@ -169,7 +169,7 @@ def returning_check(project_root, run_folder=None, today=None):
         files = _files(folder, pattern) if folder else []
         lines.append("    its %s: %s" % (what, "%s/%s" % (name, files[0]) if len(files) == 1 else
                                          "none that can be told apart in %s" % name if files else "none on file"))
-    lines.append("    once answered, record: <!-- returning-check: %s %s -->" % (name, today))
+    lines.append("    only when this diagnosis still stands, record: <!-- returning-check: %s %s -->" % (name, today))
     return lines
 
 
