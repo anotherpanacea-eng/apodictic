@@ -881,7 +881,7 @@ def _coach_file(root, run=None, earlier=False):
         if (all(state in ("locked", "delivered", "revised") for state in states.values())
                 and all(rec["id"] == fid and rec["source"] in ("author", "triage") and isinstance(rec["ts"], str)
                         and (rec["disposition"] == "declined"
-                             or rec["disposition"] == "deferred" and isinstance(rec["trigger"], str))
+                             or rec["disposition"] == "deferred" and isinstance(rec["trigger"], str) and rec["trigger"].strip())
                         for fid, rec in table.items())):
             return {fid: (rec, "revised" if states.get(fid) == "revised" else _says(rec["disposition"], rec.get("trigger")))
                     for fid, rec in table.items() if rec["source"] == "author"}
@@ -1608,7 +1608,8 @@ def run_self_test():
                    held(finding_states=None), held(finding_states={"F-P5-01": 3}), held(finding_states={"F-P5-01": "Revised"}),
                    held(finding_dispositions={"F-P5-01": "deferred"})] + [
                        held(finding_dispositions={"F-P5-01": dict(good, **change)}) for change in (
-                           {"id": "F-P5-02"}, {"source": None}, {"ts": 5}, {"disposition": "later"}, {"trigger": None})]
+                           {"id": "F-P5-02"}, {"source": None}, {"ts": 5}, {"disposition": "later"}, {"trigger": None},
+                           {"trigger": ""}, {"trigger": "  "})]
         for where, name in ((r2, "this_draft"), (None, "the_project")):
             wrong = [text[:60] for text in damaged for code, was_asked, said, events in [with_file(where, sidecar, text)]
                      if code != 1 or was_asked or events or "accepted (a)" in said or "Nothing was written." not in said
