@@ -58,6 +58,7 @@ When gardening is required (or when the user accepts the advisory):
 - The full Author Decisions section (always active — these are live revision commitments)
 - **Active finding dispositions** — the declined/deferred markers and their reason lines (§Finding Dispositions): load-bearing state, never archived — they are what prevents re-flagging (same class as the Author Decisions section)
 - All coaching log entries (append-only, not compressed — the revision coach depends on the full log; the disposition markers ride along)
+- The newest "Returning check still open" entry for each run folder (§Returning-Writer Check), kept whole
 - The current Mode section
 
 ### What Gardening Compresses
@@ -124,7 +125,7 @@ Run §Returning-Writer Check first, unless it is what sent the writer here. Then
 - Ripple effects detected: [list with severity]
 - Next priority: [single most important remaining issue]
 
-If the returning-writer check led to this round, record its line once the report is filed (§Returning-Writer Check, "Once per return").
+If the returning-writer check led to this round, settle it once the report is filed (§Returning-Writer Check, "Once per return").
 
 **Lifecycle advance.** For each finding the round confirms **resolved** (the *Flags resolved* list — **not** *Flags still present*), mark it resolved in the Revision Report with an explicit marker `<!-- resolved: <id> in: runs/<folder> -->`, where `<folder>` is the run folder whose ledger holds the finding (the marker counts for no other draft, and one without `in:` counts for none), then advance its **Finding Lifecycle ID** to `revised` (the third lifecycle state, `locked → delivered → revised`) by **one of two writers**, depending on whether the project is runner-governed:
 
@@ -233,6 +234,8 @@ Abandon Revision Round Protocol and run fresh full analysis when:
 - Core contract has shifted
 - Author reports "I basically rewrote it"
 
+Delete any `returning-check` line about the old diagnosis (§Returning-Writer Check), so that nobody coaches from it before the new letter exists.
+
 **Age alone is never a reason to reset.** An old diagnosis gets the returning-writer check instead.
 
 ### Returning-Writer Check
@@ -266,9 +269,17 @@ With no Python, work out the same answer by hand, and still do it before relying
 
 A pending gate is still resolved first. A writer in execution mode who only wants to keep working on a scene is not stopped; the check runs when they go back to the editor.
 
-**Once per return.** The `<!-- returning-check: ... -->` line says that the old diagnosis still stands. Add the one the command prints below the table in the Coaching Log of `Diagnostic_State.md` as soon as the check ends in **Resume**, or, after a revision round, when its report is filed. No way back in then asks about that diagnosis again for 6 months. Never add it when the answers call for a full analysis: the new letter takes over once it exists, and until then nothing may be planned from the old one.
+**Once per return.** The `<!-- returning-check: ... -->` line means that this diagnosis needs no check for 6 months from its date, by any way back in. Write the one the command prints below the table in the Coaching Log of `Diagnostic_State.md`, but only:
 
-**When the writer stops early,** before the next step is done or without agreeing to one, leave that line out. Write the date, their answers and any step they agreed to under Session History. The check is then still due next time. When that entry is there, don't ask the questions again: compare the draft again, say what they answered, ask in one question whether it still holds, and go on from the same row of the table. Ask afresh only about what has changed since.
+- when the check ends in **Resume**
+- when a revision round's report is filed, unless the round ended in a full analysis
+- for a letter that turns out to be 6 months old or less, as under **ASK WHEN** above
+
+When the goals have shifted or a reset trigger fires, delete any such line about the old diagnosis, whether or not the check was due. The new letter takes over once it exists.
+
+**When it ends any other way,** leave the line out: the writer stops early, declines the next step, or takes only the marked-up copy. Write an entry under Session History that starts "Returning check still open", with the run folder, the date, the writer's answers (including roughly when the letter was made, if they said) and any step they agreed to. The check is still due next time. Use the newest such entry then if it names the same run folder, is newer than any line about that folder, and is no more than 6 months old: don't ask the questions again. Compare the draft again, say what they answered, ask in one question whether it still holds, and go on from the same row of the table. Ask afresh only about what has changed since.
+
+**The old letter is still the writer's to use.** If they want to work from it anyway, say in one line what may no longer fit, then go on as for **Resume** for this session. Leave the line out and add the choice to the entry.
 
 1. **The draft.** Compare the draft with the snapshot the command names, built and compared as in `/start` step 2b (b). When they match, say so and ask only whether that file is the writer's latest draft. When they differ, say where. When there is no draft, or no snapshot in that folder, say in one line that the draft was not checked. Unless the match settled it, ask the writer: "Has the draft changed since that letter: not at all, in places, or mostly rewritten?" Never claim a comparison that did not run. If the draft changed in places, also ask what the triggers above need and the comparison can't show: whether the point of view, tense or timeline changed, and whether more than about 40% of the structure did.
 2. **The goals.** Show that run's contract in a line or two: its goal and promise, and its intended reader if it names one. Ask: "It's been a while. Is this still what you want the book to do?" With no contract on file, ask what the book is meant to do now and whether that has changed.

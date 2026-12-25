@@ -162,14 +162,14 @@ def returning_check(project_root, run_folder=None, today=None):
     asked = max((d for d in asked if d and d <= today), default=None)
     if any(d and (today - d).days <= 183 for d in (made, asked)):
         return [head + "not needed (%s: %s)" % (name, "made %s" % made if not asked or made and made > asked
-                                                else "answered, %s" % asked)]
+                                                else "checked, %s" % asked)]
     lines = [head + ("DUE (%s was made %s, more than six months ago)" % (name, made) if made else
                      "ASK WHEN (%s has no date: ask the writer when the letter was made)" % name)]
     for what, pattern in (("contract", _CONTRACT_RE), ("snapshot", _SNAPSHOT_RE)):
         files = _files(folder, pattern) if folder else []
         lines.append("    its %s: %s" % (what, "%s/%s" % (name, files[0]) if len(files) == 1 else
                                          "none that can be told apart in %s" % name if files else "none on file"))
-    lines.append("    only when this diagnosis still stands, record: <!-- returning-check: %s %s -->" % (name, today))
+    lines.append("    record, only when state-lifecycle.md §Returning-Writer Check says to: <!-- returning-check: %s %s -->" % (name, today))
     return lines
 
 
@@ -371,7 +371,7 @@ def run_self_test():
         chk("a_run_of_another_project_is_never_used", all("was not found in this project" in ln for ln in said))
         shutil.rmtree(other)
         shutil.rmtree(os.path.join(d, "runs", "2026-12-22_opus56_core-de"))
-        # once per return: an answer about this diagnosis holds for six months, one about another doesn't
+        # once per return: a line about this diagnosis holds for six months, one about another doesn't
         shutil.rmtree(os.path.join(d, "runs", new))
         for about, day, due in ((old, "2026-12-01", False), (old, "2026-05-01", True), ("other", "2026-12-01", True),
                                 (old, "2027-05-01", True), (old, "2026-13-45", True)):
@@ -386,7 +386,7 @@ def run_self_test():
         put("SYNTHESIS.md")
         chk("a_root_synthesis_alone_is_asked_about", "ASK WHEN (SYNTHESIS.md" in check() and "its snapshot: none on file" in check())
         put("Diagnostic_State.md", text="<!-- returning-check: SYNTHESIS.md 2026-12-20 -->")
-        chk("and_asked_once", "not needed (SYNTHESIS.md: answered, 2026-12-20)" in check())
+        chk("and_asked_once", "not needed (SYNTHESIS.md: checked, 2026-12-20)" in check())
         chk("a_chosen_folder_is_checked_even_with_no_finished_diagnosis",
             "WHICH RUN" in "\n".join(returning_check(os.path.join(d, "empty"), "runs/gone")))
         chk("cli_takes_a_project_folder", run([d])[1][0] == "lifecycle-node: cold" and "SYNTHESIS.md" in run([d])[1][2])
