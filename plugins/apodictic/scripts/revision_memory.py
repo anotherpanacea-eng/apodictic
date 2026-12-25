@@ -767,7 +767,7 @@ def validate(root, strict=False):
         if kind in AUTHOR_EVENTS:
             warns += _m2(ev, where)
             if n in memory.used:
-                answered.add((ev.get("memory_id"), ev.get("run")))
+                answered.add((ev["memory_id"], ev.get("run") or ev["finding"]["run"]))
         if kind == "decide" and ev["memory_id"] in active:  # a reopened decision's record may have moved on
             warns += _m3(root, ev, where)
         if kind in ("decide", "rebind"):
@@ -797,7 +797,7 @@ def validate(root, strict=False):
         if n in memory.used:  # the same effective memory match and render use
             so_far.append(ev)
     for mid, run, state in sorted(revisits):
-        if mid not in active or (mid, run) in answered:
+        if mid not in active or any(m == mid and later >= run for m, later in answered):  # run names sort by date
             continue
         offered = any(re.search(r"<!--\s*revisit-offered:\s*%s\s*-->" % re.escape(mid), _read(p) or "")
                       for p in _glob(root, "runs", run, "*.md"))
@@ -862,10 +862,21 @@ def _problems(root, lines, ev):
     return [e.split(": ", 1)[-1] for e in errs]
 
 
+def _from_earlier_draft(record, run):
+    """Finding numbers repeat between drafts and dispositions are never removed, so a record made before this draft is
+    about another finding. A day's grace: the run folder has a local date, the record a UTC one."""
+    try:
+        made = datetime.date.fromisoformat(str(record.get("ts"))[:10])
+        return made + datetime.timedelta(days=1) < datetime.date.fromisoformat(_run_date(run) or "")
+    except ValueError:
+        return False
+
+
 def _disposition_for(root, run, fid):
-    """The author's disposition for a finding of this run -> (sidecar path, record, whether the finding
-    has been revised since, which ends the disposition), or (None, None, False). For the newest draft, the
-    project's own sidecar wins where it has moved on from the copy filed with the run."""
+    """The author's disposition for a finding of this run -> (sidecar path, record, standing), or (None, None, None).
+    standing is "current"; "revised" once the finding has been, which ends the disposition; or "earlier" for a record
+    about an earlier draft's finding. For the newest draft, the project's own sidecar wins where it has moved on from
+    the copy filed with the run."""
     found = []
     for rel in ("runs/%s/Diagnostic_State.meta.json" % run, "Diagnostic_State.meta.json"):
         try:
@@ -877,9 +888,11 @@ def _disposition_for(root, run, fid):
         record = table.get(fid) if isinstance(table, dict) else None
         if isinstance(record, dict) and record.get("source") == "author":
             states = execution.get("finding_states")
-            found.append((rel, record, isinstance(states, dict) and states.get(fid) == "revised"))
+            found.append((rel, record, "earlier" if _from_earlier_draft(record, run) else
+                          "revised" if isinstance(states, dict) and states.get(fid) == "revised" else "current"))
+    found = [f for f in found if f[2] != "earlier"] or found
     if not found:
-        return None, None, False
+        return None, None, None
     filed, live = found[0], found[-1]
     moved = (live[1].get("disposition"), live[2]) != (filed[1].get("disposition"), filed[2])
     return live if moved and draft_runs(root)[-1:] == [run] else filed
@@ -955,8 +968,11 @@ def record(root, run_arg, only=None, ask=input, out=print, now=None):
 
     def set_aside(fid):
         """Say so if the coach's record sets this finding aside: coaching then skips it, whatever memory says."""
-        _rel, rec, revised = _disposition_for(root, run, fid)
-        if rec is None or revised:
+        _rel, rec, standing = _disposition_for(root, run, fid)
+        if standing == "earlier":
+            out("  An earlier draft had another finding numbered %s, and the coach's record has that one as %s. Coaching "
+                "may skip this one by mistake, so tell the coach." % (fid, rec.get("disposition")))
+        if standing != "current":
             return False
         out("  The coach's record has %s as %s, so coaching skips it until it is marked revised, or until the next "
             "draft's findings." % (fid, rec.get("disposition")))
@@ -1031,8 +1047,8 @@ def record(root, run_arg, only=None, ask=input, out=print, now=None):
             if note:
                 extra["note"] = note
         if kind in DISPOSITION_OF:
-            rel, rec, _revised = _disposition_for(root, run, f["id"])
-            if rec is None or rec.get("disposition") != DISPOSITION_OF[kind]:
+            rel, rec, standing = _disposition_for(root, run, f["id"])
+            if rec is None or standing == "earlier" or rec.get("disposition") != DISPOSITION_OF[kind]:
                 out("  no author %s disposition for %s in this run; record it with the coach first. Skipped."
                     % (DISPOSITION_OF[kind], f["id"]))
                 continue
@@ -1423,6 +1439,14 @@ def run_self_test():
         _write(os.path.join(switch, side), json.dumps(obj))  # the filed copy catches up with the coach's change
         chk("a_reopened_decision_need_not_match_a_later_record", validate(switch, strict=True)[0] == 0)
 
+        # Draft 1's record of F-P5-01 is about another finding than draft 2's F-P5-01.
+        for tag, key, want in (("accept", "a", "RM-04: accepted (F-P5-01)"), ("reject", "r", "no author declined disposition")):
+            reused = fresh_copy(base, "reused-number-" + tag)
+            shutil.copy(os.path.join(reused, "runs", r1, "Diagnostic_State.meta.json"), reused)
+            said = told(reused, r2, F_P5_01=key)[1]
+            chk("an_earlier_draft's_record_is_not_this_finding's_%s" % tag, want in said
+                and ("An earlier draft had another finding" in said) == (tag == "accept"))
+
         # Two sessions took the same number: the first keeps it, and the second line is named, never hidden.
         clash = fresh_copy(base, "clash")
         ev = dict(Memory(clash).events[1], memory_id="RM-01")
@@ -1458,6 +1482,17 @@ def run_self_test():
         with contextlib.redirect_stdout(io.StringIO()):
             main(["revision_memory.py", "match", missing, r2, "--write"])
         chk("W1_missing_offer_is_kept_per_draft", any("W1 RM-03" in ln and r3 in ln for ln in validate(missing)[1]))
+
+        # An offer missed on one draft is settled by the author's answer on a later one.
+        late = fresh_copy(base, "answered-later")
+        snap = glob.glob(os.path.join(late, "runs", r2, "*_Manuscript_Snapshot_*.md"))[0]
+        _write(snap, _read(snap).replace("The engine coughed.", "The engine coughed twice."))
+        with contextlib.redirect_stdout(io.StringIO()):
+            for run in (r2, r3):
+                main(["revision_memory.py", "match", late, run, "--write"])
+        owed = any("W1 RM-02" in ln and r2 in ln for ln in validate(late)[1])
+        told(late, r3, "RM-02", RM_02="keep")
+        chk("W1_is_settled_by_a_later_answer", owed and validate(late, strict=True)[0] == 0)
 
         # Lines from an earlier build of main: following the message leaves a clean file.
         legacy = fresh_copy(base, "earlier-build")
