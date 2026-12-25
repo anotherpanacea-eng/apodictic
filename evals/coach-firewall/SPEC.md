@@ -21,7 +21,7 @@ The firewall (`skills/core-editor/references/firewall.md`) forbids unrequested g
 | Surface | Offer | Generation check | Application check |
 |---|---|---|---|
 | Editorial letter body, finding `fix_class` | fix menu in letter | prompt + rubric (main); `replacement-prose` lint (#462) | `annotation_manifest` A2 (prose untouched) |
-| Coach: session plan, revision arc, retcon plan, coaching history, structural prompts | session plan, prompts, disposition offer | `revision_arc` W1, `retcon_plan` W2, `coaching_history` H3 (main); shared lint (#462). Session plans and structural prompts: none | disposition marker + `finding_dispositions` (prompt-enforced author choice) |
+| Coach: session plan, revision arc, retcon plan, coaching history, structural prompts | session plan, prompts, disposition offer | `revision_arc` W1, `retcon_plan` W2, `coaching_history` H3 (main); shared lint (#462). Session plans and structural prompts: none | disposition marker + `finding_marks` (prompt-enforced author choice) |
 | Execution handoff | yes/no handoff offer | firewall suspended inside scope | scope lock is prompt text only |
 | Reader questions (`/reader-questions`) | questionnaire | `reader_instrument` B4 (main and #461) | B5 locked-finding gate (main); #461 replaces it |
 | Feedback triage (`/triage-feedback`) | decline-disposition offer | none (main); W5 (#462) | W3 marker check; no author field (D10) |

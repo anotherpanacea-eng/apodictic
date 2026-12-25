@@ -686,8 +686,10 @@ def _m3(root, ev, where):
     except (TypeError, json.JSONDecodeError):
         sidecar = None
     execution = sidecar.get("execution") if isinstance(sidecar, dict) else None
-    table = execution.get("finding_dispositions") if isinstance(execution, dict) else None
-    record = table.get(ref.get("id")) if isinstance(table, dict) else None
+    record = art.draft_marks(execution, "runs/%s" % (ev.get("finding") or {}).get("run"))[1].get(ref.get("id"))
+    if record is None:  # decisions recorded before marks named their draft cite the older map
+        table = execution.get("finding_dispositions") if isinstance(execution, dict) else None
+        record = table.get(ref.get("id")) if isinstance(table, dict) else None
     if not isinstance(record, dict):
         return ["M3 %s: no disposition record %s in %r" % (where, ref.get("id"), ref.get("file"))]
     errs = []
@@ -867,9 +869,10 @@ def _problems(root, lines, ev):
     return [e.split(": ", 1)[-1] for e in errs]
 
 
-def _coach_file(root, run=None, earlier=False):
-    """The author's dispositions in the sidecar filed with a draft, or in the project's own -> {finding number: (record,
-    what it says)}, or None if there is no file. A damaged file mustn't pass for one that sets nothing aside, so it is a
+def _coach_file(root, draft, run=None, earlier=False):
+    """The author's dispositions in the sidecar filed with a run, or in the project's own -> {finding number: (record,
+    what it says, whether it names this draft)}, or None if there is no file. A record that names this draft stands in for one with the same number
+    that names none; one that names another draft is left out. A damaged file mustn't pass for one that sets nothing aside, so it is a
     MemoryProblem. An earlier draft's is only used to leave out its records: without it, the author sees them."""
     rel = "runs/%s/Diagnostic_State.meta.json" % run if run else "Diagnostic_State.meta.json"
     path = os.path.join(root, *rel.split("/"))
@@ -877,13 +880,20 @@ def _coach_file(root, run=None, earlier=False):
         return None
     try:
         execution = json.loads(_read(path) or "").get("execution", {})
-        table, states = execution.get("finding_dispositions", {}), execution.get("finding_states", {})
+        marks = execution.get("finding_marks", {})
+        for mark in marks.values():
+            mark.get("states", {}).values(), mark.get("dispositions", {}).values()  # every draft's must be readable
+        mine, named = art.draft_marks(execution, "runs/%s" % draft)
+        table = {**execution.get("finding_dispositions", {}), **named}
+        states = {**execution.get("finding_states", {}), **{fid: mine.get(fid, "locked") for fid in named},
+                  **{fid: state for fid, state in mine.items() if state != "delivered"}}
         if (all(state in ("locked", "delivered", "revised") for state in states.values())
                 and all(rec["id"] == fid and rec["source"] in ("author", "triage") and isinstance(rec["ts"], str)
                         and (rec["disposition"] == "declined"
                              or rec["disposition"] == "deferred" and isinstance(rec["trigger"], str) and rec["trigger"].strip())
                         for fid, rec in table.items())):
-            return {fid: (rec, "revised" if states.get(fid) == "revised" else _says(rec["disposition"], rec.get("trigger")))
+            return {fid: (rec, "revised" if states.get(fid) == "revised" else _says(rec["disposition"], rec.get("trigger")),
+                          fid in named)
                     for fid, rec in table.items() if rec["source"] == "author"}
     except (AttributeError, KeyError, RecursionError, TypeError, ValueError):
         pass
@@ -941,9 +951,11 @@ def record(root, run_arg, only=None, ask=input, out=print, now=None):
         memory = Memory(root)
         memory.check_writable()
         drafts = draft_runs(root)
-        filed = _coach_file(root, run) or {}
-        project = _coach_file(root) if drafts[-1] == run else None
-        filed_before = [_coach_file(root, d, earlier=True) or {} for d in drafts[:drafts.index(run)]]
+
+        def coach_files():
+            return _coach_file(root, run, run) or {}, _coach_file(root, run) if drafts[-1] == run else None
+        filed, project = coach_files()
+        filed_before = [_coach_file(root, d, d, earlier=True) or {} for d in drafts[:drafts.index(run)]]
     except MemoryProblem as exc:
         out("--record: %s Nothing was written." % exc)
         return 1
@@ -968,12 +980,12 @@ def record(root, run_arg, only=None, ask=input, out=print, now=None):
 
     def coach_records(fid):
         """[(where it is, record, what it says)] that may be about this finding: not one filed with an earlier draft."""
-        return [(where, *table[fid]) for where, table in (("runs/%s/" % run, filed), ("", project or {}))
-                if fid in table and all(table[fid][0] != t[fid][0] for t in filed_before if fid in t)]
+        return [(where, *table[fid][:2]) for where, table in (("runs/%s/" % run, filed), ("", project or {}))
+                if fid in table and (table[fid][2] or all(table[fid][0] != t[fid][0] for t in filed_before if fid in t))]
 
     def coach_record(fid):
         """(where it is, record) of the disposition about this finding, (None, None) if none is, or None if the author
-        didn't say. Numbers repeat between drafts and a record doesn't name its draft, so it always asks."""
+        didn't say. Numbers repeat between drafts and an older record doesn't name its draft, so it always asks."""
         if fid in answers:
             return answers[fid]
         none, shown = (None, None, "revised"), {str(n): f for n, f in enumerate(coach_records(fid), 1)}
@@ -1112,6 +1124,14 @@ def record(root, run_arg, only=None, ask=input, out=print, now=None):
         out("  %s: %s (%s)" % (ev["memory_id"], _says(_kind(ev), ev.get("trigger")), label))
     if ask("Author, type yes to record these decisions: ").strip().lower() != "yes":
         out("--record: not confirmed; nothing was written.")
+        return 1
+    try:  # the coach may have written while the author was answering
+        changed = coach_files() != (filed, project)
+    except MemoryProblem as exc:
+        out("--record: %s Nothing was written." % exc)
+        return 1
+    if changed:
+        out("--record: the coach's records changed while you were answering. Nothing was written. Run it again.")
         return 1
     code = _save(memory, [ev for _label, ev in plan], out)
     if code == 0:
@@ -1601,12 +1621,87 @@ def run_self_test():
             code, said = told(root, r2, F_P5_01="d")
             return code, "coach's records for" in said, said, Memory(root).events
 
+        # A record that names a draft is about that draft only, and stands in for one that names none.
+        def marked(root, draft, older=None, state=None, **change):
+            """The project's file: a record for F-P5-01 that names this draft, beside one that names none."""
+            path = side(root, None, id="F-P5-01", **(older or change))
+            made = json.loads(_read(path))
+            record = dict(made["execution"]["finding_dispositions"]["F-P5-01"], **change)
+            if not older:
+                made["execution"] = {}
+            made["execution"]["finding_marks"] = {"runs/" + draft: {
+                "states": {"F-P5-01": state or "delivered"}, "dispositions": {"F-P5-01": record}}}
+            _write(path, json.dumps(made))
+
+        def named(answers, draft, **change):
+            root = tempfile.mkdtemp(dir=base)
+            write_run(root, r1, _FERRY_DRAFTS[0], _FERRY_LEDGERS[0])
+            write_run(root, r2, _FERRY_DRAFTS[1], _FERRY_LEDGERS[1])
+            marked(root, draft, **change)
+            told(root, r2, F_P5_01=answers)
+            return (Memory(root).events or [None])[0], validate(root, strict=True)[0], root
+
+        ev, code, root = named(["d", "1"], r2, **june)
+        chk("a_record_that_names_this_draft_is_used", ev["trigger"] == "2027-06" and code == 0)
+        for n, (label, change) in enumerate({"another_draft": {}, "no_draft": None}.items()):
+            other = json.loads(_read(os.path.join(root, "Diagnostic_State.meta.json")))
+            marks = other["execution"].pop("finding_marks")
+            if change is not None:
+                other["execution"]["finding_marks"] = {"runs/" + r1: marks["runs/" + r2]}
+            _write(os.path.join(root, "Diagnostic_State.meta.json"), json.dumps(other))
+            chk("M3_needs_the_record_on_the_decision's_own_draft_%s" % label, validate(root, strict=True)[0] == 1)
+            _write(os.path.join(root, "Diagnostic_State.meta.json"), json.dumps({"execution": {"finding_marks": marks}}))
+        chk("a_record_that_names_another_draft_is_left_out", named(["a", "x"], r1, **june)[0]["decision"] == "accepted")
+        ev, code, _root = named(["d", "1"], r2, older=march, **june)
+        chk("a_named_record_stands_in_for_an_unnamed_one", ev["trigger"] == "2027-06" and code == 0)
+        ev, code, root = named(["d", "1"], r2, older=dict(march, state="revised"), **june)
+        chk("an_unnamed_revised_state_does_not_undo_a_named_record", ev and ev["trigger"] == "2027-06" and code == 0)
+        path = os.path.join(root, "Diagnostic_State.meta.json")
+        _write(path, json.dumps({"execution": {
+            "finding_dispositions": {"F-P5-01": dict(declined, id="F-P5-01", source="author", ts="x")},
+            "finding_marks": {"runs/" + r2: {"states": {"F-P5-01": "revised"}}}}}))
+        chk("a_state_named_for_this_draft_applies_to_an_unnamed_record",
+            _coach_file(root, r2)["F-P5-01"][1:] == ("revised", False))
+        # the label settles it, even when the last draft's own folder holds a record that reads the same
+        root = tempfile.mkdtemp(dir=base)
+        write_run(root, r1, _FERRY_DRAFTS[0], _FERRY_LEDGERS[0])
+        write_run(root, r2, _FERRY_DRAFTS[1], _FERRY_LEDGERS[1])
+        side(root, r1, id="F-P5-01", **june)
+        marked(root, r2, **dict(june, ts="%sT15:02:00Z" % _run_date(r1)))
+        told(root, r2, F_P5_01=["d", "1"])
+        chk("a_named_record_is_not_taken_for_an_earlier_draft's", [ev["decision"] for ev in Memory(root).events] == ["deferred"])
+        chk("a_finding_revised_on_this_draft_is_not_set_aside",
+            named("a", r2, state="revised", **june)[0]["decision"] == "accepted")
+
+        def coach_writes_meanwhile(change):
+            root = tempfile.mkdtemp(dir=base)
+            write_run(root, r1, _FERRY_DRAFTS[0], _FERRY_LEDGERS[0])
+            side(root, **june)
+            script, out = scripted_author(F_P5_01=["d", "1"])
+
+            def answer(prompt):
+                if "type yes" in prompt:
+                    change(root)
+                return script(prompt)
+            said = []
+            return record(root, r1, ask=answer, out=lambda *p: (said.append(" ".join(map(str, p))), out(*p))), \
+                Memory(root).events, "\n".join(said)
+        for label, change, told_why in (
+                ("changed", lambda root: side(root, **march), "changed while you were answering"),
+                ("damaged", lambda root: _write(os.path.join(root, "Diagnostic_State.meta.json"), "{"), "is damaged"),
+                ("removed", lambda root: os.remove(os.path.join(root, "Diagnostic_State.meta.json")), "changed while")):
+            code, events, said = coach_writes_meanwhile(change)
+            chk("the_coach's_file_is_read_again_before_saving_%s" % label, code == 1 and not events and told_why in said)
+
         sidecar, good = "Diagnostic_State.meta.json", dict(june, id="F-P5-01", source="author", ts="x")
         held = lambda **execution: json.dumps({"execution": execution})  # noqa: E731
         damaged = ["", "{", "[]", "null", '{"execution": []}', '{"execution": null}', "[" * 100000,
                    held(finding_dispositions=[]), held(finding_dispositions=None), held(finding_states=[]),
                    held(finding_states=None), held(finding_states={"F-P5-01": 3}), held(finding_states={"F-P5-01": "Revised"}),
                    held(finding_dispositions={"F-P5-01": "deferred"})] + [
+                       held(finding_marks=marks) for marks in (
+                           None, [], {"runs/" + r2: []}, {"runs/" + r2: {"dispositions": None}}, {"runs/" + r1: {"states": []}},
+                           {"runs/" + r2: {"dispositions": {"F-P5-01": dict(good, ts=5)}}})] + [
                        held(finding_dispositions={"F-P5-01": dict(good, **change)}) for change in (
                            {"id": "F-P5-02"}, {"source": None}, {"ts": 5}, {"disposition": "later"}, {"trigger": None},
                            {"trigger": ""}, {"trigger": "  "})]

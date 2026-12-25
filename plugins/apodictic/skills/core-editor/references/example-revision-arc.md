@@ -49,7 +49,7 @@ judged resolved until the subject is settled), and the Could-Fix line-level work
 coach names lives in the rationale prose, trusted but not blessed as data.
 
 <!-- apodictic:revision_arc
-{"schema":"apodictic.revision_arc.v1","phases":[{"phase_label":"Structural root causes","findings":["F-CI-01"],"root_cause_findings":["F-CI-01"],"rationale":"Phase 1 must settle the Must-Fix controlling-idea root cause before any downstream work; until the book's subject is fixed, the consequence findings can't be judged resolved. Sequence this finding alone so re-diagnosis after Phase 1 can re-phase the rest."},{"phase_label":"Downstream consequences","findings":["F-PT-02","F-CH-03"],"rationale":"Sequenced after Phase 1: both Should-Fix findings descend from the controlling-idea fix (the coach's read) — the midpoint reversal and sister B's arc only cohere once the subject is settled, so they wait on Phase 1 closing rather than being worked in parallel."},{"phase_label":"Polish","findings":["F-LN-04"],"rationale":"Could-Fix line-level work with no upstream dependency, sequenced last so polish isn't spent on prose a structural phase may rewrite."}],"adaptation_note":"Stateless re-plan: regenerated each run from the current finding_states, overwriting the prior arc. After Phase 1 closes (F-CI-01 -> revised), re-run — re-diagnosis may re-phase or retire the Phase-2 consequences."}
+{"schema":"apodictic.revision_arc.v1","phases":[{"phase_label":"Structural root causes","findings":["F-CI-01"],"root_cause_findings":["F-CI-01"],"rationale":"Phase 1 must settle the Must-Fix controlling-idea root cause before any downstream work; until the book's subject is fixed, the consequence findings can't be judged resolved. Sequence this finding alone so re-diagnosis after Phase 1 can re-phase the rest."},{"phase_label":"Downstream consequences","findings":["F-PT-02","F-CH-03"],"rationale":"Sequenced after Phase 1: both Should-Fix findings descend from the controlling-idea fix (the coach's read) — the midpoint reversal and sister B's arc only cohere once the subject is settled, so they wait on Phase 1 closing rather than being worked in parallel."},{"phase_label":"Polish","findings":["F-LN-04"],"rationale":"Could-Fix line-level work with no upstream dependency, sequenced last so polish isn't spent on prose a structural phase may rewrite."}],"adaptation_note":"Stateless re-plan: regenerated each run from this draft's current finding states, overwriting the prior arc. After Phase 1 closes (F-CI-01 -> revised), re-run — re-diagnosis may re-phase or retire the Phase-2 consequences."}
 -->
 
 ## Findings Ledger (the example manuscript's findings — A2 resolves against these)
@@ -74,6 +74,6 @@ coach names lives in the rationale prose, trusted but not blessed as data.
 
 This arc is the **calendar** that sequences findings into per-session work; it does not re-run the
 per-session **Loop Dispatch** (which answers "what's the single highest-leverage thing to do *next*?"
-from `finding_states`). Each phase feeds that per-session planner. The arc generalizes Retcon
+from this draft's states in `execution.finding_marks`). Each phase feeds that per-session planner. The arc generalizes Retcon
 Planning's single-decision arc (one late decision -> dependency-ordered setup debt) to the full
 Findings Ledger across multiple weeks.
