@@ -28,7 +28,7 @@ This section overrides the rest of the spec, and the other specs that cite `exec
 - **The draft** is the run folder whose Findings Ledger holds the finding, written `runs/<folder>` (`apodictic_artifacts.draft_key`; `.` when the ledger sits beside the sidecar, as in the fixtures).
 - **Markers** name it: `<!-- declined: F-P5-01 in: runs/<folder> — reason -->`, `<!-- deferred: F-P5-01 in: runs/<folder> until: trigger — reason -->`, `<!-- resolved: F-P5-01 in: runs/<folder> -->`.
 - **The sidecar** keeps `execution.finding_marks["runs/<folder>"]` = `{states, dispositions}`. Every script reads it through `apodictic_artifacts.draft_marks`.
-- **One draft, clearly named.** A label that could mean two drafts (`in: runs/d2, runs/d1`, or a second `in:`) names none.
+- **One draft, spelled exactly.** A label is `.` or `runs/<folder>`. `\` is read as `/`, and one trailing `/` is allowed. Nothing else is repaired: `runs/d2/..`, `./runs/d2`, a full path, or `runs/d2, runs/d1` doesn't name `runs/d2`. A second `in:` anywhere in the marker, even in the reason, means it names no draft. A gate event's `draft` and `run_folder` are read the same way. (A run folder kept outside `runs/` is its plain path from the sidecar.)
 - **Numbers in prose.** `finding-trace` counts a Must-Fix as planned when a plan or report mentions it. A number is not counted when a marker in the same text gives it to another draft or to none. In a report that has such a marker, or that sits in a run folder with a round-trip record, no bare number is counted, because its prose is about both drafts (`apodictic_artifacts.mentions`). To show that this draft's Must-Fix is planned, name it in this draft's session plan.
 - **The gate log.** A clearing event carries `draft`. The gate records only markers that name the run folder being cleared, and prints each one it left out with the reason. If an event's `draft` disagrees with its `run_folder`, its marks count for nothing and `gate --check-state` reports an error.
 - **Older projects.** `finding_states` and `finding_dispositions` stay in the file as history; nothing writes them and no decision reads them. From an event with no `draft`, only `locked` and `delivered` count, on the event's own run folder, because the gate always took those from that folder's ledger. The author is asked once which old marks still stand (`state-lifecycle.md` §Marks from before drafts were named). An untouched older project still passes every check it passed before: what can't be tied to a draft becomes a note, for as long as the project has no `finding_marks` and no event with a `draft`. `tests/fixtures/before-draft-labels/` holds the released examples as they shipped, to keep this true.
@@ -38,19 +38,23 @@ This section overrides the rest of the spec, and the other specs that cite `exec
 
 **Where a mark or a number settles something.** Each place reads through `parse_resolved_markers`, `parse_disposition_markers`, `mentions` or `draft_marks` in `apodictic_artifacts.py`:
 
-| Reader | What it settles | How it treats an unclear mark |
-|---|---|---|
-| `run_gate.py`, `revision_round` | records "fixed" and set aside | leaves it out and says why |
-| `run_gate.py --check-state` | whether the log and the map agree | error when an event contradicts itself |
-| `finding_trace.py` | W1 state, W2 planned, E5 and W3 fixed | open; a note names it |
-| `disposition_check.py` | readiness caveat, contradictions | open; a note names it |
-| `coaching_history.py` | a deferral streak | history only |
-| `feedback_triage.py`, W3 | a declined comment is recorded | not recorded |
-| `reanchor.py disposition` | an earlier draft's round close | must still be confirmed; a note says it counts for nothing |
-| `revision_memory.py` | which findings the author is asked about | the author is asked which draft it is about |
-| the coach and `/ready` (instructions) | what is offered next | open |
-| `regression_diff.py` | sorts the earlier draft's findings into classes; settles nothing | still counted |
-| `refutation_check.py` | exempts set-aside findings from refutation coverage | **not yet covered:** it reads any marker in the draft's own ledger and letter |
+**D** decides something; **S** only shows it.
+
+| Reader | | What it decides or shows | How it treats an unclear mark |
+|---|---|---|---|
+| `run_gate.py`, `revision_round` | D | records "fixed" and set aside | leaves it out and says why |
+| `run_gate.py --check-state` | D | whether the log and the map agree | error when an event contradicts itself |
+| `finding_trace.py` | D | W1 state, W2 planned, E5 and W3 fixed | open; a note names it |
+| `disposition_check.py` | D | readiness caveat, contradictions | open; a note names it |
+| `coaching_history.py` | D | a deferral streak | history only |
+| `feedback_triage.py`, W3 | D | a declined comment is recorded | not recorded |
+| `reanchor.py disposition` | D | an earlier draft's round close | must still be confirmed; a note says it counts for nothing |
+| `revision_memory.py` | D | which findings the author is asked about | the author is asked which draft it is about |
+| the coach and `/ready` (instructions) | D | what is offered next | open |
+| `state-lifecycle.md`, revision round intake and constraints (instructions) | D | which set-aside findings aren't raised again | open: only marks that name this draft count, and an earlier draft's are asked about |
+| `/start`, round-trip resume (instructions) | S | how many findings are set aside on the diagnosed draft | not shown |
+| `regression_diff.py` | S | sorts the earlier draft's findings into classes; settles nothing | still counted |
+| `refutation_check.py` | D | exempts set-aside findings from refutation coverage | **not yet covered:** it reads any marker in the draft's own ledger and letter |
 
 **The limit.** The label is a folder name. If someone deletes a filed run and reuses its folder's name, or replaces a filed ledger with one that is numbered differently, old marks attach to the new findings. The instructions allow neither: `runs/` is an immutable archive, `file_run.py` refuses a folder that exists, and a ledger is only added to during its own run.
 

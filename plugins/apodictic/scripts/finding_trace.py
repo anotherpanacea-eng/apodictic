@@ -193,7 +193,7 @@ def sidecar_state(sidecar_text, draft="."):
     ex = meta.get("execution", {}) if isinstance(meta, dict) else {}
     states, _records = art.draft_marks(ex, draft)
     last = ex.get("run_folder") if isinstance(ex, dict) else None
-    elsewhere = isinstance(last, str) and last not in ("", ".") and art.draft_name(last) != draft
+    elsewhere = art.draft_name(last) not in (None, ".", draft)
     return states, None if elsewhere or not isinstance(ex, dict) else ex.get("phase"), True
 
 
@@ -207,7 +207,7 @@ def event_advanced_revised_ids(sidecar_text, run_folder, sidecar_path):
     EMPTY set — so trace() stays byte-identical to today for ungoverned inputs.
 
     run_folder events store the path RELATIVE to the sidecar's dir (run_gate._rel_run_folder), so a
-    match is by realpath equality against the run folder under trace. This reads the log only; it
+    match is by realpath equality against the run folder under trace, or by the draft the event names. This reads the log only; it
     never re-derives finding_states (W1/E2/E3 still key on the folded execution.finding_states)."""
     ids = set()
     if not sidecar_text or run_folder is None or sidecar_path is None:
@@ -231,7 +231,7 @@ def event_advanced_revised_ids(sidecar_text, run_folder, sidecar_path):
         deltas = e.get("finding_deltas")
         if not isinstance(rf, str) or not isinstance(deltas, dict):
             continue
-        if os.path.realpath(os.path.join(sc_dir, rf)) != target:
+        if os.path.realpath(os.path.join(sc_dir, rf)) != target and art.event_draft(e) != art.draft_key(target, sidecar_path):
             continue
         for fid, st in deltas.items():
             if st == "revised":
@@ -283,16 +283,16 @@ def trace(ledger_text, letter_text, sidecar_text, revision_texts=None, completio
     older = art.before_named_marks(execution)
     older_plans = older and not any(
         m["draft"] for t in revision_texts for m in art.parse_resolved_markers(t) + art.parse_disposition_markers(t))
-    completion_texts = [art.without_other_drafts(t, draft) for t in completion_texts]
     have_completion = bool(completion_texts)
     cited = letter_cited_ids(letter_text) if have_letter else set()
     resolved_ids = set()    # explicitly resolved (<!-- resolved: ID -->) in a completion artifact
     unlabelled = set()      # marked resolved with no draft named: counts for nothing
-    comp_mentioned = set()  # any F-... token (bare) in a completion artifact — E5's in-scope set
+    comp_mentioned = set()  # numbers a completion artifact gives this draft, or no draft — E5's in-scope set
     for ct in completion_texts:
         resolved_ids |= resolved_cited_ids(ct, draft)
         unlabelled |= {m["id"] for m in art.parse_resolved_markers(ct) if m["draft"] is None}
-        comp_mentioned |= revision_cited_ids(ct)
+        mine, unclear, _other = art.mentions(ct, draft, True, reports_about_another)
+        comp_mentioned |= mine | unclear
     retcon_texts = retcon_texts or []
     have_retcon = bool(retcon_texts)
     retcon_sources = set()  # F-... `source` refs declared on retcon_item blocks (F3)
@@ -348,7 +348,7 @@ def trace(ledger_text, letter_text, sidecar_text, revision_texts=None, completio
         for fid in sorted(inv):
             if inv[fid] != "Must-Fix" or fid in rev_cited or fid in withdrawn:
                 continue
-            if fid in rev_unclear and older_plans:
+            if fid in rev_unclear | rev_other and older_plans:
                 notes.append("Must-Fix %s is mentioned in a revision artifact from before marks named a "
                              "draft, so nothing shows it is planned for this one" % fid)
             else:
@@ -630,6 +630,17 @@ def run_self_test():
           trace(ledger, letter_clean, sc_d2, strict=True, draft="runs/d2", revision_texts=[old_close, "Session 1: F-P5-01."],
                 completion_texts=[old_close])[0] == 0)
 
+    # A report that closes the earlier draft's F-P5-01 doesn't contradict this draft's revised one (E5)...
+    sc_fixed = json.dumps({"execution": {"finding_marks": {"runs/d2": {"states": {"F-P5-01": "revised"}}}}})
+
+    def phantom(text, **more):
+        return any("E5" in ln for ln in trace(ledger, letter_clean, sc_fixed, draft="runs/d2", revision_texts=[text],
+                                              completion_texts=[text], **more)[1])
+    check("e5_ignores_an_earlier_drafts_close", not phantom(old_close))
+    # ...but this draft's own report still can, and so can a mark removed after the gate recorded it.
+    check("e5_still_catches_this_drafts_contradiction", phantom("Still present: F-P5-01.")
+          and phantom(old_close, event_advanced={"F-P5-01"}))
+
     # A project from before marks named a draft passes as it did, and says what is unclear...
     def before(**more):
         return json.dumps({"execution": dict({"phase": "run_synthesis", "finding_states": {
@@ -638,6 +649,10 @@ def run_self_test():
     code, lines = trace(ledger, letter_clean, before(), strict=True, revision_texts=[old_report], completion_texts=[old_report])
     check("older_project_passes_with_notes", code == 0 and sum("before marks named" in ln for ln in lines) == 3
           and any("F-P5-01" in ln and "state=—" in ln and "rev=unclear" in ln for ln in lines))
+    code, lines = trace(ledger, letter_clean, before(), strict=True, revision_texts=["Closed: F-P5-01."],
+                        completion_texts=["Closed: F-P5-01."], reports_about_another=True)
+    check("older_round_trip_passes_with_a_note", code == 0 and not any("rev=planned" in ln for ln in lines)
+          and any("nothing shows it is planned" in ln for ln in lines))
     # ...but a finding it never recorded is still reported, and so is everything once it has named a draft
     code, lines = trace(ledger, letter_clean, before(finding_states={"F-P5-01": "locked"}), strict=True)
     check("older_project_with_a_missing_state_fails", code == 1 and any("W1" in ln and "F-P5-02" in ln for ln in lines))
@@ -741,6 +756,13 @@ def run_self_test():
     ung = json.dumps({"execution": {"finding_marks": {".": {"states": {"F-P5-01": "revised"}}}}})
     check("m1c_event_advanced_ungoverned_empty",
           event_advanced_revised_ids(ung, os.getcwd(), os.path.join(os.getcwd(), "Diagnostic_State.meta.json")) == set())
+
+    # a sidecar filed inside its run folder: the event is matched by the draft it names
+    filed = json.dumps({"execution": {"state_version": 2, "gate_events": [
+        {"draft": "runs/d2", "run_folder": "runs/d2", "finding_deltas": {"F-P5-01": "revised"}}]}})
+    home = os.path.join(os.getcwd(), "runs", "d2")
+    check("m1c_event_advanced_filed_sidecar", event_advanced_revised_ids(
+        filed, home, os.path.join(home, "Diagnostic_State.meta.json")) == {"F-P5-01"})
 
     # revised + explicitly marked resolved -> clean (no E5, no W3)
     code, _ = trace(ledger, letter_clean, sc_revised,
@@ -851,7 +873,8 @@ def run_self_test():
     alone = run([trip])[1]
     with open(os.path.join(trip, "Proj_Roundtrip_Disposition_run.md"), "w", encoding="utf-8", newline="") as fh:
         fh.write("# Round trip\n")
-    check("run_folder_with_a_round_trip_record", any("W2" in ln for ln in run([trip])[1]) and not any("W2" in ln for ln in alone))
+    check("run_folder_with_a_round_trip_record", any("nothing shows it is planned" in ln for ln in run([trip])[1])
+          and not any("nothing shows it is planned" in ln for ln in alone))
 
     # --- M1c integration: a governed run folder whose clearing event advanced F-P5-01 to revised,
     # marker since removed and the id mentioned nowhere -> run([folder]) surfaces E5 (event-scoped).

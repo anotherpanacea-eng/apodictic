@@ -490,8 +490,7 @@ def _record_marks(event, phase, run_folder, manifest, resolved, sidecar):
     if art.event_draft(event) is None:
         # Reached through a link, or the sidecar sits in the run folder itself: spell the same
         # folder so that the event's two names for it agree.
-        real = _rel_run_folder(os.path.realpath(run_folder), os.path.realpath(sidecar)) if sidecar else draft
-        event["run_folder"] = real if art.draft_name(real) == draft else "../../" + draft
+        event["run_folder"] = draft
     event["finding_deltas"] = _finding_deltas(phase, run_folder, manifest, resolved, draft, left_out)
     dd = _disposition_deltas(phase, run_folder, manifest, resolved, sidecar, draft, left_out,
                              exclude_ids=set(event["finding_deltas"]))
@@ -503,7 +502,7 @@ def _record_marks(event, phase, run_folder, manifest, resolved, sidecar):
 def _wrong_draft(marker, draft):
     return ("it names %s, and this gate records %s" % (marker["draft"], draft) if marker["draft"] else
             "it names no draft, or not clearly one. If it is about this draft, write `in: %s` after "
-            "the number" % draft)
+            "the number, and no other `in:` in the marker" % draft)
 
 
 def _finding_deltas(phase, run_folder, manifest, resolved, draft, left_out):
@@ -906,7 +905,7 @@ def check_state(sidecar, manifest, strict=False):
         if "draft" in e and not (isinstance(e["draft"], str) and e["draft"]):
             errs.append("%s: 'draft' must name a run folder" % where)
         elif "draft" in e and art is not None and art.event_draft(e) is None:
-            errs.append("%s: 'draft' %r disagrees with run_folder %r, so its marks count for nothing"
+            errs.append("%s: 'draft' %r and run_folder %r do not name the same run folder, so its marks count for nothing"
                         % (where, e["draft"], e.get("run_folder")))
         if e.get("finding_deltas"):
             if not is_clearing(events, i):
@@ -1701,7 +1700,7 @@ def run_self_test():
     torn = on("d1", "revision_round", {"F-P5-01": "revised"})
     torn["draft"] = "runs/d2"
     code, said = check_state(os.path.join(project(events=drafted + [torn]), "Diagnostic_State.meta.json"), manifest)
-    check("contradictory_event_is_an_error", code == 1 and any("disagrees with run_folder" in ln for ln in said)
+    check("contradictory_event_is_an_error", code == 1 and any("do not name the same run folder" in ln for ln in said)
           and fold_pointer(drafted + [torn], manifest)["finding_marks"]["runs/d2"]["states"] == both)
     # The writer never makes one: through a link, or with the sidecar inside the run folder.
     spelled = {}
@@ -1712,9 +1711,8 @@ def run_self_test():
         event = {"run_folder": _rel_run_folder(os.path.join(root, "runs", "d2"), os.path.join(root, at, "Diagnostic_State.meta.json"))}
         _record_marks(event, "run_spot_check", os.path.join(root, "runs", "d2"), manifest, {},
                       os.path.join(root, at, "Diagnostic_State.meta.json"))
-        spelled[at] = (art.event_draft(event), os.path.realpath(os.path.join(root, at, event["run_folder"]))
-                       == os.path.realpath(os.path.join(root, "runs", "d2")))
-    check("the_writers_event_names_one_draft %s" % spelled, set(spelled.values()) == {("runs/d2", True)})
+        spelled[at] = art.event_draft(event)
+    check("the_writers_event_names_one_draft %s" % spelled, set(spelled.values()) == {"runs/d2"})
     if hasattr(os, "symlink"):
         root = project(events=drafted)
         try:
