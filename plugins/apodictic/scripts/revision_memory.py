@@ -128,7 +128,7 @@ class Memory:
     """The project's memory file, read once.
 
     lines is [(lineno, object_or_None, error_or_None)] for each non-blank line, events is what the
-    commands may use, and skipped is [(lineno, reason)] for the lines they may not."""
+    commands may use (used, by line number), and skipped is [(lineno, reason)] for the lines they may not."""
 
     def __init__(self, root):
         self.root, self.data = root, None
@@ -144,13 +144,16 @@ class Memory:
             except OSError as exc:
                 raise MemoryProblem("Can't read %s (%s)." % (os.path.basename(self.path), exc.strerror or exc))
         self.lines = parse_lines(self.data or b"")
-        self.events, self.skipped = [], []
+        self.used, self.skipped, state = {}, [], {}
         for n, ev, err in self.lines:
-            why = [err] if err else _line_errors(ev, "") or (_m2(ev, "") if ev["event"] in AUTHOR_EVENTS else [])
+            why = [err] if err else _line_errors(ev, "")
+            if not why and ev["event"] in AUTHOR_EVENTS:
+                why = _m2(ev, "") or _order_errors(state, ev)
             if why:
                 self.skipped.append((n, why[0].split(": ", 1)[-1]))
             else:
-                self.events.append(ev)
+                self.used[n] = ev
+        self.events = list(self.used.values())
 
     def notices(self):
         """One plain line for each line of the file that the commands leave out."""
@@ -160,6 +163,9 @@ class Memory:
         if self.path and os.path.islink(self.path):
             raise MemoryProblem("%s is a link to another file. Put the file itself in the project folder."
                                 % os.path.basename(self.path))
+        if self.path and self.data is not None and os.stat(self.path).st_nlink > 1:
+            raise MemoryProblem("%s shares its contents with another file (a hard link), so writing to it would change "
+                                "both. Replace it with a copy." % os.path.basename(self.path))
         for n, _ev, err in self.lines:
             if err:
                 raise MemoryProblem("Line %d of %s can't be read: %s. Fix or remove that line first."
@@ -473,7 +479,6 @@ _DECISION_PHRASE = {
     "rejected": "you decided to keep it as written",
     "deferred": "you set this aside",
 }
-_NOW_WORDS = {"fresh": "evidence unchanged", "dormant": "not found in this draft"}
 _REVISIT_REASON = {
     "evidence-edited": "The paragraph around this has changed since you decided.",
     "evidence-gone": "The quoted line is no longer in this draft, so your decision is not applied.",
@@ -486,6 +491,13 @@ def _locus(finding):
     where = "Whole manuscript" if chapter == "unplaced" else chapter
     quote = finding.get("evidence_quote")
     return "%s, \u201c%s\u201d" % (where, quote) if quote else where
+
+
+def _evidence(row):
+    """What the match says about the evidence. A structural match doesn't check the text."""
+    if row["state"] == "fresh" and row["grade"] == "structural":
+        return "not checked against the text"
+    return _VIEW_WORDS[row["state"]]
 
 
 def _phrase(entry):
@@ -569,7 +581,7 @@ def view(root):
         decision = _phrase(entry) if entry["active"] else "reopened (was: %s)" % _phrase(entry)
         if entry["kept_run"]:
             decision += "; kept on draft %s" % draft.get(entry["kept_run"], "?")
-        checked = (("draft %d" % len(drafts), _VIEW_WORDS[row["grade"]], _VIEW_WORDS[row["state"]])
+        checked = (("draft %d" % len(drafts), _VIEW_WORDS[row["grade"]], _evidence(row))
                    if row else ("-", "-", "-"))
         cells = (mid, _locus(entry["finding"]), decision, "draft %s" % draft.get(entry["decided_run"], "?")) + checked
         lines.append("| " + " | ".join(_cell(c) for c in cells) + " |")
@@ -593,8 +605,8 @@ def _nested_errors(obj, where):
 def _line_errors(ev, where):
     """Shape errors one line carries on its own (schema, nested objects, per-event fields)."""
     if "decision_ref" in ev:
-        return ["%s: it was recorded by an earlier build, so it isn't confirmed. Record the decision again, then "
-                "remove this line" % where]
+        return ["%s: it was recorded by an earlier build, so it isn't confirmed. Make a copy of the file, remove every "
+                "line whose memory_id is %s, then record the decision again" % (where, ev.get("memory_id"))]
     errs = _nested_errors(ev, where)
     for key in ("finding", "fingerprint", "disposition_ref"):
         if key in ev and not isinstance(ev[key], dict):
@@ -629,16 +641,24 @@ def _m1(events):
                 errs.append("%s: disposition_ref is required iff the decision is rejected or deferred" % where)
             if "note" in ev and decision != "modified":
                 errs.append("%s: a note belongs only on a modified decision" % where)
-            if state.get(mid) == "active":
-                errs.append("%s: %s is decided again without a reopen" % (where, mid))
-            state[mid] = "active"
-        elif state.get(mid) is None:
-            errs.append("%s: %s event for %s before its decide" % (where, kind, mid))
-        elif kind == "reopen":
-            state[mid] = "reopened"
-        elif state[mid] != "active" and kind in ("rebind", "unbind"):
-            errs.append("%s: %s on reopened %s" % (where, kind, mid))
+        errs += ["%s: %s" % (where, e) for e in _order_errors(state, ev)]
     return errs
+
+
+def _order_errors(state, ev):
+    """Why this event can't follow the ones before it, if it can't. state is {memory_id: active | reopened}."""
+    kind, mid = ev["event"], ev["memory_id"]
+    if kind == "decide":
+        if state.get(mid) == "active":  # two sessions can pick the same number: the first line keeps it
+            return ["%s was already taken by an earlier decision. Remove this line, then record its decision again" % mid]
+        state[mid] = "active"
+    elif mid not in state:
+        return ["%s event for %s before its decide" % (kind, mid)]
+    elif kind == "reopen":
+        state[mid] = "reopened"
+    elif state[mid] != "active" and kind in ("rebind", "unbind"):
+        return ["%s on reopened %s" % (kind, mid)]
+    return []
 
 
 def _m2(ev, where):
@@ -651,7 +671,8 @@ def _m2(ev, where):
         errs.append("M2 %s: it has no checksum, so nothing shows that the author confirmed it" % where)
     elif ev["checksum"] != checksum(ev):
         errs.append("M2 %s: it changed after the author confirmed it (the checksum doesn't fit). Put the line back as "
-                    "it was, or remove it and record the decision again" % where)
+                    "it was, or remove %s and answer again"
+                    % (where, "every line whose memory_id is %s" % ev.get("memory_id") if ev.get("event") == "decide" else "it"))
     return errs
 
 
@@ -739,16 +760,15 @@ def validate(root, strict=False):
     # the file only grows, so a later match for the same entry and run replaces an earlier one
     latest = {(ev["memory_id"], ev["run"]): n for n, ev in good if ev["event"] == "match"}
     cache, so_far, recomputed = {}, [], {}
-    last_match, answered = {}, set()
+    active = {mid for mid, entry in fold(memory.events).items() if entry["active"]}
+    revisits, answered = [], set()
     for n, ev in good:
         where, kind = "line %d" % n, ev.get("event")
-        unattested = False
         if kind in AUTHOR_EVENTS:
-            m2 = _m2(ev, where)
-            warns += m2
-            unattested = bool(m2)
-            answered.add((ev.get("memory_id"), ev.get("run")))
-        if kind == "decide":
+            warns += _m2(ev, where)
+            if n in memory.used:
+                answered.add((ev.get("memory_id"), ev.get("run")))
+        if kind == "decide" and ev["memory_id"] in active:  # a reopened decision's record may have moved on
             warns += _m3(root, ev, where)
         if kind in ("decide", "rebind"):
             warns += _m4(root, ev, where, cache)
@@ -766,17 +786,18 @@ def validate(root, strict=False):
                 want = recomputed[key].get(ev.get("memory_id"))
                 got = {k: ev.get(k) for k in ("matched_id", "grade", "state")}
                 if want is None or got != {k: want[k] for k in got}:
-                    fix = ("To store it afresh, run `revision-memory match <project_root> %s --write`" % name if want else
+                    fix = ("To store it afresh, run `revision-memory match <project_root> %s --write`" % name if ev["memory_id"] in active else
                            "Put that decision's line back if it was changed or removed; otherwise remove this line")
                     warns.append("M5 %s: stored match %s for %s does not recompute (recomputed: %s). %s"
                                  % (where, _dumps(got), ev.get("memory_id"),
                                     _dumps({k: want[k] for k in got}) if want else "no active entry", fix))
-                last_match[ev.get("memory_id")] = (ev.get("run"), ev.get("state"))
+                if want and want["state"] in REVISIT_STATES:
+                    revisits.append((ev["memory_id"], name, want["state"]))
             continue
-        if not unattested:  # the same effective memory match and render use
+        if n in memory.used:  # the same effective memory match and render use
             so_far.append(ev)
-    for mid, (run, state) in sorted(last_match.items()):
-        if state not in REVISIT_STATES or (mid, run) in answered:
+    for mid, run, state in sorted(revisits):
+        if mid not in active or (mid, run) in answered:
             continue
         offered = any(re.search(r"<!--\s*revisit-offered:\s*%s\s*-->" % re.escape(mid), _read(p) or "")
                       for p in _glob(root, "runs", run, "*.md"))
@@ -795,6 +816,7 @@ def validate(root, strict=False):
 
 def _save(memory, events, out):
     """Append the events and say what is in the file afterwards. -> exit code."""
+    code, name = 1, os.path.basename(memory.path)
     try:
         memory.append(events)
         return 0
@@ -802,12 +824,15 @@ def _save(memory, events, out):
         out("%s Nothing was written." % exc)
         return 1
     except OSError as exc:
-        out("The write to %s failed (%s)." % (os.path.basename(memory.path), exc.strerror or exc))
+        out("The write to %s failed (%s)." % (name, exc.strerror or exc))
+    except KeyboardInterrupt:
+        out("The write to %s was interrupted." % name)
+        code = 130
     try:  # some lines may have landed, and a complete line is a decision the author confirmed
         after = Memory(memory.root).lines[len(memory.lines):]
     except MemoryProblem as exc:
         out("%s Run `revision-memory <project_root>` to see what was recorded." % exc)
-        return 1
+        return code
     landed = [ev for _n, ev, _err in after]
     for label, group in (("Recorded", [ev for ev in events if ev in landed]),
                          ("Not recorded", [ev for ev in events if ev not in landed])):
@@ -815,7 +840,7 @@ def _save(memory, events, out):
     for n, _ev, err in after:
         if err:
             out("Line %d is unfinished. Remove it before you record anything else." % n)
-    return 1
+    return code
 
 
 def _kind(ev):
@@ -838,17 +863,26 @@ def _problems(root, lines, ev):
 
 
 def _disposition_for(root, run, fid):
-    for rel in (os.path.join("runs", run, "Diagnostic_State.meta.json"), "Diagnostic_State.meta.json"):
+    """The author's disposition for a finding of this run -> (sidecar path, record, whether the finding
+    has been revised since, which ends the disposition), or (None, None, False). For the newest draft, the
+    project's own sidecar wins where it has moved on from the copy filed with the run."""
+    found = []
+    for rel in ("runs/%s/Diagnostic_State.meta.json" % run, "Diagnostic_State.meta.json"):
         try:
-            sidecar = json.loads(_read(os.path.join(root, rel)) or "")
+            sidecar = json.loads(_read(os.path.join(root, *rel.split("/"))) or "")
         except json.JSONDecodeError:
             continue
         execution = sidecar.get("execution") if isinstance(sidecar, dict) else None
         table = execution.get("finding_dispositions") if isinstance(execution, dict) else None
         record = table.get(fid) if isinstance(table, dict) else None
         if isinstance(record, dict) and record.get("source") == "author":
-            return rel.replace(os.sep, "/"), record
-    return None, None
+            states = execution.get("finding_states")
+            found.append((rel, record, isinstance(states, dict) and states.get(fid) == "revised"))
+    if not found:
+        return None, None, False
+    filed, live = found[0], found[-1]
+    moved = (live[1].get("disposition"), live[2]) != (filed[1].get("disposition"), filed[2])
+    return live if moved and draft_runs(root)[-1:] == [run] else filed
 
 
 def record(root, run_arg, only=None, ask=input, out=print, now=None):
@@ -919,8 +953,20 @@ def record(root, run_arg, only=None, ask=input, out=print, now=None):
         propose(row["memory_id"], row["matched_id"] or "-", event="rebind", run=run, finding=seen,
                 fingerprint=fingerprint(data["snapshot"], seen))
 
+    def set_aside(fid):
+        """Say so if the coach's record sets this finding aside: coaching then skips it, whatever memory says."""
+        _rel, rec, revised = _disposition_for(root, run, fid)
+        if rec is None or revised:
+            return False
+        out("  The coach's record has %s as %s, so coaching skips it until it is marked revised, or until the next "
+            "draft's findings." % (fid, rec.get("disposition")))
+        return True
+
     def reopen(row):
-        return propose(row["memory_id"], row["matched_id"] or "-", event="reopen", run=run)
+        done = propose(row["memory_id"], row["matched_id"] or "-", event="reopen", run=run)
+        if done and row["matched_id"]:
+            set_aside(row["matched_id"])
+        return done
 
     def unbind(row):
         return propose(row["memory_id"], row["matched_id"], event="unbind", run=run, matched_id=row["matched_id"])
@@ -941,12 +987,18 @@ def record(root, run_arg, only=None, ask=input, out=print, now=None):
     decided_here = {e["decided_id"] for e in entries.values() if e["active"] and e["decided_run"] == run}
     for row in pending:
         entry = entries[row["memory_id"]]
-        out("%s (%s): %s, decided %s. Now: %s." % (row["memory_id"], _locus(entry["finding"]), entry["decision"],
-                                                   entry["decided_run"], _NOW_WORDS.get(row["state"], row["state"])))
-        correctable = only is None and row["grade"] in ("anchored", "structural")
-        answer = ask("  keep / reopen%s / Enter to skip: " % (" / different problem (d)" if correctable else "")).strip().lower()
+        f, own = by_id.get(row["matched_id"]), _own(entry, run) == row["matched_id"]
+        out("%s (%s): %s, decided %s." % (row["memory_id"], _locus(entry["finding"]), entry["decision"], entry["decided_run"]))
+        out("  In this draft: %s; evidence: %s." % (
+            "%s, %s %s [%s]: %s" % (_VIEW_WORDS[row["grade"]], f["id"], f["chapter"], f["severity"], f["mechanism"])
+            if f else "not found", _evidence(row)))
+        # a structural match is a guess, so keeping it means saying that it is the same problem
+        tentative = row["grade"] == "structural" and not own
+        correctable = row["grade"] in ("anchored", "structural") and not own
+        answer = ask("  %s / reopen%s / Enter to skip: " % ("keep, as the same problem (s)" if tentative else "keep",
+                                                          " / different problem (d)" if correctable else "")).strip().lower()
         freed = (answer == "d" and correctable and unbind(row)) or (answer == "reopen" and reopen(row))
-        if answer == "keep":
+        if answer == ("s" if tentative else "keep"):
             keep(row)
         if not freed:  # the decision stands, so this finding isn't offered for a second one
             settled.add(row["matched_id"])
@@ -967,6 +1019,9 @@ def record(root, run_arg, only=None, ask=input, out=print, now=None):
             ask("  accepted (a) / modified (m) / rejected (r) / deferred (d) / Enter to skip: ").strip().lower()[:1])
         if not kind:
             continue
+        if kind not in DISPOSITION_OF and set_aside(f["id"]):
+            out("  Your decision would disagree with it, so it was skipped.")
+            continue
         extra = {}
         if kind == "modified":
             note = ask("  your note, optional, up to 280 characters: ").strip()
@@ -976,7 +1031,7 @@ def record(root, run_arg, only=None, ask=input, out=print, now=None):
             if note:
                 extra["note"] = note
         if kind in DISPOSITION_OF:
-            rel, rec = _disposition_for(root, run, f["id"])
+            rel, rec, _revised = _disposition_for(root, run, f["id"])
             if rec is None or rec.get("disposition") != DISPOSITION_OF[kind]:
                 out("  no author %s disposition for %s in this run; record it with the coach first. Skipped."
                     % (DISPOSITION_OF[kind], f["id"]))
@@ -1001,7 +1056,9 @@ def record(root, run_arg, only=None, ask=input, out=print, now=None):
     if code == 0:
         try:
             out("--record: wrote %d event(s) to %s" % (len(plan), os.path.basename(memory.path)))
-        except (OSError, ValueError):
+            for line in Memory(root).notices():  # another session may have taken a number in the same moment
+                out(line)
+        except (OSError, ValueError, MemoryProblem):
             pass  # the terminal has gone, but the decisions are in the file
     return code
 
@@ -1319,7 +1376,7 @@ def run_self_test():
         before, inode = every_file(mind), os.stat(path)
         code, said = told(mind, r2, "RM-01", RM_01="reopen")
         after = every_file(mind)
-        chk("reopen_by_number_only_adds_to_the_memory_file", code == 0 and "evidence unchanged" in said
+        chk("reopen_by_number_only_adds_to_the_memory_file", code == 0 and "evidence: unchanged" in said
             and [p for p in after if after[p] != before.get(p)] == [path] and after[path].startswith(before[path])
             and after[path].count(b"\n") == before[path].count(b"\n") + 1)
         chk("append_keeps_the_same_file_and_permissions",
@@ -1334,11 +1391,84 @@ def run_self_test():
         chk("reopen_needs_an_active_decision", told(mind, r2, "RM-01")[0] == 1 and told(mind, r2, "RM-77")[0] == 1
             and every_file(mind) == before)
 
-        # Brackets in the project folder's name are part of the name, not a search pattern.
-        bracketed = fresh_copy(base, "Novel [draft]")
+        # Brackets in the project folder's name are part of the name; "Book[1]" is not "Book1".
+        sibling, bracketed = fresh_copy(base, "Book1"), fresh_copy(base, "Book[1]")
+        before = every_file(sibling)
         code, said = told(bracketed, r2, "RM-01", RM_01="reopen")
-        chk("a_folder_name_with_brackets_works", code == 0 and view(bracketed).count("| RM-0") == 3
-            and validate(bracketed, strict=True)[0] == 0)
+        chk("a_folder_name_with_brackets_is_itself", code == 0 and "reopened (was:" in view(bracketed)
+            and validate(bracketed, strict=True)[0] == 0 and every_file(sibling) == before)
+
+        # Same round, set aside and then taken back: the coach's record still skips the finding.
+        for mid, fid in (("RM-01", "F-P5-01"), ("RM-03", "F-P2-01")):
+            back = fresh_copy(base, "taken-back-" + mid)
+            said = told(back, r1, mid, **{mid.replace("-", "_"): "reopen"})[1]
+            again = told(back, r1, **{fid.replace("-", "_"): "a"})[1]
+            chk("%s_accepting_waits_for_the_coach's_record" % mid, "coaching skips it" in said
+                and "disagree" in again and "RM-04" not in again)
+            side = json.loads(_read(os.path.join(back, "runs", r1, "Diagnostic_State.meta.json")))
+            side["execution"]["finding_states"][fid] = "revised"
+            _write(os.path.join(back, "runs", r1, "Diagnostic_State.meta.json"), json.dumps(side))
+            chk("%s_accepted_once_revised" % mid, "RM-04: accepted (%s)" % fid in told(back, r1, **{fid.replace("-", "_"): "a"})[1])
+        switch = os.path.join(base, "switched")  # the coach replaced "declined" with "deferred" in the project's sidecar
+        write_run(switch, r1, _FERRY_DRAFTS[0], _FERRY_LEDGERS[0])
+        side = os.path.join("runs", r1, "Diagnostic_State.meta.json")
+        shutil.copy(os.path.join(ferry, side), os.path.join(switch, side))
+        told(switch, r1, F_P5_01="r")
+        obj = json.loads(_read(os.path.join(switch, side)))
+        obj["execution"]["finding_dispositions"]["F-P5-01"].update(disposition="deferred", trigger="2027-06")
+        _write(os.path.join(switch, "Diagnostic_State.meta.json"), json.dumps(obj))
+        told(switch, r1, "RM-01", RM_01="reopen")
+        chk("rejection_can_become_a_deferral", "RM-02: deferred (F-P5-01)" in told(switch, r1, F_P5_01="d")[1]
+            and validate(switch, strict=True)[0] == 0)
+        _write(os.path.join(switch, side), json.dumps(obj))  # the filed copy catches up with the coach's change
+        chk("a_reopened_decision_need_not_match_a_later_record", validate(switch, strict=True)[0] == 0)
+
+        # Two sessions took the same number: the first keeps it, and the second line is named, never hidden.
+        clash = fresh_copy(base, "clash")
+        ev = dict(Memory(clash).events[1], memory_id="RM-01")
+        ev["checksum"] = checksum(ev)
+        with open(memory_path(clash), "a", encoding="utf-8", newline="\n") as fh:
+            fh.write(_dumps(ev) + "\n")
+        chk("a_number_taken_twice_keeps_the_first", render(clash, r3) == render(ferry, r3) and validate(clash)[0] == 1
+            and "RM-01 was already taken" in view(clash)
+            and fold(Memory(clash).events)["RM-01"] == fold(Memory(ferry).events)["RM-01"])
+
+        # Keeping a match that is only a guess takes "same problem", with the finding on show.
+        guess = fresh_copy(base, "guess")
+        chk("a_guess_is_not_confirmed_by_keep", told(guess, r2, "RM-03", RM_03="keep")[1].endswith("nothing to record."))
+        said = told(guess, r2, "RM-03", RM_03="s")[1]
+        chk("a_guess_is_shown_and_confirmed", "possible, F-P2-01 Ch 2" in said and "evidence: not checked" in said
+            and "RM-03: keep (F-P2-01)" in said)
+
+        # A bad stored match on a decision that was reopened since: following the message clears it.
+        bad = fresh_copy(base, "bad-match-reopened")
+        edit_memory(bad, lambda evs: [ev.update(grade="structural") for ev in evs
+                                      if ev["event"] == "match" and ev["run"] == r3 and ev["memory_id"] == "RM-01"])
+        told(bad, r3, "RM-01", RM_01="reopen")
+        found = [ln for ln in validate(bad)[1] if "M5" in ln]
+        edit_memory(bad, lambda evs: evs.remove(next(ev for ev in evs if ev["event"] == "match" and ev["run"] == r3
+                                                     and ev["memory_id"] == "RM-01")))
+        chk("a_bad_match_on_a_reopened_decision_can_be_cleared", len(found) == 1 and "remove this line" in found[0]
+            and "--write" not in found[0] and validate(bad, strict=True)[0] == 0)
+
+        # A missing offer stays missing when another draft is matched afresh.
+        missing = fresh_copy(base, "missing-offer")
+        letter = glob.glob(os.path.join(missing, "runs", r3, "*_Editorial_Letter_*.md"))[0]
+        _write(letter, _read(letter).replace("revisit-offered: RM-03", ""))
+        with contextlib.redirect_stdout(io.StringIO()):
+            main(["revision_memory.py", "match", missing, r2, "--write"])
+        chk("W1_missing_offer_is_kept_per_draft", any("W1 RM-03" in ln and r3 in ln for ln in validate(missing)[1]))
+
+        # Lines from an earlier build of main: following the message leaves a clean file.
+        legacy = fresh_copy(base, "earlier-build")
+        edit_memory(legacy, lambda evs: [(ev.pop("checksum"), ev.update(decision_ref={"run": r1}))
+                                         for ev in evs if ev["event"] == "decide"])
+        named = [ln for ln in validate(legacy)[1] if "earlier build" in ln]
+        edit_memory(legacy, lambda evs: evs.__setitem__(slice(None), [
+            ev for ev in evs if not any("memory_id is %s," % ev["memory_id"] in ln for ln in named)]))
+        told(legacy, r1, F_P5_01="r", F_P8_01="a", F_P2_01="d")
+        chk("earlier_build_lines_can_be_replaced", len(named) == 3 and validate(legacy, strict=True)[0] == 0
+            and len(fold(Memory(legacy).events)) == 3)
 
         # Enter means "not now": a skipped revisit offer must not turn into a second decision.
         skipped = fresh_copy(base, "skipped")
@@ -1376,27 +1506,28 @@ def run_self_test():
             and every_file(torn) == before)
 
         # A write that stops partway: say which decisions are in the file.
-        partly = fresh_copy(base, "partly")
         real_open = open
 
-        class DiskFull(io.RawIOBase):
-            """The first line and part of the second land, then the disk is full."""
-            def __init__(self, path):
-                self.path = path
+        class Stops(io.RawIOBase):
+            """The first line and part of the second land, then the write stops."""
+            def __init__(self, path, why):
+                self.path, self.why = path, why
 
             def write(self, data):
                 data = bytes(data)
                 with real_open(self.path, "ab") as fh:
                     fh.write(data[:data.index(b"\n") + 20])
-                raise OSError(28, "No space left on device")
-        globals()["open"] = lambda path, mode="r", *a, **k: (
-            DiskFull(path) if mode == "ab" else real_open(path, mode, *a, **k))
-        try:
-            code, said = told(partly, r3, RM_02="d", RM_03="keep", F_P8_01="a")
-        finally:
-            del globals()["open"]
-        chk("partly_failed_write_names_what_landed", code == 1 and "Recorded: RM-03 (keep)." in said
-            and "Not recorded: RM-02 (unbind), RM-04 (accepted)." in said and "is unfinished" in said)
+                raise self.why
+        for tag, why, want in (("disk-full", OSError(28, "No space left on device"), 1), ("ctrl-c", KeyboardInterrupt(), 130)):
+            partly = fresh_copy(base, tag)
+            globals()["open"] = lambda path, mode="r", *a, _why=why, **k: (
+                Stops(path, _why) if mode == "ab" else real_open(path, mode, *a, **k))
+            try:
+                code, said = told(partly, r3, RM_02="d", RM_03="keep", F_P8_01="a")
+            finally:
+                del globals()["open"]
+            chk("partly_failed_write_names_what_landed_%s" % tag, code == want and "Recorded: RM-03 (keep)." in said
+                and "Not recorded: RM-02 (unbind), RM-04 (accepted)." in said and "is unfinished" in said)
 
         # The terminal goes away after the write: the decision is saved, so the command says so.
         ask, _out = scripted_author()
@@ -1434,6 +1565,19 @@ def run_self_test():
         code, said = told(two, r3, "RM-01", RM_01="reopen")
         chk("two_memory_files_are_refused", codes == [1, 1, 1] and code == 1 and "2 memory files" in said
             and validate(two)[0] == 1 and every_file(two) == before)
+        shared = fresh_copy(base, "hard-linked")
+        notes = os.path.join(shared, "Diagnostic_State.md")
+        try:
+            os.link(memory_path(shared), notes)
+        except OSError:
+            pass  # not every disk has hard links
+        else:
+            before = every_file(shared)
+            with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+                wrote = main(["revision_memory.py", "match", shared, r3, "--write"])
+            code, said = told(shared, r3, "RM-01", RM_01="reopen")
+            chk("a_hard_linked_memory_file_is_not_written", wrote == 1 and code == 1 and "hard link" in said
+                and every_file(shared) == before)
         linked = fresh_copy(base, "linked")
         path = memory_path(linked)
         try:

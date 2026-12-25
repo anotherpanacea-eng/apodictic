@@ -40,4 +40,6 @@ Revisit offers, the "Decided earlier" section and session plans must not count (
 
 The author can reopen any decision, whether or not anything changed: `revision-memory --record <project_root> <newest run> RM-NN` in their own terminal, then "reopen". To decide the finding afresh, they run the command once more without the number. Nothing is erased; the file keeps the earlier decision and the reopening.
 
+Reopening a rejected or deferred decision does not change the finding's disposition record, so Loop Dispatch keeps skipping it this round, and `--record` will not accept or modify it until it is marked revised. Tell the author so. If they want the finding rejected instead of deferred, or the reverse, record the new disposition first, as for any set-aside.
+
 When the author asks to forget a decision or remove their words, say that no command does that, and show them what `revision-memory view <project_root>` prints: the name of the file, and how to remove lines or the whole file by hand. The author does this; the model never edits the file for them.
