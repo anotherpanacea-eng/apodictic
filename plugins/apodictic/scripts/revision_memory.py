@@ -867,36 +867,29 @@ def _problems(root, lines, ev):
     return [e.split(": ", 1)[-1] for e in errs]
 
 
-def _filed_disposition(root, rel, fid):
-    """The author's disposition for a finding number in one sidecar -> (record or None, whether it was since revised)."""
+def _coach_file(root, run=None, earlier=False):
+    """The author's dispositions in the sidecar filed with a draft, or in the project's own -> {finding number: (record,
+    what it says)}, or None if there is no file. A damaged file mustn't pass for one that sets nothing aside, so it is a
+    MemoryProblem. An earlier draft's is only used to leave out its records: without it, the author sees them."""
+    rel = "runs/%s/Diagnostic_State.meta.json" % run if run else "Diagnostic_State.meta.json"
+    path = os.path.join(root, *rel.split("/"))
+    if not os.path.lexists(path):
+        return None
     try:
-        sidecar = json.loads(_read(os.path.join(root, *rel.split("/"))) or "")
-    except json.JSONDecodeError:
-        return None, False
-    execution = sidecar.get("execution") if isinstance(sidecar, dict) else None
-    table = execution.get("finding_dispositions") if isinstance(execution, dict) else None
-    record = table.get(fid) if isinstance(table, dict) else None
-    if not isinstance(record, dict) or record.get("source") != "author":
-        return None, False
-    states = execution.get("finding_states")
-    return record, isinstance(states, dict) and states.get(fid) == "revised"
-
-
-def _coach_records(root, run, fid):
-    """The author's dispositions that may be about a finding of this draft -> ([(sidecar path, record, what it says)],
-    whether an earlier draft used the number). They come from the draft's own copy and, for the newest draft, the
-    project's; one filed with an earlier draft is left out. Numbers repeat between drafts and dispositions are never
-    removed, so only the author can say which finding a reused number was about."""
-    drafts = draft_runs(root)
-    earlier = drafts[:drafts.index(run)] if run in drafts else []
-    filed_before = [_filed_disposition(root, "runs/%s/Diagnostic_State.meta.json" % d, fid)[0] for d in earlier]
-    found = []
-    for rel in ["runs/%s/Diagnostic_State.meta.json" % run] + ["Diagnostic_State.meta.json"] * (drafts[-1:] == [run]):
-        record, revised = _filed_disposition(root, rel, fid)
-        if record and record not in filed_before:
-            says = "revised" if revised else _says(record.get("disposition"), record.get("trigger"))
-            found.append((rel, record, says))
-    return found, any(f["id"] == fid for d in earlier for f in load_run(root, d)["findings"])
+        execution = json.loads(_read(path) or "").get("execution", {})
+        table, states = execution.get("finding_dispositions", {}), execution.get("finding_states", {})
+        if (all(state in ("locked", "delivered", "revised") for state in states.values())
+                and all(rec["id"] == fid and rec["source"] in ("author", "triage") and isinstance(rec["ts"], str)
+                        and (rec["disposition"] == "declined"
+                             or rec["disposition"] == "deferred" and isinstance(rec["trigger"], str))
+                        for fid, rec in table.items())):
+            return {fid: (rec, "revised" if states.get(fid) == "revised" else _says(rec["disposition"], rec.get("trigger")))
+                    for fid, rec in table.items() if rec["source"] == "author"}
+    except (AttributeError, KeyError, RecursionError, TypeError, ValueError):
+        pass
+    if earlier:
+        return None
+    raise MemoryProblem("the coach's record in %s is damaged. Repair that file, or put back a good copy." % rel)
 
 
 def _says(word, trigger):
@@ -947,6 +940,10 @@ def record(root, run_arg, only=None, ask=input, out=print, now=None):
     try:
         memory = Memory(root)
         memory.check_writable()
+        drafts = draft_runs(root)
+        filed = _coach_file(root, run) or {}
+        project = _coach_file(root) if drafts[-1] == run else None
+        filed_before = [_coach_file(root, d, earlier=True) or {} for d in drafts[:drafts.index(run)]]
     except MemoryProblem as exc:
         out("--record: %s Nothing was written." % exc)
         return 1
@@ -969,32 +966,33 @@ def record(root, run_arg, only=None, ask=input, out=print, now=None):
 
     answers = {}
 
+    def coach_records(fid):
+        """[(where it is, record, what it says)] that may be about this finding: not one filed with an earlier draft."""
+        return [(where, *table[fid]) for where, table in (("runs/%s/" % run, filed), ("", project or {}))
+                if fid in table and all(table[fid][0] != t[fid][0] for t in filed_before if fid in t)]
+
     def coach_record(fid):
-        """(sidecar path, record) of the disposition that applies to this finding, (None, None) if none does, or None if
-        the author didn't say. Asks only where the records differ or an earlier draft used the number."""
+        """(where it is, record) of the disposition about this finding, (None, None) if none is, or None if the author
+        didn't say. Numbers repeat between drafts and a record doesn't name its draft, so it always asks."""
         if fid in answers:
             return answers[fid]
-        found, reused = _coach_records(root, run, fid)
-        none = (None, None, "revised")
-        pick = found[0] if found else none
-        if len({says for _rel, _rec, says in found}) > 1 or reused and pick[2] != "revised":
-            shown = {str(n): f for n, f in enumerate(found[:1] if found[0][1:] == found[-1][1:] else found, 1)}
-            out("  The coach's records for %s%s:" % (fid, ", a number an earlier draft also used" if reused else ""))
-            for n, (rel, rec, says) in shown.items():
-                if says == "revised":
-                    says = "%s, since marked revised" % rec.get("disposition")
-                out("    %s. %s, dated %s, in %s" % (n, says, rec.get("ts"), "this draft's folder" if rel.startswith("runs/")
-                                                     else "the project's own file"))
-            answer = ask("  Which one is about this finding? %s / none (n) / Enter to skip: " % " / ".join(shown)).strip().lower()
-            pick = dict(shown, n=none).get(answer)
+        none, shown = (None, None, "revised"), {str(n): f for n, f in enumerate(coach_records(fid), 1)}
+        pick = none
+        if any(says != "revised" for _where, _rec, says in shown.values()):
+            out("  The coach's records for the number %s:" % fid)
+            for n, (where, rec, says) in shown.items():
+                out("    %s. %s%s, dated %s, in %s" % (
+                    n, _says(rec["disposition"], rec.get("trigger")), ", since marked revised" * (says == "revised"),
+                    rec["ts"], "this draft's folder" if where else "the project's own file"))
+            pick = dict(shown, n=none, none=none).get(ask("  Which one is about this finding? %s / none (n) / Enter to skip: "
+                                                          % " / ".join(shown)).strip().lower())
+            live = project.get(fid, none[1:])[1] if project is not None else None
             if pick is None:
-                answers[fid] = None
-                return None
-            live = found[-1]
-            if not live[0].startswith("runs/") and live[2] not in (pick[2], "revised"):
-                out("  The project's record still has %s as %s, and coaching goes by that. Ask the coach to update it."
-                    % (fid, live[2]))
-        answers[fid] = (None, None) if pick[2] == "revised" else pick[:2]
+                out("  Skipped: you didn't say which of the coach's records is about it.")
+            elif live not in (None, pick[2]):
+                out("  The project's record %s, and coaching goes by that. Ask the coach to update it." % (
+                    "doesn't set %s aside" % fid if live == "revised" else "has %s as %s" % (fid, live)))
+        answers[fid] = pick and ((None, None) if pick[2] == "revised" else pick[:2])
         return answers[fid]
 
     def propose(mid, label, **fields):
@@ -1006,8 +1004,9 @@ def record(root, run_arg, only=None, ask=input, out=print, now=None):
         if fresh or ev["event"] == "rebind" and label in by_id:
             said = ev if fresh else entries[mid]
             coach = coach_record(label)
-            clash = (_conflict(said["decision"], said.get("trigger"), label, coach[1], fresh) if coach else
-                     "you didn't say which of the coach's records applies")
+            if coach is None:
+                return False
+            clash = _conflict(said["decision"], said.get("trigger"), label, coach[1], fresh)
         problems = [clash] if clash else _problems(root, memory.lines + [(0, e, None) for _label, e in plan], ev)
         if problems:
             out("  This can't be recorded, so it was skipped: %s." % "; ".join(problems))
@@ -1029,7 +1028,7 @@ def record(root, run_arg, only=None, ask=input, out=print, now=None):
 
     def reopen(row):
         done = propose(row["memory_id"], row["matched_id"] or "-", event="reopen", run=run)
-        found = _coach_records(root, run, row["matched_id"])[0] if done else []
+        found = coach_records(row["matched_id"]) if done else []
         if found and found[-1][2] != "revised":
             out("  The coach's record still has %s as %s, so coaching skips it until it is marked revised, or until the "
                 "next draft." % (row["matched_id"], found[-1][2]))
@@ -1086,6 +1085,9 @@ def record(root, run_arg, only=None, ask=input, out=print, now=None):
             ask("  accepted (a) / modified (m) / rejected (r) / deferred (d) / Enter to skip: ").strip().lower()[:1])
         if not kind:
             continue
+        coach = coach_record(f["id"])
+        if coach is None:
+            continue
         extra = {}
         if kind == "modified":
             note = ask("  your note, optional, up to 280 characters: ").strip()
@@ -1094,12 +1096,10 @@ def record(root, run_arg, only=None, ask=input, out=print, now=None):
                 continue
             if note:
                 extra["note"] = note
-        if kind in DISPOSITION_OF:
-            rel, rec = coach_record(f["id"]) or (None, None)
-            if rec:
-                extra["disposition_ref"] = {"file": rel, "id": f["id"]}
-                if kind == "deferred":
-                    extra["trigger"] = rec.get("trigger")
+        if kind in DISPOSITION_OF and coach[1]:
+            extra["disposition_ref"] = {"file": coach[0] + "Diagnostic_State.meta.json", "id": f["id"]}
+            if kind == "deferred":
+                extra["trigger"] = coach[1].get("trigger")
         saw = anchored(data["snapshot"], finding_copy(run, f))
         if propose("RM-%02d" % next_id, f["id"], event="decide", decision=kind, finding=saw,
                    fingerprint=fingerprint(data["snapshot"], saw), **extra):
@@ -1109,7 +1109,7 @@ def record(root, run_arg, only=None, ask=input, out=print, now=None):
         return 0
     out("\nAbout to record:")
     for label, ev in plan:
-        out("  %s: %s (%s)" % (ev["memory_id"], _kind(ev), label))
+        out("  %s: %s (%s)" % (ev["memory_id"], _says(_kind(ev), ev.get("trigger")), label))
     if ask("Author, type yes to record these decisions: ").strip().lower() != "yes":
         out("--record: not confirmed; nothing was written.")
         return 1
@@ -1217,7 +1217,8 @@ def build_ferry(root):
             "F-P2-01": {"schema": "apodictic.finding_disposition.v1", "id": "F-P2-01", "disposition": "deferred",
                         "reason": "wait for the early readers", "source": "author", "session": 2,
                         "ts": "2027-01-10T15:04:00Z", "trigger": "2027-03-01"}}}}, indent=2) + "\n")
-    ask, out = scripted_author(F_P5_01="r", F_P8_01=["m", "Cutting the flashback instead of moving it."], F_P2_01="d")
+    ask, out = scripted_author(F_P5_01=["r", "1"], F_P8_01=["m", "Cutting the flashback instead of moving it."],
+                               F_P2_01=["d", "1"])
     record(root, r1, ask=ask, out=out,
            now=datetime.datetime(2027, 1, 10, 15, 2, tzinfo=datetime.timezone.utc))
     for run in _FERRY_RUNS[1:]:
@@ -1463,7 +1464,7 @@ def run_self_test():
         for mid, fid in (("RM-01", "F-P5-01"), ("RM-03", "F-P2-01")):
             back = fresh_copy(base, "taken-back-" + mid)
             said = told(back, r1, mid, **{mid.replace("-", "_"): "reopen"})[1]
-            again = told(back, r1, **{fid.replace("-", "_"): "a"})[1]
+            again = told(back, r1, **{fid.replace("-", "_"): ["a", "1"]})[1]
             chk("%s_accepting_waits_for_the_coach's_record" % mid, "coaching skips it" in said
                 and "but the coach's record has %s" % fid in again and "RM-04" not in again)
             side = json.loads(_read(os.path.join(back, "runs", r1, "Diagnostic_State.meta.json")))
@@ -1498,11 +1499,12 @@ def run_self_test():
                     if act == "keep":  # decided on draft 1 (deferred until June), then kept on draft 2
                         if key in "rd":
                             side(trial, r1, **(declined if key == "r" else june))
-                        told(trial, r1, F_P5_01=key)
+                        told(trial, r1, F_P5_01=[key, "1"])
                         write_run(trial, r2, _FERRY_DRAFTS[1], _FERRY_LEDGERS[1])
                     if change:
                         side(trial, r1 if act == "decide" else r2, **change)
-                    said = (told(trial, r1, F_P5_01=key) if act == "decide" else told(trial, r2, "RM-01", RM_01="keep"))[1]
+                    said = (told(trial, r1, F_P5_01=[key, "1"]) if act == "decide" else
+                            told(trial, r2, "RM-01", RM_01=["keep", "1"]))[1]
                     if ("wrote 1 event" in said) != (says in agrees[act][key]) or validate(trial, strict=True)[0]:
                         wrong.append((act, key, says))
         chk("decisions_agree_with_the_coach's_record %s" % (wrong or ""), not wrong)
@@ -1529,7 +1531,8 @@ def run_self_test():
         side(live, id="F-P5-02", **declined)
         told(live, r2, "RM-03", RM_03="keep")
         kept = {n: told(live, r3, "RM-03", RM_03=["keep", n])[1] for n in ("", "1", "n")}
-        chk("keeping_a_decision_asks_too", "you didn't say which" in kept[""] and "but the coach's record has" in kept["1"]
+        chk("keeping_a_decision_asks_too", "you didn't say which" in kept[""]
+            and "nothing to record" in kept[""] and "but the coach's record has" in kept["1"]
             and "RM-03: keep (F-P5-02)" in kept["n"])
 
         # Only the author can say which of the coach's records is about a finding, so --record asks and never works it out.
@@ -1546,41 +1549,89 @@ def run_self_test():
                 if change:
                     side(root, where, id="F-P5-01", **change)
             said = told(root, run, F_P5_01=answers)[1]
-            return "coach's records for F-P5-01" in said, (Memory(root).events or [None])[0], said
+            return "coach's records for the number F-P5-01" in said, (Memory(root).events or [None])[0], said
 
         told_apart, one, two = asked(["d", "1"], june, march)[2], *(asked(["d", n], june, march) for n in "12")
         chk("records_that_differ_are_shown_and_asked_about", "1. deferred until 2027-06, dated 2027-01-10T15:02:00Z, in this "
             "draft's folder" in told_apart and "2. deferred until 2027-03, dated 2027-01-10T15:02:00Z, in the project's own "
             "file" in told_apart and one[1]["trigger"] == "2027-06" and two[1]["trigger"] == "2027-03")
-        chk("the_coach_is_asked_to_catch_up", "Ask the coach to update it" in one[2] and "to update it" not in two[2])
-        chk("records_that_agree_are_not_asked_about", asked("d", june, dict(june, ts="?"))[0] is False
-            and asked("d", june, june)[1]["trigger"] == "2027-06")
-        chk("none_of_these_allows_an_acceptance_only", asked(["a", "n"], june, march)[1]["decision"] == "accepted"
+        chk("the_coach_is_asked_to_catch_up", "Ask the coach to update it" in one[2] and "to update it" not in two[2]
+            and "to update it" not in asked(["d", "1"], june, None)[2])
+        chk("a_disposition_that_was_not_the_author's_is_left_out", asked("a", dict(june, source="triage"), None)[0] is False)
+        both = asked("d", june, june)
+        chk("records_that_agree_are_asked_about_too", both[0] and both[1] is None and "    2. " in both[2]
+            and asked(["d", "1"], june, None)[1]["trigger"] == "2027-06" and asked("d", june, None)[1] is None)
+        chk("the_author_sees_the_trigger_again_before_confirming", "RM-01: deferred until 2027-06 (F-P5-01)" in one[2])
+        chk("none_of_these_allows_an_acceptance_only", all(
+            asked(["a", n], june, march)[1]["decision"] == "accepted" for n in ("n", "None"))
             and "has no deferred record for F-P5-01" in asked(["d", "n"], june, march)[2])
         chk("no_answer_records_nothing", all(asked([key, ""], june, march)[1] is None for key in "amrd")
             and asked(["d", "3"], june, march)[1] is None)
         older = dict(march, state="revised", ts="2027-01-10T12:00:00Z")
         chk("an_older_revised_record_does_not_erase_a_newer_one", asked("a", june, older)[1] is None
-            and "2. deferred, since marked revised, dated" in asked("a", june, older)[2]
-            and asked(["a", "1"], june, older)[1] is None and asked(["d", "1"], june, older)[1]["trigger"] == "2027-06")
+            and "2. deferred until 2027-03, since marked revised, dated" in asked("a", june, older)[2]
+            and asked(["a", "1"], june, older)[1] is None and asked(["d", "1"], june, older)[1]["trigger"] == "2027-06"
+            and "doesn't set F-P5-01 aside, and coaching goes by that. Ask the coach" in asked(["d", "1"], june, older)[2]
+            and "to update it" not in asked(["a", "n"], june, older)[2])
         same_day = r1 + "-2"
         chk("a_reused_number_is_asked_about", all(
             asked("d", None, june, run)[1] is None and asked(["d", "1"], None, june, run)[1]["trigger"] == "2027-06"
             and asked(["a", "n"], None, june, run)[1]["decision"] == "accepted" for run in (same_day, r2)))
-        same = dict(june, ts="2027-02-07T09:00:00Z")
-        said = asked(["a", "n"], same, same, r2)[2]
-        chk("a_copy_of_the_same_record_is_shown_once", "    2. " not in said and "Ask the coach to update it" in said)
         was_asked, ev, _said = asked("a", None, dict(june, state="revised"), r2)
         chk("a_revised_record_alone_is_not_asked_about", not was_asked and ev["decision"] == "accepted")
         was_asked, ev, said = asked("d", None, june, r2, june)
         chk("a_record_filed_with_an_earlier_draft_is_that_draft's", not was_asked and ev is None
             and "has no deferred record for F-P5-01" in said)
 
+        # A missing or damaged file never passes for "no record". This draft's and the project's stop --record before any
+        # question; an earlier draft's only means that the author is asked.
+        def with_file(where, name, content):
+            """Drafts 1 and 2 share a number, and the project's record was filed with draft 1. Change one file (None removes
+            it), then defer that finding on draft 2 -> (exit code, whether it asked, everything printed, events)."""
+            root = tempfile.mkdtemp(dir=base)
+            write_run(root, r1, _FERRY_DRAFTS[0], _FERRY_LEDGERS[0])
+            write_run(root, r2, _FERRY_DRAFTS[1], _FERRY_LEDGERS[1])
+            for run in (r1, None):
+                side(root, run, id="F-P5-01", **june)
+            path = os.path.join(root, *(["runs", where] if where else []), name)
+            if content is not None:
+                _write(path, content)
+            elif os.path.exists(path):
+                os.remove(path)
+            code, said = told(root, r2, F_P5_01="d")
+            return code, "coach's records for" in said, said, Memory(root).events
+
+        sidecar, good = "Diagnostic_State.meta.json", dict(june, id="F-P5-01", source="author", ts="x")
+        held = lambda **execution: json.dumps({"execution": execution})  # noqa: E731
+        damaged = ["", "{", "[]", "null", '{"execution": []}', '{"execution": null}', "[" * 100000,
+                   held(finding_dispositions=[]), held(finding_dispositions=None), held(finding_states=[]),
+                   held(finding_states=None), held(finding_states={"F-P5-01": 3}), held(finding_states={"F-P5-01": "Revised"}),
+                   held(finding_dispositions={"F-P5-01": "deferred"})] + [
+                       held(finding_dispositions={"F-P5-01": dict(good, **change)}) for change in (
+                           {"id": "F-P5-02"}, {"source": None}, {"ts": 5}, {"disposition": "later"}, {"trigger": None})]
+        for where, name in ((r2, "this_draft"), (None, "the_project")):
+            wrong = [text[:60] for text in damaged for code, was_asked, said, events in [with_file(where, sidecar, text)]
+                     if code != 1 or was_asked or events or "accepted (a)" in said or "Nothing was written." not in said
+                     or ("runs/%s/%s" % (where, sidecar) if where else "record in " + sidecar) not in said]
+            chk("a_damaged_coach's_file_stops_it_%s %s" % (name, wrong or ""), not wrong)
+            chk("a_missing_or_empty_record_does_not_%s" % name, all(
+                with_file(where, sidecar, text)[:2] == (0, False) for text in (None, "{}", held(), held(
+                    finding_states={}, finding_dispositions={}))))
+        chk("an_earlier_draft's_missing_or_damaged_file_means_asking", with_file(r1, "x", "")[1] is False and all(
+            with_file(r1, sidecar, text)[:2] == (0, True) for text in [None] + damaged))
+        ledger = "Ferry_Findings_Ledger_%s.md" % r1.rsplit("_", 1)[0]
+        chk("an_earlier_draft's_ledger_makes_no_difference", all(
+            with_file(r1, ledger, text)[1] is False for text in (None, "", "{")) and asked("d", None, june, r2)[0])
+        folder = tempfile.mkdtemp(dir=base)
+        write_run(folder, r1, _FERRY_DRAFTS[0], _FERRY_LEDGERS[0])
+        os.mkdir(os.path.join(folder, sidecar))
+        chk("a_coach's_file_that_can't_be_read_stops_it", told(folder, r1, F_P5_01="a")[0] == 1)
+
         # The same number decided again after a reopening: only the line that stands now is checked against the record.
         twice = os.path.join(base, "decided-twice")
         write_run(twice, r1, _FERRY_DRAFTS[0], _FERRY_LEDGERS[0])
         side(twice, r1, **declined)
-        told(twice, r1, F_P5_01="r")
+        told(twice, r1, F_P5_01=["r", "1"])
         told(twice, r1, "RM-01", RM_01="reopen")
         side(twice, r1, **june)
         ev = dict(Memory(twice).events[0], decision="deferred", trigger="2027-06")
@@ -1642,7 +1693,7 @@ def run_self_test():
         named = [ln for ln in validate(legacy)[1] if "earlier build" in ln]
         edit_memory(legacy, lambda evs: evs.__setitem__(slice(None), [
             ev for ev in evs if not any("memory_id is %s," % ev["memory_id"] in ln for ln in named)]))
-        told(legacy, r1, F_P5_01="r", F_P8_01="a", F_P2_01="d")
+        told(legacy, r1, F_P5_01=["r", "1"], F_P8_01="a", F_P2_01=["d", "1"])
         chk("earlier_build_lines_can_be_replaced", len(named) == 3 and validate(legacy, strict=True)[0] == 0
             and len(fold(Memory(legacy).events)) == 3)
 
@@ -1654,17 +1705,12 @@ def run_self_test():
         chk("a_skipped_offer_holds_its_finding", "RM-02 (" in said and "RM-04" not in said)
 
         # A decision the check would reject is refused before the author confirms it.
-        for tag, change in (("no-trigger", {"disposition": "deferred", "trigger": None}),
-                            ("other-id", {"disposition": "deferred", "trigger": "2027-06", "id": "F-P9-09"})):
-            unusable = os.path.join(base, tag)
-            shutil.copytree(os.path.join(ferry, "runs"), os.path.join(unusable, "runs"))
-            side = os.path.join(unusable, "runs", r1, "Diagnostic_State.meta.json")
-            obj = json.loads(_read(side))
-            obj["execution"]["finding_dispositions"]["F-P5-01"].update(change)
-            _write(side, json.dumps(obj))
-            said = told(unusable, r1, F_P5_01="d", F_P8_01="a")[1]
-            chk("unusable_decision_refused_%s" % tag, "can't be recorded" in said and "RM-01: accepted (F-P8-01)" in said
-                and validate(unusable, strict=True)[0] == 0)
+        unusable = fresh_copy(base, "unusable")
+        os.remove(memory_path(unusable))
+        side(unusable, r1, disposition="deferred", trigger="\ud800")
+        said = told(unusable, r1, F_P5_01=["d", "1"], F_P8_01="a")[1]
+        chk("an_unusable_decision_is_refused", "can't be recorded" in said and "RM-01: accepted (F-P8-01)" in said
+            and validate(unusable, strict=True)[0] == 0)
 
         # A half-written last line: readers leave it out and name it; writers stop.
         torn = fresh_copy(base, "torn")
