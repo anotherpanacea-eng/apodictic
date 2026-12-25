@@ -16,7 +16,8 @@ dimension: cross-artifact REFERENTIAL INTEGRITY + sidecar lifecycle COHERENCE.
                           a Must-Fix/Should-Fix ledger ID with no finding_states entry
                           (advisory; ERROR under --strict).
   W2 revision coverage    a Must-Fix ledger ID not referenced in any revision plan, when one
-                          is present (advisory; ERROR under --strict). A Must-Fix the letter
+                          is present (advisory; ERROR under --strict). A number that may be another
+                          draft's is not a reference (apodictic_artifacts.mentions). A Must-Fix the letter
                           withdrew on counter-evidence (`<!-- override: softness-downgrade
                           F-... — refuted: ... -->`, run-synthesis.md Step 6b) is exempt.
   E5 phantom completion   a completed-revision artifact MENTIONS a ledger ID whose state on this draft
@@ -172,6 +173,14 @@ def retcon_source_ids(text):
     return ids
 
 
+def _execution(sidecar_text):
+    try:
+        ex = json.loads(sidecar_text or "{}").get("execution")
+    except (ValueError, TypeError, AttributeError):
+        return {}
+    return ex if isinstance(ex, dict) else {}
+
+
 def sidecar_state(sidecar_text, draft="."):
     """(this draft's finding states, phase, parse_ok) from a Diagnostic_State.meta.json. phase is
     None while the project's last gate was about another draft: it says nothing about this one.
@@ -231,7 +240,7 @@ def event_advanced_revised_ids(sidecar_text, run_folder, sidecar_path):
 
 
 def trace(ledger_text, letter_text, sidecar_text, revision_texts=None, completion_texts=None,
-          retcon_texts=None, strict=False, event_advanced=None, draft="."):
+          retcon_texts=None, strict=False, event_advanced=None, draft=".", reports_about_another=False):
     """Run the cross-artifact trace. Returns (code, lines).
 
     revision_texts   = ALL revision-stage artifacts (session plans + completed revisions) — the
@@ -249,8 +258,10 @@ def trace(ledger_text, letter_text, sidecar_text, revision_texts=None, completio
     draft            = the draft the ledger belongs to (art.draft_for_marks). A mark that names
                        another draft is not about this ledger, and one that names none is unclear:
                        neither counts.
+    reports_about_another = the completed reports close an earlier draft's round (the run folder
+                       holds a round-trip record), so a bare number in them is not this draft's.
     """
-    lines, errs, warns = [], [], []
+    lines, errs, warns, notes = [], [], [], []
 
     inv = ledger_inventory(ledger_text)
     if not inv:
@@ -258,14 +269,23 @@ def trace(ledger_text, letter_text, sidecar_text, revision_texts=None, completio
 
     have_letter = letter_text is not None
     have_sidecar = sidecar_text is not None
-    revision_texts = [art.without_other_drafts(t, draft) for t in revision_texts or []]
+    revision_texts, completion_texts = list(revision_texts or []), list(completion_texts or [])
     have_revision = bool(revision_texts)
-    completion_texts = [art.without_other_drafts(t, draft) for t in completion_texts or []]
+    rev_cited, rev_unclear, rev_other = set(), set(), set()
+    for rt in revision_texts:
+        report = rt in completion_texts
+        for into, ids in zip((rev_cited, rev_unclear, rev_other),
+                             art.mentions(rt, draft, report, report and reports_about_another)):
+            into |= ids
+    rev_unclear -= rev_cited
+    # A project from before marks named a draft keeps passing; what it can't show becomes a note.
+    execution = _execution(sidecar_text)
+    older = art.before_named_marks(execution)
+    older_plans = older and not any(
+        m["draft"] for t in revision_texts for m in art.parse_resolved_markers(t) + art.parse_disposition_markers(t))
+    completion_texts = [art.without_other_drafts(t, draft) for t in completion_texts]
     have_completion = bool(completion_texts)
     cited = letter_cited_ids(letter_text) if have_letter else set()
-    rev_cited = set()
-    for rt in revision_texts:
-        rev_cited |= revision_cited_ids(rt)
     resolved_ids = set()    # explicitly resolved (<!-- resolved: ID -->) in a completion artifact
     unlabelled = set()      # marked resolved with no draft named: counts for nothing
     comp_mentioned = set()  # any F-... token (bare) in a completion artifact — E5's in-scope set
@@ -288,7 +308,7 @@ def trace(ledger_text, letter_text, sidecar_text, revision_texts=None, completio
                 errs.append("E1 dangling reference: letter cites %s — not in the ledger" % cid)
     # E4 — dangling revision reference (revision plan cites an ID not in the ledger)
     if have_revision:
-        for cid in sorted(rev_cited):
+        for cid in sorted(rev_cited | rev_unclear):
             if cid not in inv:
                 errs.append("E4 dangling reference: revision plan cites %s — not in the ledger" % cid)
     # E6 — dangling retcon source (a retcon_item `source` finding-ref not in the ledger, F3)
@@ -312,17 +332,29 @@ def trace(ledger_text, letter_text, sidecar_text, revision_texts=None, completio
                             % (fid, finding_states[fid], "/".join(_STATES)))
     # W1 — lifecycle coverage (only once synthesis has cleared, and the sidecar parsed)
     synth_cleared = sc_ok and phase in _SYNTH_CLEARED_PHASES
+    old_states = execution.get("finding_states") if older else None
+    old_states = old_states if isinstance(old_states, dict) else {}
     if have_sidecar and sc_ok and synth_cleared:
         for fid in sorted(inv):
-            if inv[fid] in _SYNTH_BOUND and fid not in finding_states:
+            if inv[fid] in _SYNTH_BOUND and fid not in finding_states and old_states.get(fid) in _STATES:
+                notes.append("%s was recorded as %s before marks named a draft, so it counts as open "
+                             "until the coach records it for %s" % (fid, old_states[fid], draft))
+            elif inv[fid] in _SYNTH_BOUND and fid not in finding_states:
                 warns.append("W1 coverage: %s (%s) locked but has no recorded state"
                              % (fid, inv[fid]))
     # W2 — revision follow-through coverage (a Must-Fix not picked up by any revision plan)
     if have_revision:
         withdrawn = withdrawn_ids(letter_text)
         for fid in sorted(inv):
-            if inv[fid] == "Must-Fix" and fid not in rev_cited and fid not in withdrawn:
-                warns.append("W2 follow-through: Must-Fix %s not referenced in any revision plan" % fid)
+            if inv[fid] != "Must-Fix" or fid in rev_cited or fid in withdrawn:
+                continue
+            if fid in rev_unclear and older_plans:
+                notes.append("Must-Fix %s is mentioned in a revision artifact from before marks named a "
+                             "draft, so nothing shows it is planned for this one" % fid)
+            else:
+                warns.append("W2 follow-through: Must-Fix %s not referenced in any revision plan%s" % (
+                    fid, " for this draft; it is mentioned only where another draft, or none, is named"
+                    if fid in rev_unclear | rev_other else ""))
     # E5 — phantom completion: an in-scope contradiction — a completed-revision artifact *mentions*
     # a `revised` ledger finding (bare, e.g. under "Flags still present") but carries no
     # `<!-- resolved: ID -->` marker for it, so the report and the sidecar disagree. Scoped to IDs
@@ -372,13 +404,16 @@ def trace(ledger_text, letter_text, sidecar_text, revision_texts=None, completio
             rev_mark = "done"      # explicitly marked resolved in a completed-revision artifact
         elif fid in rev_cited:
             rev_mark = "planned"   # mentioned in a revision plan / report (not marked resolved)
+        elif fid in rev_unclear:
+            rev_mark = "unclear"   # mentioned only where no draft, or not clearly one, is named
         else:
             rev_mark = "—"
         lines.append("  %-12s sev=%-9s state=%-9s letter=%-7s rev=%s" % (fid, inv[fid], state, mark, rev_mark))
 
     for fid in sorted((unlabelled & set(inv)) - resolved_ids):
-        lines.append("  note: %s is marked resolved, but the marker names no draft, so it counts as "
+        lines.append("  note: %s is marked resolved, but the marker names no draft, or not clearly one, so it counts as "
                      "open. If it is about this draft, write `<!-- resolved: %s in: %s -->`" % (fid, fid, draft))
+    lines += ["  note: %s" % n for n in notes]
     for e in errs:
         lines.append("  ERROR: %s" % e)
     for w in warns:
@@ -409,6 +444,11 @@ def _walk_up_sidecar(start):
 
 def _newest(paths):
     return max(paths, key=os.path.getmtime) if paths else None
+
+
+def closes_earlier_draft(run_folder):
+    """True when the run folder holds a round-trip record: its reports are about the draft before."""
+    return bool(run_folder and glob.glob(os.path.join(glob.escape(run_folder), "*_Roundtrip_Disposition_*.md")))
 
 
 def resolve_run_folder(folder):
@@ -479,7 +519,8 @@ def run(paths, strict=False):
     return trace(_read(ledger), _read(letter) if letter else None, sidecar_text,
                  revision_texts=revision_texts, completion_texts=completion_texts,
                  retcon_texts=retcon_texts, strict=strict, event_advanced=event_advanced,
-                 draft=art.draft_for_marks(run_folder, sidecar))
+                 draft=art.draft_for_marks(run_folder, sidecar),
+                 reports_about_another=closes_earlier_draft(run_folder))
 
 
 # ---------------------------------------------------------------- self-test
@@ -568,6 +609,41 @@ def run_self_test():
     check("another_drafts_marker_is_not_a_revision_reference",
           trace(ledger, letter_clean, sc_ok, strict=True, revision_texts=[
               "Session 1: fix F-P5-01. <!-- deferred: F-P5-09 in: runs/old until: draft 3 — later -->"])[0] == 0)
+
+    # An earlier draft's closing report, or a mark that names no draft, does not plan this draft's Must-Fix.
+    old_close = "F-P5-01 — the seam was rebuilt.\n<!-- resolved: F-P5-01 in: runs/d1 -->\n"
+    sc_d2 = json.dumps({"execution": {"phase": "run_synthesis", "finding_marks": {
+        "runs/d2": {"states": {"F-P5-01": "delivered", "F-P5-02": "delivered"}}}}})
+
+    def follow(text, report=True, **more):
+        return trace(ledger, letter_clean, sc_d2, strict=True, draft="runs/d2", revision_texts=[text],
+                     completion_texts=[text] if report else [], **more)
+    for name, text, report, more in (
+            ("report", old_close, True, {}), ("plan", old_close, False, {}),
+            ("unlabelled_decline", "<!-- declined: F-P5-01 — on purpose -->", False, {}),
+            ("ambiguous_decline", "<!-- declined: F-P5-01 in: runs/d2, runs/d1 — on purpose -->", False, {}),
+            ("round_trip_report", "Still present: F-P5-01.", True, {"reports_about_another": True})):
+        code, lines = follow(text, report, **more)
+        check("another_drafts_%s_plans_nothing_here" % name,
+              code == 1 and any("W2" in ln and "F-P5-01" in ln for ln in lines) and not any("rev=planned" in ln for ln in lines))
+    check("this_drafts_own_plan_beside_it_still_counts",
+          trace(ledger, letter_clean, sc_d2, strict=True, draft="runs/d2", revision_texts=[old_close, "Session 1: F-P5-01."],
+                completion_texts=[old_close])[0] == 0)
+
+    # A project from before marks named a draft passes as it did, and says what is unclear...
+    def before(**more):
+        return json.dumps({"execution": dict({"phase": "run_synthesis", "finding_states": {
+            "F-P5-01": "locked", "F-P5-02": "locked"}}, **more)})
+    old_report = "Pacing lands. <!-- resolved: F-P5-01 -->"
+    code, lines = trace(ledger, letter_clean, before(), strict=True, revision_texts=[old_report], completion_texts=[old_report])
+    check("older_project_passes_with_notes", code == 0 and sum("before marks named" in ln for ln in lines) == 3
+          and any("F-P5-01" in ln and "state=—" in ln and "rev=unclear" in ln for ln in lines))
+    # ...but a finding it never recorded is still reported, and so is everything once it has named a draft
+    code, lines = trace(ledger, letter_clean, before(finding_states={"F-P5-01": "locked"}), strict=True)
+    check("older_project_with_a_missing_state_fails", code == 1 and any("W1" in ln and "F-P5-02" in ln for ln in lines))
+    check("old_states_do_not_cover_a_project_that_names_drafts",
+          trace(ledger, letter_clean, before(finding_marks={}), strict=True)[0] == 1
+          and trace(ledger, letter_clean, before(gate_events=[{"draft": "runs/d1", "run_folder": "runs/d1"}]), strict=True)[0] == 1)
 
     # present-but-malformed sidecar is an ERROR (not a clean empty lifecycle state)
     code, lines = trace(ledger, letter_clean, "{ not valid json")
@@ -765,6 +841,17 @@ def run_self_test():
           not any("rev=done" in ln for ln in run([os.path.join(d, "Proj_Findings_Ledger_run.md"),
                                                   os.path.join(d, "Proj_Revision_Calendar_run.md")])[1]))
     check("missing_ledger_usage_error", run([os.path.join(d, "Diagnostic_State.meta.json")])[0] == 2)
+
+    # a run folder that holds a round-trip record: its report is about the draft before
+    trip = tempfile.mkdtemp()
+    made.append(trip)
+    for name, text in (("Proj_Findings_Ledger_run.md", ledger), ("Proj_Revision_Report_run.md", "Still present: F-P5-01.\n")):
+        with open(os.path.join(trip, name), "w", encoding="utf-8", newline="") as fh:
+            fh.write(text)
+    alone = run([trip])[1]
+    with open(os.path.join(trip, "Proj_Roundtrip_Disposition_run.md"), "w", encoding="utf-8", newline="") as fh:
+        fh.write("# Round trip\n")
+    check("run_folder_with_a_round_trip_record", any("W2" in ln for ln in run([trip])[1]) and not any("W2" in ln for ln in alone))
 
     # --- M1c integration: a governed run folder whose clearing event advanced F-P5-01 to revised,
     # marker since removed and the id mentioned nowhere -> run([folder]) surfaces E5 (event-scoped).

@@ -457,8 +457,11 @@ def _is_governed(sidecar_obj):
     return isinstance(ex, dict) and bool(ex.get("gate_events"))
 
 
+_NO_DRAFT = None  # _deferred_history's key for records from before marks named a draft
+
+
 def _deferred_history(sidecar_obj):
-    """{F-id: [set(session ordinals at which that draft's finding was `deferred`), one per draft]}.
+    """{F-id: {draft: set(session ordinals at which that draft's finding was `deferred`)}}.
     A finding number restarts with each draft, so a streak never runs across drafts. Built from BOTH
     disposition surfaces (spec §4):
 
@@ -471,9 +474,11 @@ def _deferred_history(sidecar_obj):
         ordinal — run_gate._disposition_deltas), so the UNBROKEN multi-session deferral run
         reconstructs from the event log even though the fold keeps only the latest.
 
-    A record that names no draft (the older finding_dispositions map, an older event) contributes
-    nothing, as does a malformed/absent surface (H2 then reports the reference unresolved — fail-
-    closed). This is the ONLY provenance read; a session H2 cannot find HERE is a fabricated streak
+    A record that names no draft (the older finding_dispositions map, an older event) goes under
+    _NO_DRAFT: it still backs an observation made from the older records alone, which check() notes is
+    history, but it never joins a draft's own sessions, so it can't start or extend a streak on one. An
+    event whose draft disagrees with its run folder, or a malformed/absent surface, contributes nothing
+    (H2 then reports the reference unresolved — fail-closed). This is the ONLY provenance read; a session H2 cannot find HERE is a fabricated streak
     member, no matter what the observation asserts."""
     hist = {}
 
@@ -488,20 +493,30 @@ def _deferred_history(sidecar_obj):
     ex = sidecar_obj.get("execution") if isinstance(sidecar_obj, dict) else None
     if not isinstance(ex, dict):
         return {}
-    marks = ex.get("finding_marks")
-    for draft in marks if isinstance(marks, dict) else ():
-        for rec in art.draft_marks(ex, draft)[1].values():
-            if isinstance(rec, dict):
-                kept = [n for key in ("sessions", "deferred_sessions") if isinstance(rec.get(key), list)
-                        for n in rec[key]]
-                _add(draft, rec, [rec.get("session")] + kept)
+    marks, old = ex.get("finding_marks"), ex.get("finding_dispositions")
+    records = [(draft, rec) for draft in (marks if isinstance(marks, dict) else ())
+               for rec in art.draft_marks(ex, draft)[1].values()]
+    records += [(_NO_DRAFT, rec) for rec in (old.values() if isinstance(old, dict) else ())]
+    for draft, rec in records:
+        if isinstance(rec, dict):
+            kept = [n for key in ("sessions", "deferred_sessions") if isinstance(rec.get(key), list)
+                    for n in rec[key]]
+            _add(draft, rec, [rec.get("session")] + kept)
     events = ex.get("gate_events")
     for ev in events if isinstance(events, list) else ():
         dd = ev.get("disposition_deltas") if isinstance(ev, dict) else None
-        if isinstance(dd, dict) and isinstance(ev.get("draft"), str):
+        draft = art.event_draft(ev) if isinstance(ev, dict) else None
+        if isinstance(dd, dict) and (draft or "draft" not in ev):
             for rec in dd.values():
-                _add(ev["draft"], rec, [rec.get("session")] if isinstance(rec, dict) else [])
-    return {fid: list(by_draft.values()) for fid, by_draft in hist.items()}
+                _add(draft or _NO_DRAFT, rec, [rec.get("session")] if isinstance(rec, dict) else [])
+    return hist
+
+
+def _backing(by_draft, cited):
+    """(draft, sessions) of the one draft whose record covers most of the cited sessions. A draft's
+    own record is preferred to the older ones that name none."""
+    return max(by_draft.items(), key=lambda kv: (len(kv[1] & cited), kv[0] is not _NO_DRAFT),
+               default=(_NO_DRAFT, set()))
 
 
 # --------------------------------------------------------------------------- the core check
@@ -549,6 +564,16 @@ def check(text, project_root=None, sidecar_obj=None, strict=False, *, scan_root=
     deferred_hist = _deferred_history(sidecar_obj)
     for obj, _idx in valid:
         errs.extend(_h2_check(obj, deferred_hist))
+        cited = {}
+        for m in (_EV_DEFERRAL_RE.match(i) for i in obj.get("evidence") or () if isinstance(i, str)):
+            if m:
+                cited.setdefault(m.group(1), set()).add(int(m.group(2)))
+        for fid in sorted(cited):
+            draft, recorded = _backing(deferred_hist.get(fid, {}), cited[fid])
+            if draft is _NO_DRAFT and recorded & cited[fid]:
+                lines.append("  note: %s rests on deferrals of %s recorded before marks named a draft. It is "
+                             "history: it says nothing about %s on the current draft, whose streak starts "
+                             "from its own records" % (obj.get("id"), fid, fid))
 
     # ---- H2 self-reported honesty caveat (Codex F2 + round-1 P1 + the class sweep). EVERY pattern's
     #      evidence is either verified-against-record or self-reported; a SELF-REPORTED streak must carry
@@ -670,7 +695,7 @@ def _h2_check(obj, deferred_hist):
     """H2 for one valid observation: len(evidence) >= count, grammar-valid evidence, cited sessions
     ACTUALLY CONSECUTIVE (a gap fails). Anti-fabrication VERIFICATION against a record is per-pattern:
       * deferral-recurrence — VERIFIED: each cited session must corroborate a recorded deferred
-        disposition on ONE draft (`deferred_hist` = {F-id: [set(sessions) per draft]} from
+        disposition on ONE draft (`deferred_hist` = {F-id: {draft: set(sessions)}} from
         _deferred_history). A fabricated session, or a streak pieced together from two drafts, fails.
       * phase-incompletion — NOT verifiable against any record (no per-session phase-completion history
         is persisted anywhere — see _GOVERNED_VERIFIED_PATTERNS). H2 does the shape + consecutive checks
@@ -708,7 +733,7 @@ def _h2_check(obj, deferred_hist):
             if not art.FID_RE.fullmatch(fid):
                 errs.append("H2 provenance: %s cites a malformed finding id %r" % (cid, fid))
                 continue
-            recorded = max(deferred_hist.get(fid, []), key=lambda on: len(on & cited[fid]), default=set())
+            recorded = _backing(deferred_hist.get(fid, {}), cited[fid])[1]
             if sess not in recorded:
                 errs.append("H2 provenance: %s cites `%s deferred @ session %d` but no recorded "
                             "deferred disposition for %s at session %d — a fabricated streak member"
@@ -1190,7 +1215,7 @@ def run_self_test():
     # folded record still resolves from the event log (spec §4 governed path).
     def gov_sidecar(third="runs/d1"):
         def delta(sess, draft="runs/d1"):
-            return {"draft": draft, "disposition_deltas": {"F-P5-01": {
+            return {"draft": draft, "run_folder": draft, "disposition_deltas": {"F-P5-01": {
                 "schema": "apodictic.finding_disposition.v1", "id": "F-P5-01",
                 "disposition": "deferred", "reason": "held", "source": "author",
                 "session": sess, "ts": "2026-01-0%d" % sess, "trigger": "next pass"}}}
@@ -1211,14 +1236,31 @@ def run_self_test():
         "F-P5-01": dict(sidecar(deferred=DEF3)["execution"]["finding_marks"]["runs/d1"]["dispositions"]["F-P5-01"],
                         sessions=[3])}}
     chk("h2_ungoverned_streak_does_not_cross_drafts", check(OPT + obs(), sidecar_obj=split)[0] == 1)
-    # a record that names no draft could be any draft's, so it proves nothing
+    # a record from before marks named a draft still backs what was observed then, marked as history,
+    # but it can't start or extend a streak on a draft
     older = {"project": "P", _SEQ_KEY: 1, "execution": {
         "finding_dispositions": sidecar(deferred=DEF3)["execution"]["finding_marks"]["runs/d1"]["dispositions"]}}
-    chk("h2_unlabelled_record_proves_nothing", check(OPT + obs(), sidecar_obj=older)[0] == 1)
+    code, lines = check(OPT + obs(), sidecar_obj=older, strict=True)
+    chk("h2_older_record_passes_as_history", code == 0 and any("It is history" in ln for ln in lines))
+    chk("h2_named_record_is_not_called_history",
+        not any("It is history" in ln for ln in check(OPT + obs(), sidecar_obj=sidecar(deferred=DEF3))[1]))
+    made_up = obs(count=4, evidence=["F-P5-01 deferred @ session %d" % n for n in (1, 2, 3, 4)])
+    chk("h2_older_record_still_catches_a_made_up_session", check(OPT + made_up, sidecar_obj=older)[0] == 1)
+    joined = sidecar(deferred={"F-P5-01": [3]})
+    joined["execution"]["finding_dispositions"] = sidecar(
+        deferred={"F-P5-01": [1, 2]})["execution"]["finding_marks"]["runs/d1"]["dispositions"]
+    chk("h2_older_record_does_not_extend_a_drafts_streak", check(OPT + obs(), sidecar_obj=joined)[0] == 1)
     older = gov_sidecar()
     for ev in older["execution"]["gate_events"]:
         del ev["draft"]
-    chk("h2_unlabelled_events_prove_nothing", check(OPT + obs(), sidecar_obj=older)[0] == 1)
+    older["execution"]["finding_dispositions"] = older["execution"].pop("finding_marks")["runs/d1"]["dispositions"]
+    code, lines = check(OPT + obs(), sidecar_obj=older, strict=True)
+    chk("h2_older_events_pass_as_history", code == 0 and any("It is history" in ln for ln in lines))
+    torn = gov_sidecar()
+    torn["execution"].pop("finding_marks")
+    for ev in torn["execution"]["gate_events"]:
+        ev["run_folder"] = "runs/d2"
+    chk("h2_event_that_disagrees_with_its_run_folder_proves_nothing", check(OPT + obs(), sidecar_obj=torn)[0] == 1)
 
     # ---- F2 / P1 — the SELF-REPORTED honesty caveat. A self-reported streak WITHOUT a caveat WARNs
     #      (ERROR --strict); WITH the caveat is clean; a GOVERNED deferral-recurrence is exempt; a per-id

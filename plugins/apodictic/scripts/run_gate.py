@@ -487,6 +487,11 @@ def _record_marks(event, phase, run_folder, manifest, resolved, sidecar):
                 "a finding number there is not clear"]
     left_out = []
     event["draft"] = draft
+    if art.event_draft(event) is None:
+        # Reached through a link, or the sidecar sits in the run folder itself: spell the same
+        # folder so that the event's two names for it agree.
+        real = _rel_run_folder(os.path.realpath(run_folder), os.path.realpath(sidecar)) if sidecar else draft
+        event["run_folder"] = real if art.draft_name(real) == draft else "../../" + draft
     event["finding_deltas"] = _finding_deltas(phase, run_folder, manifest, resolved, draft, left_out)
     dd = _disposition_deltas(phase, run_folder, manifest, resolved, sidecar, draft, left_out,
                              exclude_ids=set(event["finding_deltas"]))
@@ -497,7 +502,8 @@ def _record_marks(event, phase, run_folder, manifest, resolved, sidecar):
 
 def _wrong_draft(marker, draft):
     return ("it names %s, and this gate records %s" % (marker["draft"], draft) if marker["draft"] else
-            "it names no draft. If it is about this draft, add `in: %s` after the number" % draft)
+            "it names no draft, or not clearly one. If it is about this draft, write `in: %s` after "
+            "the number" % draft)
 
 
 def _finding_deltas(phase, run_folder, manifest, resolved, draft, left_out):
@@ -661,7 +667,8 @@ def _clearing_report_lines(run_folder):
                                         sidecar_text, revision_texts=revision_texts,
                                         completion_texts=completion_texts,
                                         retcon_texts=retcon_texts, event_advanced=ev_adv,
-                                        draft=art.draft_for_marks(run_folder, sidecar))
+                                        draft=art.draft_for_marks(run_folder, sidecar),
+                                        reports_about_another=_ft.closes_earlier_draft(run_folder))
             lines.append("  finding-ID trace (display only; the gate row already enforced integrity):")
             for ln in ft_lines:
                 lines.append("  " + ln)
@@ -898,6 +905,9 @@ def check_state(sidecar, manifest, strict=False):
         # finding_deltas clearing-only + inner shapes
         if "draft" in e and not (isinstance(e["draft"], str) and e["draft"]):
             errs.append("%s: 'draft' must name a run folder" % where)
+        elif "draft" in e and art is not None and art.event_draft(e) is None:
+            errs.append("%s: 'draft' %r disagrees with run_folder %r, so its marks count for nothing"
+                        % (where, e["draft"], e.get("run_folder")))
         if e.get("finding_deltas"):
             if not is_clearing(events, i):
                 errs.append("%s: finding_deltas only on a clearing passed" % where)
@@ -1686,6 +1696,36 @@ def run_self_test():
                     or check_state(os.path.join(root, "Diagnostic_State.meta.json"), manifest)[0]:
                 wrong.append((label, mark, code, got, told))
     check("marks_count_only_on_the_draft_they_name %s" % (wrong or ""), not wrong)
+
+    # An event whose draft disagrees with its run folder is an integrity error, and marks nothing.
+    torn = on("d1", "revision_round", {"F-P5-01": "revised"})
+    torn["draft"] = "runs/d2"
+    code, said = check_state(os.path.join(project(events=drafted + [torn]), "Diagnostic_State.meta.json"), manifest)
+    check("contradictory_event_is_an_error", code == 1 and any("disagrees with run_folder" in ln for ln in said)
+          and fold_pointer(drafted + [torn], manifest)["finding_marks"]["runs/d2"]["states"] == both)
+    # The writer never makes one: through a link, or with the sidecar inside the run folder.
+    spelled = {}
+    for at in ("", "runs/d2"):
+        root = project(events=drafted)
+        if at:
+            os.replace(os.path.join(root, "Diagnostic_State.meta.json"), os.path.join(root, at, "Diagnostic_State.meta.json"))
+        event = {"run_folder": _rel_run_folder(os.path.join(root, "runs", "d2"), os.path.join(root, at, "Diagnostic_State.meta.json"))}
+        _record_marks(event, "run_spot_check", os.path.join(root, "runs", "d2"), manifest, {},
+                      os.path.join(root, at, "Diagnostic_State.meta.json"))
+        spelled[at] = (art.event_draft(event), os.path.realpath(os.path.join(root, at, event["run_folder"]))
+                       == os.path.realpath(os.path.join(root, "runs", "d2")))
+    check("the_writers_event_names_one_draft %s" % spelled, set(spelled.values()) == {("runs/d2", True)})
+    if hasattr(os, "symlink"):
+        root = project(events=drafted)
+        try:
+            os.symlink(os.path.join(root, "runs", "d2"), os.path.join(root, "runs", "latest"), target_is_directory=True)
+        except OSError:  # Windows without the right to make links
+            pass
+        else:
+            event = {"run_folder": "runs/latest"}
+            _record_marks(event, "run_spot_check", os.path.join(root, "runs", "latest"), manifest, {},
+                          os.path.join(root, "Diagnostic_State.meta.json"))
+            check("a_linked_run_folder_names_one_draft", art.event_draft(event) == "runs/d2")
 
     # A draft whose findings have no recorded state: the author is told how to get the mark recorded, and it works.
     root = project(events=drafted[:1])

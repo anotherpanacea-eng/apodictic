@@ -59,9 +59,23 @@ _DISPOSITION_RE = re.compile(r"<!--\s*(declined|deferred):(.*?)-->", re.DOTALL |
 _DISPOSITION_BODY_RE = re.compile(
     r"^\s*(F-[A-Za-z0-9]+-[0-9]{2,})(?![\w-])\s*(.*)$", re.DOTALL)
 _DISPOSITION_DASH_RE = re.compile(r"\s*[—–]\s*")
-_DISPOSITION_DRAFT_RE = re.compile(r"^in:\s*([^\s—–]+)\s*(.*)$", re.DOTALL)
+# The label runs to the trigger, the reason or the end, so nothing after the folder name is lost.
+_DISPOSITION_DRAFT_RE = re.compile(r"^in:\s*(.*?)\s*((?:(?<!\S)until:|[—–]).*)?$", re.DOTALL)
 _RESOLVED_RE = re.compile(r"<!--\s*resolved:(.*?)-->", re.DOTALL | re.IGNORECASE)
-_RESOLVED_DRAFT_RE = re.compile(r"(?<![\w-])in:\s*([^\s—–]+)")
+_IN_RE = re.compile(r"(?<![\w-])in:")
+_SECOND_LABEL_RE = re.compile(r"(?<![\w-])in:\s*\S*runs[/\\]")
+_ANY_MARK_RE = re.compile(r"<!--\s*(?:resolved|declined|deferred):.*?-->", re.DOTALL | re.IGNORECASE)
+
+
+def _one_draft(label):
+    """The one draft a marker's `in:` label names, or None when it is empty or could mean two. A
+    label is a single path; "runs/d2, runs/d1" and "runs/d2 in: runs/d1" are not."""
+    label = " ".join(label.split())
+    parts = [p for p in label.rstrip(",.;:").replace("\\", "/").split("/") if p not in ("", ".")]
+    path = "/".join(parts[:-2] if len(parts) > 1 and parts[-2] == "runs" else parts)
+    if not label or re.search(r"[\s,;]", path) or parts[:-2].count("runs"):
+        return None
+    return draft_name(label)
 
 
 def parse_disposition_markers(text):
@@ -87,7 +101,9 @@ def parse_disposition_markers(text):
         kind = kind.lower()
         draft, dm = None, _DISPOSITION_DRAFT_RE.match(rest)
         if dm:
-            draft, rest = draft_name(dm.group(1)), dm.group(2).strip()
+            draft, rest = _one_draft(dm.group(1)), (dm.group(2) or "").strip()
+            if _SECOND_LABEL_RE.search(rest):
+                draft = None
         trigger = None
         if kind == "deferred":
             um = re.match(r"^until:\s*(.*)$", rest, re.DOTALL)
@@ -108,13 +124,15 @@ def parse_disposition_markers(text):
 
 def parse_resolved_markers(text):
     """[{"id": str, "draft": str|None}, ...] for every `<!-- resolved: F-… in: runs/<folder> -->`.
-    One marker may list several ids before its `in:`. Two `in:` in one marker are unclear, so its
-    ids carry no draft."""
+    One marker may list several ids before its `in:`. Unless it reads as ids, then one draft, then
+    nothing or a dash and a note, it is unclear and its ids carry no draft."""
     out = []
     for body in _RESOLVED_RE.findall(text or ""):
-        named = list(_RESOLVED_DRAFT_RE.finditer(body))
-        draft = draft_name(named[0].group(1)) if len(named) == 1 else None
-        labelled = FID_RE.findall(body[:named[0].start()]) if draft else []
+        parts = _IN_RE.split(body)
+        labelled = FID_RE.findall(parts[0])
+        draft = None
+        if len(parts) == 2 and not re.sub(r"\band\b|[\s,;&]", "", FID_RE.sub("", parts[0])):
+            draft = _one_draft(_DISPOSITION_DASH_RE.split(parts[1], maxsplit=1)[0])
         out += [{"id": fid, "draft": draft if fid in labelled else None} for fid in FID_RE.findall(body)]
     return out
 
@@ -170,9 +188,48 @@ def without_other_drafts(text, draft):
     """`text` less the resolved, declined and deferred markers that name another draft, for checks
     that look for any mention of a finding number."""
     def keep(match):
-        named = _RESOLVED_DRAFT_RE.findall(match.group(0))
-        return "" if named and all(draft_name(n) != draft for n in named) else match.group(0)
-    return re.sub(r"<!--\s*(?:resolved|declined|deferred):.*?-->", keep, text or "", flags=re.DOTALL | re.IGNORECASE)
+        named = [m["draft"] for m in parse_resolved_markers(match.group(0)) + parse_disposition_markers(match.group(0))]
+        return "" if named and all(n not in (None, draft) for n in named) else match.group(0)
+    return _ANY_MARK_RE.sub(keep, text or "")
+
+
+def mentions(text, draft, report=False, about_another=False):
+    """(this draft's, unclear, another draft's) finding numbers in a revision plan or report: THE
+    rule for reading a number out of prose. A marker speaks for the draft it names, or is unclear.
+    A bare number is this draft's, except:
+      * a number that a marker in the same text gives to another draft, or to none;
+      * in a report (`report`) that has any such marker, or is known to close an earlier draft's
+        round (`about_another`): all of its bare numbers, since its prose is about both drafts."""
+    text = text or ""
+    marks = parse_resolved_markers(text) + parse_disposition_markers(text)
+    mine = {m["id"] for m in marks if m["draft"] == draft}
+    other = {m["id"] for m in marks if m["draft"] not in (None, draft)}
+    unclear = {fid for c in _ANY_MARK_RE.findall(text) for fid in FID_RE.findall(c)} - mine - other
+    bare = set(FID_RE.findall(_ANY_MARK_RE.sub("", text)))
+    if report and (other or about_another):
+        other |= bare
+    elif report and unclear:
+        unclear |= bare
+    else:
+        mine |= bare - other - unclear
+    return mine, unclear - mine, other - mine - unclear
+
+
+def event_draft(event):
+    """The draft a gate event's marks belong to, or None when it names none, or when the name
+    disagrees with the run folder the event was recorded for."""
+    draft, folder = event.get("draft"), event.get("run_folder")
+    if not (isinstance(draft, str) and draft and isinstance(folder, str) and folder):
+        return None
+    return draft_name(draft) if draft_name(folder) == draft_name(draft) else None
+
+
+def before_named_marks(execution):
+    """True for a project last written before marks named a draft: no finding_marks, and no event
+    that names one. Its checks pass as they did; its old marks settle nothing."""
+    events = execution.get("gate_events")
+    return "finding_marks" not in execution and not any(
+        isinstance(e, dict) and "draft" in e for e in (events if isinstance(events, list) else ()))
 
 
 _MARK_RANK = {"locked": 1, "delivered": 2, "revised": 3}
@@ -180,15 +237,16 @@ _MARK_RANK = {"locked": 1, "delivered": 2, "revised": 3}
 
 def fold_marks(events):
     """{draft: {"states", "dispositions"}} from a gate log. States only move forward within a draft;
-    the last disposition wins. An event that names its draft counts in full. An older event counts
+    the last disposition wins. An event that names its draft counts in full, unless the name disagrees
+    with its run folder: then it counts for nothing (check_state reports it). An older event counts
     only for "locked" and "delivered", and only on its own run folder: the gate took those from that
     folder's ledger, but took "revised" and dispositions by number, from wherever a marker sat."""
     marks = {}
     for e in events if isinstance(events, list) else []:
         if not isinstance(e, dict):
             continue
-        named = isinstance(e.get("draft"), str) and bool(e["draft"])
-        where = e["draft"] if named else e.get("run_folder")
+        named = "draft" in e
+        where = event_draft(e) if named else e.get("run_folder")
         if not isinstance(where, str) or not where:
             continue
         key = draft_name(where)
@@ -462,8 +520,34 @@ def run_self_test():
     named = [[m["draft"] for m in ms] for ms in spelled]
     check("mark_names_its_draft", [] if (
         (full[0]["draft"], full[0]["trigger"], full[0]["reason"]) == ("runs/d2", "June, in: summer", "later")
-        and named == [["runs/d2"] * 2, ["runs/d2"], ["runs/d2"], [None], [None, None], ["runs/d2", None]])
+        and named == [["runs/d2"] * 2, ["runs/d2"], ["runs/d2"], [None], [None, None], ["runs/d2 F-P5-02", None]])
         else ["%r %r" % (full, named)], True)
+    # A label that could mean two drafts means none: neither draft may count it.
+    two = ("runs/d2 in: runs/d1", "runs/d2, runs/d1", "runs/d1, old/runs/d2", "d1 /x/runs/d2", "runs/d1/runs/d2",
+           "runs/d2 and runs/d1", "runs/d2 d1", "runs/d2, d1", "")
+    got = [m["draft"] for label in two for m in
+           parse_resolved_markers("<!-- resolved: F-P5-01 in: %s -->" % label)
+           + parse_disposition_markers("<!-- declined: F-P5-01 in: %s — held -->"
+                                       "<!-- deferred: F-P5-01 in: %s until: June — held -->" % (label, label))]
+    got += [m["draft"] for m in parse_disposition_markers("<!-- declined: F-P5-01 in: runs/d2 — held in: runs/d1 -->")
+            + parse_resolved_markers("<!-- resolved: F-P5-01 not in: runs/d2 -->")]
+    check("ambiguous_label_names_no_draft", [] if len(got) == 3 * len(two) + 2 and not {"runs/d1", "runs/d2"} & set(got)
+          else [repr(got)], True)
+    # Whose finding a number in prose is: this draft's, unclear, or another draft's.
+    closed = "F-P5-01 was rebuilt.\n<!-- resolved: F-P5-01 in: %s -->\nStill open: F-P5-02."
+    told = [mentions(*args) for args in (
+        ("Fix F-P5-01, F-P5-02.", "runs/d2"), ("Still open: F-P5-02.", "runs/d2", True),
+        ("Still open: F-P5-02.", "runs/d2", True, True), (closed % "runs/d1", "runs/d2"),
+        (closed % "runs/d1", "runs/d2", True), (closed % "", "runs/d2", True), (closed % "runs/d2", "runs/d2", True), (closed % "", "runs/d2"))]
+    one, two_ = {"F-P5-01"}, {"F-P5-02"}
+    check("whose_finding_a_number_is", [] if told == [
+        (one | two_, set(), set()), (two_, set(), set()), (set(), set(), two_), (two_, set(), one),
+        (set(), set(), one | two_), (set(), one | two_, set()), (one | two_, set(), set()), (two_, one, set())] else [repr(told)], True)
+    # An event whose two names for its draft disagree marks nothing on either.
+    torn = [{"draft": "runs/d2", "run_folder": rf, "finding_deltas": {"F-P5-01": "revised"}} for rf in ("runs/d1", "", None, ".")]
+    whole = [{"draft": "runs/d2", "run_folder": rf, "finding_deltas": {"F-P5-01": "revised"}} for rf in ("runs/d2/", "../../runs/d2")]
+    check("contradictory_event_marks_nothing", [] if not fold_marks(torn) and all(
+        fold_marks([e]) == {"runs/d2": {"states": {"F-P5-01": "revised"}}} for e in whole) else [repr(fold_marks(torn))], True)
     clean = without_other_drafts("<!-- resolved: F-P5-01 in: runs/d1 --><!-- declined: F-P5-02 in: runs/d2 — r -->"
                                  "<!-- resolved: F-P5-03 -->F-P5-04", "runs/d2")
     check("other_drafts_marks_are_not_mentions", [] if FID_RE.findall(clean) == ["F-P5-02", "F-P5-03", "F-P5-04"]

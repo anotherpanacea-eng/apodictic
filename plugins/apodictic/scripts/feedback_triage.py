@@ -66,6 +66,7 @@ import sys
 
 try:
     import apodictic_artifacts as art
+    import finding_trace as ft
 except ImportError:
     art = None
 
@@ -135,12 +136,14 @@ def parse_items(text):
     return items
 
 
-def triage(text, ledger_text=None, strict=False):
+def triage(text, ledger_text=None, strict=False, draft=None):
     """Run the Feedback Triage integrity checks. Returns (code, lines).
 
     ledger_text = the paired Findings Ledger (Increment 2). When it carries finding blocks the
     maps_to cross-check engages (E5 dangling reference / W4 unmapped validated); when absent or
-    empty of findings the check is skipped — self-contained schema + conflict checks only."""
+    empty of findings the check is skipped — self-contained schema + conflict checks only.
+    draft = the draft this artifact's run folder holds; a disposition marker for another draft does
+    not answer W3. None (no run folder known) accepts any marker that names one."""
     lines, errs, warns = [], [], []
     items = parse_items(text)
     if not items:
@@ -199,7 +202,8 @@ def triage(text, ledger_text=None, strict=False):
     # advisory — it never reads the sidecar; DP2.2 is sidecar-scoped ledger-integrity — it never
     # reads triage artifacts. The matching comment lives at DP2.2 in disposition_check.py.
     # A marker that names no draft counts for nothing (finding numbers restart with each draft).
-    marker_ids = ({m["id"] for m in art.parse_disposition_markers(text) if m["draft"]}
+    marker_ids = ({m["id"] for m in art.parse_disposition_markers(text)
+                   if (m["draft"] == draft if draft else m["draft"])}
                   if art is not None and hasattr(art, "parse_disposition_markers") else set())
     if art is not None:
         visible = re.sub(r"<!--.*?-->", "", text, flags=re.S)
@@ -337,7 +341,11 @@ def run(paths, strict=False):
     if text is None:
         return 2, ["feedback-triage: cannot read %s" % path]
     ledger_text = _read(ledger_path) if ledger_path else None
-    return triage(text, ledger_text=ledger_text, strict=strict)
+    folder = os.path.dirname(os.path.abspath(path))
+    sidecar = ft._walk_up_sidecar(folder) if art is not None else None
+    known = art is not None and (sidecar or art.draft_ledgers(folder))
+    return triage(text, ledger_text=ledger_text, strict=strict,
+                  draft=art.draft_for_marks(folder, sidecar) if known else None)
 
 
 # ---------------------------------------------------------------- self-test
@@ -465,6 +473,16 @@ def run_self_test():
     check("w3_marker_without_a_draft_still_fires",
           any("W3" in ln for ln in triage(reconciled.replace(" in: runs/d1", ""))[1]))
     code_w, lines_w = triage(reconciled)
+    check("w3_another_drafts_marker_does_not_reconcile",
+          any("W3" in ln for ln in triage(reconciled, draft="runs/d2")[1])
+          and not any("W3" in ln for ln in triage(reconciled, draft="runs/d1")[1]))
+    home = os.path.join(tempfile.mkdtemp(), "runs", "d2")
+    os.makedirs(home)
+    for name, body in (("P_Feedback_Triage_r.md", reconciled), ("P_Findings_Ledger_r.md", "# Ledger\n")):
+        with open(os.path.join(home, name), "w", encoding="utf-8", newline="") as fh:
+            fh.write(body)
+    check("w3_reads_the_draft_from_the_run_folder", any("W3" in ln for ln in run([home])[1]))
+    shutil.rmtree(os.path.dirname(os.path.dirname(home)), ignore_errors=True)
     check("w3_marker_reconciles", code_w == 0 and not any("W3" in ln for ln in lines_w))
     offered = declined_ref + "\nRecord a decline of F-P5-01? (yes / no)\n" \
         "<!-- decline-offered: F-P5-01 \u2014 offered to the author, no answer yet -->\n"

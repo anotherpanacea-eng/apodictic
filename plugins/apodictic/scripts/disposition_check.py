@@ -444,7 +444,7 @@ def check(sidecar_obj, ledger_text, letter_text, report_texts, triage_texts, sta
     # may still mean, until a mark that names this draft answers them.
     for fid in sorted(set(unlabelled) & set(inv)):
         if fid not in markers and fid not in records and fid not in resolved_ids:
-            notes.append("%s is marked %s, but the mark names no draft, so it counts as open. Ask the "
+            notes.append("%s is marked %s, but the mark names no draft, or not clearly one, so it counts as open. Ask the "
                          "author whether it still stands for %s, unless the Coaching Log says you have" % (
                              fid, unlabelled[fid], draft))
 

@@ -612,9 +612,10 @@ def disposition(paths, strict=False):
     confirm_ok = {fid for fid, _a, _r, dec in rows if dec == "confirm-resolved"}
     prior_folder = prior if os.path.isdir(prior) else os.path.dirname(os.path.abspath(prior))
     prior_draft = ft.art.draft_key(prior_folder, ft._walk_up_sidecar(prior_folder))
-    resolved_ids = set()
+    resolved_ids, named_ids = set(), set()
     for rp in sorted(glob.glob(os.path.join(this_run, _REVISION_REPORT_GLOB))):
         resolved_ids |= ft.resolved_cited_ids(_read(rp) or "", prior_draft, unlabelled=True)
+        named_ids |= ft.resolved_cited_ids(_read(rp) or "", prior_draft)
     for rid in sorted(resolved_ids):
         if rid in fid_class and rid not in confirm_ok:
             errs.append("RT3 confirmed-writes-only: `<!-- resolved: %s -->` in a Revision Report has no "
@@ -640,6 +641,10 @@ def disposition(paths, strict=False):
     for fid in sorted(confirm_ok - resolved_ids):
         warns.append("W1 staged: %s is confirm-resolved but not yet reflected as a `<!-- resolved: %s "
                      "-->` marker in a Revision Report" % (fid, fid))
+
+    for fid in sorted((confirm_ok & resolved_ids) - named_ids):
+        lines.append("  note: the marker that closes %s names no draft, or not clearly one, so it counts for "
+                     "nothing until it reads `<!-- resolved: %s in: %s -->`" % (fid, fid, prior_draft))
 
     ok_msg = ("%d disposition row(s) aligned; record of confirmation %s"
               % (len(rows), "present and consistent" if token else "not required (no decided rows)"))
@@ -1167,6 +1172,14 @@ def _disposition_self_test(chk, dd):
     chk("dispo_w1_pending_warn", code == 0 and any("W1 unadjudicated" in x for x in lines))
     chk("dispo_w1_pending_strict_fails",
         disposition([pri, new_snap, cur_folder(pend)], strict=True)[0] == 1)
+
+    # a closing marker that names no draft passes as it did, and says that it counts for nothing
+    prior_name = ft.art.draft_key(pri)
+    code, lines = disposition([pri, new_snap, cur_folder(aligned_record + token)], strict=True)
+    named = disposition([pri, new_snap, cur_folder(aligned_record + token, rep=report.replace(
+        "F-GONE-01 -->", "F-GONE-01 in: %s -->" % prior_name))], strict=True)
+    chk("dispo_unlabelled_close_is_noted", code == named[0] == 0 and any("closes F-GONE-01 names no draft" in x for x in lines)
+        and not any("names no draft" in x for x in named[1]))
 
     # W1 staged: confirm-resolved not yet reflected as a resolved marker (no report at all).
     code, lines = disposition([pri, new_snap, cur_folder(aligned_record + token, rep=None)])
