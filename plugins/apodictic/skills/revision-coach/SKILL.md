@@ -82,7 +82,7 @@ If the former, redirect to the latter. When a writer asks "like what?" or "give 
 
 ## Before Using a Diagnosis
 
-Before any mode that relies on a finished diagnosis, however the writer got here (`/coach`, `/triage-feedback`, `/reader-questions`, or a plain request), run the command in `../core-editor/references/state-lifecycle.md` §Returning-Writer Check. When it says **DUE** or **ASK WHEN**, do that check before anything else. When it says **NOT NOW**, ask the writer whether to finish the unfinished run or leave it, as that section describes, and coach from the older letter only once they have left it. Go on with the mode the writer asked for only when it ends in **Resume**. Skip this when `/start` ran it in this session, right after a synthesis, and for Learning Mode, a brain break, or a state-less Stuck-Point run. The coach asks the questions and compares the files; a new read is still the Core Editor's, on the writer's yes.
+Before any mode that relies on a finished diagnosis, however the writer got here (`/coach`, `/triage-feedback`, `/reader-questions`, or a plain request), run the command in `../core-editor/references/state-lifecycle.md` §Returning-Writer Check, giving it the §Diagnostic basis folder (each one, if there are several). When it says the check is due, or that the diagnosis has no date, do that check before anything else. Go on with the mode the writer asked for only when it ends in **Resume**. Skip this when `/start` ran it in this session for the same diagnosis (it does not for an unfinished run), right after a synthesis, and for Learning Mode, a brain break, or a state-less Stuck-Point run. The coach asks the questions and compares the files; a new read is still the Core Editor's, on the writer's yes.
 
 ---
 

@@ -26,9 +26,9 @@ node in the first draft). Each node's signal:
                 (project_root = the sidecar's dir; an optional run_folder arg is an extra search location)
   diagnosing    default — mode == "diagnostic" and nothing above matched
 
-It also prints the returning-writer check (state-lifecycle.md §Returning-Writer Check): whether the newest
-finished diagnosis is more than six months old, and which run folder's contract and snapshot go with
-it. That is the one place that decides it, for every way back into a project.
+It also prints the returning-writer check (state-lifecycle.md §Returning-Writer Check): whether the
+finished diagnosis (the newest, or the one in run_folder) is more than six months old, and which
+contract and snapshot go with it. That is the one place that decides it, for every way back into a project.
 
 `diagnosed` and `diagnosing` need a filesystem check; when no synthesis is found anywhere,
 derivation falls through to `diagnosing` (the safe pre-letter default). Reads the sidecar directly
@@ -123,18 +123,17 @@ def _date(text):
         return None
 
 
-def returning_check(sidecar, project_root, run_folder=None, today=None):
+def returning_check(project_root, run_folder=None, today=None):
     """What to do about a finished diagnosis's age -> [lines]. Letter, date, contract and snapshot all come
-    from one run folder. A date that isn't known is asked for, never taken from a later session."""
+    from one run folder: the one given, when it holds a letter, or else the newest that does. A run still underway
+    changes nothing here: this is about the finished diagnosis. A date that isn't known is asked for, never taken from a later session."""
     head = "  returning-writer check: "
     today = today or datetime.date.today()
     if not _letter_exists(project_root, run_folder):
         return [head + "not needed (no finished diagnosis)"]
-    unfinished = unfinished_run(sidecar if isinstance(sidecar, dict) else {}, project_root, run_folder)
-    if unfinished:
-        return [head + "NOT NOW (runs/%s has no letter yet: ask the writer whether to finish that run or leave it)"
-                % os.path.basename(os.path.normpath(unfinished))]
     found = [f for f in _run_folders(project_root, run_folder) if _files(f, _LETTER_RE)]
+    if run_folder and _files(run_folder, _LETTER_RE):
+        found = [run_folder]  # the work rests on this diagnosis, whatever is newer
     dated = [f for f in found if _date(os.path.basename(os.path.normpath(f)))]
     folder = (dated or found or [None])[-1]
     name = "runs/" + os.path.basename(os.path.normpath(folder)) if folder else "SYNTHESIS.md"
@@ -201,7 +200,7 @@ def run(paths):
     project_root = os.path.dirname(os.path.abspath(sidecar_path))
     node, reason = derive_node(sidecar, project_root=project_root, run_folder=run_folder)
     # a project with no sidecar is `cold`, and can still hold a finished diagnosis to come back to
-    return 0, ["lifecycle-node: %s" % node, "  reason: %s" % reason] + returning_check(sidecar, project_root, run_folder)
+    return 0, ["lifecycle-node: %s" % node, "  reason: %s" % reason] + returning_check(project_root, run_folder)
 
 
 # ---------------------------------------------------------------- self-test
@@ -300,8 +299,8 @@ def run_self_test():
             with open(os.path.join(d, *path), "w", encoding="utf-8", newline="") as fh:
                 fh.write(text)
 
-        def check(sidecar=base, today="2026-12-25"):
-            return "\n".join(returning_check(sidecar, d, today=datetime.date.fromisoformat(today)))
+        def check(today="2026-12-25", run=None):
+            return "\n".join(returning_check(d, run and os.path.join(d, "runs", run), datetime.date.fromisoformat(today)))
         old, new = "2026-01-04_opus46_core-de", "2026-12-20_opus56_core-de"
         put("runs", new, "The_Editorial_Letter_Contract_2026-12-20_opus56.md")
         chk("a_title_that_reads_like_a_letter_is_not_one", node(dict(base), project_root=d) == "diagnosing"
@@ -310,13 +309,14 @@ def run_self_test():
         for kind in ("Editorial_Letter", "Contract", "Manuscript_Snapshot"):
             put("runs", old, "Ferry_%s_2026-01-04_opus46.md" % kind)
         coaching = dict(base, next_action={"key": "coaching"}, last_session={"date": "2026-12-24", "run_folder": old})
-        said = check(coaching)
-        chk("yesterday's_coaching_does_not_make_the_diagnosis_new", "DUE (runs/%s was made 2026-01-04" % old in said)
+        said = check()
+        chk("the_date_is_the_diagnosis's_own", "DUE (runs/%s was made 2026-01-04" % old in said)
         chk("contract_and_snapshot_come_from_the_letter's_run",
             "its contract: runs/%s/Ferry_Contract_2026-01-04_opus46.md" % old in said
             and "its snapshot: runs/%s/Ferry_Manuscript_Snapshot_2026-01-04_opus46.md" % old in said)
-        chk("six_months_is_the_line", "not needed" in check(coaching, "2026-07-06") and "DUE" in check(coaching, "2026-07-07"))
-        chk("a_project_with_no_sidecar_is_checked_too", "DUE" in check(None))
+        chk("six_months_is_the_line", "not needed" in check("2026-07-06") and "DUE" in check("2026-07-07"))
+        chk("a_project_with_no_sidecar_is_checked_too", any("DUE" in ln for ln in returning_check(
+            d, today=datetime.date(2026, 12, 25))) and run([d])[1][0] == "lifecycle-node: cold")
         # a new run has begun: its passes come first, whatever older runs left behind
         put("runs", new, "Ferry_Contract_2026-12-20_opus56.md")
         older = {"readiness": [{"dimension": "query"}], "revision_progress": {"steps_complete": 2}}
@@ -325,32 +325,30 @@ def run_self_test():
             for key in ("run_passes", "run_synthesis", "run_audits"):
                 sc = dict(base, next_action={"key": key}, last_session=last, **older)
                 chk("unfinished_run_is_diagnosing_%s_%s" % (label, key),
-                    node(sc, project_root=d) == "diagnosing" and "NOT NOW (runs/%s" % new in check(sc))
+                    node(sc, project_root=d) == "diagnosing")
+        # that run doesn't hide the older diagnosis's age from anything that still rests on it
+        chk("an_unfinished_run_does_not_stop_the_check", "DUE (runs/%s" % old in check()
+            and "DUE (runs/%s" % old in check(run=new))
         chk("coaching_on_the_old_run_is_not_an_unfinished_one", node(coaching, project_root=d) == "diagnosed"
-            and "DUE (runs/%s" % old in check(coaching))
-        chk("only_a_step_before_the_letter_means_unfinished",
-            node(dict(coaching, last_session={"run_folder": new}), project_root=d) == "diagnosed")
+            and node(dict(coaching, last_session={"run_folder": new}), project_root=d) == "diagnosed")
         chk("the_run_the_sidecar_names_is_the_one_that_counts",
             node(dict(base, last_session={"run_folder": old}), project_root=d) == "diagnosed")
-        # the writer leaves that run: its folder stays, and the older diagnosis is asked about again
-        begun = dict(base, last_session={"run_folder": new})
-        left = dict(begun, next_action={"key": "coaching"}, last_session={"run_folder": old})
-        chk("leaving_an_unfinished_run_brings_the_check_back", "NOT NOW" in check(begun)
-            and "DUE (runs/%s" % old in check(left) and node(left, project_root=d) == "diagnosed")
         # its letter arrives: the new diagnosis is the one that counts
         put("runs", new, "Ferry_Core_DE_Synthesis_2026-12-20_opus56.md")
-        chk("a_finished_new_run_is_not_due", "not needed (runs/%s: made" % new in check(coaching))
+        chk("a_finished_new_run_is_not_due", "not needed (runs/%s: made" % new in check())
+        chk("an_older_diagnosis_the_writer_chose_is_checked_by_its_own_age", "DUE (runs/%s" % old in check(run=old)
+            and "its contract: runs/%s/" % old in check(run=old) and "its snapshot: runs/%s/" % old in check(run=old))
         # once per return: an answer about this diagnosis holds for six months, one about another doesn't
         shutil.rmtree(os.path.join(d, "runs", new))
         for about, day, due in ((old, "2026-12-01", False), (old, "2026-05-01", True), ("other", "2026-12-01", True),
                                 (old, "2027-05-01", True), (old, "2026-13-45", True)):
             put("Diagnostic_State.md", text="# State\n<!-- returning-check: runs/%s %s -->\n" % (about, day))
-            chk("asked_%s_%s" % (about, day), ("DUE" in check(coaching)) == due)
+            chk("asked_%s_%s" % (about, day), ("DUE" in check()) == due)
         os.remove(os.path.join(d, "Diagnostic_State.md"))
-        chk("a_date_still_to_come_is_not_a_date", "ASK WHEN" in check(coaching, "2025-12-25"))
+        chk("a_date_still_to_come_is_not_a_date", "ASK WHEN" in check("2025-12-25"))
         # no date anywhere: ask
         os.rename(os.path.join(d, "runs", old), os.path.join(d, "runs", "first"))
-        chk("a_run_with_no_date_is_asked_about", "ASK WHEN (runs/first has no date" in check(coaching))
+        chk("a_run_with_no_date_is_asked_about", "ASK WHEN (runs/first has no date" in check())
         shutil.rmtree(os.path.join(d, "runs"))
         put("SYNTHESIS.md")
         chk("a_root_synthesis_alone_is_asked_about", "ASK WHEN (SYNTHESIS.md" in check() and "its snapshot: none on file" in check())

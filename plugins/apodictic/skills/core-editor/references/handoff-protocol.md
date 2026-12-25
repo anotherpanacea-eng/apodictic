@@ -136,7 +136,7 @@ When `/start` fires and `Diagnostic_State.md` exists with the Mode section showi
 
 2. **Read existing project state from `Diagnostic_State.md`.** Contract, prior findings, root causes, triage — all persist. No re-intake needed.
 
-3. **Check the diagnosis's age, then what changed.** Run `state-lifecycle.md` §Returning-Writer Check before comparing anything with the old diagnosis, and settle a **NOT NOW** with the writer as it describes. When it ends in a **full analysis**, skip the comparison below, do steps 4 and 5, and start that instead. After any other result, still check the scene here; when the result was a **revision round**, start it after step 5. If the writer revised the scene during execution mode:
+3. **Check the diagnosis's age, then what changed.** Run `state-lifecycle.md` §Returning-Writer Check before comparing anything with the old diagnosis. When it ends in a **full analysis**, skip the comparison below, do steps 4 and 5, and start that instead. After any other result, still check the scene here; when the result was a **revision round**, start it after step 5. If the writer revised the scene during execution mode:
    - Run a targeted delta check on the revised scene against the original diagnosis.
    - Report: what's resolved, what's still present, any new issues introduced.
    - Update `Diagnostic_State.md` with revision progress.
