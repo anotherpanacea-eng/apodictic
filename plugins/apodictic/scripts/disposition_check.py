@@ -227,13 +227,14 @@ def _validate_record(fid, rec, where, schema):
 
 def check(sidecar_obj, ledger_text, letter_text, report_texts, triage_texts, state_text,
           assessment_text, strict=False, sidecar_parse_ok=True, *, evidence_texts=None, draft=".",
-          drafts=None):
+          drafts=None, why_unclear="this run folder can't be tied to one draft"):
     """Run the disposition audit over already-read inputs. Returns (code, lines).
 
     evidence_texts = archived completion artifacts (project root + runs/*) read for DP2.6
     supersedence corroboration ONLY — never merged into report_texts (DP2.1/DP2.5 scoping).
     draft = the draft the ledger belongs to; drafts = every draft in the project that has a ledger
-    (None when the project's folders were not read, which skips DP2.7)."""
+    (None when the project's folders were not read, which skips DP2.7). why_unclear = what to tell
+    the author when draft is art.UNCLEAR_DRAFT."""
     lines, errs, warns, notes = [], [], [], []
     if art is None or ft is None:
         return 2, ["disposition-check: apodictic_artifacts/finding_trace unavailable — cannot run"]
@@ -442,7 +443,10 @@ def check(sidecar_obj, ledger_text, letter_text, report_texts, triage_texts, sta
                      "counts for nothing" % name)
     # Marks that name no draft count for nothing, so the finding is open. Show the ones the author
     # may still mean, until a mark that names this draft answers them.
-    for fid in sorted(set(unlabelled) & set(inv)):
+    clear = draft != art.UNCLEAR_DRAFT
+    if inv and not clear:
+        notes.append("no fixed, declined or deferred mark counts here: %s" % why_unclear)
+    for fid in sorted(set(unlabelled) & set(inv)) if clear else ():
         if fid not in markers and fid not in records and fid not in resolved_ids:
             notes.append("%s is marked %s, but the mark names no draft, or not clearly one, so it counts as open. Ask the "
                          "author whether it still stands for %s, unless the Coaching Log says you have" % (
@@ -507,7 +511,7 @@ def run(paths, strict=False):
                  _read(assessment) if assessment else None,
                  strict=strict, sidecar_parse_ok=sc_ok,
                  evidence_texts=[t for t in (_read(e) for e in evidence) if t is not None],
-                 draft=draft, drafts=drafts)
+                 draft=draft, drafts=drafts, **({"why_unclear": art.why_unclear(home)} if home else {}))
 
 
 # ---------------------------------------------------------------- self-test

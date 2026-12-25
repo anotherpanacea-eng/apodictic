@@ -147,6 +147,8 @@ def draft_name(raw):
     parts = name.split("/")
     if name == ".":
         return name
+    if name == UNCLEAR_DRAFT:
+        return None
     if any(p.strip() in ("", ".", "..") for p in parts) or ("runs" in parts and (len(parts) != 2 or parts[0] != "runs")):
         return None
     return name
@@ -172,7 +174,15 @@ def draft_ledgers(run_folder):
     return sorted(glob.glob(os.path.join(glob.escape(run_folder), "*_Findings_Ledger_*.md")))
 
 
-UNCLEAR_DRAFT = "(unclear)"  # no marker or map key can spell this, so no mark ever counts for it
+UNCLEAR_DRAFT = "(unclear)"  # draft_name and draft_marks refuse it, so no mark ever counts for it
+
+
+def why_unclear(run_folder):
+    """Why draft_for_marks gave UNCLEAR_DRAFT for this run folder, in words for the author."""
+    if len(draft_ledgers(run_folder)) > 1:
+        return "this run folder holds more than one Findings Ledger, so a finding number there is not clear"
+    return ("this run folder is outside the project, so its marks can't be tied to a draft. Move it into the "
+            "project's runs/ folder and run this again")
 
 
 def draft_for_marks(run_folder, sidecar=None):
@@ -250,6 +260,8 @@ def fold_marks(events):
 def draft_marks(execution, draft):
     """(states, dispositions) for one draft: THE reader, for every consumer. A project whose gate
     log is older than finding_marks is read from the log."""
+    if draft == UNCLEAR_DRAFT:
+        return {}, {}
     execution = execution if isinstance(execution, dict) else {}
     marks = execution.get("finding_marks")
     if marks is None:
@@ -502,7 +514,7 @@ def run_self_test():
     bad = ("", ".", "runs", "runs/", "runs/.", "runs/..", "runs/d2/..", "runs/d2/.", "runs/d2...", "runs/d2,", "runs/d2//",
            "runs//d2", "./runs/d2", "../runs/d2", "../../runs/d2", "/runs/d2", "/x/runs/d2", "old/runs/d2", "runs/runs/d2",
            "runs/d1/../d2", "runs/d1/runs/d2", "runs/d2/runs/d1", "runs/d2 in: runs/d1", "runs/d2, runs/d1", "runs/d1, runs/d2",
-           "runs/d2 and runs/d1", "runs/d2 d1", "Runs/d2", "runs/ d2", "runs/D2", "`runs/d2`", "d2")
+           "runs/d2 and runs/d1", "runs/d2 d1", "Runs/d2", "runs/ d2", "runs/D2", "`runs/d2`", "d2", UNCLEAR_DRAFT)
 
     def places(label):
         event = {"finding_deltas": {"F-P5-01": "revised"}}
@@ -541,6 +553,8 @@ def run_self_test():
               {"finding_marks": {"runs/d2": {"states": [], "dispositions": 3}}},
               {"gate_events": [None, {"draft": "runs/d2", "finding_deltas": [], "disposition_deltas": 1},
                                {"draft": "runs/d2", "finding_deltas": {"F-P5-01": []}}]}]
+    held = {"finding_marks": {UNCLEAR_DRAFT: {"states": {"F-P5-01": "revised"}, "dispositions": {"F-P5-02": {}}}}}
+    check("an_unclear_draft_has_no_marks", [] if draft_marks(held, UNCLEAR_DRAFT) == ({}, {}) else ["read"], True)
     check("malformed_marks_count_for_nothing", [] if all(draft_marks(ex, "runs/d2") == ({}, {}) for ex in broken)
           else ["a malformed map was read"], True)
     # case-insensitive kind; en-dash reason separator accepted

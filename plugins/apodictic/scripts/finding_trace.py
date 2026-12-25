@@ -240,7 +240,8 @@ def event_advanced_revised_ids(sidecar_text, run_folder, sidecar_path):
 
 
 def trace(ledger_text, letter_text, sidecar_text, revision_texts=None, completion_texts=None,
-          retcon_texts=None, strict=False, event_advanced=None, draft=".", reports_about_another=False):
+          retcon_texts=None, strict=False, event_advanced=None, draft=".", reports_about_another=False,
+          why_unclear="this run folder can't be tied to one draft"):
     """Run the cross-artifact trace. Returns (code, lines).
 
     revision_texts   = ALL revision-stage artifacts (session plans + completed revisions) — the
@@ -260,12 +261,14 @@ def trace(ledger_text, letter_text, sidecar_text, revision_texts=None, completio
                        neither counts.
     reports_about_another = the completed reports close an earlier draft's round (the run folder
                        holds a round-trip record), so a bare number in them is not this draft's.
+    why_unclear      = what to tell the author when draft is art.UNCLEAR_DRAFT.
     """
     lines, errs, warns, notes = [], [], [], []
 
     inv = ledger_inventory(ledger_text)
     if not inv:
         return 0, ["finding-trace: no ledger findings found — nothing to trace"]
+    clear = draft != art.UNCLEAR_DRAFT
 
     have_letter = letter_text is not None
     have_sidecar = sidecar_text is not None
@@ -337,8 +340,8 @@ def trace(ledger_text, letter_text, sidecar_text, revision_texts=None, completio
     if have_sidecar and sc_ok and synth_cleared:
         for fid in sorted(inv):
             if inv[fid] in _SYNTH_BOUND and fid not in finding_states and old_states.get(fid) in _STATES:
-                notes.append("%s was recorded as %s before marks named a draft, so it counts as open "
-                             "until the coach records it for %s" % (fid, old_states[fid], draft))
+                notes.append("%s was recorded as %s before marks named a draft, so it counts as open%s"
+                             % (fid, old_states[fid], " until the coach records it for %s" % draft if clear else ""))
             elif inv[fid] in _SYNTH_BOUND and fid not in finding_states:
                 warns.append("W1 coverage: %s (%s) locked but has no recorded state"
                              % (fid, inv[fid]))
@@ -410,7 +413,9 @@ def trace(ledger_text, letter_text, sidecar_text, revision_texts=None, completio
             rev_mark = "—"
         lines.append("  %-12s sev=%-9s state=%-9s letter=%-7s rev=%s" % (fid, inv[fid], state, mark, rev_mark))
 
-    for fid in sorted((unlabelled & set(inv)) - resolved_ids):
+    if not clear:
+        lines.append("  note: no fixed, declined or deferred mark counts here: %s" % why_unclear)
+    for fid in sorted((unlabelled & set(inv)) - resolved_ids) if clear else ():
         lines.append("  note: %s is marked resolved, but the marker names no draft, or not clearly one, so it counts as "
                      "open. If it is about this draft, write `<!-- resolved: %s in: %s -->`" % (fid, fid, draft))
     lines += ["  note: %s" % n for n in notes]
@@ -520,7 +525,7 @@ def run(paths, strict=False):
                  revision_texts=revision_texts, completion_texts=completion_texts,
                  retcon_texts=retcon_texts, strict=strict, event_advanced=event_advanced,
                  draft=art.draft_for_marks(run_folder, sidecar),
-                 reports_about_another=closes_earlier_draft(run_folder))
+                 reports_about_another=closes_earlier_draft(run_folder), why_unclear=art.why_unclear(run_folder))
 
 
 # ---------------------------------------------------------------- self-test

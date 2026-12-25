@@ -483,11 +483,7 @@ def _record_marks(event, phase, run_folder, manifest, resolved, sidecar):
         return []
     draft = art.draft_for_marks(run_folder, sidecar)
     if draft == art.UNCLEAR_DRAFT:
-        return ["no finding marks recorded: " + (
-            "this run folder holds more than one Findings Ledger, so a finding number there is not clear"
-            if len(art.draft_ledgers(run_folder)) > 1 else
-            "this run folder is outside the project, so its marks can't be tied to a draft. Move it into "
-            "the project's runs/ folder and clear the gate again")]
+        return ["no finding marks recorded: %s" % art.why_unclear(run_folder)]
     left_out = []
     event["draft"] = draft
     if art.event_draft(event) is None:
@@ -670,7 +666,8 @@ def _clearing_report_lines(run_folder):
                                         completion_texts=completion_texts,
                                         retcon_texts=retcon_texts, event_advanced=ev_adv,
                                         draft=art.draft_for_marks(run_folder, sidecar),
-                                        reports_about_another=_ft.closes_earlier_draft(run_folder))
+                                        reports_about_another=_ft.closes_earlier_draft(run_folder),
+                                        why_unclear=art.why_unclear(run_folder))
             lines.append("  finding-ID trace (display only; the gate row already enforced integrity):")
             for ln in ft_lines:
                 lines.append("  " + ln)
@@ -1802,6 +1799,19 @@ def run_self_test():
     check("two_ledgers_in_a_folder_record_nothing", any("more than one Findings Ledger" in ln for ln in said)
           and marks(state_of(twice), "states", "runs/d2") == both
           and not any("state=delivered" in ln for ln in _ft.run([os.path.join(twice, "runs", "d2")])[1]))
+    # The spelling the tools once suggested there settles nothing either, in either tool.
+    for mark in ("resolved: F-P5-01 in: (unclear)", "declined: F-P5-01 in: (unclear) — on purpose"):
+        write(twice, "runs/d2/Proj_Revision_Report_d2.md", "# Revision Report\n<!-- %s -->\n" % mark)
+        write(twice, "runs/d2/Submission_Readiness_Assessment_d2.md", "## Readiness Verdict: READY\n**Declined Must-Fixes:** F-P5-01\n")
+        here = os.path.join(twice, "runs", "d2")
+        (code_t, said_t), (_code, said_d) = _ft.run([here], strict=True), _dc.run([here])
+        check("no_mark_counts_in_an_unclear_folder %s" % mark.split(":")[0],
+              code_t == 1 and any("W2" in ln and "F-P5-01" in ln for ln in said_t)
+              and not any("rev=done" in ln or "rev=planned" in ln for ln in said_t)
+              and any("0 marker(s)" in ln for ln in said_d) and not any(ln.endswith("active") for ln in said_d)
+              and all(any("more than one Findings Ledger" in ln for ln in said) for said in (said_t, said_d))
+              and not any("(unclear)" in ln for ln in said_t + said_d))
+
     # A run folder on another Windows drive, reached through a link: no path from the sidecar leads to
     # it, so it isn't the project root (`.`) and nothing is recorded.
     split = project(events=[dict(on("d1", "run_spot_check", both), run_folder=".", draft=".")])
