@@ -557,8 +557,13 @@ def _intake_voice(command, args):
         return _usage(command, usage)
     if command == "revision-memory" and "--record" in args:
         # The author answers at their own terminal: inherit it (no capture, even on Windows).
-        return subprocess.run([sys.executable, str(Path(__file__).resolve().parent / script), *args],
-                              env=dict(os.environ, PYTHONUTF8="1", PYTHONIOENCODING="utf-8")).returncode
+        child = subprocess.Popen([sys.executable, str(Path(__file__).resolve().parent / script), *args],
+                                 env=dict(os.environ, PYTHONUTF8="1", PYTHONIOENCODING="utf-8"))
+        while True:
+            try:
+                return child.wait()
+            except KeyboardInterrupt:
+                pass  # the child gets Ctrl-C too, and it says what was recorded
     if command == "coaching-history" and args[0] == "delete":
         if len(args) < 2:
             _line("Error: coaching-history delete requires <project_root>", error=True)
