@@ -52,8 +52,10 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 # (the <!-- resolved: F-… --> ids in the run folder) — see _finding_deltas.
 # Finding DISPOSITIONS (declined/deferred, docs/finding-dispositions.md) are an
 # OVERLAY, never a lifecycle state: revision_round clears additionally freeze the
-# run's disposition markers into event.disposition_deltas (full records), folded
-# into execution.finding_dispositions last-event-wins — see _disposition_deltas.
+# run's disposition markers into event.disposition_deltas (full records), last
+# event wins — see _disposition_deltas.
+# Finding numbers restart with each draft, so a clearing event names its draft and
+# the fold keeps each draft's marks apart (apodictic_artifacts §Which draft).
 _PHASE_FINDING_STATE = {"run_synthesis": "locked", "run_spot_check": "delivered",
                         "revision_round": "revised"}
 _STATE_RANK = {"locked": 1, "delivered": 2, "revised": 3}
@@ -324,7 +326,7 @@ def is_clearing(events, idx):
 
 
 def fold_pointer(events, manifest):
-    """Derive (phase, allowed_next, pending_gate, finding_states) from the event log."""
+    """Derive (phase, allowed_next, pending_gate, finding_marks) from the event log."""
     phases = manifest.get("phases", {})
     order = list(phases.keys())
 
@@ -351,25 +353,23 @@ def fold_pointer(events, manifest):
     else:
         allowed_next = list(phases.get(frontier, {}).get("allowed_next", []))
 
-    finding_states = {}
+    return {"phase": frontier, "allowed_next": allowed_next, "pending_gate": pending,
+            "finding_marks": art.fold_marks(events) if art is not None else {}}
+
+
+def _older_maps(events):
+    """(finding_states, finding_dispositions) as the gate wrote them before marks named a draft. Only
+    check_state uses it, to audit a project the new gate has not touched; no decision reads it."""
+    states, records = {}, {}
     for e in events:
         for fid, st in (_ev(e).get("finding_deltas") or {}).items():
-            if _STATE_RANK.get(st, 0) >= _STATE_RANK.get(finding_states.get(fid), 0):
-                finding_states[fid] = st
-
-    # Finding dispositions (docs/finding-dispositions.md): an OVERLAY beside finding_states, never a
-    # lifecycle state — the rank-monotonic fold above is untouched. Last-event-wins per id (a later
-    # disposition overwrites an earlier one); supersedence by `revised` is a READ-time precedence
-    # rule (consumers check finding_states first), so a superseded record is kept here, not dropped.
-    finding_dispositions = {}
-    for e in events:
+            if _STATE_RANK.get(st, 0) >= _STATE_RANK.get(states.get(fid), 0):
+                states[fid] = st
         dd = _ev(e).get("disposition_deltas")
         if isinstance(dd, dict):
-            for fid, rec in dd.items():
-                finding_dispositions[fid] = rec
+            records.update(dd)
+    return states, records
 
-    return {"phase": frontier, "allowed_next": allowed_next, "pending_gate": pending,
-            "finding_states": finding_states, "finding_dispositions": finding_dispositions}
 
 
 # ---------------------------------------------------------------- write / migrate
@@ -413,7 +413,7 @@ def append_event(sidecar, event, manifest):
     ex["state_version"] = _STATE_VERSION
     ex.pop("gates", None)  # deprecated; gate_events is canonical
 
-    # Write the pointer EXACTLY as the fold computes it — clear stale phase / finding_states when the
+    # Write the pointer EXACTLY as the fold computes it — clear stale phase / finding_marks when the
     # fold no longer supports them, so the recomputable pointer never lags the log (Codex #28 P2).
     ptr = fold_pointer(ex["gate_events"], manifest)
     if ptr["phase"] is not None:
@@ -425,17 +425,13 @@ def append_event(sidecar, event, manifest):
         ex["pending_gate"] = ptr["pending_gate"]
     else:
         ex.pop("pending_gate", None)  # omitted when none (never null)
-    if ptr["finding_states"]:
-        ex["finding_states"] = ptr["finding_states"]
+    # finding_marks is written as the fold computes it. A superseded record stays (supersedence is
+    # read-time precedence, never a deletion). The older finding_states / finding_dispositions maps
+    # name no draft: they are left as they are, and nothing reads them for a decision.
+    if ptr["finding_marks"]:
+        ex["finding_marks"] = ptr["finding_marks"]
     else:
-        ex.pop("finding_states", None)
-    # finding_dispositions mirrors finding_states handling exactly: written as the fold computes it,
-    # cleared when the fold no longer supports it. A pointer write leaves SUPERSEDED records
-    # untouched (supersedence is read-time precedence, never a write-time deletion or rewrite).
-    if ptr["finding_dispositions"]:
-        ex["finding_dispositions"] = ptr["finding_dispositions"]
-    else:
-        ex.pop("finding_dispositions", None)
+        ex.pop("finding_marks", None)
     if event.get("run_folder"):
         ex["run_folder"] = event["run_folder"]
 
@@ -479,32 +475,59 @@ def _lock_eligible(run_folder, manifest, resolved):
         return []
 
 
-def _finding_deltas(phase, run_folder, manifest, resolved):
-    if phase not in _PHASE_FINDING_STATE:
-        return {}
+def _record_marks(event, phase, run_folder, manifest, resolved, sidecar):
+    """Put this clear's marks, and the draft they are about, on the event. Returns the marks left
+    out, one line each with the reason, so nothing the author said is dropped in silence."""
+    event["finding_deltas"] = {}
+    if art is None or phase not in _PHASE_FINDING_STATE:
+        return []
+    draft = art.draft_for_marks(run_folder, sidecar)
+    if draft == art.UNCLEAR_DRAFT:
+        return ["no finding marks recorded: %s" % art.why_unclear(run_folder)]
+    left_out = []
+    event["draft"] = draft
+    if art.event_draft(event) is None:
+        # Reached through a link, or the sidecar sits in the run folder itself: spell the same
+        # folder so that the event's two names for it agree.
+        event["run_folder"] = draft
+    event["finding_deltas"] = _finding_deltas(phase, run_folder, manifest, resolved, draft, left_out)
+    dd = _disposition_deltas(phase, run_folder, manifest, resolved, sidecar, draft, left_out,
+                             exclude_ids=set(event["finding_deltas"]))
+    if dd:
+        event["disposition_deltas"] = dd
+    return left_out
+
+
+def _wrong_draft(marker, draft):
+    return ("it names %s, and this gate records %s" % (marker["draft"], draft) if marker["draft"] else
+            "it names no draft, or not clearly one. If it is about this draft, write `in: %s` after "
+            "the number, and no other `in:` in the marker" % draft)
+
+
+def _finding_deltas(phase, run_folder, manifest, resolved, draft, left_out):
     keys = manifest.get("artifact_keys", {})
-    if phase == "revision_round":
-        # revised marks ONLY the resolved subset — the <!-- resolved: F-… --> ids in the gate's
-        # required revision_report artifact (a narrow *_Revision_Report_*.md, so a Revision
-        # Calendar or other *_Revision_*.md can't satisfy the gate or contribute deltas), never
-        # every ledger finding. Lazy import keeps run_gate free of a hard finding_trace dependency.
-        try:
-            import finding_trace as _ft
-        except ImportError:
-            return {}
-        report = resolved.get("revision_report") or _resolve(run_folder, keys.get("revision_report", ""), _runlabel(run_folder))
-        if not report:
-            return {}
-        resolved_ids = _ft.resolved_cited_ids(_ft._read(report) or "")
-        # Intersect with the ledger inventory so a typo'd/stale marker can't write a phantom
-        # finding_states key — the same self-consistency every other phase has (it only ever
-        # marks _ledger_finding_ids). finding-trace E2 is the post-hoc backstop; this is the
-        # write-time guard so the gate clear itself never emits an off-ledger id.
-        led = resolved.get("findings_ledger") or _resolve(run_folder, keys.get("findings_ledger", ""), _runlabel(run_folder))
-        ledger_ids = set(_ledger_finding_ids(led))
-        return {fid: "revised" for fid in resolved_ids & ledger_ids}
     led = resolved.get("findings_ledger") or _resolve(run_folder, keys.get("findings_ledger", ""), _runlabel(run_folder))
-    return {fid: _PHASE_FINDING_STATE[phase] for fid in _ledger_finding_ids(led)}
+    ledger_ids = set(_ledger_finding_ids(led))
+    if phase != "revision_round":
+        return {fid: _PHASE_FINDING_STATE[phase] for fid in ledger_ids}
+    # revised marks ONLY the resolved subset — the <!-- resolved: F-… in: <draft> --> ids in the
+    # gate's required revision_report artifact (a narrow *_Revision_Report_*.md, so a Revision
+    # Calendar or other *_Revision_*.md can't satisfy the gate or contribute deltas), never every
+    # ledger finding. A round-trip report also closes the EARLIER draft's findings; those markers
+    # name that draft and are not about this ledger. The ledger check is the write-time guard
+    # against a typo'd number (finding-trace E2 is the post-hoc backstop).
+    report = resolved.get("revision_report") or _resolve(run_folder, keys.get("revision_report", ""), _runlabel(run_folder))
+    try:
+        with open(report, encoding="utf-8") as fh:
+            markers = art.parse_resolved_markers(fh.read())
+    except (OSError, TypeError, UnicodeDecodeError):
+        return {}
+    deltas = {m["id"]: "revised" for m in markers if m["draft"] == draft and m["id"] in ledger_ids}
+    for m in markers:
+        if m["id"] not in deltas:
+            left_out.append("resolved %s not recorded: %s" % (m["id"], "it is not in this draft's ledger"
+                                                              if m["draft"] == draft else _wrong_draft(m, draft)))
+    return deltas
 
 
 def _disposition_valid(rec):
@@ -521,10 +544,10 @@ def _disposition_valid(rec):
     return bool(rec.get("reason", "").strip())
 
 
-def _disposition_deltas(phase, run_folder, manifest, resolved, sidecar, exclude_ids=()):
+def _disposition_deltas(phase, run_folder, manifest, resolved, sidecar, draft, left_out, exclude_ids=()):
     """disposition_deltas for a clearing event — {F-id: full apodictic.finding_disposition.v1
     record}, frozen from the run's pinned disposition markers (docs/finding-dispositions.md) so
-    fold_pointer recomputes execution.finding_dispositions from the log alone. Sibling of
+    fold_marks recomputes the draft's dispositions from the log alone. Sibling of
     _finding_deltas; active for the revision_round phase only.
 
     Marker homes scanned, in precedence order (a later home wins per id, and within a home the
@@ -535,7 +558,7 @@ def _disposition_deltas(phase, run_folder, manifest, resolved, sidecar, exclude_
     (parse_disposition_markers), never a local copy.
 
     Write-time guards (mirroring _finding_deltas' phantom-id filter): a marker is frozen only when
-    it names a LEDGER finding whose sidecar lifecycle state is 'delivered' (the write
+    it names THIS draft and a LEDGER finding whose state on this draft is 'delivered' (the write
     precondition; 'revised' is supersedence — a no-op here), is NOT in this clear's resolved
     subset (`exclude_ids` — the same-event revise+disclaim launder check_state rejects), and its
     record validates (_disposition_valid). A skipped marker is surfaced as marker/sidecar lag by
@@ -554,7 +577,7 @@ def _disposition_deltas(phase, run_folder, manifest, resolved, sidecar, exclude_
             with open(sidecar, encoding="utf-8") as fh:
                 meta = json.load(fh)
             session = meta.get("session_count") or 0
-            states = (meta.get("execution") or {}).get("finding_states") or {}
+            states, _records = art.draft_marks(meta.get("execution"), draft)
         except (OSError, ValueError):
             pass
     sources = []  # (path, source) in precedence order — later wins
@@ -567,7 +590,7 @@ def _disposition_deltas(phase, run_folder, manifest, resolved, sidecar, exclude_
     report = resolved.get("revision_report") or _resolve(run_folder, keys.get("revision_report", ""), runlabel)
     if report:
         sources.append((report, "author"))
-    deltas = {}
+    deltas, skipped = {}, {}
     for path, source in sources:
         try:
             with open(path, encoding="utf-8") as fh:
@@ -576,7 +599,18 @@ def _disposition_deltas(phase, run_folder, manifest, resolved, sidecar, exclude_
             continue
         for m in art.parse_disposition_markers(text):
             fid = m["id"]
-            if fid not in ledger_ids or fid in exclude_ids or states.get(fid) != "delivered":
+            why = (_wrong_draft(m, draft) if m["draft"] != draft else
+                   "it is not in this draft's ledger" if fid not in ledger_ids else
+                   "this report also marks it resolved" if fid in exclude_ids else
+                   "" if states.get(fid) == "delivered" else
+                   "no state is recorded for it on this draft. If this draft's letter covers it, clear the "
+                   "run_spot_check gate for this run folder first, which records it as delivered" if fid not in states else
+                   "its state on this draft is %s, and only a delivered finding can be set aside"
+                   % states[fid])
+            if why:
+                # The Coaching Log keeps every draft's marks, so another draft's there is history.
+                if not (m["draft"] not in (None, draft) and os.path.basename(path) == "Diagnostic_State.md"):
+                    skipped[fid] = "%s %s not recorded: %s" % (m["kind"], fid, why)
                 continue
             rec = {"schema": "apodictic.finding_disposition.v1", "id": fid,
                    "disposition": m["kind"], "reason": m["reason"], "source": source,
@@ -586,6 +620,10 @@ def _disposition_deltas(phase, run_folder, manifest, resolved, sidecar, exclude_
                 rec["trigger"] = m["trigger"]
             if _disposition_valid(rec):
                 deltas[fid] = rec
+            else:
+                skipped[fid] = "%s %s not recorded: it needs a reason%s" % (
+                    m["kind"], fid, ", and `until:` with a trigger" if m["kind"] == "deferred" else "")
+    left_out += [line for fid, line in sorted(skipped.items()) if fid not in deltas]
     return deltas
 
 
@@ -626,7 +664,10 @@ def _clearing_report_lines(run_folder):
                                         _ft._read(letter) if letter else None,
                                         sidecar_text, revision_texts=revision_texts,
                                         completion_texts=completion_texts,
-                                        retcon_texts=retcon_texts, event_advanced=ev_adv)
+                                        retcon_texts=retcon_texts, event_advanced=ev_adv,
+                                        draft=art.draft_for_marks(run_folder, sidecar),
+                                        reports_about_another=_ft.closes_earlier_draft(run_folder),
+                                        why_unclear=art.why_unclear(run_folder))
             lines.append("  finding-ID trace (display only; the gate row already enforced integrity):")
             for ln in ft_lines:
                 lines.append("  " + ln)
@@ -686,11 +727,8 @@ def cmd_gate(phase, run_folder, manifest, strict_warnings=False, write=False):
             if result == "passed":
                 event["attested_contract"] = []  # no-attest gate; explicit empty contract
                 event["attested_items"] = []
-                event["finding_deltas"] = _finding_deltas(phase, run_folder, manifest, resolved)
-                dd = _disposition_deltas(phase, run_folder, manifest, resolved, sidecar,
-                                         exclude_ids=set(event["finding_deltas"]))
-                if dd:
-                    event["disposition_deltas"] = dd
+                lines += ["  note: " + ln for ln in
+                          _record_marks(event, phase, run_folder, manifest, resolved, sidecar)]
             if append_event(sidecar, event, manifest):
                 lines.append("  (recorded execution.gate_events += %s/%s in %s)"
                              % (phase, result, os.path.basename(sidecar)))
@@ -747,12 +785,9 @@ def cmd_attest(phase, run_folder, manifest, write=False):
             event = {"gate": phase, "result": "passed", "provenance": "mechanical",
                      "ts": _now_iso(), "run_folder": _rel_run_folder(run_folder, sidecar),
                      "checks": checks, "attested_items": list(contract),
-                     "attested_contract": list(contract),
-                     "finding_deltas": _finding_deltas(phase, run_folder, manifest, resolved)}
-            dd = _disposition_deltas(phase, run_folder, manifest, resolved, sidecar,
-                                     exclude_ids=set(event["finding_deltas"]))
-            if dd:
-                event["disposition_deltas"] = dd
+                     "attested_contract": list(contract)}
+            lines += ["  note: " + ln for ln in
+                      _record_marks(event, phase, run_folder, manifest, resolved, sidecar)]
             if phase == "run_synthesis":
                 # Lock-time refutation-eligible set (AP-HYB-1b): refutation-coverage reads it
                 # so a HIGH that 6b later weakens still counts toward a binding cap.
@@ -867,6 +902,11 @@ def check_state(sidecar, manifest, strict=False):
         elif e.get("reason"):
             errs.append("%s: 'reason' only valid on skipped/deferred" % where)
         # finding_deltas clearing-only + inner shapes
+        if "draft" in e and not (isinstance(e["draft"], str) and e["draft"]):
+            errs.append("%s: 'draft' must name a run folder" % where)
+        elif "draft" in e and art is not None and art.event_draft(e) is None:
+            errs.append("%s: 'draft' %r and run_folder %r do not name the same run folder, so its marks count for nothing"
+                        % (where, e["draft"], e.get("run_folder")))
         if e.get("finding_deltas"):
             if not is_clearing(events, i):
                 errs.append("%s: finding_deltas only on a clearing passed" % where)
@@ -942,11 +982,16 @@ def check_state(sidecar, manifest, strict=False):
         errs.append("pointer drift: execution.allowed_next=%r but fold=%r" % (ex.get("allowed_next"), ptr["allowed_next"]))
     if ex.get("pending_gate") != ptr["pending_gate"]:
         errs.append("pointer drift: execution.pending_gate=%r but fold=%r" % (ex.get("pending_gate"), ptr["pending_gate"]))
-    if (ex.get("finding_states") or {}) != ptr["finding_states"]:
-        errs.append("pointer drift: execution.finding_states=%r but fold=%r" % (ex.get("finding_states"), ptr["finding_states"]))
-    if (ex.get("finding_dispositions") or {}) != ptr["finding_dispositions"]:
-        errs.append("pointer drift: execution.finding_dispositions=%r but fold=%r"
-                    % (ex.get("finding_dispositions"), ptr["finding_dispositions"]))
+    # A project the draft-naming gate has not written to yet has no finding_marks; readers fold the
+    # log themselves (art.draft_marks). Its older maps must still match the log, as they always did.
+    named = any(_ev(e).get("draft") for e in events)
+    if (named or "finding_marks" in ex) and (ex.get("finding_marks") or {}) != ptr["finding_marks"]:
+        errs.append("pointer drift: execution.finding_marks=%r but fold=%r"
+                    % (ex.get("finding_marks"), ptr["finding_marks"]))
+    if not named:
+        for key, want in zip(("finding_states", "finding_dispositions"), _older_maps(events)):
+            if (ex.get(key) or {}) != want:
+                errs.append("pointer drift: execution.%s=%r but fold=%r" % (key, ex.get(key), want))
 
     open_gates = sorted(g for g in {_ev(e).get("gate") for e in events}
                         if g is not None
@@ -1032,6 +1077,9 @@ def run_self_test():
         with open(os.path.join(d, "Diagnostic_State.meta.json")) as fh:
             return json.load(fh).get("execution", {})
 
+    def marks(ex, kind, draft="."):
+        return ex.get("finding_marks", {}).get(draft, {}).get(kind, {})
+
     # --- core gate run: run_synthesis has attested items -> mechanical-passed (not cleared)
     d = folder(ledger_ok)
     code, _ = cmd_gate("run_synthesis", d, manifest, write=True)
@@ -1053,7 +1101,7 @@ def run_self_test():
     check("attest_advances_frontier",
           ex.get("phase") == "run_synthesis" and "run_spot_check" in ex.get("allowed_next", [])
           and ex.get("pending_gate") is None)
-    check("clearing_advances_finding_lifecycle", ex.get("finding_states", {}).get("F-P5-01") == "locked")
+    check("clearing_advances_finding_lifecycle", marks(ex, "states").get("F-P5-01") == "locked")
     check("synthesis_clear_records_lock_eligible", last.get("refutation_eligible") == ["F-P5-01"])
     check("check_state_clean", check_state(os.path.join(d, "Diagnostic_State.meta.json"), manifest)[0] == 0)
 
@@ -1393,7 +1441,8 @@ def run_self_test():
     def _ev_passed(gate, deltas):
         return {"gate": gate, "result": "passed", "provenance": "mechanical", "ts": "t",
                 "attested_contract": [], "attested_items": [],
-                "checks": [{"validator": "x", "result": "ok"}], "finding_deltas": deltas}
+                "checks": [{"validator": "x", "result": "ok"}], "finding_deltas": deltas,
+                "run_folder": ".", "draft": "."}
 
     # prior gate log: synthesis + spot_check cleared -> both findings at "delivered"
     prior = {"project": "Proj", "execution": {"state_version": 2, "gate_events": [
@@ -1404,11 +1453,11 @@ def run_self_test():
     # sanity: the prior log folds to both findings at delivered (materialized only by append_event,
     # so check the fold directly here, not the as-written sidecar)
     check("rev_prior_delivered",
-          fold_pointer(prior["execution"]["gate_events"], manifest)["finding_states"]
+          marks(fold_pointer(prior["execution"]["gate_events"], manifest), "states")
           == {"F-P5-01": "delivered", "F-P5-02": "delivered"})
     # revision report resolves ONLY F-P5-01 (F-P5-02 stays present, no marker)
     with open(os.path.join(drev, "Proj_Revision_Report_run.md"), "w", encoding="utf-8", newline="") as fh:
-        fh.write("# Revision Report\n- Flags resolved: F-P5-01\n<!-- resolved: F-P5-01 -->\n"
+        fh.write("# Revision Report\n- Flags resolved: F-P5-01\n<!-- resolved: F-P5-01 in: . -->\n"
                  "- Flags still present: F-P5-02\n")
     code, _ = cmd_gate("revision_round", drev, manifest, write=True)
     check("rev_mechanical_passed",
@@ -1418,7 +1467,7 @@ def run_self_test():
     check("rev_clears", code == 0 and exr["gate_events"][-1]["result"] == "passed")
     # (a) ONLY the resolved subset advances to revised; still-present finding stays delivered
     check("rev_subset_only",
-          exr.get("finding_states", {}) == {"F-P5-01": "revised", "F-P5-02": "delivered"})
+          marks(exr, "states") == {"F-P5-01": "revised", "F-P5-02": "delivered"})
     # (b) pointer == fold holds with a revised delta present
     check("rev_check_state_clean",
           check_state(os.path.join(drev, "Diagnostic_State.meta.json"), manifest)[0] == 0)
@@ -1434,7 +1483,7 @@ def run_self_test():
           ptr["phase"] == "run_synthesis" and ptr["allowed_next"] == ["run_spot_check"]
           and ptr["pending_gate"] is None)
     check("rev_revised_terminal",
-          ptr["finding_states"].get("F-P5-01") == "revised" and ptr["finding_states"].get("F-P5-02") == "delivered")
+          marks(ptr, "states").get("F-P5-01") == "revised" and marks(ptr, "states").get("F-P5-02") == "delivered")
 
     # (c) zero resolved markers -> no-op on finding_states (empty subset)
     drev0 = folder(ledger2, sidecar=prior)
@@ -1443,23 +1492,23 @@ def run_self_test():
     cmd_gate("revision_round", drev0, manifest, write=True)
     cmd_attest("revision_round", drev0, manifest, write=True)
     check("rev_zero_resolved_noop",
-          read_ex(drev0).get("finding_states", {}) == {"F-P5-01": "delivered", "F-P5-02": "delivered"})
+          marks(read_ex(drev0), "states") == {"F-P5-01": "delivered", "F-P5-02": "delivered"})
 
     # (S1) an off-ledger resolved marker is filtered at write time — no phantom finding_states key
     drevp = folder(ledger2, sidecar=prior)
     with open(os.path.join(drevp, "Proj_Revision_Report_run.md"), "w", encoding="utf-8", newline="") as fh:
         fh.write("# Revision Report\n- Flags resolved: F-P5-01, F-ZZ-99\n"
-                 "<!-- resolved: F-P5-01 -->\n<!-- resolved: F-ZZ-99 -->\n")
+                 "<!-- resolved: F-P5-01 in: . -->\n<!-- resolved: F-ZZ-99 in: . -->\n")
     cmd_gate("revision_round", drevp, manifest, write=True)
     cmd_attest("revision_round", drevp, manifest, write=True)
-    fsp = read_ex(drevp).get("finding_states", {})
+    fsp = marks(read_ex(drevp), "states")
     check("rev_phantom_id_filtered", fsp.get("F-P5-01") == "revised" and "F-ZZ-99" not in fsp)
 
     # (P1) a Revision *Calendar* (not a Report) does NOT satisfy the revision_report artifact —
     # even one carrying a resolved marker — so the gate blocks rather than clearing with empty deltas
     drevc = folder(ledger2, sidecar=prior)
     with open(os.path.join(drevc, "Proj_Revision_Calendar_run.md"), "w", encoding="utf-8", newline="") as fh:
-        fh.write("# Revision Calendar\n<!-- resolved: F-P5-01 -->\n")
+        fh.write("# Revision Calendar\n<!-- resolved: F-P5-01 in: . -->\n")
     code, _ = cmd_gate("revision_round", drevc, manifest, write=True)
     check("rev_calendar_not_report_blocks",
           code == 1 and read_ex(drevc)["gate_events"][-1]["result"] == "blocked")
@@ -1470,13 +1519,13 @@ def run_self_test():
     ddis = folder(ledger2, sidecar=prior)
     rep_path = os.path.join(ddis, "Proj_Revision_Report_run.md")
     with open(rep_path, "w", encoding="utf-8", newline="") as fh:
-        fh.write("# Revision Report\n- Flags resolved: F-P5-01\n<!-- resolved: F-P5-01 -->\n"
+        fh.write("# Revision Report\n- Flags resolved: F-P5-01\n<!-- resolved: F-P5-01 in: . -->\n"
                  "- Flags set aside: F-P5-02\n"
-                 "<!-- declined: F-P5-02 — abstraction is the register, a deliberate pass -->\n")
+                 "<!-- declined: F-P5-02 in: . — abstraction is the register, a deliberate pass -->\n")
     cmd_gate("revision_round", ddis, manifest, write=True)
     code, _ = cmd_attest("revision_round", ddis, manifest, write=True)
     exd = read_ex(ddis)
-    recd = exd.get("finding_dispositions", {}).get("F-P5-02", {})
+    recd = marks(exd, "dispositions").get("F-P5-02", {})
     check("dispo_full_record_folds",
           code == 0 and recd.get("schema") == "apodictic.finding_disposition.v1"
           and recd.get("disposition") == "declined" and recd.get("source") == "author"
@@ -1484,7 +1533,7 @@ def run_self_test():
           and isinstance(recd.get("session"), int) and recd.get("ts")
           and recd.get("artifact") == "Proj_Revision_Report_run.md")
     check("dispo_lifecycle_untouched",
-          exd.get("finding_states", {}) == {"F-P5-01": "revised", "F-P5-02": "delivered"})
+          marks(exd, "states") == {"F-P5-01": "revised", "F-P5-02": "delivered"})
     check("dispo_check_state_clean",
           check_state(os.path.join(ddis, "Diagnostic_State.meta.json"), manifest)[0] == 0)
 
@@ -1493,16 +1542,16 @@ def run_self_test():
     dlw = folder(ledger2, sidecar=prior)
     rep_lw = os.path.join(dlw, "Proj_Revision_Report_run.md")
     with open(rep_lw, "w", encoding="utf-8", newline="") as fh:
-        fh.write("# Revision Report\n<!-- deferred: F-P5-02 until: 2026-09 — waiting on the POV decision -->\n")
+        fh.write("# Revision Report\n<!-- deferred: F-P5-02 in: . until: 2026-09 — waiting on the POV decision -->\n")
     cmd_gate("revision_round", dlw, manifest, write=True)
     cmd_attest("revision_round", dlw, manifest, write=True)
-    first = read_ex(dlw).get("finding_dispositions", {}).get("F-P5-02", {})
+    first = marks(read_ex(dlw), "dispositions").get("F-P5-02", {})
     with open(rep_lw, "w", encoding="utf-8", newline="") as fh:
-        fh.write("# Revision Report\n<!-- declined: F-P5-02 — POV decided; the stakes stay as-is -->\n")
+        fh.write("# Revision Report\n<!-- declined: F-P5-02 in: . — POV decided; the stakes stay as-is -->\n")
     cmd_gate("revision_round", dlw, manifest, write=True)
     cmd_attest("revision_round", dlw, manifest, write=True)
     exlw = read_ex(dlw)
-    second = exlw.get("finding_dispositions", {}).get("F-P5-02", {})
+    second = marks(exlw, "dispositions").get("F-P5-02", {})
     check("dispo_last_write_wins",
           first.get("disposition") == "deferred" and first.get("trigger") == "2026-09"
           and second.get("disposition") == "declined" and "trigger" not in second)
@@ -1512,13 +1561,13 @@ def run_self_test():
     # (c) supersedence — a later clear resolves the dispositioned id: the revised delta lands, the
     # disposition record is RETAINED (history; read-time precedence), pointer still == fold.
     with open(rep_lw, "w", encoding="utf-8", newline="") as fh:
-        fh.write("# Revision Report\n- Flags resolved: F-P5-02\n<!-- resolved: F-P5-02 -->\n")
+        fh.write("# Revision Report\n- Flags resolved: F-P5-02\n<!-- resolved: F-P5-02 in: . -->\n")
     cmd_gate("revision_round", dlw, manifest, write=True)
     cmd_attest("revision_round", dlw, manifest, write=True)
     exsup = read_ex(dlw)
     check("dispo_superseded_record_retained",
-          exsup.get("finding_states", {}).get("F-P5-02") == "revised"
-          and exsup.get("finding_dispositions", {}).get("F-P5-02", {}).get("disposition") == "declined")
+          marks(exsup, "states").get("F-P5-02") == "revised"
+          and marks(exsup, "dispositions").get("F-P5-02", {}).get("disposition") == "declined")
     check("dispo_supersede_check_state_clean",
           check_state(os.path.join(dlw, "Diagnostic_State.meta.json"), manifest)[0] == 0)
 
@@ -1546,8 +1595,8 @@ def run_self_test():
     launder_ev["disposition_deltas"] = {"F-P5-01": _dispo_rec("F-P5-01")}
     launder = {"project": "Proj", "execution": {"state_version": 2, "gate_events": [launder_ev],
                "phase": "revision_round", "allowed_next": ["run_synthesis"],
-               "finding_states": {"F-P5-01": "revised"},
-               "finding_dispositions": {"F-P5-01": _dispo_rec("F-P5-01")}}}
+               "finding_marks": {".": {"states": {"F-P5-01": "revised"},
+                                       "dispositions": {"F-P5-01": _dispo_rec("F-P5-01")}}}}}
     dla = folder(ledger2, sidecar=launder)
     code, lines = check_state(os.path.join(dla, "Diagnostic_State.meta.json"), manifest)
     check("dispo_same_event_launder_rejected",
@@ -1558,7 +1607,7 @@ def run_self_test():
     badrec_ev["disposition_deltas"] = {"F-P5-01": _dispo_rec("F-P5-01", kind="deferred")}
     badrec = {"project": "Proj", "execution": {"state_version": 2, "gate_events": [badrec_ev],
               "phase": "revision_round", "allowed_next": ["run_synthesis"],
-              "finding_dispositions": {"F-P5-01": _dispo_rec("F-P5-01", kind="deferred")}}}
+              "finding_marks": {".": {"dispositions": {"F-P5-01": _dispo_rec("F-P5-01", kind="deferred")}}}}}
     dbr = folder(ledger2, sidecar=badrec)
     code, lines = check_state(os.path.join(dbr, "Diagnostic_State.meta.json"), manifest)
     check("dispo_deferred_without_trigger_rejected",
@@ -1567,12 +1616,12 @@ def run_self_test():
     # (g) a marker in a Feedback Triage artifact folds with source: triage
     dtg = folder(ledger2, sidecar=prior)
     with open(os.path.join(dtg, "Proj_Feedback_Triage_run.md"), "w", encoding="utf-8", newline="") as fh:
-        fh.write("# Feedback Triage\n<!-- declined: F-P5-02 — reader claim refuted by Pass 5 -->\n")
+        fh.write("# Feedback Triage\n<!-- declined: F-P5-02 in: . — reader claim refuted by Pass 5 -->\n")
     with open(os.path.join(dtg, "Proj_Revision_Report_run.md"), "w", encoding="utf-8", newline="") as fh:
-        fh.write("# Revision Report\n- Flags resolved: F-P5-01\n<!-- resolved: F-P5-01 -->\n")
+        fh.write("# Revision Report\n- Flags resolved: F-P5-01\n<!-- resolved: F-P5-01 in: . -->\n")
     cmd_gate("revision_round", dtg, manifest, write=True)
     cmd_attest("revision_round", dtg, manifest, write=True)
-    rect = read_ex(dtg).get("finding_dispositions", {}).get("F-P5-02", {})
+    rect = marks(read_ex(dtg), "dispositions").get("F-P5-02", {})
     check("dispo_triage_marker_source",
           rect.get("source") == "triage" and rect.get("artifact") == "Proj_Feedback_Triage_run.md")
 
@@ -1583,12 +1632,251 @@ def run_self_test():
     ]}}
     dwg = folder(ledger2, sidecar=locked_prior)
     with open(os.path.join(dwg, "Proj_Revision_Report_run.md"), "w", encoding="utf-8", newline="") as fh:
-        fh.write("# Revision Report\n<!-- declined: F-ZZ-99 — off ledger -->\n"
-                 "<!-- declined: F-P5-02 — still only locked -->\n")
+        fh.write("# Revision Report\n<!-- declined: F-ZZ-99 in: . — off ledger -->\n"
+                 "<!-- declined: F-P5-02 in: . — still only locked -->\n")
     cmd_gate("revision_round", dwg, manifest, write=True)
     cmd_attest("revision_round", dwg, manifest, write=True)
     check("dispo_write_guards_filter",
-          read_ex(dwg).get("finding_dispositions", {}) == {})
+          marks(read_ex(dwg), "dispositions") == {})
+
+    # --- A finding number restarts with each draft, so a mark counts only on the draft it names. ---
+    import shutil
+    import finding_trace as _ft
+    import disposition_check as _dc
+
+    def project(events=None, **execution):
+        """A made-up project with two drafts that both number a finding F-P5-01 and one F-P5-02."""
+        root = tempfile.mkdtemp()
+        made.append(root)
+        for name in ("d1", "d2"):
+            os.makedirs(os.path.join(root, "runs", name))
+            write(root, "runs/%s/Proj_Findings_Ledger_%s.md" % (name, name), ledger2)
+        execution = dict(execution, **({"state_version": 2, "gate_events": events} if events else {}))
+        write(root, "Diagnostic_State.meta.json", json.dumps({"project": "Proj", "session_count": 4, "execution": execution}))
+        return root
+
+    def write(root, rel, text):
+        with open(os.path.join(root, *rel.split("/")), "w", encoding="utf-8", newline="") as fh:
+            fh.write(text)
+
+    def on(name, gate, deltas, named=True, **extra):
+        ev = dict(_ev_passed(gate, deltas), run_folder="runs/" + name, draft="runs/" + name, **extra)
+        if not named:
+            del ev["draft"]
+        return ev
+
+    def clear(root, name, report=None):
+        folder_ = os.path.join(root, "runs", name)
+        if report is not None:
+            write(root, "runs/%s/Proj_Revision_Report_%s.md" % (name, name), "# Revision Report\n" + report)
+        cmd_gate("revision_round", folder_, manifest, write=True)
+        return cmd_attest("revision_round", folder_, manifest, write=True)
+
+    def state_of(root):
+        with open(os.path.join(root, "Diagnostic_State.meta.json"), encoding="utf-8") as fh:
+            return json.load(fh)["execution"]
+
+    def older_maps(events):
+        states, records = _older_maps(events)
+        return {"finding_states": states, **({"finding_dispositions": records} if records else {})}
+
+    both = {"F-P5-01": "delivered", "F-P5-02": "delivered"}
+    drafted = [on("d1", "run_spot_check", both), on("d2", "run_spot_check", both)]
+    # Every mark, under every kind of label, on the newer draft. Only its own name counts.
+    wrong = []
+    for label, counts in ((" in: runs/d2", True), (" in: runs/d1", False), (" in: runs/nowhere", False), ("", False)):
+        for mark in ("resolved: F-P5-01%s", "declined: F-P5-01%s — on purpose", "deferred: F-P5-01%s until: June — later"):
+            root = project(events=drafted)
+            code, said = clear(root, "d2", "<!-- %s -->\n" % (mark % label))
+            ex2 = state_of(root)
+            got = marks(ex2, "states", "runs/d2").get("F-P5-01") == "revised" or "F-P5-01" in marks(ex2, "dispositions", "runs/d2")
+            told = any("F-P5-01 not recorded" in ln and ("names" in ln) for ln in said)
+            if (code, got, told) != (0, counts, not counts) or marks(ex2, "states", "runs/d1") != both \
+                    or check_state(os.path.join(root, "Diagnostic_State.meta.json"), manifest)[0]:
+                wrong.append((label, mark, code, got, told))
+    check("marks_count_only_on_the_draft_they_name %s" % (wrong or ""), not wrong)
+
+    # An event whose draft disagrees with its run folder is an integrity error, and marks nothing.
+    torn = on("d1", "revision_round", {"F-P5-01": "revised"})
+    torn["draft"] = "runs/d2"
+    code, said = check_state(os.path.join(project(events=drafted + [torn]), "Diagnostic_State.meta.json"), manifest)
+    check("contradictory_event_is_an_error", code == 1 and any("do not name the same run folder" in ln for ln in said)
+          and fold_pointer(drafted + [torn], manifest)["finding_marks"]["runs/d2"]["states"] == both)
+    # The writer never makes one: through a link, or with the sidecar inside the run folder.
+    spelled = {}
+    for at in ("", "runs/d2"):
+        root = project(events=drafted)
+        if at:
+            os.replace(os.path.join(root, "Diagnostic_State.meta.json"), os.path.join(root, at, "Diagnostic_State.meta.json"))
+        event = {"run_folder": _rel_run_folder(os.path.join(root, "runs", "d2"), os.path.join(root, at, "Diagnostic_State.meta.json"))}
+        _record_marks(event, "run_spot_check", os.path.join(root, "runs", "d2"), manifest, {},
+                      os.path.join(root, at, "Diagnostic_State.meta.json"))
+        spelled[at] = art.event_draft(event)
+    check("the_writers_event_names_one_draft %s" % spelled, set(spelled.values()) == {"runs/d2"})
+    if hasattr(os, "symlink"):
+        root = project(events=drafted)
+        try:
+            os.symlink(os.path.join(root, "runs", "d2"), os.path.join(root, "runs", "latest"), target_is_directory=True)
+        except OSError:  # Windows without the right to make links
+            pass
+        else:
+            event = {"run_folder": "runs/latest"}
+            _record_marks(event, "run_spot_check", os.path.join(root, "runs", "latest"), manifest, {},
+                          os.path.join(root, "Diagnostic_State.meta.json"))
+            check("a_linked_run_folder_names_one_draft", art.event_draft(event) == "runs/d2")
+
+    # A draft whose findings have no recorded state: the author is told how to get the mark recorded, and it works.
+    root = project(events=drafted[:1])
+    _code, said = clear(root, "d2", "<!-- declined: F-P5-01 in: runs/d2 — on purpose -->\n")
+    root3 = project(events=state_of(root)["gate_events"] + drafted[1:])
+    clear(root3, "d2", "<!-- declined: F-P5-01 in: runs/d2 — on purpose -->\n")
+    check("no_recorded_state_says_what_to_do", any("F-P5-01 not recorded: no state is recorded" in ln and "run_spot_check" in ln
+          for ln in said) and not marks(state_of(root), "dispositions", "runs/d2")
+          and list(marks(state_of(root3), "dispositions", "runs/d2")) == ["F-P5-01"])
+
+    # The reproduced fault: draft 1's marks, in every place they can sit, say nothing about draft 2.
+    root = project(events=drafted[:1])
+    write(root, "Diagnostic_State.md", "## Coaching Log\n<!-- declined: F-P5-02 in: runs/d1 — the register -->\n")
+    clear(root, "d1", "<!-- resolved: F-P5-01 in: runs/d1 -->\n")
+    first = state_of(root)
+    ex2 = first["gate_events"] + [on("d2", "run_spot_check", both)]
+    root2 = project(events=ex2)
+    write(root2, "Diagnostic_State.md", "## Coaching Log\n<!-- declined: F-P5-02 in: runs/d1 — the register -->\n")
+    _code, said = clear(root2, "d2", "<!-- resolved: F-P5-01 in: runs/d1 -->\nNothing closed on this draft yet.\n")
+    second = state_of(root2)
+    check("an_older_drafts_marks_stay_on_it",
+          marks(first, "states", "runs/d1") == {"F-P5-01": "revised", "F-P5-02": "delivered"}
+          and list(marks(first, "dispositions", "runs/d1")) == ["F-P5-02"]
+          and second["finding_marks"]["runs/d1"] == first["finding_marks"]["runs/d1"]
+          and second["finding_marks"]["runs/d2"] == {"states": both})
+    check("another_drafts_coaching_log_mark_is_history_not_news",
+          any("F-P5-01 not recorded: it names runs/d1" in ln for ln in said) and not any("declined F-P5-02" in ln for ln in said))
+    d2 = os.path.join(root2, "runs", "d2")
+    write(root2, "runs/d2/Submission_Readiness_Assessment_d2.md", "## Readiness Verdict: READY\n")
+    check("trace_and_disposition_check_read_this_draft",
+          any("F-P5-01" in ln and "state=delivered" in ln for ln in _ft.run([d2])[1])
+          and _dc.run([os.path.join(root2, "Diagnostic_State.meta.json")], strict=True)[0] == 0)
+
+    # A project from before marks named a draft. Untouched, it still passes; its "revised" and set-
+    # aside marks came by number from anywhere, so they no longer count; "delivered" does, on its own
+    # run folder. The older maps stay as they were, and are not read.
+    before = [on("d1", "run_spot_check", both, named=False),
+              on("d1", "revision_round", {"F-P5-01": "revised"}, named=False,
+                 disposition_deltas={"F-P5-02": _dispo_rec("F-P5-02")})]
+    older = older_maps(before)
+    untouched = project(events=before, phase="revision_round", allowed_next=["run_synthesis"],
+                        run_folder="runs/d1", **older)
+    side = os.path.join(untouched, "Diagnostic_State.meta.json")
+    d1 = os.path.join(untouched, "runs", "d1")
+    write(untouched, "runs/d1/Proj_Revision_Report_d1.md", "# Revision Report\n<!-- resolved: F-P5-01 -->\n"
+          "<!-- declined: F-P5-02 — r -->\n")
+    code_t, said_t = _ft.run([d1])
+    code_d, said_d = _dc.run([d1])
+    check("untouched_older_project_passes", check_state(side, manifest)[0] == 0 and code_t == 0 and code_d == 0
+          and not any("E2" in ln for ln in said_t))
+    check("its_marks_are_open_and_named", any("F-P5-01" in ln and "state=delivered" in ln for ln in said_t)
+          and any("F-P5-01 is marked resolved, but the marker names no draft" in ln for ln in said_t)
+          and any("F-P5-02 is marked declined, but the mark names no draft" in ln for ln in said_d)
+          and any("F-P5-01 is marked resolved, but the mark names no draft" in ln for ln in said_d))
+    clear(untouched, "d1", "<!-- resolved: F-P5-01 in: runs/d1 -->\n<!-- declined: F-P5-02 in: runs/d1 — r -->\n")
+    after = state_of(untouched)
+    check("its_marks_count_once_they_name_the_draft",
+          marks(after, "states", "runs/d1") == {"F-P5-01": "revised", "F-P5-02": "delivered"}
+          and list(marks(after, "dispositions", "runs/d1")) == ["F-P5-02"] and check_state(side, manifest)[0] == 0
+          and all(after[key] == older[key] for key in older))
+    tampered = dict(older, finding_states={"F-P5-01": "delivered"})
+    bad = project(events=before, phase="revision_round", allowed_next=["run_synthesis"], run_folder="runs/d1", **tampered)
+    check("untouched_older_maps_are_still_audited", any("execution.finding_states" in ln and "drift" in ln for ln in
+          check_state(os.path.join(bad, "Diagnostic_State.meta.json"), manifest)[1]))
+    after["finding_marks"]["runs/d1"]["states"]["F-P5-02"] = "revised"
+    write(untouched, "Diagnostic_State.meta.json", json.dumps({"project": "Proj", "execution": after}))
+    check("finding_marks_drift_detected", any("execution.finding_marks" in ln and "drift" in ln for ln in check_state(side, manifest)[1]))
+
+    # Two ledgers in one run folder: a number there can mean two findings, so nothing is recorded.
+    twice = project(events=drafted)
+    write(twice, "runs/d2/Proj_Findings_Ledger_again.md", ledger2)
+    _code, said = clear(twice, "d2", "<!-- resolved: F-P5-01 in: runs/d2 -->\n")
+    check("two_ledgers_in_a_folder_record_nothing", any("more than one Findings Ledger" in ln for ln in said)
+          and marks(state_of(twice), "states", "runs/d2") == both
+          and not any("state=delivered" in ln for ln in _ft.run([os.path.join(twice, "runs", "d2")])[1]))
+    # The spelling the tools once suggested there settles nothing either, in either tool.
+    for mark in ("resolved: F-P5-01 in: (unclear)", "declined: F-P5-01 in: (unclear) — on purpose"):
+        write(twice, "runs/d2/Proj_Revision_Report_d2.md", "# Revision Report\n<!-- %s -->\n" % mark)
+        write(twice, "runs/d2/Submission_Readiness_Assessment_d2.md", "## Readiness Verdict: READY\n**Declined Must-Fixes:** F-P5-01\n")
+        here = os.path.join(twice, "runs", "d2")
+        (code_t, said_t), (_code, said_d) = _ft.run([here], strict=True), _dc.run([here])
+        check("no_mark_counts_in_an_unclear_folder %s" % mark.split(":")[0],
+              code_t == 1 and any("W2" in ln and "F-P5-01" in ln for ln in said_t)
+              and not any("rev=done" in ln or "rev=planned" in ln for ln in said_t)
+              and any("0 marker(s)" in ln for ln in said_d) and not any(ln.endswith("active") for ln in said_d)
+              and all(any("more than one Findings Ledger" in ln for ln in said) for said in (said_t, said_d))
+              and not any("(unclear)" in ln for ln in said_t + said_d))
+
+    # A run folder on another Windows drive, reached through a link: no path from the sidecar leads to
+    # it, so it isn't the project root (`.`) and nothing is recorded.
+    split = project(events=[dict(on("d1", "run_spot_check", both), run_folder=".", draft=".")])
+    away = os.path.join(split, "away")
+    os.makedirs(away)
+    write(split, "away/Proj_Findings_Ledger_away.md", ledger2)
+    write(split, "away/Proj_Revision_Report_away.md", "<!-- resolved: F-P5-01 in: . -->\n<!-- declined: F-P5-02 in: . — r -->\n")
+    event, relpath = {"run_folder": away}, os.path.relpath
+
+    def other_drive(*_args):
+        raise ValueError("path is on mount 'D:', start on mount 'C:'")
+    try:
+        os.path.relpath = other_drive
+        said = _record_marks(event, "revision_round", away, manifest, {}, os.path.join(split, "Diagnostic_State.meta.json"))
+    finally:
+        os.path.relpath = relpath
+    check("a_run_folder_on_another_drive_records_nothing", event == {"run_folder": away, "finding_deltas": {}}
+          and len(said) == 1 and "outside the project" in said[0] and "Ledger" not in said[0])
+    # A linked run folder is named after the folder it leads to. When the project has a different folder of
+    # that name, nothing is recorded or counted, or this draft's marks would settle that one's findings.
+    def link(target, path):
+        if os.name == "nt":
+            import _winapi  # a junction needs no special right
+            _winapi.CreateJunction(target, path)
+        else:
+            os.symlink(target, path, target_is_directory=True)
+
+    def through_link(at, target, label):
+        """Clear a linked run folder -> (d1's marks unchanged, all marks, every tool's words)."""
+        root, far = project(events=drafted[:1]), tempfile.mkdtemp()
+        made.append(far)
+        shutil.rmtree(os.path.join(root, "runs", "d2"))
+        os.makedirs(os.path.join(far, "runs", target))
+        write(far, "runs/%s/Proj_Findings_Ledger_far.md" % target, ledger2)
+        write(far, "runs/%s/Proj_Revision_Report_far.md" % target,
+              "# Revision Report\n<!-- resolved: F-P5-01 in: %s -->\n<!-- declined: F-P5-02 in: %s — r -->\n" % (label, label))
+        here = os.path.join(root, *at.split("/"))
+        link(os.path.join(far, "runs", target), here)
+        folds = os.path.isdir(os.path.join(root, "runs", target))
+        cmd_gate("revision_round", here, manifest, write=True)
+        code, said = cmd_attest("revision_round", here, manifest, write=True)
+        told = [said, _ft.run([here], strict=True)[1], _dc.run([here])[1]]
+        found = state_of(root)["finding_marks"]
+        return code == 0 and found["runs/d1"] == {"states": both}, found, told, folds
+
+    def clash(result):
+        kept, found, told, _folds = result
+        return kept and list(found) == ["runs/d1"] and all(
+            any("has the same name" in ln for ln in said) and not any("outside the project" in ln for ln in said) for said in told)
+    for at in ("runs/d2", "linked"):
+        for label in ("runs/d1", "runs/d2"):
+            check("a_link_to_a_namesake_of_another_draft_records_nothing %s %s" % (at, label), clash(through_link(at, "d1", label)))
+    kept, found, _told, _folds = through_link("runs/d2", "d2", "runs/d2")
+    check("a_link_to_its_own_name_still_records", kept and found["runs/d2"] == {"states": {"F-P5-01": "revised"}})
+    # Only capitals differ: Windows (and usually macOS) has one folder for both names, so they clash. On
+    # Linux they are two folders, and the marks go to runs/D1 alone.
+    result = through_link("runs/d2", "D1", "runs/D1")
+    check("capitals_clash_where_the_system_ignores_them", (os.name != "nt" or result[3]) and (
+        clash(result) if result[3] else result[0] and result[1]["runs/D1"] == {"states": {"F-P5-01": "revised"}}))
+    # An archived project folder keeps its marks: a draft is named by its folder under runs/.
+    moved = tempfile.mkdtemp()
+    made.append(moved)
+    shutil.move(root, os.path.join(moved, "elsewhere"))
+    check("moving_the_project_keeps_its_marks", any("F-P5-01" in ln and "state=revised" in ln for ln in
+          _ft.run([os.path.join(moved, "elsewhere", "runs", "d1")])[1]))
 
     # --- AP-HYB-1a: an override-acknowledged WARN must not keep a gate from clearing. A Must-Fix
     # the letter withdraws through the ID-scoped softness-downgrade override (the run-synthesis

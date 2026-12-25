@@ -14,6 +14,7 @@ block grammar and the field contracts live in exactly one place.
 
   apodictic_artifacts.py --self-test
 """
+import glob
 import json
 import os
 import re
@@ -44,8 +45,10 @@ FID_RE = re.compile(r"(?<![\w-])F-[A-Za-z0-9]+-[0-9]{2,}(?![\w-])")
 
 # Finding-disposition marker grammar — the SINGLE SSoT (docs/finding-dispositions.md §Schema 3),
 # sibling of finding_trace's `<!-- resolved: F-… -->` family. Pinned forms:
-#   <!-- declined: F-P5-01 — <one-line reason> -->
-#   <!-- deferred: F-P5-01 until: <trigger> — <one-line reason> -->
+#   <!-- declined: F-P5-01 in: runs/<folder> — <one-line reason> -->
+#   <!-- deferred: F-P5-01 in: runs/<folder> until: <trigger> — <one-line reason> -->
+# `in:` names the draft the mark was made on. Finding numbers restart with each draft, so a mark
+# without it, or with another draft's name, counts for nothing on this one (§Which draft below).
 # Hosted HERE (not finding_trace) so run_gate.py can use it without the hard finding_trace
 # dependency its lazy-import comment exists to avoid, and imported by BOTH run_gate.py and
 # disposition_check.py — neither defines a local copy. Case-insensitive; no collision with the
@@ -56,13 +59,20 @@ _DISPOSITION_RE = re.compile(r"<!--\s*(declined|deferred):(.*?)-->", re.DOTALL |
 _DISPOSITION_BODY_RE = re.compile(
     r"^\s*(F-[A-Za-z0-9]+-[0-9]{2,})(?![\w-])\s*(.*)$", re.DOTALL)
 _DISPOSITION_DASH_RE = re.compile(r"\s*[—–]\s*")
+# The label runs to the trigger, the reason or the end, so nothing after the folder name is lost.
+_DISPOSITION_DRAFT_RE = re.compile(r"^in:\s*(.*?)\s*((?:(?<!\S)until:|[—–]).*)?$", re.DOTALL)
+_RESOLVED_RE = re.compile(r"<!--\s*resolved:(.*?)-->", re.DOTALL | re.IGNORECASE)
+_IN_RE = re.compile(r"(?<![\w-])in:", re.IGNORECASE)
+_ANY_MARK_RE = re.compile(r"<!--\s*(?:resolved|declined|deferred):.*?-->", re.DOTALL | re.IGNORECASE)
+
+
 
 
 def parse_disposition_markers(text):
     """Parse the pinned finding-disposition markers out of `text`.
 
-    Returns [{"kind": "declined"|"deferred", "id": str, "trigger": str|None, "reason": str}, ...]
-    in document order. Parsing is LENIENT, validation strict: a marker missing its reason (or a
+    Returns [{"kind": "declined"|"deferred", "id": str, "draft": str|None, "trigger": str|None,
+    "reason": str}, ...] in document order. Parsing is LENIENT, validation strict: a marker missing its reason (or a
     deferred marker missing `until: <trigger>`) still parses — with reason ""/trigger None — and is
     then refused by the record-shape gates (disposition-check DP0; run_gate's write-time guard),
     so a malformed marker is surfaced, never silently honored. A comment whose body does not LEAD
@@ -79,6 +89,11 @@ def parse_disposition_markers(text):
             continue  # no leading F-id -> not a disposition marker
         fid, rest = m.group(1), m.group(2).strip()
         kind = kind.lower()
+        draft, dm = None, _DISPOSITION_DRAFT_RE.match(rest)
+        if dm:
+            draft, rest = draft_name(dm.group(1)), (dm.group(2) or "").strip()
+            if len(_IN_RE.findall(body)) != 1:
+                draft = None
         trigger = None
         if kind == "deferred":
             um = re.match(r"^until:\s*(.*)$", rest, re.DOTALL)
@@ -93,8 +108,176 @@ def parse_disposition_markers(text):
         else:
             parts = _DISPOSITION_DASH_RE.split(rest, maxsplit=1)
             reason = parts[1].strip() if len(parts) > 1 else parts[0].strip()
-        out.append({"kind": kind, "id": fid, "trigger": trigger, "reason": reason})
+        out.append({"kind": kind, "id": fid, "draft": draft, "trigger": trigger, "reason": reason})
     return out
+
+
+def parse_resolved_markers(text):
+    """[{"id": str, "draft": str|None}, ...] for every `<!-- resolved: F-… in: runs/<folder> -->`.
+    One marker may list several ids before its `in:`. Unless it reads as ids, then one draft, then
+    nothing or a dash and a note, it is unclear and its ids carry no draft."""
+    out = []
+    for body in _RESOLVED_RE.findall(text or ""):
+        parts = _IN_RE.split(body)
+        labelled = FID_RE.findall(parts[0])
+        draft = None
+        if len(parts) == 2 and not re.sub(r"\band\b|[\s,;&]", "", FID_RE.sub("", parts[0])):
+            draft = draft_name(_DISPOSITION_DASH_RE.split(parts[1], maxsplit=1)[0].strip())
+        out += [{"id": fid, "draft": draft if fid in labelled else None} for fid in FID_RE.findall(body)]
+    return out
+
+
+# ---------------------------------------------------------------- which draft a mark belongs to
+#
+# A finding number is unique only within one draft's ledger, so "fixed", "declined" and "deferred"
+# belong to a number AND a draft. The draft is the run folder that holds the ledger. A mark counts
+# only for the same number on the same draft; one with no draft, or an unclear one, counts for
+# nothing, and the finding stays open. Marks live in execution.finding_marks:
+#   {"runs/<folder>": {"states": {F-id: state}, "dispositions": {F-id: record}}}
+# execution.finding_states and execution.finding_dispositions are the older maps with no draft.
+# They stay in the file as history: nothing writes them, and no decision is read from them.
+
+def draft_name(raw):
+    """The run folder that `raw` spells, or None. The one check for every label, event and path: "." or
+    exactly "runs/<one name>", with "\\" read as "/" and one trailing "/" allowed. Nothing else is
+    repaired, so "runs/d2/..", "runs/d2..." and "./runs/d2" are not runs/d2. A run folder kept outside
+    runs/ is its plain path from the sidecar."""
+    name = raw.replace("\\", "/") if isinstance(raw, str) else ""
+    name = name[:-1] if name.endswith("/") else name
+    parts = name.split("/")
+    if name == ".":
+        return name
+    if name == UNCLEAR_DRAFT:
+        return None
+    if any(p.strip() in ("", ".", "..") for p in parts) or ("runs" in parts and (len(parts) != 2 or parts[0] != "runs")):
+        return None
+    return name
+
+
+def draft_key(run_folder, sidecar=None):
+    """The name marks use for this run folder: "runs/<folder>", or the path from the sidecar's
+    folder when it is not under a runs/ folder ("." when the two are the same). A link is named after
+    the folder it leads to, unless the project has a different folder of that name: then it is unclear."""
+    real = os.path.realpath(run_folder)
+    if os.path.basename(os.path.dirname(real)) == "runs":
+        name = "runs/" + os.path.basename(real)
+        own = os.path.join(os.path.dirname(os.path.realpath(sidecar)), "runs", os.path.basename(real)) if sidecar else real
+        return UNCLEAR_DRAFT if os.path.exists(own) and not os.path.samefile(own, real) else name
+    if not sidecar:
+        return "."
+    try:
+        return draft_name(os.path.relpath(real, os.path.dirname(os.path.realpath(sidecar)))) or UNCLEAR_DRAFT
+    except ValueError:  # another drive on Windows: no path from the sidecar leads there
+        return UNCLEAR_DRAFT
+
+
+def draft_ledgers(run_folder):
+    """The Findings Ledgers in a run folder. With more than one, the same number can mean two
+    findings, so no mark can be trusted there."""
+    return sorted(glob.glob(os.path.join(glob.escape(run_folder), "*_Findings_Ledger_*.md")))
+
+
+UNCLEAR_DRAFT = "(unclear)"  # draft_name and draft_marks refuse it, so no mark ever counts for it
+
+
+def why_unclear(run_folder):
+    """Why draft_for_marks gave UNCLEAR_DRAFT for this run folder, in words for the author."""
+    if len(draft_ledgers(run_folder)) > 1:
+        return "this run folder holds more than one Findings Ledger, so a finding number there is not clear"
+    real = os.path.realpath(run_folder)
+    if os.path.basename(os.path.dirname(real)) == "runs":
+        return ("this run folder is a different one from the project's own runs/%s, which has the same name, so its "
+                "marks can't be tied to a draft. Move it into the project's runs/ folder under a name of its own and "
+                "run this again" % os.path.basename(real))
+    return ("this run folder is outside the project, so its marks can't be tied to a draft. Move it into the "
+            "project's runs/ folder and run this again")
+
+
+def draft_for_marks(run_folder, sidecar=None):
+    """The draft whose marks count in this run folder; UNCLEAR_DRAFT when it has several ledgers."""
+    return UNCLEAR_DRAFT if len(draft_ledgers(run_folder)) > 1 else draft_key(run_folder, sidecar)
+
+
+def mentions(text, draft, report=False, about_another=False):
+    """(this draft's, unclear, another draft's) finding numbers in a revision plan or report: THE
+    rule for reading a number out of prose. A marker speaks for the draft it names, or is unclear.
+    A bare number is this draft's, except:
+      * a number that a marker in the same text gives to another draft, or to none;
+      * in a report (`report`) that has any such marker, or is known to close an earlier draft's
+        round (`about_another`): all of its bare numbers, since its prose is about both drafts."""
+    text = text or ""
+    marks = parse_resolved_markers(text) + parse_disposition_markers(text)
+    mine = {m["id"] for m in marks if m["draft"] == draft}
+    other = {m["id"] for m in marks if m["draft"] not in (None, draft)}
+    unclear = {fid for c in _ANY_MARK_RE.findall(text) for fid in FID_RE.findall(c)} - mine - other
+    bare = set(FID_RE.findall(_ANY_MARK_RE.sub("", text)))
+    if report and (other or about_another):
+        other |= bare
+    elif report and unclear:
+        unclear |= bare
+    else:
+        mine |= bare - other - unclear
+    return mine, unclear - mine, other - mine - unclear
+
+
+def event_draft(event):
+    """The draft a gate event's marks belong to, or None when it names none, or when the name
+    disagrees with the run folder the event was recorded for."""
+    draft = draft_name(event.get("draft"))
+    return draft if draft == draft_name(event.get("run_folder")) else None
+
+
+def before_named_marks(execution):
+    """True for a project last written before marks named a draft: no finding_marks, and no event
+    that names one. Its checks pass as they did; its old marks settle nothing."""
+    events = execution.get("gate_events")
+    return "finding_marks" not in execution and not any(
+        isinstance(e, dict) and "draft" in e for e in (events if isinstance(events, list) else ()))
+
+
+_MARK_RANK = {"locked": 1, "delivered": 2, "revised": 3}
+
+
+def fold_marks(events):
+    """{draft: {"states", "dispositions"}} from a gate log. States only move forward within a draft;
+    the last disposition wins. An event that names its draft counts in full, unless the name disagrees
+    with its run folder: then it counts for nothing (check_state reports it). An older event counts
+    only for "locked" and "delivered", and only on its own run folder: the gate took those from that
+    folder's ledger, but took "revised" and dispositions by number, from wherever a marker sat."""
+    marks = {}
+    for e in events if isinstance(events, list) else []:
+        if not isinstance(e, dict):
+            continue
+        named = "draft" in e
+        key = event_draft(e) if named else draft_name(e.get("run_folder"))
+        if key is None:
+            continue
+        states = e.get("finding_deltas")
+        for fid, st in states.items() if isinstance(states, dict) else ():
+            if not isinstance(st, str) or st not in _MARK_RANK or not (named or st != "revised"):
+                continue
+            have = marks.setdefault(key, {}).setdefault("states", {})
+            if _MARK_RANK[st] >= _MARK_RANK.get(have.get(fid), 0):
+                have[fid] = st
+        records = e.get("disposition_deltas") if named else None
+        for fid, rec in records.items() if isinstance(records, dict) else ():
+            marks.setdefault(key, {}).setdefault("dispositions", {})[fid] = rec
+    return marks
+
+
+def draft_marks(execution, draft):
+    """(states, dispositions) for one draft: THE reader, for every consumer. A project whose gate
+    log is older than finding_marks is read from the log."""
+    if draft == UNCLEAR_DRAFT:
+        return {}, {}
+    execution = execution if isinstance(execution, dict) else {}
+    marks = execution.get("finding_marks")
+    if marks is None:
+        marks = fold_marks(execution.get("gate_events"))
+    mine = marks.get(draft) if isinstance(marks, dict) else None
+    mine = mine if isinstance(mine, dict) else {}
+    states, records = mine.get("states"), mine.get("dispositions")
+    return (states if isinstance(states, dict) else {}, records if isinstance(records, dict) else {})
 
 # Canonical severity ORDER (semantic; the SET is cross-checked against the
 # finding schema's `severity` enum by load_severity_values()).
@@ -325,14 +508,63 @@ def run_self_test():
     # parse_disposition_markers — the shared finding-disposition marker grammar (the SSoT both
     # run_gate.py and disposition_check.py import; docs/finding-dispositions.md §Schema 3).
     dm = parse_disposition_markers(
-        "<!-- declined: F-P5-01 — reader intent is deliberate -->\n"
+        "<!-- declined: F-P5-01 in: runs/d2 — reader intent is deliberate -->\n"
         "<!-- deferred: F-DP-02 until: beta reads back — waiting on reader signal -->")
     dm_ok = (len(dm) == 2
-             and dm[0] == {"kind": "declined", "id": "F-P5-01", "trigger": None,
+             and dm[0] == {"kind": "declined", "id": "F-P5-01", "draft": "runs/d2", "trigger": None,
                            "reason": "reader intent is deliberate"}
-             and dm[1] == {"kind": "deferred", "id": "F-DP-02", "trigger": "beta reads back",
+             and dm[1] == {"kind": "deferred", "id": "F-DP-02", "draft": None, "trigger": "beta reads back",
                            "reason": "waiting on reader signal"})
     check("disposition_markers_pinned_forms", [] if dm_ok else ["parse mismatch: %r" % dm], True)
+    # Which draft a mark names. Every bad spelling of runs/d2 names nothing, or a folder with that exact
+    # name, in every place that reads one: both marker families, and an event's two names for its folder.
+    good = ("runs/d2", "runs\\d2", "runs/d2/")
+    bad = ("", ".", "runs", "runs/", "runs/.", "runs/..", "runs/d2/..", "runs/d2/.", "runs/d2...", "runs/d2,", "runs/d2//",
+           "runs//d2", "./runs/d2", "../runs/d2", "../../runs/d2", "/runs/d2", "/x/runs/d2", "old/runs/d2", "runs/runs/d2",
+           "runs/d1/../d2", "runs/d1/runs/d2", "runs/d2/runs/d1", "runs/d2 in: runs/d1", "runs/d2, runs/d1", "runs/d1, runs/d2",
+           "runs/d2 and runs/d1", "runs/d2 d1", "Runs/d2", "runs/ d2", "runs/D2", "`runs/d2`", "d2", UNCLEAR_DRAFT)
+
+    def places(label):
+        event = {"finding_deltas": {"F-P5-01": "revised"}}
+        return ([m["draft"] for body in ("<!-- resolved: F-P5-01 in: %s -->", "<!-- resolved: F-P5-01 in: %s — done -->",
+                                         "<!-- declined: F-P5-01 in: %s — held -->",
+                                         "<!-- deferred: F-P5-01 in: %s until: June — held -->")
+                 for m in parse_resolved_markers(body % label) + parse_disposition_markers(body % label)]
+                + [next(iter(fold_marks([dict(event, draft=a, run_folder=b)])), None)
+                   for a, b in ((label, "runs/d2"), ("runs/d2", label))])
+    wrong = [label for label in good if places(label) != ["runs/d2"] * 6]
+    wrong += [label for label in bad if len(places(label)) != 6 or "runs/d2" in places(label)]
+    check("only_an_exact_label_names_a_draft", ["wrong: %r" % w for w in wrong], True)
+    paths = [label for label in bad if label.strip("`") != "runs/d2" and draft_name(label) is not None]
+    check("a_bad_path_names_nothing", [] if paths == [
+        ".", "runs/d2...", "runs/d2,", "runs/d2 d1", "Runs/d2", "runs/ d2", "runs/D2", "d2"] else [repr(paths)], True)
+    # Nor does a marker with a second label anywhere, or with anything but numbers before the label.
+    unclear = [m["draft"] for body in (
+        "declined: F-P5-01 in: runs/d2 — held in: runs/d1", "declined: F-P5-01 in: runs/d2 — held in: .",
+        "deferred: F-P5-01 in: runs/d2 until: June, In: summer — later", "resolved: F-P5-01 in: runs/d2 — also in: .",
+        "resolved: F-P5-01 not in: runs/d2", "resolved: F-P5-01", "declined: F-P5-01 — held")
+        for m in parse_resolved_markers("<!-- %s -->" % body) + parse_disposition_markers("<!-- %s -->" % body)]
+    several = [m["draft"] for m in parse_resolved_markers("<!-- resolved: F-P5-01, F-P5-02 and F-P5-03 in: runs/d2 -->")]
+    check("a_marker_names_one_draft_once", [] if unclear == [None] * 7 and several == ["runs/d2"] * 3 else
+          ["%r %r" % (unclear, several)], True)
+    # Whose finding a number in prose is: this draft's, unclear, or another draft's.
+    closed = "F-P5-01 was rebuilt.\n<!-- resolved: F-P5-01 in: %s -->\nStill open: F-P5-02."
+    told = [mentions(*args) for args in (
+        ("Fix F-P5-01, F-P5-02.", "runs/d2"), ("Still open: F-P5-02.", "runs/d2", True),
+        ("Still open: F-P5-02.", "runs/d2", True, True), (closed % "runs/d1", "runs/d2"),
+        (closed % "runs/d1", "runs/d2", True), (closed % "", "runs/d2", True), (closed % "runs/d2", "runs/d2", True), (closed % "", "runs/d2"))]
+    one, two_ = {"F-P5-01"}, {"F-P5-02"}
+    check("whose_finding_a_number_is", [] if told == [
+        (one | two_, set(), set()), (two_, set(), set()), (set(), set(), two_), (two_, set(), one),
+        (set(), set(), one | two_), (set(), one | two_, set()), (one | two_, set(), set()), (two_, one, set())] else [repr(told)], True)
+    broken = [None, [], {"finding_marks": []}, {"finding_marks": {"runs/d2": []}}, {"gate_events": "x"},
+              {"finding_marks": {"runs/d2": {"states": [], "dispositions": 3}}},
+              {"gate_events": [None, {"draft": "runs/d2", "finding_deltas": [], "disposition_deltas": 1},
+                               {"draft": "runs/d2", "finding_deltas": {"F-P5-01": []}}]}]
+    held = {"finding_marks": {UNCLEAR_DRAFT: {"states": {"F-P5-01": "revised"}, "dispositions": {"F-P5-02": {}}}}}
+    check("an_unclear_draft_has_no_marks", [] if draft_marks(held, UNCLEAR_DRAFT) == ({}, {}) else ["read"], True)
+    check("malformed_marks_count_for_nothing", [] if all(draft_marks(ex, "runs/d2") == ({}, {}) for ex in broken)
+          else ["a malformed map was read"], True)
     # case-insensitive kind; en-dash reason separator accepted
     dm2 = parse_disposition_markers("<!-- DECLINED: F-P5-03 – held for voice -->")
     check("disposition_markers_case_insensitive",

@@ -82,6 +82,7 @@
           "syn-a2",
           "syn-a3"
         ],
+        "draft": ".",
         "finding_deltas": {
           "F-P5-01": "locked"
         },
@@ -97,8 +98,12 @@
     ],
     "run_folder": ".",
     "phase": "run_synthesis",
-    "finding_states": {
-      "F-P5-01": "locked"
+    "finding_marks": {
+      ".": {
+        "states": {
+          "F-P5-01": "locked"
+        }
+      }
     }
   }
 }
