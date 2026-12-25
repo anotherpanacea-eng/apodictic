@@ -79,7 +79,7 @@ Binding is the explicit act that converts the *ambient* "active project output c
 
 The router's destination for a bound project is a **lifecycle node**, derived from sidecar fields by a single authoritative precedence (**first match wins**). The set is **total** — every bound project resolves to exactly one node — with `diagnosing` as the catch-all default.
 
-**Precedence (first match wins):** `cold` → `blocked_gate` → `execution` → `pre_writing` → `submission` → `revising` → `diagnosed` → `diagnosing`.
+**Precedence (first match wins):** `cold` → `blocked_gate` → `execution` → `pre_writing` → `diagnosing` (a run is underway) → `submission` → `revising` → `diagnosed` → `diagnosing`.
 
 | Node | Derived when (given the precedence above) | Source | Dispatch |
 |---|---|---|---|
@@ -87,9 +87,10 @@ The router's destination for a bound project is a **lifecycle node**, derived fr
 | `blocked_gate` | `execution.pending_gate` present | sidecar | resolve the pending gate first (`start.md:42`) |
 | `execution` | `mode == "execution"` (with `active_scene_scope`) | sidecar | re-entry delta check / keep working (`handoff-protocol.md`) |
 | `pre_writing` | `next_action.key == "pre_writing"` | sidecar | `pre-writing-pathway/SKILL.md` (Increment 2 dispatch row) |
-| `submission` | `readiness[]` non-empty (a submission-readiness assessment has been recorded; entries are `apodictic.readiness.v1` = dimension/verdict/rationale — there is no status field, so presence is the signal) | sidecar | submission-readiness / triage |
+| `diagnosing` (run underway) | `next_action` is `run_passes`, `run_synthesis` or `run_audits`, and the run it belongs to (`last_session.run_folder`; in older sidecars the folder the runlabel picks out, or the newest with a contract) holds no letter. An older run's letter, readiness entries or revision steps don't make this run finished (added 2026-12-25) | sidecar + **fs glob** | the stored `next_action` |
+| `submission` | `readiness[]` non-empty (a submission-readiness assessment has been recorded; entries are `apodictic.readiness.v1` = dimension/verdict/rationale — there is no status field, so presence is the signal) | sidecar | the assessment on file; a new one only on a separate yes / triage |
 | `revising` | `revision_progress.steps_complete > 0` | sidecar | the stored `next_action` (`revision_round`→`state-lifecycle.md` or `coaching`→`revision-coach`); Increment 4 enriches the *choice* among sub-steps |
-| `diagnosed` | a synthesis/editorial letter exists for the project — `SYNTHESIS.md` at the project root OR `runs/*/*_Synthesis_*.md` | sidecar + **fs glob** | offer `/coach` |
+| `diagnosed` | a synthesis/editorial letter exists for the project — `SYNTHESIS.md` at the project root OR `runs/*/*_Synthesis_<runlabel>.md` / `*_Editorial_Letter_<runlabel>.md` | sidecar + **fs glob** | offer `/coach` |
 | `diagnosing` | **default** — `mode == "diagnostic"`, nothing above matched (intake done, passes/synthesis in progress, no letter yet) | sidecar | the stored `next_action` (`run_passes`/`run_synthesis`/`run_audits`) |
 
 Three corrections folded in from the Increment-3 spec review:
@@ -117,7 +118,7 @@ With Increment 1's fork/overlay split in place, `intake-router-runtime.md` §6 i
 
 ### Increment 3 — build plan
 
-**New: `lifecycle-node` validator.** A Python validator `lifecycle-node <sidecar> [run_folder]` that computes the derived node by the authoritative precedence above (`cold → blocked_gate → execution → pre_writing → submission → revising → diagnosed → diagnosing`) and self-tests every row — including the fresh/mid-pass case (B1) that must resolve to `diagnosing`, not undefined. It is the *tested primitive* `/start`, `/projects` ("where it stands"), and Increment 4's dispatcher all read from, rather than re-deriving in prose. The `diagnosed` letter is detected relative to the sidecar's own project root (`SYNTHESIS.md`, or `runs/*/*_Synthesis_*.md`); an optional `run_folder` arg is an extra search location. When no synthesis is found anywhere, derivation falls through to `diagnosing` — the safe pre-letter default (S4). Wired into `validate.sh` (case + command list + AGG_VALIDATORS + count 36 → 37) **and the root `scripts/` mirror** (the Increment-2 lesson — CI runs the root copy). No new schema: it reads the existing sidecar.
+**New: `lifecycle-node` validator.** A Python validator `lifecycle-node <sidecar> [run_folder]` that computes the derived node by the authoritative precedence above and self-tests every row — including the fresh/mid-pass case (B1) that must resolve to `diagnosing`, not undefined. It is the *tested primitive* `/start`, `/projects` ("where it stands"), and Increment 4's dispatcher all read from, rather than re-deriving in prose. The `diagnosed` letter is detected relative to the sidecar's own project root (`SYNTHESIS.md`, or `runs/*/*_Synthesis_*.md`); an optional `run_folder` arg is an extra search location. When no synthesis is found anywhere, derivation falls through to `diagnosing` — the safe pre-letter default (S4). Wired into `validate.sh` (case + command list + AGG_VALIDATORS + count 36 → 37) **and the root `scripts/` mirror** (the Increment-2 lesson — CI runs the root copy). No new schema: it reads the existing sidecar.
 
 **`start.md` (the core change).** Promote `next_action` from the resume *exception* to the *primary* dispatch for a bound project: Step 0 binds (Increment 2) → scoped contract-hash precondition (locate the contract via the newest `runs/*/[Project]_Contract_*.md` glob; skip when no hash) → derive lifecycle node → dispatch via the `next_action` table. Bound, in-progress projects collapse Q1/Q2 to a **two-option** prompt — **"Resume here / Start fresh (full intake)"** — reusing the existing resume-gate choices (`start.md:40-41,48`), never a bare yes/no that traps a writer whose intent changed (S5). Cold start runs the questionnaire unchanged; `blocked_gate` keeps precedence.
 

@@ -214,7 +214,7 @@ _INTAKE_VOICE = {
     ),
 }
 _READER_MANUSCRIPT = {
-    "lifecycle-node": ("lifecycle_node.py", 1, "lifecycle-node", "<sidecar> [run_folder] | --self-test"),
+    "lifecycle-node": ("lifecycle_node.py", 1, "lifecycle-node", "<sidecar | project_root> [run_folder] | --self-test"),
     "reader-instrument": ("reader_instrument.py", 1, "reader-instrument", "<run_folder|files...> [--strict] | --self-test"),
     "manuscript-viz": ("viz_manifest.py", 1, "manuscript-viz", "<run_folder|files...> [--strict] [--require-block] | --self-test"),
     "annotated-manuscript": ("annotation_manifest.py", 1, "annotated-manuscript", "<run_folder|files...> [--strict] | --self-test"),

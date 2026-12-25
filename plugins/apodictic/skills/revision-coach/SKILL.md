@@ -80,6 +80,12 @@ If the former, redirect to the latter. When a writer asks "like what?" or "give 
 
 ---
 
+## Before Using a Diagnosis
+
+Before any mode that relies on a finished diagnosis, however the writer got here (`/coach`, `/triage-feedback`, `/reader-questions`, or a plain request), run the command in `../core-editor/references/state-lifecycle.md` §Returning-Writer Check. When it says the check is due, or that the diagnosis has no date, do that check before anything else. Go on with the mode the writer asked for only when it ends in **Resume**. Skip this when `/start` ran it in this session, right after a synthesis, and for Learning Mode, a brain break, or a state-less Stuck-Point run. The coach asks the questions and compares the files; a new read is still the Core Editor's, on the writer's yes.
+
+---
+
 ## Loop Dispatch — "What now?" (state-driven)
 
 Before picking a mode, the coach can answer **"what's the highest-leverage thing to do next?"** from the project's loop position — the resumable spine `/start` dispatches to at the `revising` lifecycle node (Project Addressability, Increment 4b; `docs/project-addressability.md`). This replaces "remember whether to run Session Planning, an execution handoff, or `/ready`" with one computed recommendation.

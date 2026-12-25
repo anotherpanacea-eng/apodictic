@@ -85,7 +85,7 @@ When re-analyzing a manuscript after author revision, use this protocol instead 
 
 ### Revision Round Intake
 
-Before running passes, gather:
+Run §Returning-Writer Check first, unless it is what sent the writer here. Then, before running passes, gather:
 
 1. **What changed?** — List major revisions since last analysis (structural changes, added/cut scenes, character modifications)
 2. **Which flags were addressed?** — Mark which previous flags the author attempted to fix
@@ -169,6 +169,8 @@ It heuristically matches this round's findings against the prior round's (same o
 
 `regression-diff` works at the **finding** level. The complementary move at the **anchor/text** level — when the prior round produced an annotated copy (`*_Annotated_Manuscript_*` + its `*_Annotation_Manifest_*`, the Annotated-Manuscript deliverable) — is to **carry those margin notes onto the revised draft** *before* a re-diagnosis exists, so the writer opens their new draft already marked with which of last round's notes still apply, which moved, and which point at prose that's now gone. This is the round-trip the deliverable's one-run snapshot otherwise can't do; it makes the annotated copy revision-aware. Run it at **Revision Round Intake** (it needs only the prior run's manifest + the new draft — no new ledger), then cross-reference it against the regression diff at round-close. `/start` now surfaces this flow as the **round-trip resume offer** at the bound-project `revising` and `diagnosed` nodes (`commands/start.md` — the conditional-offer note; eligibility is the prior-manifest glob + `python3`, no new `next_action`).
 
+Run §Returning-Writer Check first, unless it is what sent the writer here.
+
 **The flow (four steps; pure projection — the model never re-authors a comment, and it proposes; the operator disposes):**
 
 1. **Snapshot the revised draft** into the new run folder as `[Project]_Manuscript_Snapshot_[runlabel].md` — line endings → LF, a trailing newline ensured, no other change (the same intake-snapshot discipline as a fresh run; see `run-core.md` §Intake). This frozen copy is the line index the re-anchor resolves against.
@@ -223,20 +225,44 @@ Abandon Revision Round Protocol and run fresh full analysis when:
 
 ### Returning-Writer Check
 
-Run this once per return, before any diagnostic, revision, coaching or submission work that rests on a finished diagnosis more than 6 months old. A diagnosis is finished when an editorial letter or synthesis exists; a synthesis read manifest is neither. Every way back in uses it: a bound project at any node, a project found by the resume gate, and a project with only `Diagnostic_State.md`. A pending gate is still resolved first. A writer in execution mode who only wants to keep working on a scene is not stopped; the check runs when they go back to the editor.
+This is the one check for every way back into a project whose finished diagnosis is more than 6 months old. Anything about to rely on that diagnosis runs this step first:
 
-Take the date from the diagnosis run folder, or else from the state file. If neither gives a date, ask the writer roughly when the letter was made.
+```
+python scripts/validate.py lifecycle-node <project_root>
+```
 
-1. **The draft.** Find the run folder and compare the draft with its snapshot, as in `/start` step 2b (a) and (b). When there is no draft, no snapshot, or more than one folder the diagnosis could belong to, say in one line that the draft was not checked. Then ask the writer: "Has the draft changed since that letter: not at all, in places, or mostly rewritten?" Never claim a comparison that did not run. If the draft changed in places, also ask what the triggers above need and the comparison can't show: whether the point of view, tense or timeline changed, and whether more than about 40% of the structure did.
-2. **The goals.** Show the contract's goal, intended reader and promise in a line or two and ask: "It's been a while. Is this still what you want the book to do?" With no contract on file, ask what the book is meant to do now and whether that has changed.
+Read its `returning-writer check` line. It works with or without a sidecar, and it is the only place that decides:
+
+- **not needed** or **not now**: carry on. "Not now" means a newer run has begun and has no letter yet. Finish or leave that run first; the older letter is not the current diagnosis.
+- **DUE**: ask the questions below. Use only the run folder it names, with that folder's own contract and snapshot.
+- **ASK WHEN**: the diagnosis has no date. Look in Session History for the session that produced the letter and use its date. If none says so, ask the writer roughly when the letter was made. Never use a later date: not the last session's, a coaching session's, or the state file's own. If the answer is 6 months or less, record the line below with the letter's date in place of today's, and carry on. Otherwise, or if the writer doesn't know, ask the questions below.
+
+With no Python, work out the same answer by hand: the newest folder under `runs/` that holds an editorial letter or synthesis (a synthesis read manifest is neither), dated by the folder's name.
+
+**The ways back in, and where each one runs this:**
+
+| Way back | Where it runs |
+|---|---|
+| `/start`, whether or not the project is bound or has a sidecar | `/start` step 2c, or its resume gate |
+| `/coach`, `/triage-feedback`, `/reader-questions`, or asking for coaching in plain words | `revision-coach/SKILL.md` §Before Using a Diagnosis |
+| "Back to editor", "check this fix", or `/start`'s "Check the fix" | `handoff-protocol.md` §5b |
+| Asking for a revision round or the round-trip directly | §Revision Round Intake and §Round-Trip Re-Anchoring here |
+| `/ready`, a new audit, or a new full run | Not needed: the writer has asked for a new read, and it reads the current draft |
+
+A pending gate is still resolved first. A writer in execution mode who only wants to keep working on a scene is not stopped; the check runs when they go back to the editor. **Once per return:** when the writer has answered and agreed on the next step, add the `<!-- returning-check: ... -->` line the command prints to the Coaching Log in `Diagnostic_State.md`. No way back in asks about that diagnosis again for 6 months.
+
+1. **The draft.** Compare the draft with the snapshot the command names, built and compared as in `/start` step 2b (b). When there is no draft, or no snapshot in that folder, say in one line that the draft was not checked. Then ask the writer: "Has the draft changed since that letter: not at all, in places, or mostly rewritten?" Never claim a comparison that did not run. If the draft changed in places, also ask what the triggers above need and the comparison can't show: whether the point of view, tense or timeline changed, and whether more than about 40% of the structure did.
+2. **The goals.** Show that run's contract: its goal, intended reader and promise in a line or two and ask: "It's been a while. Is this still what you want the book to do?" With no contract on file, ask what the book is meant to do now and whether that has changed.
 
 | Draft | Goals | What happens next |
 |---|---|---|
-| Unchanged | Still right | **Resume** on the existing diagnosis, from the prompt this check interrupted. No pass runs again: for this return, leave out the round-trip and revision-round offers, and where the stored next step is `revision_round`, offer `coaching` instead. |
+| Unchanged | Still right | **Resume** on the existing diagnosis, from the prompt this check interrupted. No pass runs again: for this return, leave out the round-trip and revision-round offers, and where the stored next step is `revision_round`, offer `coaching` instead. A project already at submission goes to the assessment on file, as below. |
 | Changed, no trigger above fires | Still right | **Revision round**: the round-trip chain when the project is eligible for it, otherwise Revision Round Intake. |
 | Changed, and a trigger above fires | Still right | **Full analysis** in a new run folder. |
 | Any | Shifted | Update the contract with the writer, then **full analysis** in a new run folder. |
 
 Only the first row goes back to the resume prompt. The others end it: name the row's next step, get the writer's yes, and start there, without offering "Resume" or "Continue" on the old diagnosis. A draft "mostly rewritten" is the "I basically rewrote it" trigger.
+
+**Unchanged, at submission.** Show the readiness assessment on file: its verdict, its date, and what it left open. Pick up from there, with coaching on an open item, or the query and synopsis checks. Do not start the Submission Readiness Workflow, whose Phase 2 reads the whole draft again. If the writer wants a new assessment, say that it means a new full read and get a separate yes first. If the assessment itself can't be found, say so, and ask the same question.
 
 Say when the diagnosis was made, and let the writer ask for a fresh full read if they want one. Never start one because of the date.
