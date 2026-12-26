@@ -129,8 +129,6 @@ class CitationFormTests(unittest.TestCase):
             with self.subTest(sentence=sentence):
                 (row,) = readings(f"{sentence} said.\n\n# References\n\n{entry}")
                 self.assertIsNone(row[1])
-        rows = readings("Critics of Smith (2019) agree.\n\n# References\n\nSmith, A. (2019). One. Press.")
-        self.assertEqual(rows, [("author_year", None, "Smith (2019)")])
 
     def test_a_later_year_after_a_page_number_is_kept(self):
         for sentence in ("(Jones 2018, 4; 2021, 7)", "(Jones, 2018, p. 4; 2021, p. 7)",
@@ -155,8 +153,11 @@ class CitationFormTests(unittest.TestCase):
                        first + ". World Bank. (2020). Beta. Press.",
                        "Lee K. Alpha. BMJ. 2019;1:1-2. Doe K. Beta. BMJ. 2020;1:3-4."):
             with self.subTest(merged=merged):
-                self.assertEqual(readings("# References\n\n" + merged),
-                                 [("reference", "unsupported_definition", merged)])
+                rows = readings("# References\n\n" + merged)
+                if "\n" in merged:
+                    self.assertEqual([row[2] for row in rows], merged.split("\n"))
+                else:
+                    self.assertEqual(rows, [("reference", "unsupported_definition", merged)])
         both = "Moe, E. (1995). Haven. Press. Noe, J. (1994). Third thing. Press."
         self.assertEqual(readings(f"(Moe, 1995)\n\n# References\n\n{both}"),
                          [("author_year", "unsupported_definition", "(Moe, 1995)"),
@@ -190,8 +191,10 @@ class CitationFormTests(unittest.TestCase):
              "Urban heat"),
             ("Garc\u00eda M\u00e1rquez, Gabriel. One Hundred Years of Solitude. Harper, 1970.",
              "One Hundred Years of Solitude"),
-            ("Doe J. Trends in admissions for\nCOVID, influenza and RSV. BMJ. 2021;3:1-4.",
-             "Trends in admissions for COVID, influenza and RSV"),
+            ("Doe, J. (2021). Trends in admissions for\nchildren with flu and RSV. BMJ, 3, 1-4.",
+             "Trends in admissions for children with flu and RSV"),
+            ("Doe, J. (2021). Trends in admissions for\nCOVID, influenza and RSV. BMJ, 3, 1-4.", None),
+            ("Doe, J. (2021) A thing about cells in eLife, 12(3), pp. 41-60.", None),
             ("Doe, J. (2019). 'Tis a pity: the rock 'n' roll years. Press.",
              "'Tis a pity: the rock 'n' roll years"),
         ):
@@ -205,6 +208,8 @@ class CitationFormTests(unittest.TestCase):
         self.assertEqual(readings(text), [("url", "unsupported_syntax", text[2:-2])])
         rows = readings("# References\n\nDoe, A. (2004). Alpha. J, 2(3), 3. https://doi.org/10.1234/b\n"
                         "https://doi.org/10.9999/preprint")
+        self.assertEqual([row[1] for row in rows], ["unsupported_definition", None])  # two lines, two records
+        rows = readings("# References\n\nDoe, A. (2004). Alpha. https://doi.org/10.1234/b https://example.org/x")
         self.assertEqual([row[1] for row in rows], ["unsupported_definition"])
 
     def test_nothing_that_looks_like_a_citation_goes_unlisted(self):
@@ -216,7 +221,7 @@ class CitationFormTests(unittest.TestCase):
                  "Kelly and Smith (2020)", "(Smith et al. 2020: 14)", "(Smith 2020 passim)", "(cf. SMITH 2020)",
                  "(\u738b, 2019)", "(*Alpha beta*, 2020)", "(Alpha 2020, 4; 2021, 7)", "([Smith], 2020)",
                  "(iFixit, 2020)", "(3M 2020)", "(U.N. 2020)", "*Emma* (1815)", "[4]", "[4, p. 12]", "[see 4]",
-                 "[4; 7]", "[^a]", "[^missing]", "[@doe99]", "@doe2020", "[Smith 2020]")
+                 "[4; 7]", "[4 ]", "[ 4 ]", "[4,7 ]", "(Smith, 2020s)", "(Judge 2020)", "(May, 2020)", "[^a]", "[^missing]", "[@doe99]", "@doe2020", "[Smith 2020]")
         for form in forms:
             for frame in ("{}", "As noted in {}: the claim.", "x {}. y", "**{}**", "> x {}\n> y", "- x {}, y",
                           "\u201cA quote\u201d {}.", "[^b]\n\n[^b]: See {}, and Jones (2019)."):
@@ -234,12 +239,18 @@ class CitationFormTests(unittest.TestCase):
     def test_an_uncertain_match_is_not_a_match(self):
         entry = "\n\n# References\n\nSmith, A. (2020). One. Press."
         for sentence in ("(Kelly & Smith, 2020)", "Kelly and Smith (2020)", "Jones, Smith (2020)",
-                         "Bob Smith (2020)", "(Q. Smith, 2020)", "(Smith, B., 2020)", "hooks & Smith (2020)"):
+                         "Bob Smith (2020)", "Alice Smith (2020)", "Judge and Smith (2020)",
+                         "Justice and Smith (2020)", "hooks and Smith (2020)", "Critics of Smith (2020)",
+                         "Jones\u2014Smith (2020)", "Jones \u2013 Smith (2020)", "Jones with Smith (2020)",
+                         "Jones or Smith (2020)", "Jones et al., Smith (2020)", "Jones| Smith (2020)", "(Q. Smith, 2020)", "(Smith, B., 2020)", "hooks & Smith (2020)"):
             with self.subTest(sentence=sentence):
                 self.assertEqual([row[1] for row in readings(sentence + " x." + entry)],
                                  ["missing_definition", None])
-        for sentence in ("Alice Smith (2020)", "(A. Smith, 2020)", "In Paris, Smith (2020)",
-                         "Some disagreed, and Smith (2020)", "Recently Smith (2020)"):
+        full = "\n\n# References\n\nSmith, Alan. 2020. One. Press."
+        self.assertEqual([row[1] for row in readings("Alan Smith (2020) x." + full)], [None])
+        self.assertEqual([row[1] for row in readings("Alice Smith (2020) x." + full)], ["missing_definition", None])
+        for sentence in ("(A. Smith, 2020)", "However, Smith (2020)", "As Smith (2020)", "work by Smith (2020)",
+                         "(as cited in Smith, 2020)", "And Smith (2020)", "\u201cYes.\u201d Smith (2020)"):
             with self.subTest(sentence=sentence):
                 self.assertEqual([row[1] for row in readings(sentence + " x." + entry)], [None])
 
@@ -247,16 +258,54 @@ class CitationFormTests(unittest.TestCase):
         rows = readings("# References\n\nSmith, A. (2020). Alpha. https://example.org/\n"
                         "Doe, J. (2019). Beta. doi:10.1234/beta")
         self.assertEqual([row[1] for row in rows], [None, None])
+        for second in ("World Health Organization (2019). Beta. doi:10.1234/beta",
+                       "Beta report 2019 doi:10.1234/beta", "the beta report, doi:10.1234/beta"):
+            for first in ("Smith, A. (2020). Alpha. https://example.org/", "Smith, A. (2020). Alpha. Sage",
+                          "Smith, A. (2020). Alpha. In"):
+                with self.subTest(first=first, second=second):
+                    rows = api.extract_citations(f"# References\n\n{first}\n{second}")["citations"]
+                    self.assertEqual([row["raw_citation_text"] for row in rows], [first, second])
+                    self.assertIsNone(rows[0]["normalized_citation"]["doi"])
         rows = api.extract_citations("x [^a]\n\n[^a]: Smith et al. (2020) argue otherwise. See Jones (2019).")
         self.assertEqual([(row["raw_citation_text"], row["normalized_citation"]["title"], row["status"])
                           for row in rows["citations"]],
                          [("[^a]", None, "ambiguous"), ("Smith et al. (2020)", None, "ambiguous"),
                           ("Jones (2019)", None, "ambiguous")])
 
+    def test_a_line_with_its_own_year_or_address_finishes_only_a_cut_labelled_entry(self):
+        def titles(second, first="Smith, A. Alpha. Journal of"):
+            rows = api.extract_citations(f"[2]\n\n# References\n\n[1] Zed, Q. (2001). Z. P.\n[2] {first}\n{second}")
+            return [(row["raw_citation_text"][:9], row["normalized_citation"]["doi"]) for row in rows["citations"]]
+        self.assertEqual(titles("Things and other matters, volume twelve, 2020. doi:10.1234/a")[0], ("[2]", "10.1234/a"))
+        for second in ("World Health Organization (2019). Beta. doi:10.1234/b", "(Doe) Beta doi:10.1234/b",
+                       "doe j. beta. 2019. doi:10.1234/b", "de Beta, C. 2019. doi:10.1234/b"):
+            with self.subTest(second=second):
+                rows = titles(second)
+                self.assertEqual(rows[0], ("[2]", None))
+                self.assertIn(second[:9], [raw for raw, _ in rows])
+        self.assertEqual(titles("things in many other places, doi:10.1234/b", "Smith, A. (2020). Alpha. In")[0],
+                         ("[2]", None))
+
+    def test_marks_inside_a_note_or_entry_are_not_hidden(self):
+        for extra in ("Compare [Jones, 2020].", "Compare [4].", "Compare [^b].", "Compare [@key].", "(Doe, 2001)"):
+            with self.subTest(extra=extra):
+                rows = readings(f"x [^a]\n\n[^a]: Smith, A. (2020). Alpha. {extra}")
+                self.assertEqual(rows[0], ("footnote", "unsupported_definition", "[^a]"))
+                self.assertTrue(any(raw.strip("()") in extra and raw != "[^a]" for _, _, raw in rows))
+                line = f"Smith, A. (2019). Alpha. {extra}"
+                self.assertIn(("reference", "unsupported_definition", line),
+                              readings(f"(Smith, 2019)\n\n# References\n\n{line}"))
+
+    def test_images_and_a_bracket_after_a_mark(self):
+        listed = "\n\n# References\n\n[4] Smith, A. (2020). One. Press."
+        self.assertEqual([row[0] for row in readings("![4](fig.png (Example))" + listed)], ["reference"])
+        self.assertEqual([row[2] for row in readings("[@key](Smith, 2020) y")], ["[@key]", "(Smith, 2020)"])
+        self.assertEqual(readings("x [ 4 ]" + listed), [("numeric", None, "[ 4 ]")])
+
     def test_dates_and_plain_prose_are_not_citations(self):
         for text in ("In Paris (March 2020) we met.", "World War II (1939\u20131945) ended.",
                      "It rose (in 2020) again.", "In (2020) it fell.", "Since 2020 it fell.",
-                     "(3 May 2020)", "It fell (by 2020 it was gone)."):
+                     "(3 May 2020)", "It fell (by early 2020)."):
             with self.subTest(text=text):
                 self.assertEqual(readings(text), [])
 
@@ -276,8 +325,8 @@ class CitationFormTests(unittest.TestCase):
         self.assertEqual([row["kind"] for row in rows], ["author_year"] + ["reference"] * 6)
         self.assertEqual([row["normalized_citation"]["title"] for row in rows[1:]],
                          ["Who decides?", "Gamma delta", "One thing", "Another thing",
-                          "Global report", None])
-        self.assertEqual(rows[-1]["reason"], "unsupported_definition")
+                          None, None])  # an address before an odd line may be cut short
+        self.assertEqual([row["reason"] for row in rows[-2:]], ["unsupported_definition"] * 2)
 
     def test_numbered_lists_in_other_styles(self):
         text = ("x [1], [2, 3], [9]\n\nREFERENCES\n"
@@ -295,7 +344,7 @@ class CitationFormTests(unittest.TestCase):
 
     def test_given_name_first_and_alphabetic_labels(self):
         text = ("x [LS+15, Cho16], Lin et al. (2017)\n\nReferences\n"
-                "[Cho16] Ada Chollet. Deep nets. arXiv preprint\narXiv:1610.02357, 2016.\n"
+                "[Cho16] Ada Chollet. Deep nets. arXiv preprint arXiv:1610.02357, 2016.\n"
                 "[LS+15] Minh Luong, Quoc V. Le, and Ana van Dyck. Long titles that\n"
                 "wrap. In Proceedings of X, pages 1-9, 2015.\n"
                 "[LFS17] Zhou Lin, Mo Feng, and Cy Santos. A sentence. J. Y, 1:2, 2017.\n")
@@ -321,10 +370,11 @@ class CitationFormTests(unittest.TestCase):
                 "wraps here. Journal, 3, 1-9. https://doi.org/10.1234/ab-\ncd.5\n"
                 "Lee, B. (2019). Next. J, 1, 2.\n")
         rows = api.extract_citations(text)["citations"]
-        self.assertEqual(rows[0]["normalized_citation"],
-                         {"doi": None, "url": None, "title": "A long title that wraps here",
-                          "author": "Smith", "year": "2020"})
-        self.assertEqual([row["normalized_citation"]["title"] for row in rows[1:]], ["Next"])
+        # The wrapped line has an address of its own, so it is not joined to the entry.
+        self.assertEqual([(row["raw_citation_text"][:12], row["reason"]) for row in rows],
+                         [("(Smith, 2020", "unsupported_definition"),
+                          ("wraps here. ", "unsupported_definition"), ("Lee, B. (201", None)])
+        self.assertEqual([row["normalized_citation"]["doi"] for row in rows], [None] * 3)
 
     def test_text_around_the_reference_list_is_still_read(self):
         text = ("Contents\nReferences\nBody\n\nx (Lee, 2019)\n\n## References\n\n"

@@ -98,7 +98,11 @@ a bare heading must be followed by entries or dated lines (a contents page is no
 ends at a heading or a line such as `Appendix` or `Notes`. Each entry is one line,
 plus wrapped lines: a line joins the previous one when indented, or when the
 previous line looks unfinished and this one does not start an entry. In a labelled
-list, lines without a label belong to the entry above.
+list, lines without a label belong to the entry above. A line holding a year, DOI or
+URL of its own might be the next reference, so it stands alone. The one exception is
+the line that finishes a labelled entry which has no year or address yet and stops
+mid-sentence. A hard-wrapped list, common in text taken from a PDF, therefore gives
+more unread entries than it would if lines were joined freely.
 
 Entries in APA, Harvard and Chicago author-date order give authors, year and title.
 Vancouver entries, entries with a quoted title (MLA, IEEE) and undated-lead entries
@@ -106,8 +110,9 @@ Vancouver entries, entries with a quoted title (MLA, IEEE) and undated-lead entr
 first author and year. A title that is doubtful, for example because the authors end
 in an initial, is left unread: a wrong title would report a real source as missing. Any other entry is usable only through
 a single locator. An entry with two different locators, or with neither a
-locator nor a title, is unread. A locator that touches a line break inside an entry
-is ignored, because half a DOI would look like a missing source.
+locator nor a title, is unread. So is one whose locator touches a line break and may
+be cut short, because half a DOI would look like a missing source, and one whose text
+holds a second bracketed year or another citation mark.
 
 **Entries no citation reached** are listed themselves with kind `reference`, so an
 uncited entry, or one cited in a form that was not matched, is not lost. Rival
@@ -164,25 +169,30 @@ extract_citations("“A result” [study](https://example.org/a).\n")
 
 ## The safety net
 
-After the forms above are read, every bracketed year, bracketed number, footnote mark and
-citation key outside code, images and links that has no record is listed as
-`unsupported_syntax`. This step does not parse names, so a form the grammar misses still
-reaches the reader as unread. It lets go only of a bracket that is plainly a date
-(`(March 2020)`, `(1939-1945)`, `(2020)` after a word such as `in`) or an uncapitalized
-aside of three or more words (`(by 2020 it was gone)`).
+After the forms above are read, every bracketed year or decade, bracketed number,
+footnote mark and citation key in the raw text, notes included, that has no record is
+listed as `unsupported_syntax`. Code, images, link addresses and the text of a listed
+reference entry are left out. This step does not parse names, so a form the grammar
+misses still reaches the reader as unread. It lets go only of a bracket that is plainly
+a date (`(March 2020)`, `(1939-1945)`, `(2020)` after a word such as `in`). An aside such
+as `(by 2020 it was gone)` is listed.
 
-A match must also be certain. When the words before a matched name could belong to the
-citation (`Kelly and Smith (2020)` with only Smith in the list, `Bob Smith (2020)` against
-`Smith, A.`), the record is `missing_definition`: a needless manual check costs less than a
-citation wrongly shown as checked.
+A match must also be certain: the name in the text must be the complete author string
+of one reference, and the year must be equal. Given names or initials must agree with
+the printed ones. If a capitalized word, a joining word or a mark touches the name and
+could belong to it (`Judge and Smith (2020)`, `Alice Smith (2020)` against `Smith, A.`,
+`In Paris, Smith (2020)`), the record is `missing_definition`. Only a short closed list
+of function words, such as `As` and `However`, may precede it. A needless manual check
+costs less than a citation wrongly shown as checked.
 
 ## Known limits
 
 These pass without a record at the citation itself: author-page citations (`(Smith 45)`),
 superscript numbers, years outside any bracket (`Smith 2020`), `(2020a, b)` after the
 first letter, a bracket that never closes, and legal citations. The matching reference
-entry, when the document has a recognized list, is still listed. `hooks and Smith (2020)`
-is read as Smith alone, since an uncapitalized word before "and" is usually prose.
+entry, when the document has a recognized list, is still listed. A name
+written without a capital directly before a matched one (`hooks Smith (2020)`) looks like
+prose, so that is read as Smith.
 
 Some readable entries are left unread on purpose, because a guess could look up the wrong
 work: a title that ends in a lone letter, `U.S.` or `Inc.` before the next sentence

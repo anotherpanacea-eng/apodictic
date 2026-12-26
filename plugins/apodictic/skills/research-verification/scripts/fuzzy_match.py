@@ -92,7 +92,11 @@ def _is_group(name: str) -> bool:
 
 def _group_name(name: str) -> str:
     """One spelling for `U.S.`/`United States`, `&`/`and`, `co-operation` and `-isation`."""
-    name = re.sub(r"\([^()]*\)", " ", name.replace("&", " and "))
+    name = name.replace("&", " and ")
+    bare = re.sub(r"\([^()]*\)", " ", name)
+    letters = "".join(word[0] for word in bare.split() if word[0].isupper())
+    # `(WHO)` repeats the name; `(Berkeley)` is part of it.
+    name = re.sub(rf"\({letters}\)", " ", name) if len(letters) > 1 else name
     words = [word for word in _name_words(name) if word != "the"]
     for country in (["united", "states"], ["u", "s"], ["us"]):  # often left out
         if words[:len(country)] == country and len(words) > len(country) + 1:

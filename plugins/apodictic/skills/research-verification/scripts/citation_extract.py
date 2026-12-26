@@ -38,6 +38,7 @@ _BRACKET = re.compile(r"\[[^\[\]\n]{0,300}\]")
 
 _YEAR = r"[12][0-9]{3}[a-rt-z]?"  # `2020s` is a decade
 _UNDATED = r"n\.\s?d\.|in press|forthcoming"
+_ANY_YEAR = re.compile(rf"(?<![\w.\-\u2013/])(?:[12][0-9]{{3}}[a-z]?(?!\w)|{_UNDATED})")
 _YEAR_TOKEN = re.compile(
     rf"(?<![\w.\-\u2013/])(?:(?P<first>{_YEAR})(?:/(?P<second>{_YEAR}))?(?!\w)"
     rf"|(?P<undated>{_UNDATED}))")
@@ -56,12 +57,6 @@ with per cf table figure fig section chapter volume part page copyright publishe
 updated retrieved version around circa about early mid late spring summer autumn fall winter
 january february march april may june july august september october november december
 jan feb mar apr jun jul aug sep sept oct nov dec
-because yet did does do is was were are has have had can could should would perhaps maybe not
-only indeed moreover furthermore later earlier then so finally instead nonetheless nevertheless
-still meanwhile unless whereas whether why how what who that this these those here there
-recently previously similarly surprisingly accordingly consequently additionally finally lastly
-clearly notably importantly interestingly originally subsequently conversely ultimately
-specifically historically especially certainly professor prof dr judge justice president senator
 """.split())
 _SIGNAL = re.compile(
     r"\s*(?:(?:but see|see also|see|also|cf\.?|e\.g\.|i\.e\.|for example|compare|contra"
@@ -69,8 +64,16 @@ _SIGNAL = re.compile(
 _SAME_AUTHOR = re.compile(  # between two years: `2018, 2020`, `2018, 4; 2020`, `2018, p. 4, and 2020`
     r"\s*(?:[,;&]|,?\s*and\s)\s*|\s*[,:][^()\[\];]{0,80};\s*"
     r"|\s*[,:][^()\[\];A-Z]{0,80}(?:,|\band\s|&)\s*")
-_DATE_WORDS = _NOT_NAMES | frozenset(
-    "b d c ca born died ad ce bc bce st nd rd th or fl est founded revised reprinted".split())
+_MONTHS = ("january february march april may june july august september october november december "
+           "jan feb mar apr jun jul aug sep sept oct nov dec spring summer autumn fall winter")
+_DATE_NAMES = frozenset(_MONTHS.title().split() + "AD CE BC BCE".split())
+_DATE_WORDS = frozenset((_MONTHS + """ in on at by since from until to before after between during of
+the and or as around about early mid late circa c ca b d born died est founded st nd rd th
+published accessed updated retrieved archived""").split())
+# Words that may stand directly before a cited name without being part of it.
+_FUNCTION_WORDS = frozenset("""the a an in on at by since from until before after during between as
+but and or if while when where although though however thus hence see also both unlike like following
+according to for with per cf because yet""".split())
 _AFTER_YEAR = re.compile(r"\s*(?:[,:][^()\[\];]{0,120})?")
 
 _SECTION_NAME = re.compile(
@@ -85,11 +88,14 @@ _ALPHA_KEY = r"[A-Z][A-Za-z+]{1,11}[0-9]{2}[a-z]?"  # `[RWC+19]`, the BibTeX alp
 _ENTRY_LABEL = re.compile(
     rf"\s*(?:\[([0-9]{{1,3}}|{_ALPHA_KEY})\]|\(([0-9]{{1,3}})\)|([0-9]{{1,3}})[.)])\s+")
 _NUMERIC = re.compile(
-    r"\[(?:[0-9]{1,3}(?:\s?[,;\u2013-]\s?[0-9]{1,3}){0,40}"
-    rf"|{_ALPHA_KEY}(?:[,;]\s?{_ALPHA_KEY}){{0,40}})\]")
+    r"\[ ?(?:[0-9]{1,3}(?:\s?[,;\u2013-]\s?[0-9]{1,3}){0,40}"
+    rf"|{_ALPHA_KEY}(?:[,;]\s?{_ALPHA_KEY}){{0,40}}) ?\]")
 _NUMERIC_DETAIL = re.compile(  # `[4, p. 12]`, `[see 4]`
     r"\[(?:(?:see|cf\.?|e\.g\.),? )?[0-9]{1,3}(?:[,:;] [^\[\]\n]{1,80})?\]", re.IGNORECASE)
+_RAW_NUMBER = re.compile(r"\[\s*[0-9]{1,3}(?![\w.])[^\[\]\n]{0,80}\]")
+_BRACKETED = re.compile(r"\(([^()]{0,300})\)|\[([^\[\]]{0,300})\]")
 _LINK_TARGET = re.compile(r":[ \t]*(?:<|https?:|[/#]|[^\s]+[ \t]*(?:\n|$))", re.IGNORECASE)
+_OTHER_MARKS = re.compile(rf"(?<=.)\[\s*(?:[0-9]{{1,3}}(?![\w.])|\^|[^\[\]\n]{{0,80}}(?<!\w)@\w)", re.DOTALL)
 _NUMERIC_PART = re.compile(rf"[0-9]{{1,3}}(?:\s?[\u2013-]\s?[0-9]{{1,3}})?|{_ALPHA_KEY}")
 _BULLET = re.compile(r"\s*[-*+\u2022]\s+")
 _ENTRY_DATE = re.compile(
@@ -128,6 +134,8 @@ _PUBLISHER = re.compile(  # `New York: Basic Books, 1973`, `Oxford University Pr
     rf"(?:[A-Z][\w.]*,? ?){{1,5}}: (?:[A-Z&][\w.'\u2019-]* ?){{1,5}},? {_YEAR}"
     rf"|[A-Z][\w'\u2019&-]*(?: [A-Z][\w'\u2019&-]*)?, {_YEAR}"
     rf"|.{{0,80}}\b(?:Press|Books|Publish\w+|Verlag|Presses),? {_YEAR}")
+# `in eLife, 12(3), pp. 41-60`: a title holding this has run into the journal.
+_VOLUME = re.compile(r"\b[0-9]+ ?\([0-9]|\b(?:vol|pp?|no)\. ?[0-9]|, [0-9]+,|, [0-9]+[:;] ?[0-9]", re.IGNORECASE)
 _NOT_TITLE = re.compile(
     r"https?\s?:|www\.|\bdoi\b|\bISBN\b|\bISSN\b|^arxiv\b|^[0-9]+(?:st|nd|rd|th) ed\b"
     r"|^in (?:proceedings|proc\.|advances|international conference)\b", re.IGNORECASE)
@@ -335,6 +343,17 @@ def _name_key(token):
     return value.rstrip("'")
 
 
+def _acronym(tokens):
+    """`WHO` for the run of capitalized words that ends a token list."""
+    letters = []
+    for key, original, _, _ in reversed(tokens):
+        if original[0].isupper():
+            letters.append(original[0])
+        elif key not in _JOINERS | {"&"}:
+            break
+    return "".join(reversed(letters)) if len(letters) > 1 else None
+
+
 def _name_tokens(text, offset=0):
     """Tokens after the last sentence-like break: (key, original, start, end).
 
@@ -349,7 +368,7 @@ def _name_tokens(text, offset=0):
         following = raw[index + 1][0] if index + 1 < len(raw) else ""
         folded = token.casefold()
         if (token in "([" and out and out[-1][0] not in (",", "&") and index + 2 < len(raw)
-                and raw[index + 2][0] in ")]" and re.fullmatch(r"(?=.*[A-Z].*[A-Z])\w{2,12}", following)):
+                and raw[index + 2][0] in ")]" and following == _acronym(out)):
             index += 3  # `World Health Organization [WHO]`
             continue
         if following == "." and _INITIAL.fullmatch(token):
@@ -409,7 +428,7 @@ def _bare_token(text, start, limit):
     return start, _trim_bare(text[start:end]), end
 
 
-def _entry_locators(text, breaks, *, note=False):
+def _entry_locators(text, breaks):
     """Return (single locator or None, count of distinct locators) for one entry.
 
     A locator that touches a line break inside the entry may be cut short, so it
@@ -434,13 +453,13 @@ def _entry_locators(text, breaks, *, note=False):
                 found[normalized["doi"]] = normalized
         else:
             urls[normalized["url"]] = normalized
-    if note and found and urls:
-        return None, 2  # a note may cite two sources; an entry often adds an archive link
+    if found and urls:
+        return None, 2
     chosen = found or urls
     kind = "doi" if found else "url"
-    if len(chosen) == 1 and any(
-            part[kind] and not next(iter(chosen)).startswith(part[kind]) for part in cut):
-        return None, 2
+    if any(len(chosen) != 1 or part[kind] and not next(iter(chosen)).startswith(part[kind])
+           for part in cut):
+        return None, 2  # the whole entry is unread, so that a lost address is not silent
     return (next(iter(chosen.values())) if len(chosen) == 1 else None), len(chosen)
 
 
@@ -452,7 +471,7 @@ def _clean_title(value):
             break
         value = shorter
     value = value.rstrip(".,").strip()
-    if not value or len(value) > 512 or _NOT_TITLE.search(value) or any(
+    if not value or len(value) > 512 or _NOT_TITLE.search(value) or _VOLUME.search(value) or any(
             unicodedata.category(ch) == "Cc" for ch in value):
         return None
     return value
@@ -530,15 +549,36 @@ def _quoted_title(body, *, leading):
     after = body[end:end + 200]
     if title.rstrip("'\u2019")[-1:] in (".", ",", "?", "!") or after[:1] in (".", ",", ";", ""):
         return (None if re.match(r"\s*(?:(?:and|or)\b|[\"\u201c])", after) else title), end
-    if re.match(r"\s+(?!in [A-Z\"\u2018])(?:and|or|as|in|of|to|for|at|on|with|today)\b", after):
-        return None
+    if re.match(r"\s+(?:and|or|as|of|to|for|at|on|with|today)\b", after):
+        # A number before the sentence ends means it has run into a journal.
+        return (None, end) if re.search("[0-9]", _sentence_title(after) or "0") else None
     single = body[start] in "'\u2018" and re.search(r"[^,.]*\w['\u2019](?=[\s.,])", after)
     return (title if len(title.split()) > 2 and not single else None), end
 
 
+def _date_only(part):
+    """Whether bracketed text is plainly a date, such as `March 2020` or `in 2020`."""
+    words = re.findall(r"[^\W\d_]+", re.sub(_UNDATED, "", part))
+    if re.search(rf"[^\W\d_],\s*{_YEAR}", part):
+        return False  # `(May, 2020)` is written like an author
+    return bool(words) and all(
+        word in _DATE_NAMES or (word.islower() and word in _DATE_WORDS) for word in words)
+
+
+def _surfaces_inside(body):
+    """The bracketed years in one entry or note that are not plain dates."""
+    found = []
+    for match in _BRACKETED.finditer(body):
+        part = match.group(1) or match.group(2) or ""
+        if _ANY_YEAR.search(part) and not _date_only(part) and not re.fullmatch(
+                rf"Original work published {_YEAR}", part):
+            found.append(part)
+    return found
+
+
 def _several_references(body, *, note):
     """Whether one entry or note holds more than one reference."""
-    if note and len(re.findall(rf"\([^()]{{0,80}}{_YEAR}[^()]{{0,40}}\)", body)) > 1:
+    if len(_surfaces_inside(body)) > 1 or _OTHER_MARKS.search(body):
         return True
     first = _ENTRY_DATE.search(body)
     if first and _SECOND_REFERENCE.search(body, first.end()):
@@ -672,6 +712,12 @@ def _citation_keys(names, et_al):
     return keys
 
 
+def _given(lead):
+    """The first author's given names as printed, `ada b` for `Lovelace, Ada B.`."""
+    inverted = re.match(rf"{_NAME}, ([^,&()]+?)(?=,|&| and |\(|\. [^\W\d_]{{2}}|$)", lead)
+    return tuple(re.findall(r"[^\W\d_]+", inverted.group(1).casefold())) if inverted else ()
+
+
 def _entry(text, breaks=(), *, note=False, several=False):
     """Parse one reference entry; `normalized` is None when nothing can be looked up.
 
@@ -680,7 +726,7 @@ def _entry(text, breaks=(), *, note=False, several=False):
     """
     entry = {"label": None, "keys": set(), "author": None, "year": None,
              "year_key": None, "normalized": None, "structured": False,
-             "group": False, "initial": None, "several": False}
+             "group": False, "given": None, "several": False}
     start = 0
     label = _ENTRY_LABEL.match(text)
     if label:
@@ -693,7 +739,7 @@ def _entry(text, breaks=(), *, note=False, several=False):
     body = re.sub(r"\s", " ", re.sub(r"(?<=[^\W\d_])-\n(?=[a-z])", "", text[start:]))
     title = None
     doubtful = False
-    entry["several"] = several or _several_references(body[:3000], note=note)
+    entry["several"] = several or _several_references(body, note=note)
     date = _ENTRY_DATE.search(body[:3000])
     if date and date.start() > 0:
         lead = body[:date.start()].strip()
@@ -708,8 +754,7 @@ def _entry(text, breaks=(), *, note=False, several=False):
             entry["keys"] = _citation_keys(names, et_al)
             entry["structured"] = True
             entry["group"] = "," not in lead
-            given = re.match(rf"{_NAME}, ([^\W\d_])", lead)
-            entry["initial"] = given.group(1).casefold() if given else None
+            entry["given"] = _given(lead)
             rest = body[date.end():].lstrip(" .,")
             quoted = _quoted_title(rest, leading=True)
             title = quoted[0] if quoted else _sentence_title(rest)
@@ -747,15 +792,16 @@ def _entry(text, breaks=(), *, note=False, several=False):
             names, entry["author"], et_al, _ = lead
             entry["year"] = entry["year_key"] = years[-1]
             entry["keys"] = _citation_keys(names, et_al)
-            given = re.match(rf"{_NAME}, ([^\W\d_])|(?=([^\W\d_]))", body)
-            entry["initial"] = (given.group(1) or given.group(2)).casefold() if given else None
+            entry["given"] = _given(body)
             entry["structured"] = True
         else:
             title = None
+    if title and len(text) in breaks and body.rstrip(" .?!").endswith(title.rstrip(" .?!")):
+        title = None  # the next line may carry the rest of it
     title = _clean_title(title) if title else None
     offset = start
     locator, count = _entry_locators(
-        text[offset:], {pos - offset for pos in breaks}, note=note)
+        text[offset:], {pos - offset for pos in breaks})
     if entry["several"] or count > 1 or (locator is None and not (title and entry["structured"])):
         return entry
     normalized = locator.copy() if locator else _empty_normalized()
@@ -795,7 +841,9 @@ def _entry_blocks(text, lines, mask):
 
     Joining too little yields a visible unread fragment. Joining too much would
     hide an entry, so a line joins only when the previous one looks unfinished, or
-    when the list labels its entries and this line has no label.
+    when the list labels its entries and this line has no label. A line with a year or
+    an address of its own might be the next reference, so it joins only to finish a
+    labelled entry that plainly stops mid-sentence.
     """
     labelled = sum(bool(_ENTRY_LABEL.match(text[start:end])) for start, end, _ in lines[:60]) > 1
     blocks = []
@@ -807,44 +855,47 @@ def _entry_blocks(text, lines, mask):
                 or _HEADING.match(line) or _SECTION_NAME.fullmatch(line.strip())):
             previous = None
             continue
-        joins = doubtful = wrapped = False
+        joins = doubtful = False
         stripped = (previous or "").rstrip()
-        if previous is None:
-            pass
-        elif labelled:
-            joins = not _ENTRY_LABEL.match(line) and len(blocks[-1][2]) < 12
-        elif stripped[-1] in ",&" or stripped.endswith(" and"):
-            joins = True
-        elif stripped[-1] == "-" and line[0].islower():
-            joins = wrapped = True
-        elif (stripped[-1] in ";:-/" or _CONTINUES.search(stripped)) and not _starts_entry(line):
-            joins = True
-        elif not _starts_entry(line):
-            tail = stripped.split()[-1]
-            unfinished = stripped[-1] not in ".)" and not _BARE_START.match(tail)
-            cut_locator = (_BARE_START.match(tail) is not None and stripped[-1] != "."
-                           and len(line.split()) == 1)
-            joins = line[0] in " \t" or unfinished or cut_locator
-            if (joins and line[0] not in " \t" and _MAY_START_ENTRY.match(line)
-                    and _DATED.search(line) and stripped[-1] not in "\"\u201d"
-                    and _DATED.search(text, blocks[-1][0], blocks[-1][1])):
-                # Two dated lines that may be two entries in a list without final
-                # stops. A line that ended in a number was complete.
-                joins = not stripped[-1].isdigit()
-                doubtful = joins
-        if joins and not doubtful and not wrapped:
-            # Joined, yet it opens like an entry of its own after a dated one: say so.
-            doubtful = bool(line[0].isalpha() and _starts_entry(line)
-                            and _DATED.search(text, blocks[-1][0], blocks[-1][1]))
+        if previous is not None:
+            block = blocks[-1]
+            own = bool(_DATED.search(line) or _BARE_START.search(line))
+            taken = bool(_DATED.search(text, block[0], block[1])
+                         or _BARE_START.search(text, block[0], block[1]))
+            indented = line[0] in " \t"
+            if labelled:
+                joins = not _ENTRY_LABEL.match(line) and len(block[2]) < 12
+            elif stripped[-1] in ",&" or stripped.endswith(" and"):
+                joins = True
+            elif stripped[-1] == "-" and line[0].islower():
+                joins = True
+            elif not _starts_entry(line):
+                tail = stripped.split()[-1]
+                joins = (indented or stripped[-1] in ";:-/" or bool(_CONTINUES.search(stripped))
+                         or (stripped[-1] not in ".)" and not _BARE_START.match(tail))
+                         or (_BARE_START.match(tail) is not None and stripped[-1] != "."
+                             and len(line.split()) == 1))
+            # A line with its own year or address may be another reference, so it stands
+            # alone. The one exception is the line that finishes a labelled entry: no
+            # year or address so far, stopped mid-sentence, and nothing like a new start.
+            joins = joins and (not own or (
+                labelled and not taken and stripped[-1] not in ".)?!\"\u201d"
+                and line.lstrip()[0].isalnum() and not _starts_entry(line) and not _MAY_START_ENTRY.match(line)
+                and not _DATED.search(line[:40])))
+            if joins and taken and not indented and _MAY_START_ENTRY.match(line):
+                doubtful = True
+            if previous is not None and not joins and not _starts_entry(line):
+                block[5] = True  # the line split off may be the end of this entry
         if joins:
             blocks[-1][2].append(end)
             blocks[-1][3].append(blocks[-1][1])
             blocks[-1][4] |= doubtful
             blocks[-1][1] = end
         else:
-            blocks.append([start, end, [end], [], False])
+            blocks.append([start, end, [end], [], False, False])
         previous = line
-    return [(start, end, breaks, doubtful) for start, end, _, breaks, doubtful in blocks]
+    return [(start, end, breaks + [end] * cut, doubtful)
+            for start, end, _, breaks, doubtful, cut in blocks]
 
 
 def _reference_sections(text, lines, mask):
@@ -969,6 +1020,7 @@ class _Scan:
         self.text = text
         self.lines = _lines(text)
         self.used = _code_mask(text, self.lines)
+        self.skipped = bytearray(self.used)  # what the safety net may ignore
         self.entries = _references(text, self.lines, self.used)
         self.footnotes = _footnote_definitions(text, self.lines, self.used)
         self.starts, self.by_line = _paragraphs(text, self.lines)
@@ -1047,6 +1099,12 @@ class _Scan:
             "(", label.end()) else None
         destination = text[label.end() + 1:close].strip() if close is not None else ""
         destination = re.sub(r"\s+(?:\"[^\"]*\"|'[^']*')$", "", destination)
+        image = pos and text[pos - 1] == "!" and not _escaped(text, pos - 1)
+        if image and destination and (not re.search(r"\s", destination)
+                                      or re.search(r"[./:#]", destination.split()[0])):
+            self.emit(pos, close + 1, None)
+            _mark(self.skipped, pos, close + 1)
+            return close + 1
         if re.search(r"\s", destination) and destination[0] != "<":
             destination = ""  # `[4](Smith, 2020)` is two citations, not a link
         numeric = None if destination else _NUMERIC.match(text, pos)
@@ -1076,9 +1134,6 @@ class _Scan:
             self.surfaces.append((pos, label.end(), None))  # blocks quote association only
             return pos + 1
         end = close + 1
-        if pos and text[pos - 1] == "!" and not _escaped(text, pos - 1):
-            self.emit(pos, end, None)
-            return end
         if destination.startswith("<") and destination.endswith(">"):
             destination = destination[1:-1]
         normalized = _locator(destination)
@@ -1089,6 +1144,7 @@ class _Scan:
             self.unread("markdown_link", pos, end)
         else:
             _mark(self.used, label.end(), end)  # a local link; its label is still prose
+            _mark(self.skipped, label.end(), end)
             self.surfaces.append((pos, end, None))
             return pos + 1
         return end
@@ -1139,6 +1195,7 @@ class _Scan:
                 or not (before.isalnum() or before in "_/"))
             normalized = _locator(token) if boundary and masked < 0 else None
             if text[max(0, pos - 5):pos].casefold() in ('src="', "src='"):
+                _mark(self.skipped, pos, max(end, pos + 1))
                 self.emit(pos, max(end, pos + 1), None)
             elif normalized is not None:
                 self.emit(pos, end, _new_record(text, kind, pos, end, normalized,
@@ -1163,7 +1220,7 @@ class _Scan:
                     pairs[stack.pop()] = match.start()
             elif value[0] == "\n":
                 stack = []
-        stack, groups, self.bracketed = [], {}, []
+        stack, groups = [], {}
         for match in tokens:
             value = match.group()
             if value in closers:
@@ -1174,7 +1231,6 @@ class _Scan:
                     stack.pop()
             elif value[0] != "\n" and stack:
                 self._year(match, stack, groups)
-                self.bracketed.append((match.start(), match.end(), stack[-1], pairs[stack[-1]]))
         for opener, found in groups.items():
             self._emit_group(opener, pairs[opener], found)
 
@@ -1239,47 +1295,63 @@ class _Scan:
         return None, [], None
 
     def _certain(self, tokens, index, narrative, options):
-        """Whether what precedes the matched names leaves no doubt they are all of them.
+        """Whether the matched names are the complete author string at this place.
 
-        Anything not known to be harmless makes the citation unmatched: a writer then
-        checks it by hand, where a wrong match would tell them it had been checked.
+        Anything that touches them and might belong to them makes the citation
+        unmatched. A writer then checks it by hand, where a wrong match would say it
+        had been checked.
         """
-        initials = {entry["initial"] for entry in options}
-        start, end = tokens[index][2:]
-        given = (re.search(r"([^\W\d_])\.\s*(?:[^\W\d_]\.[\s-]*){0,4}$", self.text[max(0, start - 30):start])
-                 or re.match(r",\s*([^\W\d_])\.", self.text[end:end + 8]))
-        if given and None not in initials and given.group(1).casefold() not in initials:
+        text = self.text
+        start, stop = tokens[index][2], tokens[-1][3]
+        # Given names or initials must agree with every one the reference prints.
+        initials = re.search(r"(?<![^\W_])((?:[^\W\d_]\.[\s-]*){1,5})$", text[max(0, start - 30):start])
+        after = re.match(r",\s*((?:[^\W\d_]\.[\s-]*){1,5})", text[tokens[index][3]:tokens[index][3] + 30])
+        if initials:
+            start -= len(initials.group())
+        written = re.findall(r"[^\W\d_]", (initials or after).group(1).casefold()) if initials or after else []
+        inside = len(re.findall(r"(?<![^\W_])[^\W\d_]\.", text[tokens[index][2]:stop + 4]))
+        if inside > (len(written) if after and not initials else 0):
+            return False  # a later author's initial, which nothing here can confirm
+        for entry in options:
+            if any(a != b[0] for a, b in zip(written, entry["given"] or ())) or (
+                    written and not entry["given"]):
+                return False
+        # `Jones/Smith`, `Jones\u2014Smith`: a mark that touches a name on both sides.
+        before = text[max(0, start - 3):start]
+        mark = before.rstrip()[-1:]
+        if mark and not mark.isalnum() and (
+                mark in "+/|\\~\u00b7\u00d7=&@#%^" or (before[-1:] == mark and before[-2:-1].isalnum()
+                                                and mark not in "([\"\u201c.;:")):
             return False
+        if mark and mark in "\u2013\u2014-" and re.search(r"[^\W\d_a-z][\w.'\u2019-]*\s*.\s*$", text[max(0, start - 60):start]):
+            return False  # `Jones \u2013 Smith`
         if not index:
             return True
-        group = any(entry["group"] for entry in options)
+        if re.search(rf"[(\[;]{_SIGNAL.pattern}$", text[max(0, start - 60):start], re.IGNORECASE):
+            return True  # `(as quoted in Smith, 2019)`
         key, original = tokens[index - 1][:2]
-        before = tokens[index - 2] if index > 1 else None
-        if key == "et al" or (key in _PARTICLES and original[0].islower()):
-            return False
-        if key == "&":
-            return original.casefold() == "and" and narrative and (
-                before is None or before[0][0].isalpha() and before[0] != "et al"
-                and not _named(before))
+        function = key in _FUNCTION_WORDS and not (len(original) > 1 and original.isupper())
+        if key in ("&", "et al"):
+            return index == 1 and key == "&" and original.casefold() == "and"
         if key == ",":
-            if not _named(before):
-                return True
-            # `In Paris, Smith (2019)` is safe; `Jones, Smith (2019)` is not.
-            run = index - 2
-            while run and _named(tokens[run - 1]):
-                run -= 1
+            word = tokens[index - 2]
             joined = any(token[0] in ("&", "et al") for token in tokens[index:])
-            return bool(narrative and not joined and run
-                        and tokens[run - 1][0] in _NOT_NAMES)
-        if key in _JOINERS and before and _named(before):
-            # `(Ministry of Health, 2019)`, but `Critics of Smith (2019)` names Smith.
-            return not group and (key not in ("of", "for") or (narrative and index == 2))
-        if _named(tokens[index - 1]):
-            # `Mary Smith (2019)` fits `Smith, M.`; `National Health` is not `Health`.
+            return word[0] in _FUNCTION_WORDS or (
+                narrative and word[1][0].islower() and word[0] != "et al" and not joined)
+        if key in _PARTICLES:
+            return False
+        if original[0].isupper() and not function:
+            # `Alice Smith (2019)` needs `Smith, Alice`, not `Smith, A.` or `Smith, Alan`.
             run = index - 1
-            while run and _named(tokens[run - 1]):
+            while run and tokens[run - 1][1][0].isupper() and tokens[run - 1][0] not in _FUNCTION_WORDS:
                 run -= 1
-            return not group and tokens[run][0][0] in initials
+            names = tuple(word for token in tokens[run:index] for word in re.findall(r"[^\W\d_]+", token[0]))
+            return not written and (run == 0 or tokens[run - 1][0] in _FUNCTION_WORDS
+                                    or tokens[run - 1][1][0].islower()) and tokens[run - 1][0] not in (
+                _JOINERS | {"&", "et al", ","} if run else ()) and all(
+                entry["given"] == names for entry in options)
+        if (key in _JOINERS or key in ("with", "or")) and index > 1 and tokens[index - 2][1][0].isupper():
+            return False  # `Ministry of Health`, but also `Critics of Smith`
         return True
 
     @staticmethod
@@ -1350,43 +1422,6 @@ class _Scan:
             literal["author"], literal["year"] = item["author"], item["year"]
             self.defined("author_year", start, end, item["options"], literal=literal)
 
-    def leftovers(self):
-        """The safety net: list every bracketed year that nothing above recorded.
-
-        It does not parse names. Only a bracket that is plainly a date or a prose
-        aside is let go, so a form the rules above miss is still shown as unread.
-        """
-        text, used = self.text, self.used
-        for start, end, opener, closer in self.bracketed:
-            if used[start] or self._plain_date(start, opener, closer):
-                continue
-            if 1 not in used[opener:closer + 1] and closer - opener < 300:
-                start, end = opener, closer + 1
-            elif 1 in used[start:end]:
-                end = used.index(1, start, end)
-            self.unread("author_year", start, end)
-
-    def _plain_date(self, start, opener, closer):
-        text = self.text
-        first = max(text.rfind(";", opener, start), opener) + 1
-        last = text.find(";", start, closer)
-        part = text[first:last if last >= 0 else closer]
-        words = re.findall(r"[^\W\d_]+", re.sub(_UNDATED, "", part))
-        if not words:
-            if re.fullmatch(r"\s*[12][0-9]{3}\s?[\u2013-]\s?[0-9]{2,4}\s*", part):
-                return True  # `(1939-1945)`
-            if first > opener + 1:
-                return False
-            before = re.search(r"([^\W\d_]+)[*_\"\u201d\u2019']{0,3}\s?$", text[max(0, opener - 40):opener])
-            return before is None or before.group(1).casefold() in _DATE_WORDS
-        if all(word.casefold() in _DATE_WORDS and (len(word) == 1 or not word.isupper()
-                                                  or word in ("AD", "CE", "BC", "BCE"))
-               for word in words):
-            return True
-        return (len(words) > 2 and not re.search("[\"\u201c*_]", part)
-                and not any(word[0].isupper() and word.casefold() not in _DATE_WORDS
-                            for word in words))
-
     # --- Entries no citation reached -----------------------------------------
 
     def unclaimed(self):
@@ -1401,6 +1436,81 @@ class _Scan:
                 self.text, "reference", start, end,
                 normalized.copy() if normalized else None,
                 reason=None if normalized else "unsupported_definition")))
+
+
+def _raw_surfaces(text):
+    """Everything in the raw text that looks like a citation: (kind, start, end).
+
+    This shares no parsing with the rest of the module, so that it can check it.
+    """
+    for match in _FOOTNOTE.finditer(text):
+        if not (text.startswith(":", match.end())
+                and not text[text.rfind("\n", 0, match.start()) + 1:match.start()].strip()):
+            yield "footnote", match.start(), match.end()
+    for match in _CITEKEY.finditer(text):
+        yield "citekey", match.start(), match.end()
+    for match in _RAW_NUMBER.finditer(text):
+        if not (_LINK_TARGET.match(text, match.end())
+                and not text[text.rfind("\n", 0, match.start()) + 1:match.start()].strip()):
+            yield "numeric", match.start(), match.end()
+    stack = []
+    for match in re.finditer(rf"[()\[\]]|\n[ \t]*(?=\n)|{_ANY_YEAR.pattern}", text):
+        value = match.group()
+        if value in "([":
+            stack.append((match.start(), []))
+        elif value in ")]":
+            if stack:
+                opener, years = stack.pop()
+                for start, end in years:
+                    if not _harmless(text, start, opener, match.start()):
+                        yield "author_year", start, end
+        elif value[0] == "\n":
+            stack = []
+        elif stack:
+            stack[-1][1].append(match.span())
+
+
+def _harmless(text, start, opener, closer):
+    """Whether a bracketed year is plainly a date and not a citation."""
+    first = max(text.rfind(";", opener, start), opener) + 1
+    last = text.find(";", start, closer)
+    part = text[first:last if last >= 0 else closer]
+    if _date_only(part) or re.fullmatch(r"\s*[12][0-9]{3}\s?[\u2013-]\s?[0-9]{2,4}\s*", part):
+        return True  # `(March 2020)`, `(1939-1945)`
+    if not re.fullmatch(rf"\s*{_YEAR}\s*", part):
+        return False
+    before = re.search(r"([^\W\d_]+) $", text[max(0, opener - 40):opener])  # `in (2020)`
+    return bool(before) and before.group(1).casefold() in ("in", "since", "by", "until")
+
+
+def _safety_net(scan):
+    """List every raw surface that no record, reference entry or whole note contains."""
+    text = scan.text
+    covered = bytearray(scan.skipped)
+    for start, end, record in scan.surfaces:
+        if record is not None:
+            _mark(covered, start, end)
+    notes = [entry for options in scan.footnotes.values() for entry in options if entry["whole"]]
+    for entry in scan.entries + notes:
+        _mark(covered, *entry["span"])
+    for kind, start, end in _raw_surfaces(text):
+        inner = start + (kind in ("numeric", "footnote"))
+        if covered[inner:end].count(0) == 0 or (kind != "citekey" and covered[inner]):
+            continue
+        if kind == "author_year":
+            opener = max(text.rfind("(", 0, start), text.rfind("[", 0, start))
+            closer = min((at for at in (text.find(ch, end) for ch in ")]") if at >= 0), default=-1)
+            if 0 <= opener and closer - opener < 300 and 1 not in covered[opener:closer + 1]:
+                start, end = opener, closer + 1
+        while covered[start]:
+            start += 1
+        blocked = covered.find(1, start, end)
+        end = blocked if blocked >= 0 else end
+        _mark(covered, start, end)
+        if kind == "footnote" and _FOOTNOTE.fullmatch(text[start:end]):
+            scan.defined(kind, start, end, scan.footnotes.get(text[start + 2:end - 1], []))
+        else:
+            scan.unread("author_year" if kind == "footnote" else kind, start, end)
 
 
 def _quotes(text, lines, used):
@@ -1475,8 +1585,8 @@ def extract_citations(text: str, *, media_type: str = "text/markdown") -> dict:
     scan.brackets()
     scan.locators()
     scan.author_years()
-    scan.leftovers()
     scan.unclaimed()
+    _safety_net(scan)
     result["citations"] = _associate_quotes(text, scan.surfaces, quotes)
     if result["citations"]:
         result["status"] = "recognized_surfaces"

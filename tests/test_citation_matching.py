@@ -57,6 +57,8 @@ class AuthorMatchTests(unittest.TestCase):
                                      name="United States Department of Health and Human Services"))
         self.assertTrue(self.matches("Organisation for Economic Co-operation and Development",
                                      name="Organization for Economic Cooperation and Development"))
+        self.assertTrue(self.matches("World Health Organization",
+                                     name="World Health Organization (WHO)"))
         for surname in ("Service", "Bank", "Bureau", "Nations"):  # also words in organizations
             with self.subTest(surname=surname):
                 self.assertTrue(self.matches(surname, name=f"Elman R. {surname}"))
@@ -68,6 +70,8 @@ class AuthorMatchTests(unittest.TestCase):
                              ("American Psychological Association", "American Medical Association"),
                              ("Department of Education", "Ministry of Education"),
                              ("York University", "New York University"),
+                             ("University of California (Berkeley)", "University of California (Davis)"),
+                             ("University of California (Berkeley)", "University of California"),
                              ("Federal Reserve Bank", "European Central Bank")):
             with self.subTest(cited=cited):
                 self.assertFalse(self.matches(cited, name=found))
