@@ -250,7 +250,7 @@ PhilLit annotates each source with structured fields: what it argues, how it con
 
 ### Counterevidence as a named domain
 
-PhilLit's planner lists a "Critical Perspectives" domain type covering objections, limitations, and contrary evidence. Quality checks include "Identified objections and criticism of research proposal?"
+PhilLit's planner lists a "Critical Perspectives" domain type covering objections, limitations, and contrary evidence. Its quality checks ask whether the search is critical enough of the research proposal.
 
 **For APODICTIC:** Field Recon already does this, and PhilLit's inclusion of a domain type for counter-positions supports the design. Our view remains that it should be a hard gate, not optional.
 
