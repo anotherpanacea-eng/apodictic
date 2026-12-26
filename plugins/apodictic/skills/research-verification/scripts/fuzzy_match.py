@@ -242,7 +242,7 @@ def _author_listed(cited: str, names: list[str]) -> bool:
         if _INITIALS.fullmatch(part) or part.casefold().strip(".") in _NAME_ENDS:
             continue
         wanted.append(_name_words(part))
-        if not re.fullmatch(r"[A-Z]{2,3}", part):
+        if not re.fullmatch(r"[A-Z]{2,3}\.?", part):
             break
     wanted = [words for words in wanted if words] or [_name_words(part) for part in parts[:1]]
     listed = [_name_words(name) for name in names]

@@ -104,6 +104,12 @@ class CoreSearchTests(unittest.TestCase):
                     result = self.resolve(*(hit(TITLE, name) for name in names), author=cited)
                     self.assertEqual(result["metadata"]["authors"], [right])
 
+    def test_a_full_stop_after_joined_initials_is_not_a_name(self):
+        right = hit(TITLE, "John Oliver Smith")
+        self.assertTrue(self.resolve(right, author="Smith JO.")["resolved"])
+        result = self.resolve(right, hit(TITLE, "Jo Jones"), author="Smith JO.")
+        self.assertEqual(result["metadata"]["authors"], ["John Oliver Smith"])
+
     def test_family_names_agree_however_the_name_is_printed(self):
         for cited, name in (("Smith", "Smith, John"), ("Smith", "John Smith"), ("Smith", "Smith JA"),
                             ("Smith, J.", "John Smith Jr."), ("John Smith", "SMITH, J."), ("SMITH JA", "John Smith"),
