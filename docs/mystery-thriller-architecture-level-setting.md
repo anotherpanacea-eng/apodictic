@@ -354,7 +354,7 @@ Before calling systemic failure, confirm:
 8. Misdirection: Gustav Kuhn et al., "A Psychologically-Based Taxonomy of Misdirection" (2014).
 
 ### Craft and practitioner references
-9. Patricia Highsmith, *Plotting and Writing Suspense Fiction* (1966/1983).
+9. Patricia Highsmith, *Plotting and Writing Suspense Fiction* (1966/2001).
 10. Lee Child, "A Simple Way to Create Suspense" (2012).
 11. Agatha Christie (technique extracted from works) — assumption exploitation.
 12. Tana French — literary mystery, unreliable memory, social investigation.

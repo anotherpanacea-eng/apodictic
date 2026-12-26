@@ -171,11 +171,11 @@ Even small models can craft persuasive arguments that override truthful answers 
 
 **Assessment:** ACH provides the strongest structural model for the module. Its matrix approach (evidence × hypotheses, scored for consistency/inconsistency) translates directly: for each piece of evidence in a manuscript, ask not just "is this true?" but "what competing claims does this also support?" and "what would we expect to see if this claim were false?"
 
-The CIA Tradecraft Primer keeps Red Team analysis separate from the regular analysts, though it lets an individual analyst play Devil's Advocate. The intelligence community solved the independence problem institutionally (separate red teams, different analysts). We can't replicate that, but we can import the analytical protocols.
+The CIA Tradecraft Primer has the Red Team "established and separated from traditional analysis" (p. 31), though it lets an individual analyst play Devil's Advocate (p. 17). The intelligence community solved the independence problem institutionally (separate red teams, different analysts). We can't replicate that, but we can import the analytical protocols.
 
 ### Legal Cross-Examination
 
-Expert witness cross-examination has six general purposes (National Institute of Justice, *Law 101*), used here as attack vectors:
+Expert witness cross-examination has six general purposes ([National Institute of Justice, *Law 101*, "Cross-Examination"](https://nij.ojp.gov/nij-hosted-online-training-courses/law-101-legal-guide-forensic-expert/trial/cross-examination)), used here as attack vectors:
 
 1. Lack of perceptive capacity (the source couldn't observe what it claims)
 2. Inadequate recollection (the data is too old or incomplete)

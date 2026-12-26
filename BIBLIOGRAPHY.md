@@ -167,7 +167,7 @@ Authors and works cited as positive examples of specific craft techniques across
 
 - Anderson, L. H. *Speak* (1999). Trauma-induced dissociation; visible onset, cost, and recovery.
 - Cusk, R. *Outline* trilogy. Controlled surface; indirection generating interpretive pressure.
-- Ferrante, E. *The Neapolitan Novels* (2011–2014). Ruthless psycho-narration; socially unacceptable thought.
+- Ferrante, E. *The Neapolitan Novels* (2011–2014; in English 2012–2015). Ruthless psycho-narration; socially unacceptable thought.
 - Larsen, N. *Passing* (1929). Performative suppression of interiority.
 - Mantel, H. *Wolf Hall* (2009). Dense interiority for protagonist; historical consciousness.
 - Milan, C. *The Duchess War* (2012). Autonomous female desire as plot engine.

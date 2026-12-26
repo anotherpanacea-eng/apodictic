@@ -236,7 +236,7 @@ Some genres produce characteristic intentionality dilemmas:
 - Jayashree Kamblé, *Making Meaning in Popular Romance Fiction* (2014) — agency in romance
 
 ### Exemplar Fiction (Positive-Case Set)
-- Elena Ferrante, *The Neapolitan Novels* (2011–2015)
+- Elena Ferrante, *The Neapolitan Novels* (2011–2014; in English 2012–2015)
 - Toni Morrison, *Beloved* (1987)
 - Courtney Milan, *The Duchess War* (2012)
 - Shirley Jackson, *The Haunting of Hill House* (1959)

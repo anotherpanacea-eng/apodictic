@@ -301,7 +301,7 @@ Before assigning systemic failure, confirm:
 
 ### Craft and practitioner references
 1. Stephen King, *Danse Macabre* (1981) and *On Writing* (2000).
-2. Christina Connor and Paul Tremblay, "'The Ambiguous Horror of Modern Life': An Interview with Paul Tremblay" (2023).
+2. Christina Connor and Paul Tremblay, "'The Ambiguous Horror of Modern Life': An Interview with Paul Tremblay," *Studies in the Fantastic* 14 (2023), 107–119. https://doi.org/10.1353/sif.2023.0012
 3. Carmen Maria Machado, interviews on body and identity horror.
 4. Shirley Jackson, *Let Me Tell You* (stories, essays, and other writings).
 5. Narrative psychology work on anticipatory anxiety, predictive processing, habituation, and uncertainty tolerance.

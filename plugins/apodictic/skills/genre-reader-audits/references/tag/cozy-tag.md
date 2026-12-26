@@ -41,7 +41,7 @@ This audit's diagnostic axes are grounded in external evidence documented in the
 - **Taxonomy:** Both BISAC (`FIC155000`) and Thema (`FFJ`, `FMJ`, `FLJ`, `FRDJ`) now codify cozy as a cross-genre classification, validating the tag audit architecture.
 - **Recovery psychology:** Experimental research supports recovery architecture (pressure + decompression + restored orientation) as the mechanism behind cozy's reader value — not low conflict per se (Rieger et al., 2014; Rieger & Bente, 2018).
 - **Belonging as infrastructure:** Social connectedness research shows comfort-oriented states strengthen perceived social connection, validating the Belonging Engine axis as load-bearing craft (Wildschut et al., 2010; Juhl et al., 2021).
-- **Narrative resistance:** Story forms reduce reader reactance through character involvement, not through absence of pressure. Cozy delivery is undermined by didactic pressure, not by conflict (Moyer-Gusé et al., 2010).
+- **Narrative resistance:** Story forms reduce reader reactance through character involvement, not through absence of pressure. Cozy delivery is undermined by didactic pressure, not by conflict (Moyer-Gusé & Nabi, 2010).
 
 Use `SOURCE-VERIFIED` and `MARKET INFERENCE` labels when citing external evidence in audit reports.
 

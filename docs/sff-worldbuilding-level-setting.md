@@ -292,7 +292,7 @@ The core distinguish insight: **integration quality is not about depth — it's 
 
 ### Craft and Practice
 - Ursula K. Le Guin, "The Carrier Bag Theory of Fiction" (1986) and essays in "The Language of the Night"
-- N.K. Jemisin, "Growing Your Iceberg" (worldbuilding workshop slides); "They Are Living Their Own Myths" (*Electric Literature* interview)
+- N.K. Jemisin, ["Growing Your Iceberg"](https://nkjemisin.com/wp-content/uploads/2015/08/WDWebinar.pdf) (worldbuilding workshop slides); ["They Are Living Their Own Myths"](https://electricliterature.com/they-are-living-their-own-myths-an-interview-with-n-k-jemisin-author-of-the-fifth-season/) (*Electric Literature* interview)
 - Brandon Sanderson, Laws of Magic (contrast framework, already represented in genre module)
 - Jo Walton, "incluing" as positive exposition technique
 

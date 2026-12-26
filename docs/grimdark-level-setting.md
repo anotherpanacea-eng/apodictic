@@ -248,7 +248,7 @@ The foundational grimdark mechanism: make the reader invest deeply, then deny, b
 
 **Miura** (Berserk) runs the same mechanism at manga scale. The Eclipse sequence succeeds because the preceding 80+ chapters built genuine investment in the Band of the Hawk's bonds. Griffith's sacrifice demonstrates the literal cost of one person's ambition measured in the bodies of everyone who trusted him. The cycle's two failure modes are visible here: too little investment (the reader shrugs at the betrayal) and too much (the reader feels punished). Miura navigates by making the investment deep enough that the betrayal becomes the defining event of the entire work.
 
-**Jemisin** (Broken Earth) runs a variant: Essun's rage is the product of the investment cycle applied to motherhood. Her husband murdered her son; the system classified her people as subhuman. The futility isn't abstract. It's a mother whose child was killed by the world she tried to survive within. This produces a harder, more specific investment than Abercrombie's ensemble approach because the thing at stake is irreducible.
+**Jemisin** (Broken Earth) runs a variant: Essun's rage is the product of the investment cycle applied to motherhood. Her husband murdered her son; the system classified her people as subhuman. The futility isn't abstract. It's a mother whose child was killed by his own father, in a world that taught him to fear what the child was. This produces a harder, more specific investment than Abercrombie's ensemble approach because the thing at stake is irreducible.
 
 ### Voice as investment anchor
 

@@ -216,9 +216,9 @@ These markers indicate citation integrity regardless of form:
 
 PhilLit (github.com/AI-4-Phi/PhilLit, Himmelreich & Meyer) is an open-source multi-agent system built on Claude Code that generates analytical literature reviews for philosophy research. Several of its techniques are directly transferable:
 
-### Anti-hallucination validation hooks
+### Metadata provenance check
 
-PhilLit stores every API response as a JSON intermediate. A `SubagentStop` hook checks that fields such as journal, volume, pages, and DOI trace back to an actual API response. If the LLM writes a journal name, volume, page range, or DOI that was not returned by any API, the hook removes the field. This is a hard enforcement layer — not a prompt instruction.
+PhilLit stores every API response as a JSON intermediate. A step in its Python pipeline (`metadata_cleaner.py`) checks that fields such as journal, volume, pages, and DOI trace back to an actual API response, and removes a field that no API returned. Separate write and edit hooks reject bibliography files with BibTeX syntax errors or missing required fields; they do not check provenance. The enforcement is in code — not a prompt instruction.
 
 **For APODICTIC:** The Citation Verifier should adopt this pattern. Store API resolution responses as intermediates. Validate that any claim about a source's content or metadata traces to a stored response. This converts the guardrail "never bluff verification" from a prompt instruction to an enforced constraint.
 
@@ -256,7 +256,7 @@ PhilLit's planner lists a "Critical Perspectives" domain type covering objection
 
 ### Metadata provenance validation as enforcement
 
-PhilLit enforces provenance by hook for bibliographic metadata only; its annotations and claims about sources are not checked by hook.
+PhilLit's cleaning step covers bibliographic metadata only. Its README describes separate pipeline checks of citations, quotations, and claims in the assembled review.
 
 **For APODICTIC:** Provenance enforcement should cover claims as well as metadata, and extend beyond the Citation Verifier. Any APODICTIC module that makes claims about sources (Evidence, Red Team, Field Recon) should enforce provenance tracking. The hook-based enforcement pattern is available in Claude Code's infrastructure.
 
@@ -345,7 +345,7 @@ Based on level-setting research and author input:
 - Loki: github.com/Libr-AI/OpenFactVerification
 
 ### Systems examined
-- PhilLit: github.com/AI-4-Phi/PhilLit (multi-agent philosophy literature review, anti-hallucination hooks)
+- PhilLit: github.com/AI-4-Phi/PhilLit (multi-agent philosophy literature review, metadata provenance check); hooks and pipeline read on its main branch, 2026-12-26
 - OpenScholar / OpenSciLM: openscilm.allen.ai (RAG scientific literature synthesis, Nature Feb 2026)
 - Scite.ai — citation intent classification
 - Citely.ai — citation authenticity verification
