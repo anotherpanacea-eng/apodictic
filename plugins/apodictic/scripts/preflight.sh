@@ -84,18 +84,21 @@ ESTIMATED_MANUSCRIPT_TOKENS=$(( (TOTAL_WORDS * 4 + 2) / 3 ))
 # Single-agent overhead: pass specs (~20k) + contract (~5k) + ledger growth (~30k) + synthesis (~20k)
 ESTIMATED_SINGLE_AGENT_LOAD=$(( ESTIMATED_MANUSCRIPT_TOKENS + 75000 ))
 
-# Per-mode token cost estimate. Calibration source: run-core.md §Execution Protocol token cost table — its published bands
-# anchor on the 118K-word / ESTIMATED_MANUSCRIPT_TOKENS≈157,333 point (×3/×4/×7 land in the
-# 400-500K / 500-690K / 1.0-1.2M bands). Integer bash arithmetic, no new deps. NOT ratio-comparable:
-# the single-agent figure is OVERHEAD-LOADED (manuscript + the +75K analytical overhead already in
-# ESTIMATED_SINGLE_AGENT_LOAD), while sequential/hybrid/swarm are overhead-STRIPPED ×3/×4/×7 of the
-# bare manuscript-token estimate — so the four numbers are order-of-magnitude budget signals, not a
-# clean cost ratio. Preflight prints them; the orchestrator (which alone knows its context tier)
-# picks the cheapest viable mode at dispatch.
-EST_MODE_SINGLE=$ESTIMATED_SINGLE_AGENT_LOAD
-EST_MODE_SEQUENTIAL=$(( ESTIMATED_MANUSCRIPT_TOKENS * 3 ))
-EST_MODE_HYBRID=$(( ESTIMATED_MANUSCRIPT_TOKENS * 4 ))
-EST_MODE_SWARM=$(( ESTIMATED_MANUSCRIPT_TOKENS * 7 ))
+# Token use for a full edit in single-agent mode, fitted to eleven measured runs
+# (docs/measured-run-costs.md): 950,000 + 25 per word, shown as 0.8x to 1.35x in tenths of a
+# million. This is what a run uses; the single-agent load above is the context it needs, and only
+# the load drives mode selection.
+EST_FULL=$(( 950000 + TOTAL_WORDS * 25 ))
+EST_FULL_LOW=$(( EST_FULL * 80 / 100 / 100000 ))
+EST_FULL_HIGH=$(( (EST_FULL * 135 / 100 + 99999) / 100000 ))
+EST_FULL_RANGE="$(( EST_FULL_LOW / 10 )).$(( EST_FULL_LOW % 10 )) to $(( EST_FULL_HIGH / 10 )).$(( EST_FULL_HIGH % 10 )) million new tokens"
+if [ "$TOTAL_WORDS" -lt 37000 ]; then
+  EST_FULL_TEXT="not measured below 37,000 words; for reference only, a 37,500-word novel used 1.5 to 2.5 million new tokens; the upper limit for a shorter piece is not known"
+elif [ "$TOTAL_WORDS" -gt 137000 ]; then
+  EST_FULL_TEXT="${EST_FULL_RANGE}, projected from shorter books; nothing above 137,000 words has been measured"
+else
+  EST_FULL_TEXT="${EST_FULL_RANGE}, fitted to 11 measured runs on three novels of 37,000 to 137,000 words"
+fi
 
 # Execution mode recommendation
 # Two tiers: large-context (>=1M tokens) and standard-context (<1M)
@@ -156,20 +159,18 @@ $(sample_pov "End (lines ${END_START}-$((END_START+200)))" "$END_START" 200)
 
 ## Token Load Estimate
 - **Estimated manuscript tokens:** ${ESTIMATED_MANUSCRIPT_TOKENS}
-- **Estimated single-agent load:** ${ESTIMATED_SINGLE_AGENT_LOAD} (manuscript + ~75K overhead)
+- **Estimated single-agent load:** ${ESTIMATED_SINGLE_AGENT_LOAD} (manuscript + ~75K overhead; context needed, not tokens used)
 
 ## Per-Mode Token Cost Estimate
-- **Single-agent:** ${EST_MODE_SINGLE} (manuscript + ~75K overhead, loaded once)
-- **Sequential:** ${EST_MODE_SEQUENTIAL} (manuscript tokens ×3)
-- **Hybrid:** ${EST_MODE_HYBRID} (manuscript tokens ×4)
-- **Swarm:** ${EST_MODE_SWARM} (manuscript tokens ×7)
-- **Notes:** Order-of-magnitude budget signals, **NOT a clean cost ratio** — the single-agent figure
-  is overhead-loaded (+75K baked in) while the ×3/×4/×7 figures are overhead-stripped multiples of
-  the bare manuscript-token estimate, so do not read them as a strict ratio. The swarm estimate
-  excludes orchestration overhead; the measured end-to-end single→swarm gap ran ~8.5× on the 2026-06
-  pilot (\`docs/swarm-vs-single-eval.md\`). Calibration source: \`run-core.md\` §Token Cost. Preflight
-  prints the numbers; the orchestrator (which alone knows its context tier) picks the cheapest viable
-  mode at dispatch — this section does not print a "cheapest viable mode" verdict.
+- **Single-agent, full edit:** ${EST_FULL_TEXT}
+- **Single-agent, core edit** (Passes 0, 1, 2, 5, 8): no range of its own. Use the full-edit figure as a budgeting reference and tell the writer that is what it is. The one measured core edit used 3.9 million new tokens on a 137,000-word novel, 11% less than a full edit of the same book
+- **Sequential:** not measured
+- **Swarm:** one measured run, 7.5 million new tokens for a core edit of a 137,000-word novel, 1.9 times single-agent on the same passes
+- **Hybrid:** one run, about 4.3 million tokens on an 86,000-word novel, counted differently and so not comparable
+- **Notes:** New tokens are fresh input, cache writes and output, subagents included. Expect another
+  7 to 11 times as many tokens re-read from cache in single-agent mode. Give the writer the whole
+  figure before the run starts. Never quote the single-agent load above as the cost: it is the
+  context the run needs. The range is an estimate, not a spending limit. Source: \`docs/measured-run-costs.md\`.
 
 ## Dispatch Recommendations
 - **Large-context mode (>=1M tokens):** ${RECOMMENDED_MODE_LARGE_CONTEXT}

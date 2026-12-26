@@ -201,13 +201,25 @@ APODICTIC selects its execution mode based on the available context window. On l
 
 You can request **swarm mode**: each pass runs as an independent subagent loading the full manuscript. The gain is **architectural isolation** — each pass genuinely cannot see prior analysis until reconciliation, which eliminates anchoring bias — at approximately **5x the token cost**. An earlier validation reported ~2× findings, but two later tests on long fiction (2026-06 and 2026-12, one run each) found no advantage, so APODICTIC does not suggest it on models that can hold the whole book and every pass. It is the backup for models with limited context.
 
-On standard-context models, APODICTIC falls back to per-pass subagent dispatch with three tiers: **sequential** (each pass gets the full manuscript), **hybrid** (later passes get targeted excerpts via a focus map, ~2–3x cost), and **swarm** (parallel independent subagents, ~5x cost).
+On standard-context models, APODICTIC falls back to per-pass subagent dispatch with three tiers: **sequential** (each pass gets the full manuscript), **hybrid** (later passes get targeted excerpts via a focus map), and **swarm** (parallel independent subagents).
 
 **When to consider each mode:**
 
 - **Single-agent** (default on large-context models): Most manuscripts, quick diagnostics, budget-constrained runs.
 - **Swarm**: When you ask for it, or as the backup on a standard-context model when a long book does not fit one read. Each pass still loads the whole book, so the book plus one pass must fit the model's window.
 - **Sequential / Hybrid**: Automatic on standard-context models; not typically needed on large-context models unless you prefer per-pass isolation.
+
+**What a run uses.** Measured on public-domain novels in Claude Code (Opus 5.6, high effort), in the default mode unless a row says otherwise. No run on ChatGPT or Codex has been measured, so treat these as a rough guide:
+
+| Work | Book length | New tokens | Time |
+|---|---|---|---|
+| Full edit | 37,500 words | 1.5 to 2.5 million | 29 to 44 minutes |
+| Full edit | 73,000 words | 2.2 to 3.3 million | 38 to 48 minutes |
+| Full edit | 137,000 words | 4.4 million (one run) | 66 minutes |
+| Core edit | 137,000 words | 3.9 million (one run) | 51 minutes |
+| Core edit in swarm mode | 137,000 words | 7.5 million (one run) | 69 minutes |
+
+A run in the default mode also re-reads 7 to 11 times as many tokens from cache, which cost less each; the swarm run re-read about 5 times as many. Sequential mode has not been measured, and the one hybrid run was counted differently, so neither has a cost comparison. Short stories, single audits, readiness checks, coaching and feedback triage have not been measured yet; see [what is measured and what isn't](https://github.com/anotherpanacea-eng/apodictic/blob/main/docs/measured-run-costs.md).
 
 To invoke swarm: tell the editor "run this in swarm mode" at intake.
 
