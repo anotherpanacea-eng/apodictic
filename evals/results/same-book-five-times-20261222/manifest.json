@@ -1,0 +1,332 @@
+{
+ "plugin": {
+  "repo": "anotherpanacea-eng/apodictic",
+  "commit": "0ea090043dd1a7728b377bba5d0939539db8f09b",
+  "version": "2.20.0"
+ },
+ "claude_code": "2.1.335",
+ "effort": "high",
+ "books": {
+  "short": {
+   "title": "Death to the Inquisitive! A Story of Sinful Love",
+   "author": "Lurana W. Sheldon",
+   "year": 1892,
+   "gutenberg": 58387,
+   "words": 37534,
+   "sha256": "8850f6e934483a261321564813238d2039f8c33695fb5978ed17388606de3bda"
+  },
+  "long": {
+   "title": "The Marriage Verdict",
+   "author": "Frank H. Spearman",
+   "year": 1923,
+   "gutenberg": 79812,
+   "words": 73291,
+   "sha256": "6bce7aaaccd5d7761470f28b7bef97e5e448a5b39968c60ca019e13055d59b41"
+  }
+ },
+ "runs": [
+  {
+   "run": "short-1",
+   "started_eastern": "2026-12-22 06:04:08",
+   "minutes": 43.7,
+   "turns": 235,
+   "models": [
+    "claude-haiku-5-5",
+    "claude-opus-5-6[1m]"
+   ],
+   "counted_tokens": 2485165,
+   "cache_reads": 18863055,
+   "sha256": {
+    "manuscript": "8850f6e934483a261321564813238d2039f8c33695fb5978ed17388606de3bda",
+    "manuscript_after": "8850f6e934483a261321564813238d2039f8c33695fb5978ed17388606de3bda",
+    "intake": "e212a1a65a419904994465dcfdd2d10c0e3f84ab0296afa3f734e04dcb5f7b88",
+    "prompt": "6c76e5e52c9a150851001f13fa415fa04a01d994b13d3893aaac6860819899c5",
+    "letter": "29714d9a8d9f3cf72c7b5b68010e7673a5a5aba32907a36cc2e31a60a7627a49",
+    "ledger": "1930571e9a9757b3860ba2fbbe7f3feb2545844efb297862e6b81231af522ae7",
+    "transcript": "cf22922c8f6db635b2e1ce07fae1ee0fc1f5e2d704d0e3cf0b3689625887b542"
+   },
+   "findings": {
+    "Must-Fix": 7,
+    "Should-Fix": 8,
+    "Could-Fix": 3
+   },
+   "first_named": "F-P2-01"
+  },
+  {
+   "run": "short-2",
+   "started_eastern": "2026-12-22 07:28:27",
+   "minutes": 38.1,
+   "turns": 121,
+   "models": [
+    "claude-haiku-5-5",
+    "claude-opus-5-6[1m]"
+   ],
+   "counted_tokens": 1684606,
+   "cache_reads": 13730542,
+   "sha256": {
+    "manuscript": "8850f6e934483a261321564813238d2039f8c33695fb5978ed17388606de3bda",
+    "manuscript_after": "8850f6e934483a261321564813238d2039f8c33695fb5978ed17388606de3bda",
+    "intake": "e212a1a65a419904994465dcfdd2d10c0e3f84ab0296afa3f734e04dcb5f7b88",
+    "prompt": "6c76e5e52c9a150851001f13fa415fa04a01d994b13d3893aaac6860819899c5",
+    "letter": "f810c86920e94c47001981201e5db205053ab23022014ac2a9d24145d2a34ff6",
+    "ledger": "7ee0e5de2a7c57943bf867d4c7de6801fa1287b1bf34f13132de3cfbe3180ad2",
+    "transcript": "ef6d52ab6af54a94b97ff1f67553a9af10359791e685843c0110db4c63a481fc"
+   },
+   "findings": {
+    "Should-Fix": 11,
+    "Must-Fix": 4
+   },
+   "first_named": "F-P2-01"
+  },
+  {
+   "run": "short-3",
+   "started_eastern": "2026-12-22 07:28:27",
+   "minutes": 38.6,
+   "turns": 176,
+   "models": [
+    "claude-haiku-5-5",
+    "claude-opus-5-6[1m]"
+   ],
+   "counted_tokens": 1959001,
+   "cache_reads": 14526937,
+   "sha256": {
+    "manuscript": "8850f6e934483a261321564813238d2039f8c33695fb5978ed17388606de3bda",
+    "manuscript_after": "8850f6e934483a261321564813238d2039f8c33695fb5978ed17388606de3bda",
+    "intake": "e212a1a65a419904994465dcfdd2d10c0e3f84ab0296afa3f734e04dcb5f7b88",
+    "prompt": "6c76e5e52c9a150851001f13fa415fa04a01d994b13d3893aaac6860819899c5",
+    "letter": "84f9da3b8e271099d557e226e433aacc87e7d3fe0ae8b0f6cfad749d9699b6dd",
+    "ledger": "fb280860d0b33728c1744df5f4916832a19e1f92c7bf42fade427612cfa75ab4",
+    "transcript": "882ae80f535bb752c069754a8dd63a45855d9723039329cef190e50d5ceedf2b"
+   },
+   "findings": {
+    "Must-Fix": 4,
+    "Could-Fix": 2,
+    "Should-Fix": 10
+   },
+   "first_named": "F-P1-01"
+  },
+  {
+   "run": "short-4",
+   "started_eastern": "2026-12-22 08:06:32",
+   "minutes": 29.3,
+   "turns": 127,
+   "models": [
+    "claude-haiku-5-5",
+    "claude-opus-5-6[1m]"
+   ],
+   "counted_tokens": 1517708,
+   "cache_reads": 14069982,
+   "sha256": {
+    "manuscript": "8850f6e934483a261321564813238d2039f8c33695fb5978ed17388606de3bda",
+    "manuscript_after": "8850f6e934483a261321564813238d2039f8c33695fb5978ed17388606de3bda",
+    "intake": "e212a1a65a419904994465dcfdd2d10c0e3f84ab0296afa3f734e04dcb5f7b88",
+    "prompt": "6c76e5e52c9a150851001f13fa415fa04a01d994b13d3893aaac6860819899c5",
+    "letter": "76bd85d84142029269390e1a8d8a4ecdafb09400bb94a628727340cdb4e09ec8",
+    "ledger": "da5a4f9deaaa0c4bbb09ce6d96254607260092c3e5b89a7a1ec407d536dd8fdc",
+    "transcript": "012ec3cd8c9c277052e8d78cb773f69aafe5448c74f709df24d00559e4061dfe"
+   },
+   "findings": {
+    "Must-Fix": 5,
+    "Should-Fix": 7,
+    "Could-Fix": 3
+   },
+   "first_named": "F-P5-01"
+  },
+  {
+   "run": "short-5",
+   "started_eastern": "2026-12-22 08:07:05",
+   "minutes": 40.0,
+   "turns": 165,
+   "models": [
+    "claude-haiku-5-5",
+    "claude-opus-5-6[1m]"
+   ],
+   "counted_tokens": 1875271,
+   "cache_reads": 20245565,
+   "sha256": {
+    "manuscript": "8850f6e934483a261321564813238d2039f8c33695fb5978ed17388606de3bda",
+    "manuscript_after": "8850f6e934483a261321564813238d2039f8c33695fb5978ed17388606de3bda",
+    "intake": "e212a1a65a419904994465dcfdd2d10c0e3f84ab0296afa3f734e04dcb5f7b88",
+    "prompt": "6c76e5e52c9a150851001f13fa415fa04a01d994b13d3893aaac6860819899c5",
+    "letter": "1506528810abb68a07d7334d9a5ca234a30ddf7cc6db764cd297d59dcc352b13",
+    "ledger": "fe4dd0218afae37c7d36f5456a006fecf3d32ddd5976856979de44753bb6e1c6",
+    "transcript": "4d2d9f119c3e56dc83fc2ca62d088ff3f85cfc807de591ae369f9bdabf6e4e3b"
+   },
+   "findings": {
+    "Could-Fix": 4,
+    "Must-Fix": 6,
+    "Should-Fix": 8
+   },
+   "first_named": "F-P2-01"
+  },
+  {
+   "run": "long-1",
+   "started_eastern": "2026-12-22 08:59:50",
+   "minutes": 48.4,
+   "turns": 269,
+   "models": [
+    "claude-opus-5-6[1m]"
+   ],
+   "counted_tokens": 2953677,
+   "cache_reads": 23650841,
+   "sha256": {
+    "manuscript": "6bce7aaaccd5d7761470f28b7bef97e5e448a5b39968c60ca019e13055d59b41",
+    "manuscript_after": "6bce7aaaccd5d7761470f28b7bef97e5e448a5b39968c60ca019e13055d59b41",
+    "intake": "fe74846ec23e219e78321e36146bd753d7cf738b6f004d20454445a24124ffb3",
+    "prompt": "6c76e5e52c9a150851001f13fa415fa04a01d994b13d3893aaac6860819899c5",
+    "letter": "4b935812fcca99f3120eef0501550b887a83796764cc8335648cee25269904c1",
+    "ledger": "86d8dbaa878854732a71c69970b7822e4a17a1949961749974b5e197c7d6b0f6",
+    "transcript": "3cb116fff3e6a7958b5e3fcbf224933710d65ac0d8220e7fca1df432a213ddb7"
+   },
+   "findings": {
+    "Must-Fix": 7,
+    "Should-Fix": 13,
+    "Could-Fix": 7
+   },
+   "first_named": "F-P2-01"
+  },
+  {
+   "run": "long-2",
+   "started_eastern": "2026-12-22 09:48:28",
+   "minutes": 45.7,
+   "turns": 221,
+   "models": [
+    "claude-opus-5-6[1m]"
+   ],
+   "counted_tokens": 2966170,
+   "cache_reads": 22889618,
+   "sha256": {
+    "manuscript": "6bce7aaaccd5d7761470f28b7bef97e5e448a5b39968c60ca019e13055d59b41",
+    "manuscript_after": "6bce7aaaccd5d7761470f28b7bef97e5e448a5b39968c60ca019e13055d59b41",
+    "intake": "fe74846ec23e219e78321e36146bd753d7cf738b6f004d20454445a24124ffb3",
+    "prompt": "6c76e5e52c9a150851001f13fa415fa04a01d994b13d3893aaac6860819899c5",
+    "letter": "4e5014766d224f14e2c85a03073aebd45f0d2f7fc50ad7e402f66538b3d2a6e2",
+    "ledger": "daf3c9231506ad3d455e47adb321f5d9bd6279815ea5742285768caf17e04c3b",
+    "transcript": "59b0eb35ae851a5631d585362ed5b0372795a4fd0694922a7721031728f5d248"
+   },
+   "findings": {
+    "Must-Fix": 4,
+    "Should-Fix": 8,
+    "Could-Fix": 4
+   },
+   "first_named": "F-P5-01"
+  },
+  {
+   "run": "long-3",
+   "started_eastern": "2026-12-22 09:48:28",
+   "minutes": 37.5,
+   "turns": 195,
+   "models": [
+    "claude-opus-5-6[1m]"
+   ],
+   "counted_tokens": 2235911,
+   "cache_reads": 19669194,
+   "sha256": {
+    "manuscript": "6bce7aaaccd5d7761470f28b7bef97e5e448a5b39968c60ca019e13055d59b41",
+    "manuscript_after": "6bce7aaaccd5d7761470f28b7bef97e5e448a5b39968c60ca019e13055d59b41",
+    "intake": "fe74846ec23e219e78321e36146bd753d7cf738b6f004d20454445a24124ffb3",
+    "prompt": "6c76e5e52c9a150851001f13fa415fa04a01d994b13d3893aaac6860819899c5",
+    "letter": "d4f756c06bb9293f337a24aeca60b82cb5a0ccd580eff9c06e4b3d25bcd98e5e",
+    "ledger": "4b8e5ac61a25c954da21f212a747d79e77c41adef00c66bbe14d3d16b8f774ac",
+    "transcript": "d18852a03705d0357f5b31531dbf38b5c0fb8b763147148c47cf1ab8091b1182"
+   },
+   "findings": {
+    "Should-Fix": 13,
+    "Must-Fix": 7,
+    "Could-Fix": 2
+   },
+   "first_named": "F-P2-01"
+  },
+  {
+   "run": "long-4",
+   "started_eastern": "2026-12-22 10:26:00",
+   "minutes": 46.9,
+   "turns": 252,
+   "models": [
+    "claude-opus-5-6[1m]"
+   ],
+   "counted_tokens": 3276564,
+   "cache_reads": 29231707,
+   "sha256": {
+    "manuscript": "6bce7aaaccd5d7761470f28b7bef97e5e448a5b39968c60ca019e13055d59b41",
+    "manuscript_after": "6bce7aaaccd5d7761470f28b7bef97e5e448a5b39968c60ca019e13055d59b41",
+    "intake": "fe74846ec23e219e78321e36146bd753d7cf738b6f004d20454445a24124ffb3",
+    "prompt": "6c76e5e52c9a150851001f13fa415fa04a01d994b13d3893aaac6860819899c5",
+    "letter": "937a8e7794c3443686607e21fb713f1ef525a93eaffbe97924962aa2b01ff129",
+    "ledger": "fe7b14a2f136817f3f5ba4ea9c947265c1ccc908cb1f530a0621d0d59c2dda93",
+    "transcript": "bece12c4e3d47987232e999bb4f2b2760495352b11419f5a532c9543c72b51b5"
+   },
+   "findings": {
+    "Must-Fix": 4,
+    "Should-Fix": 10,
+    "Could-Fix": 3
+   },
+   "first_named": "F-P9-01"
+  },
+  {
+   "run": "long-5",
+   "started_eastern": "2026-12-22 10:34:08",
+   "minutes": 37.7,
+   "turns": 177,
+   "models": [
+    "claude-opus-5-6[1m]"
+   ],
+   "counted_tokens": 2671992,
+   "cache_reads": 19202010,
+   "sha256": {
+    "manuscript": "6bce7aaaccd5d7761470f28b7bef97e5e448a5b39968c60ca019e13055d59b41",
+    "manuscript_after": "6bce7aaaccd5d7761470f28b7bef97e5e448a5b39968c60ca019e13055d59b41",
+    "intake": "fe74846ec23e219e78321e36146bd753d7cf738b6f004d20454445a24124ffb3",
+    "prompt": "6c76e5e52c9a150851001f13fa415fa04a01d994b13d3893aaac6860819899c5",
+    "letter": "e68e46c493bb07bba74c1005fea2cca8eb436515691e7f3da70edf4497c56e94",
+    "ledger": "cb7210a8a7af3531ba720109e229789a047a445f56076c81699e052a6bd56ffd",
+    "transcript": "9ddf1a5f1dc3a5e69b3ff18aef670f3610b916b0aa3a5edb7e365a0fd0c35067"
+   },
+   "findings": {
+    "Must-Fix": 5,
+    "Should-Fix": 13,
+    "Could-Fix": 3
+   },
+   "first_named": "F-P2-01"
+  }
+ ],
+ "matching": {
+  "short-pass1": {
+   "prompt_sha256": "7759b8da50018a2e3ab936b23aca4f86e53ca8c48f6411761bfa6774ce68b2a0",
+   "counted_tokens": 23657,
+   "models": [
+    "claude-fable-5-2",
+    "claude-haiku-5-5"
+   ]
+  },
+  "short-pass2": {
+   "prompt_sha256": "5e6accefffe2fc94be4a750258f73db99236d015eb823aa552cdda7570a99dbd",
+   "counted_tokens": 25037,
+   "models": [
+    "claude-fable-5-2",
+    "claude-haiku-5-5"
+   ]
+  },
+  "long-pass1": {
+   "prompt_sha256": "56cddcc4bdd8a6293ceb0eea3755a3d66513e537360c117dcdfeb5ba9beaf90f",
+   "counted_tokens": 29205,
+   "models": [
+    "claude-fable-5-2",
+    "claude-haiku-5-5"
+   ]
+  },
+  "long-pass2": {
+   "prompt_sha256": "30680b8ab202370766be7ef3932fac4d7b10cdccef525ce32e8ab1cada1e3aec",
+   "counted_tokens": 29724,
+   "models": [
+    "claude-fable-5-2",
+    "claude-haiku-5-5"
+   ]
+  }
+ },
+ "totals": {
+  "run_tokens": 23626065,
+  "matching_tokens": 107623,
+  "cache_reads": 196079451
+ }
+}
