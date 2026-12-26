@@ -201,8 +201,12 @@ _MARKUP = re.compile(
     r"</?(?:i|b|u|em|strong|sub|sup|sc|scp|span|p|br|title|jats:\w+|mml:\w+)(?:\s[^<>]*)?/?>",
     re.IGNORECASE)
 _ABBREVIATION = re.compile(r"(?<!\w)(?:[^\W\d_]\.){2,}[^\W\d_]?(?!\w)|(?<!\w)[^\W\d_]\.[^\W\d_](?!\w)")
-# Punctuation that only separates words. Any other symbol tells titles apart.
-_TITLE_WORD = re.compile(r"(?:(?<![\w.])\.)?\w+(?:'\w+)*[+#*]*|[^\w\s.,;:!?'\"()\[\]{}/\u2026\u00ab\u00bb\u201c-\u201f\u2010-\u2015-]")
+_EMPHASIS = re.compile(r"(?<!\w)([*_]{1,3})(?=[^\s*_])(.{1,300}?)(?<=[^\s*_])\1(?!\w)")  # `*Emma*`, never `A*`
+_MINUS = re.compile(r"(?<![\w)])[-\u2013](?=\.?\d)")
+_POWER = re.compile(r"(?<=\d)<sup>", re.IGNORECASE)
+# Punctuation that only separates words. Any other symbol tells titles apart, and so does a
+# mark between digits: `1.2`, `1/2`.
+_TITLE_WORD = re.compile(r"(?<=\d)[.,:/](?=\d)|(?:(?<![\w.])\.)?\w+(?:'\w+)*[+#*]*|[^\w\s.,;:!?'\"()\[\]{}/\u2026\u00ab\u00bb\u201c-\u201f\u2010-\u2015-]")
 _NAME_ENDS = frozenset(("jr", "sr", "ii", "iii", "iv", "al", "et"))
 _PARTICLES = frozenset(("van", "von", "de", "del", "der", "den", "di", "da", "la", "le", "el"))
 _LETTERS = str.maketrans({"\u00f8": "o", "\u0142": "l", "\u0111": "d", "\u00e6": "ae", "\u0153": "oe"})
@@ -213,64 +217,92 @@ def _plain(text: str) -> str:
     """Undo HTML entities (also doubled ones), markup, case, Latin accents and `U.S.` stops."""
     for _ in range(3):
         text = html.unescape(text)
-    text = unicodedata.normalize("NFD", _MARKUP.sub("", text).casefold().translate(_LETTERS))
+    text = _EMPHASIS.sub(r"\2", _MARKUP.sub("", _POWER.sub("^", text)))
+    text = unicodedata.normalize("NFD", _MINUS.sub("\u2212", text).casefold().translate(_LETTERS))
     text = re.sub(r"(?<=[a-z])[\u0300-\u036f]+", "", text)
     text = unicodedata.normalize("NFC", text).replace("\u2019", "'").replace("\u2018", "'")
     return _ABBREVIATION.sub(lambda m: m.group().replace(".", ""), text)
 
 
 def _title_words(plain: str) -> tuple[str, ...]:
-    return tuple(_TITLE_WORD.findall(plain.strip(" *_").replace("&", " and ")))
+    return tuple(_TITLE_WORD.findall(plain.replace("&", " and ")))
 
 
-def _family_words(name: str) -> list[str]:
-    """Words of a name that ends in the family name; `Smith, J.` and `Smith JA` become `smith`."""
-    parts = name.split(",")[0].split()
-    while len(parts) > 1 and (len(parts[-1].strip(".")) == 1 or parts[-1].casefold().strip(".") in _NAME_ENDS
-                              or re.fullmatch(r"(?:[A-Z]\.?-?){2,3}", parts[-1]) and not parts[0].isupper()):
+def _family_names(name: str) -> tuple[set, set]:
+    """Return (sure, possible) readings of the family name, each a tuple of words.
+
+    Without a comma the family name is the last word, or the last two (`Garcia Marquez`). A
+    hyphenated name stays whole. In `Smith JA` and `Wei LI` the capitals may be either
+    initials or the family name, so both readings are only possible.
+    """
+    def words(parts):
+        return tuple(re.findall(r"[^\W\d_]+", _plain(" ".join(parts))))
+
+    def readings(parts):
+        return {words(parts[-1:]), words(parts[-2:])}
+
+    family, comma, _ = name.partition(",")
+    parts = family.split()
+    if comma:
+        whole = words(parts)
+        rest = whole
+        while len(rest) > 1 and rest[0] in _PARTICLES:
+            rest = rest[1:]
+        return {whole, rest} - {()}, set()
+    while len(parts) > 1 and (len(parts[-1].strip(".")) == 1
+                              or parts[-1].casefold().strip(".") in _NAME_ENDS):
         parts.pop()
-    return re.findall(r"[^\W\d_]+", _plain(" ".join(parts)))
+    if len(parts) > 1 and re.fullmatch(r"[A-Z]{2,3}|(?:[A-Z]\.-?){2,3}", parts[-1]) and not parts[0].isupper():
+        if "." in parts[-1]:
+            return readings(parts[:-1]) - {()}, set()
+        return set(), (readings(parts) | readings(parts[:-1])) - {()}
+    return readings(parts) - {()}, set()
 
 
-def _same_family_name(cited: str, candidates: list[str]) -> bool:
+def _family_agrees(cited: str, names: list[str]) -> str | None:
+    """Return `sure`, `possible` or None for a cited author against a result's authors."""
     if not cited:
-        return True  # No author constraint
-    wanted = _family_words(cited)
-    if "," in cited:
-        while len(wanted) > 1 and wanted[0] in _PARTICLES:
-            wanted.pop(0)
-    elif wanted:
-        # Without a comma only the last word is surely family name; `Smith-Jones` stays whole.
-        last = re.findall(r"[\w'\u2019\u2010-]+", cited.split(",")[0])
-        whole = [_family_words(word) for word in last]
-        wanted = next((parts for parts in reversed(whole) if parts and parts[-1] == wanted[-1]), wanted[-1:])
-    return bool(wanted) and any(_family_words(name)[-len(wanted):] == wanted for name in candidates)
+        return "sure"  # No author constraint
+    sure, possible = _family_names(cited)
+    found = [_family_names(name) for name in names]
+    if any(sure & other for other, _ in found):
+        return "sure"
+    if any((sure | possible) & (other | unsure) for other, unsure in found):
+        return "possible"
+    return None
 
 
 def match_core(title: str, author: str, year: str, hits: list[dict]) -> dict | None:
-    """Return the CORE result that is the cited work, or None.
+    """Return the CORE result that is the cited work, or None when that is not certain.
 
-    The titles must hold the same words in the same order. When one side lacks the
-    subtitle, the main title is enough only if every result it fits has one and the same title.
-    The author's family name must agree. The year may differ by one or be missing.
+    The titles must hold the same words in the same order, except that one side may lack
+    the subtitle. The author's family name must agree. The year may differ by one or be missing.
+    When results with different titles fit, only one with the very title cited is taken.
     """
+    def literal(value):
+        return " ".join(value.casefold().split())
+
     cited = _plain(title)
     words, main = _title_words(cited), _title_words(_SUBTITLE.split(cited, maxsplit=1)[0])
     if not words:
         return None
-    shortened = {}
+    fits, unsure = {}, False
     for hit in hits:
-        found = _plain(hit.get("title") or "")
-        names = [a.get("name") or "" for a in hit.get("authors") or []]
-        if not (_same_family_name(author, names) and _year_match(year, hit.get("yearPublished"))):
-            continue
+        raw = hit.get("title") or ""
+        found = _plain(raw)
         found_words = _title_words(found)
-        if found_words == words:
-            return hit
-        if found_words and (found_words == main or
-                            _title_words(_SUBTITLE.split(found, maxsplit=1)[0]) == words):
-            shortened.setdefault(found_words, hit)
-    return next(iter(shortened.values())) if len(shortened) == 1 else None
+        if not found_words or not (found_words in (words, main) or
+                                   _title_words(_SUBTITLE.split(found, maxsplit=1)[0]) == words):
+            continue
+        agrees = _family_agrees(author, [a.get("name") or "" for a in hit.get("authors") or []])
+        if agrees and _year_match(year, hit.get("yearPublished")):
+            unsure |= agrees == "possible"
+            fits.setdefault(literal(raw), []).append(hit)
+    if unsure and sum(map(len, fits.values())) > 1:
+        return None
+    if literal(title) in fits:
+        return fits[literal(title)][0]
+    return next(iter(fits.values()))[0] if len(fits) == 1 else None
 
 
 # ---------------------------------------------------------------------------
