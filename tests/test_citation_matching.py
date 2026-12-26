@@ -66,7 +66,9 @@ class AuthorMatchTests(unittest.TestCase):
         self.assertFalse(self.matches("van der Berg", family="Bergman", given="A."))
         for cited, found in (("World Health Organization", "International Labour Organization"),
                              ("American Psychological Association", "American Medical Association"),
-                             ("Department of Education", "Ministry of Education")):
+                             ("Department of Education", "Ministry of Education"),
+                             ("York University", "New York University"),
+                             ("Federal Reserve Bank", "European Central Bank")):
             with self.subTest(cited=cited):
                 self.assertFalse(self.matches(cited, name=found))
 

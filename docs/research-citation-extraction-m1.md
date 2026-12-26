@@ -162,13 +162,27 @@ extract_citations("“A result” [study](https://example.org/a).\n")
 # paragraph [0,42); label "study" is not a title
 ```
 
+## The safety net
+
+After the forms above are read, every bracketed year, bracketed number, footnote mark and
+citation key outside code, images and links that has no record is listed as
+`unsupported_syntax`. This step does not parse names, so a form the grammar misses still
+reaches the reader as unread. It lets go only of a bracket that is plainly a date
+(`(March 2020)`, `(1939-1945)`, `(2020)` after a word such as `in`) or an uncapitalized
+aside of three or more words (`(by 2020 it was gone)`).
+
+A match must also be certain. When the words before a matched name could belong to the
+citation (`Kelly and Smith (2020)` with only Smith in the list, `Bob Smith (2020)` against
+`Smith, A.`), the record is `missing_definition`: a needless manual check costs less than a
+citation wrongly shown as checked.
+
 ## Known limits
 
 These pass without a record at the citation itself: author-page citations (`(Smith 45)`),
-superscript numbers, years outside any bracket (`Smith 2020`), an uncapitalized
-narrative name with no matching reference, `(2020a, b)` after the first letter, and
-legal citations. The matching reference entry, when the document has a recognized list,
-is still listed. Initials are ignored, so `(Q. Smith, 2020)` meets an entry by `Smith, A.`
+superscript numbers, years outside any bracket (`Smith 2020`), `(2020a, b)` after the
+first letter, a bracket that never closes, and legal citations. The matching reference
+entry, when the document has a recognized list, is still listed. `hooks and Smith (2020)`
+is read as Smith alone, since an uncapitalized word before "and" is usually prose.
 
 Some readable entries are left unread on purpose, because a guess could look up the wrong
 work: a title that ends in a lone letter, `U.S.` or `Inc.` before the next sentence

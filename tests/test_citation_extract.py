@@ -5,6 +5,7 @@ import hashlib
 import importlib.util
 import json
 from pathlib import Path
+import re
 import socket
 import subprocess
 import sys
@@ -205,6 +206,52 @@ class CitationFormTests(unittest.TestCase):
         rows = readings("# References\n\nDoe, A. (2004). Alpha. J, 2(3), 3. https://doi.org/10.1234/b\n"
                         "https://doi.org/10.9999/preprint")
         self.assertEqual([row[1] for row in rows], ["unsupported_definition"])
+
+    def test_nothing_that_looks_like_a_citation_goes_unlisted(self):
+        """Counts surfaces with patterns that share nothing with the extractor's parsing."""
+        surface = re.compile(r"[(\[][^()\[\]]*?\b(?:1[5-9]|20)[0-9]{2}[a-z]?\b[^()\[\]]*[)\]]"
+                             r"|\[[0-9]{1,3}[^\[\]\n]*\]|\[\^\w+\](?!:)|(?<!\w)@\w+")
+        forms = ("(Smith, 2020)", "(Smith, 2020 )", "(Smith,\n2020)", "(Smith, 2020;\nWHO, 2021)", "Smith (2020)",
+                 "WHO (2021)", "(WHO, 2021)", "(Smith, 2020; WHO, 2021)", "hooks (1994)", "(hooks 1994)",
+                 "Kelly and Smith (2020)", "(Smith et al. 2020: 14)", "(Smith 2020 passim)", "(cf. SMITH 2020)",
+                 "(\u738b, 2019)", "(*Alpha beta*, 2020)", "(Alpha 2020, 4; 2021, 7)", "([Smith], 2020)",
+                 "(iFixit, 2020)", "(3M 2020)", "(U.N. 2020)", "*Emma* (1815)", "[4]", "[4, p. 12]", "[see 4]",
+                 "[4; 7]", "[^a]", "[^missing]", "[@doe99]", "@doe2020", "[Smith 2020]")
+        for form in forms:
+            for frame in ("{}", "As noted in {}: the claim.", "x {}. y", "**{}**", "> x {}\n> y", "- x {}, y",
+                          "\u201cA quote\u201d {}.", "[^b]\n\n[^b]: See {}, and Jones (2019)."):
+                for tail in ("", "\n\n# References\n\nSmith, A. (2020). One. Press."):
+                    text = frame.format(form) + "\n\n[^a]: Doe, J. (2001). Two. Press." + tail
+                    body = text[:len(frame.format(form))]
+                    spans = [(row["span"]["start"], row["span"]["end"])
+                             for row in api.extract_citations(text)["citations"]]
+                    with self.subTest(text=text):
+                        for found in surface.finditer(body):
+                            for year in re.finditer(r"\b(?:1[5-9]|20)[0-9]{2}|(?<=\[)[0-9^]|@", found.group()):
+                                at = found.start() + year.start()
+                                self.assertTrue(any(a <= at < b for a, b in spans), text[at:])
+
+    def test_an_uncertain_match_is_not_a_match(self):
+        entry = "\n\n# References\n\nSmith, A. (2020). One. Press."
+        for sentence in ("(Kelly & Smith, 2020)", "Kelly and Smith (2020)", "Jones, Smith (2020)",
+                         "Bob Smith (2020)", "(Q. Smith, 2020)", "(Smith, B., 2020)", "hooks & Smith (2020)"):
+            with self.subTest(sentence=sentence):
+                self.assertEqual([row[1] for row in readings(sentence + " x." + entry)],
+                                 ["missing_definition", None])
+        for sentence in ("Alice Smith (2020)", "(A. Smith, 2020)", "In Paris, Smith (2020)",
+                         "Some disagreed, and Smith (2020)", "Recently Smith (2020)"):
+            with self.subTest(sentence=sentence):
+                self.assertEqual([row[1] for row in readings(sentence + " x." + entry)], [None])
+
+    def test_a_reference_never_takes_the_next_ones_doi(self):
+        rows = readings("# References\n\nSmith, A. (2020). Alpha. https://example.org/\n"
+                        "Doe, J. (2019). Beta. doi:10.1234/beta")
+        self.assertEqual([row[1] for row in rows], [None, None])
+        rows = api.extract_citations("x [^a]\n\n[^a]: Smith et al. (2020) argue otherwise. See Jones (2019).")
+        self.assertEqual([(row["raw_citation_text"], row["normalized_citation"]["title"], row["status"])
+                          for row in rows["citations"]],
+                         [("[^a]", None, "ambiguous"), ("Smith et al. (2020)", None, "ambiguous"),
+                          ("Jones (2019)", None, "ambiguous")])
 
     def test_dates_and_plain_prose_are_not_citations(self):
         for text in ("In Paris (March 2020) we met.", "World War II (1939\u20131945) ended.",

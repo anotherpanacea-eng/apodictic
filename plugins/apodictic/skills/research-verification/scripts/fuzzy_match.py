@@ -58,9 +58,10 @@ def _author_match(query_author: str, candidate_authors: list[str]) -> bool:
         # An organization is compared whole, since its last word is not a surname.
         if (_is_group(query_author) or _is_group(ca)) and not any(
                 "," in name or len(name.split()) < 2 for name in (query_author, ca)):
-            shorter, longer = sorted((_group_name(query_author), _group_name(ca)), key=len)
-            if longer.startswith(shorter) or longer.endswith(shorter):
+            if _group_name(query_author) == _group_name(ca):
                 return True
+            continue
+        if _differ_before_shared_word(query_author, ca):
             continue
         if _extract_surname(ca) == q_surname:
             return True
@@ -91,8 +92,27 @@ def _is_group(name: str) -> bool:
 
 def _group_name(name: str) -> str:
     """One spelling for `U.S.`/`United States`, `&`/`and`, `co-operation` and `-isation`."""
-    words = "".join(word for word in _name_words(name.replace("&", " and ")) if word != "the")
-    return words.replace("unitedstates", "us").replace("isation", "ization")
+    name = re.sub(r"\([^()]*\)", " ", name.replace("&", " and "))
+    words = [word for word in _name_words(name) if word != "the"]
+    for country in (["united", "states"], ["u", "s"], ["us"]):  # often left out
+        if words[:len(country)] == country and len(words) > len(country) + 1:
+            words = words[len(country):]
+    return "".join(words).replace("isation", "ization")
+
+
+# Surnames that also end the names of organizations.
+_SHARED_WORDS = set("""bank union nations service services bureau office group center centre trust fund
+board court network authority college school church museum library hospital press party""".split())
+
+
+def _differ_before_shared_word(name: str, other: str) -> bool:
+    """`Federal Reserve Bank` and `European Central Bank`, or two people named Bank."""
+    if "," in name or "," in other:
+        return False
+    a, b = _name_words(name), _name_words(other)
+    if len(a) < 2 or len(b) < 2 or a[-1] != b[-1] or a[-1] not in _SHARED_WORDS:
+        return False
+    return a[0][0] != b[0][0] if min(len(a[0]), len(b[0])) == 1 else a[0] != b[0]
 
 
 def _name_words(name: str) -> list[str]:
