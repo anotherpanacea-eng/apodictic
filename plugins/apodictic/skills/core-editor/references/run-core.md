@@ -187,7 +187,7 @@ The parent orchestrator dispatches **one subagent** that runs all passes sequent
 
 Each pass runs as an independent subagent that receives the full manuscript, contract, and accumulated Findings Ledger. Passes run in order — each subagent is dispatched after the previous one returns and its ledger entry is persisted to disk. Every pass sees the full manuscript and the full analytical history.
 
-**When to use:** The default mode when operating in a standard-context window (<1M tokens) with manuscripts under ~100,000 words. Also the fallback for large-context models when the estimated single-agent load exceeds 600K tokens (manuscripts roughly >200K words). *See §Quality-Risk Mode Selection for triggers that may escalate sequential to swarm.*
+**When to use:** The default mode when operating in a standard-context window (<1M tokens) with manuscripts under ~100,000 words. Also the fallback for large-context models when the estimated single-agent load is 600K tokens or more (manuscripts roughly >200K words). *See §Quality-Risk Mode Selection for triggers that may escalate sequential to swarm.*
 
 **Tradeoff vs. single-agent:** Higher token cost (each subagent loads the manuscript independently). In exchange: compaction resilience, architectural isolation between passes, and no context salience decay in late passes. These benefits matter most when context headroom is tight.
 
