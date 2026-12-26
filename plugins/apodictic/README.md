@@ -131,7 +131,7 @@ Answer "an argument-shaped piece" and the router sends op-eds, policy briefs, te
 ```
 /ready
 ```
-The full "is this ready?" workflow. Runs the baseline Core DE passes (0, 1, 2, 5, 8) → Synthesis → Pass 11 → Compression Test, in the standard read. Swarm runs only if you choose it: you can ask for it, and it is recommended (with its cost) when the book has six or more points of view, a past run came out thin, or the book is too long for one read on your host, and produces a unified readiness assessment with verdict, market reality check, opening conversion gate, SR code inventory, and query/synopsis diagnostic. For deadline-constrained writers, say "I'm on a deadline" during intake to get Submission Triage (single-pass go/no-go) instead.
+The full "is this ready?" workflow. Runs the baseline Core DE passes (0, 1, 2, 5, 8) → Synthesis → Pass 11 → Compression Test, in the standard read. Swarm runs only if you choose it: you can ask for it, and on a model with limited context it may be offered (with its cost) when the book is too long for one read, has six or more points of view, or a past run came out thin. The workflow produces a unified readiness assessment with verdict, market reality check, opening conversion gate, SR code inventory, and query/synopsis diagnostic. For deadline-constrained writers, say "I'm on a deadline" during intake to get Submission Triage (single-pass go/no-go) instead.
 
 ### Quick Diagnosis
 ```
@@ -171,14 +171,14 @@ Internet-enabled research to validate comps, check facts, verify genre currency,
 
 APODICTIC selects its execution mode based on the available context window. On models with ≥1M token context (e.g., Claude Opus 5.5), the default is **single-agent mode**: one subagent runs all passes sequentially in a single context, with the full manuscript in view throughout. This is the fastest and most token-efficient option, viable for manuscripts up to roughly 200,000 words.
 
-You can request **swarm mode**: each pass runs as an independent subagent loading the full manuscript. The gain is **architectural isolation** (each pass cannot see prior analysis until reconciliation) at approximately **5x the token cost**. An earlier validation reported ~2× findings, but a 2026-06 N=1 re-test on long fiction did not reproduce a recall advantage, so APODICTIC never recommends it just because you are submitting.
+You can request **swarm mode**: each pass runs as an independent subagent loading the full manuscript. The gain is **architectural isolation** (each pass cannot see prior analysis until reconciliation) at approximately **5x the token cost**. An earlier validation reported ~2× findings, but a 2026-06 N=1 re-test on long fiction did not reproduce a recall advantage, and a 2026-12 test on a novel with ten planted defects found no advantage either (swarm named nine, the standard read ten; one run each). APODICTIC therefore does not suggest it on models that can hold the whole book and every pass. It is the backup for models with limited context.
 
 On standard-context models (<1M tokens), APODICTIC falls back to per-pass subagent dispatch with three tiers: **sequential** (each pass gets the full manuscript), **hybrid** (later passes get targeted excerpts via a focus map, ~2–3x cost), and **swarm** (parallel independent subagents, ~5x cost).
 
 **When to consider each mode:**
 
 - **Single-agent** (default on large-context models): Most manuscripts, quick diagnostics, budget-constrained runs.
-- **Swarm**: When you ask for it, when a long book does not fit one read on a standard-context host, or when prior runs produced findings that echo rather than complicate each other.
+- **Swarm**: When you ask for it, or as the backup on a standard-context model when a long book does not fit one read. Each pass still loads the whole book, so the book plus one pass must fit the model's window.
 - **Sequential**: The standard read on standard-context models.
 - **Hybrid**: Only when you ask for it by name.
 
