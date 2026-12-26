@@ -2,10 +2,12 @@
 
 The producer recognizes a deliberately finite grammar. It does not read files,
 resolve locators, verify quotations, or infer that an unmatched surface is absent.
+Whatever looks like a citation but falls outside that grammar is listed as unread, with
+no source attached (see `_unread`).
 All offsets are half-open Python character offsets in the caller's exact string.
 """
 
-from bisect import bisect_right
+from bisect import bisect_left, bisect_right
 import re
 import unicodedata
 from urllib.parse import urlsplit
@@ -25,6 +27,38 @@ _FOOTNOTE = re.compile(r"\^([A-Za-z0-9_-]{1,32})")
 _BARE_STOP = set('<>"\'\x60\\')
 _TRAILING_PUNCTUATION = set(".,;:!?")
 _CLUSTER_GAP = set(" \t,;")
+
+GRAMMAR = "m1-local-v2"
+
+# Patterns for the list of unread surfaces. They only decide what is listed. Nothing here
+# reads an author, a title or a locator, and nothing here is tied to a source.
+_ANY_YEAR = r"(?<![\w.\-\u2013/])(?:[12][0-9]{3}[a-z]?(?!\w)|n\.\s?d\.|in press\b|forthcoming\b)"
+_YEAR_SCAN = re.compile(rf"[()\[\]]|\n[ \t]*(?=\n)|{_ANY_YEAR}")
+_BRACKETED_YEAR = re.compile(rf"\({_ANY_YEAR}[^()]{{0,30}}\)")
+_NOTE_MARK = re.compile(r"\[\^([A-Za-z0-9_-]{1,32})\]")
+_NUMBER_MARK = re.compile(r"(?<!!)\[\s*[0-9]{1,3}(?![\w.])[^\[\]\n]{0,80}\]")
+_LETTER_MARK = re.compile(r"\[[A-Z][A-Za-z+]{1,11}[0-9]{2}[a-z]?(?:[,;][^\[\]\n]{0,80})?\]")
+_CITEKEY = re.compile(
+    r"\[[^\[\]\n@]{0,200}(?<![\w])@[\w][^\[\]\n]{0,300}\]"
+    r"|(?<![\w@.])@[A-Za-z][\w:-]{0,60}[0-9]{4}[a-z]{0,20}"
+    r"|\\[A-Za-z]{0,12}cite[A-Za-z]{0,12}\*?(?:\[[^\]\n]{0,100}\]){0,2}\{[^}\n]{1,300}\}")
+_ADDRESS = re.compile(r"https?://[^\s<>\"'`\\]+|(?<![\w/.])(?:doi:\s?)?10\.[0-9]{4,9}/[^\s<>\"'`\\]+",
+                      re.IGNORECASE)
+_NAMES_BEFORE = re.compile(
+    r"(?<![\w'\u2019-])[^\W\d_a-z][\w.'\u2019-]*(?:,?\s(?:and|&|et al\.?|[^\W\d_a-z][\w.'\u2019-]*)){0,8}\s$")
+_MONTHS = ("january february march april may june july august september october november december "
+           "jan feb mar apr jun jul aug sep sept oct nov dec spring summer autumn fall winter")
+_DATE_NAMES = frozenset(_MONTHS.title().split() + "AD CE BC BCE".split())
+_DATE_WORDS = frozenset((_MONTHS + """ in on at by since from until to before after between during of
+the and or as around about early mid late circa c ca b d born died est founded st nd rd th""").split())
+_LIST_NAME = re.compile(
+    r"(?:(#{1,6})\s+)?(?:\*\*|__)?(?:[0-9]{1,2}\.?\s+)?"
+    r"(?:references|reference list|references cited|works cited|literature cited"
+    r"|bibliography|sources cited)(?:\*\*|__)?:?\s*#*", re.IGNORECASE)
+_HEADING = re.compile(r"(#{1,6})\s")
+_LIST_END = re.compile(
+    r"(?:Appendix|Appendices|Acknowledge?ments?|Notes|Supplementary|About the [Aa]uthors?"
+    r"|APPENDIX|APPENDICES|ACKNOWLEDGE?MENTS?|NOTES|SUPPLEMENTARY)\b[^.]{0,60}")
 
 
 def _span(start, end):
@@ -171,7 +205,8 @@ def _lines(text):
     return lines
 
 
-def _code_mask(text, lines):
+def _code_mask(text, lines, *, stray_hides=True):
+    """Mark fenced and inline code; an unclosed inline run hides its line only if asked."""
     mask = bytearray(len(text))
     fence_char = None
     fence_length = 0
@@ -195,7 +230,10 @@ def _code_mask(text, lines):
             fence_char, fence_length = marker, run_length
             _mark(mask, start, full_end)
             continue
-        pos = start
+        runs = {}
+        for run in re.finditer("`+", line):
+            runs.setdefault(run.end() - run.start(), []).append(start + run.start())
+        pos = start if runs else end
         while pos < end:
             if text[pos] != "`" or _escaped(text, pos):
                 pos += 1
@@ -204,24 +242,16 @@ def _code_mask(text, lines):
             while run_end < end and text[run_end] == "`":
                 run_end += 1
             width = run_end - pos
-            close = run_end
-            matched = False
-            while close < end:
-                if text[close] != "`":
-                    close += 1
-                    continue
-                close_end = close + 1
-                while close_end < end and text[close_end] == "`":
-                    close_end += 1
-                if close_end - close == width:
-                    _mark(mask, pos, close_end)
-                    pos = close_end
-                    matched = True
-                    break
-                close = close_end
-            if not matched:
+            same = runs.get(width, [])
+            close = bisect_left(same, run_end)
+            if close < len(same):
+                _mark(mask, pos, same[close] + width)
+                pos = same[close] + width
+            elif stray_hides:
                 _mark(mask, pos, end)
                 break
+            else:
+                pos = run_end
     return mask
 
 
@@ -595,8 +625,150 @@ def _associate_quotes(text, surfaces, quotes):
     return records
 
 
+def _reference_lines(text, lines, code):
+    """Yield (start, end) of every line in a reference list, however it is written."""
+    index, fallback = 0, None
+    found = False
+    while index <= len(lines):
+        if index == len(lines):
+            if found or fallback is None:
+                return
+            index = fallback  # an undated list is better listed than passed over
+        start, end, _ = lines[index]
+        name = None if code[start:start + 1] == b"\x01" else _LIST_NAME.fullmatch(text[start:end].strip())
+        index += 1
+        if not name:
+            continue
+        level = len(name.group(1) or "")
+        if not level and fallback != index - 1:
+            # A contents page prints the bare word too, with nothing dated after it.
+            following = [text[a:b] for a, b, _ in lines[index:index + 12] if text[a:b].strip()][:4]
+            if not any(re.search(rf"{_ANY_YEAR}|{_ADDRESS.pattern}", line, re.IGNORECASE)
+                       for line in following):
+                fallback = index - 1
+                continue
+        found = True
+        while index < len(lines):
+            start, end, _ = lines[index]
+            line = text[start:end]
+            if code[start:start + 1] != b"\x01":
+                heading = _HEADING.match(line)
+                if (heading and (not level or len(heading.group(1)) <= level)
+                        or _LIST_END.fullmatch(line.strip())):
+                    break
+                if not heading and any(ch.isalpha() for ch in line):
+                    left = start + len(line) - len(line.lstrip())
+                    yield left, start + len(line.rstrip())
+            index += 1
+
+
+def _plain_date(text, part, before):
+    """Whether bracketed text is only a date: `(March 2020)`, `(1939-1945)`, `in (2020)`."""
+    if re.fullmatch(r"\s*[12][0-9]{3}\s?[\u2013-]\s?[0-9]{2,4}\s*", part):
+        return True
+    if re.search(r"n\.\s?d\.|in press|forthcoming", part) or re.search(r"[^\W\d_],\s*[12][0-9]{3}", part):
+        return False
+    words = re.findall(r"[^\W\d_]+", re.sub(_ANY_YEAR, " ", part))
+    if words:
+        return all(word in _DATE_NAMES or (word.islower() and word in _DATE_WORDS) for word in words)
+    return bool(re.search(r"(?<!\w)(?:in|since|by|until) $", text[max(0, before - 8):before], re.IGNORECASE))
+
+
+def _starts_line(text, pos):
+    before = text[max(0, pos - 8):pos].rstrip(" \t")
+    return before.endswith("\n") or (not before and pos <= 8)
+
+
+def _unread(text, lines, records):
+    """List what looks like a citation and was not read, as records with no source.
+
+    This works on the raw text and shares no parsing with the grammar above, so a form
+    the grammar passes over is still shown. Listing too much costs a glance; listing too
+    little would let a writer believe that a citation had been checked.
+    """
+    code = _code_mask(text, lines, stray_hides=False)
+    covered, read = bytearray(code), bytearray(len(text))
+    for record in records:
+        for span in (record["span"], record["definition_span"]):
+            if span is not None:
+                _mark(covered, span["start"], span["end"])
+                _mark(read, span["start"], span["end"])
+    found = []
+
+    def add(kind, start, end, at):
+        """List the uncovered run around `at` that lies within start and end."""
+        if covered[at]:
+            return
+        start = max(start, covered.rfind(1, start, at) + 1)
+        stop = covered.find(1, at, end)
+        end = stop if stop >= 0 else end
+        while start < at and (text[start].isspace() or text[start] in "\">"):
+            start += 1
+        while end - 1 > at and text[end - 1].isspace():
+            end -= 1
+        _mark(covered, start, end)
+        found.append(_new_record(text, kind, start, end, reason="unsupported_syntax"))
+
+    for start, end in _reference_lines(text, lines, code):
+        if read.find(1, start, end) < 0:
+            _mark(covered, start, end)  # the whole line, with any inline code in it
+            found.append(_new_record(text, "reference", start, end, reason="unsupported_definition"))
+        else:
+            # An address in this line was read, so its own date needs no second line.
+            # Two dates may mean two references, so then both are listed.
+            dates = list(_BRACKETED_YEAR.finditer(text, start, end))
+            if len(dates) == 1:
+                _mark(covered, *dates[0].span())
+    for match in _ADDRESS.finditer(text):
+        if re.search(r"(?:\bsrc(?:set)?\s?=\s?[\"']?|!\[[^\[\]\n]{0,200}\]\([ <]?)$",
+                     text[max(0, match.start() - 210):match.start()], re.IGNORECASE):
+            continue  # a picture
+        token = _trim_bare(match.group())
+        add("url" if token[:4].lower() == "http" else "doi", match.start(),
+            match.start() + max(len(token), 1), match.start())
+    for match in _NOTE_MARK.finditer(text):
+        if text[match.end():match.end() + 1] != ":" or not _starts_line(text, match.start()):
+            add("footnote", *match.span(), match.start())
+    for match in _CITEKEY.finditer(text):
+        add("citekey", *match.span(), match.start() + max(match.group().find("@"), 0))
+    for pattern in (_NUMBER_MARK, _LETTER_MARK):
+        for match in pattern.finditer(text):
+            if text[match.end():match.end() + 1] != ":" or not _starts_line(text, match.start()):
+                add("numeric", *match.span(), match.start())
+    stack = []
+    for match in _YEAR_SCAN.finditer(text):
+        value = match.group()
+        if value in "([":
+            stack.append((match.start(), []))
+        elif value[0] == "\n":
+            stack = []
+        elif value not in ")]":
+            if stack:
+                stack[-1][1].append(match.start())
+        elif stack:
+            opener, years = stack.pop()
+            end = match.end()
+            if years and end - opener < 2000 and text[opener - 1:opener] == "]" and not re.search(r"\s", text[opener:end]):
+                continue  # a link address such as `(files/2020/a.pdf)`
+            for at in years:
+                near, far = max(opener, at - 300), min(end - 1, at + 300)
+                left = max(text.rfind(";", near, at), near) + 1
+                right = text.find(";", at, far)
+                right = right if right >= 0 else far
+                part = text[left:right]
+                if _plain_date(text, part, opener):
+                    continue
+                if left == opener + 1 and right == end - 1:
+                    names = _NAMES_BEFORE.search(text, max(0, opener - 120), opener) if (
+                        text[opener] == "(" and not re.search(r"[^\W\d_]{3}", part)) else None
+                    add("author_year", names.start() if names else opener, end, at)
+                else:
+                    add("author_year", left, right, at)
+    return found
+
+
 def extract_citations(text: str, *, media_type: str = "text/markdown") -> dict:
-    """Return admitted citation surfaces and syntactically associated quote spans."""
+    """Return admitted citation surfaces, their quote spans, and what was left unread."""
     if not isinstance(text, str):
         raise TypeError("text must be str")
     if not isinstance(media_type, str):
@@ -605,7 +777,7 @@ def extract_citations(text: str, *, media_type: str = "text/markdown") -> dict:
         raise CitationExtractionError("text exceeds extraction limit")
     if "\r" in text or any(0xD800 <= ord(ch) <= 0xDFFF for ch in text):
         raise CitationExtractionError("text must be LF-normalized Unicode scalar content")
-    result = {"schema_version": 1, "grammar": "m1-local-v1",
+    result = {"schema_version": 2, "grammar": GRAMMAR,
               "status": "no_matches", "coverage": "admitted_syntax_only",
               "citations": []}
     if media_type not in ("text/plain", "text/markdown"):
@@ -624,7 +796,9 @@ def extract_citations(text: str, *, media_type: str = "text/markdown") -> dict:
                 if 1 not in quote_mask[surface[0]:surface[1]]]
     _surface_scan(text, base_mask, bracket_mask, quote_mask, references,
                   paragraph_starts, paragraph_by_line, surfaces)
-    result["citations"] = _associate_quotes(text, surfaces, quotes)
+    records = _associate_quotes(text, surfaces, quotes)
+    result["citations"] = sorted(records + _unread(text, lines, records),
+                                 key=lambda record: record["span"]["start"])
     if result["citations"]:
         result["status"] = "recognized_surfaces"
     return result
