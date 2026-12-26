@@ -176,14 +176,16 @@ quotations, notes, unclosed brackets and lines with a stray backtick. It lists, 
   may be headed `References`, `Works Cited`, `Bibliography` and the like, in any heading
   style. A line needs at least one letter, so a line holding only `2020.` is passed over. A
   line in which the grammar already produced a record, such as an address or an unresolved
-  `[^a]`, is not listed again; only when it holds two or more bracketed years are those
-  years listed too.
+  `[^a]`, is not listed again as a line. Other surfaces in it still are, with one
+  exception: if it holds exactly one round bracket that opens with a year, such as `(2020)`,
+  that bracket is held back. `See (Smith, 2020). https://example.org/a` gives both records.
 
 It leaves out fenced code, closed inline code, picture addresses, link addresses without
 spaces that are local files, and brackets that are plainly dates (`(March 2020)`, `(1939-1945)`, `in (2020)`).
 
 The list errs toward too much. An aside such as `(the halcyon 1950s)` is listed. A reference
-wrapped over three lines gives three records, since joining lines could merge two references. It can
+wrapped over several lines gives a record for each line that is listed, since joining lines
+could merge two references. It can
 still miss a year outside any bracket (`Smith 2020`), page-only citations (`(Smith 45)`),
 superscript numbers, a bracket that never closes, legal citations, and a bare `@jones`
 without a year. In `[4][Smith,2020]` it lists only the first bracket. When only the address
