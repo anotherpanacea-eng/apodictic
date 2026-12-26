@@ -52,7 +52,7 @@ Definitive survey. No prior work demonstrates successful self-correction with LL
 **Self-Correction Bench (2025)**
 [arXiv:2507.02778](https://arxiv.org/html/2507.02778)
 
-LLMs reliably correct errors in *external inputs* but often fail to correct the same errors in *their own outputs*. Suggested cause: training on error-free demonstrations means models rarely learn the error-and-correct process for their own generations.
+LLMs reliably correct errors in *external inputs* but often fail to correct the same errors in *their own outputs*. The authors attribute this to training on mostly error-free demonstrations, so models rarely learn the error-and-correct process for their own generations.
 
 **Design implication:** A module that reviews work in the same context that produced it will inherit the production's blind spots. The module needs external grounding — source documents, counterevidence, published standards — to compensate for lack of genuine epistemic independence.
 
@@ -167,7 +167,7 @@ Even small models can craft persuasive arguments that override truthful answers 
 
 **Structured Analytic Techniques (SATs)**: Broader framework including Devil's Advocacy, Team A/Team B, Red Team Analysis, Delphi Method.
 
-**Pre-mortem analysis (Gary Klein)**: Imagine the plan has already failed, then ask why. Klein bases it on prospective hindsight research (Mitchell, Russo & Pennington 1989), in which people gave longer and more specific explanations for an outcome they were told was certain. That research did not score whether the explanations proved correct.
+**Pre-mortem analysis (Gary Klein)**: Imagine the plan has already failed, then ask why. Klein bases it on prospective hindsight research (Mitchell, Russo & Pennington 1989), in which people gave longer and more specific explanations for an outcome they were told was certain. Its abstract reports a change in the kind of explanation and gives no accuracy figure.
 
 **Assessment:** ACH provides the strongest structural model for the module. Its matrix approach (evidence × hypotheses, scored for consistency/inconsistency) translates directly: for each piece of evidence in a manuscript, ask not just "is this true?" but "what competing claims does this also support?" and "what would we expect to see if this claim were false?"
 
