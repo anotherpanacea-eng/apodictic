@@ -687,15 +687,15 @@ def _unread(text, lines, records):
     little would let a writer believe that a citation had been checked.
     """
     code = _code_mask(text, lines, stray_hides=False)
-    covered = bytearray(code)
+    covered, read = bytearray(code), bytearray(len(text))
     for record in records:
         for span in (record["span"], record["definition_span"]):
             if span is not None:
                 _mark(covered, span["start"], span["end"])
-    read = bytearray(covered)
+                _mark(read, span["start"], span["end"])
     found = []
 
-    def add(kind, start, end, at, reason="unsupported_syntax"):
+    def add(kind, start, end, at):
         """List the uncovered run around `at` that lies within start and end."""
         if covered[at]:
             return
@@ -707,12 +707,13 @@ def _unread(text, lines, records):
         while end - 1 > at and text[end - 1].isspace():
             end -= 1
         _mark(covered, start, end)
-        found.append(_new_record(text, kind, start, end, reason=reason))
+        found.append(_new_record(text, kind, start, end, reason="unsupported_syntax"))
 
     for start, end in _reference_lines(text, lines, code):
         if read.find(1, start, end) < 0:
-            add("reference", start, end, start, "unsupported_definition")
-        elif covered.find(0, start, end) >= 0:
+            _mark(covered, start, end)  # the whole line, with any inline code in it
+            found.append(_new_record(text, "reference", start, end, reason="unsupported_definition"))
+        else:
             # An address in this line was read, so its own date needs no second line.
             # Two dates may mean two references, so then both are listed.
             dates = list(_BRACKETED_YEAR.finditer(text, start, end))

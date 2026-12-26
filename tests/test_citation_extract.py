@@ -460,6 +460,8 @@ class UnreadTests(unittest.TestCase):
             with self.subTest(heading=heading):
                 self.assertEqual(listed(f"{heading}\n\nHomer. The Iliad."),
                                  [("reference", "ambiguous", "Homer. The Iliad.")])
+        self.assertEqual(listed("# References\n\nSee `x` in Lee, C. (2019). Gamma."),
+                         [("reference", "ambiguous", "See `x` in Lee, C. (2019). Gamma.")])
         self.assertEqual(listed("# References\n\nLee, C. (2019). Gamma. https://doi.org/10.1234/c"),
                          [("url", "extracted", "https://doi.org/10.1234/c")])
         self.assertIn(("author_year", "ambiguous", "(2019)"), [
