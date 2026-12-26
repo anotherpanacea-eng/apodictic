@@ -864,20 +864,20 @@ def resolve_citation(citation: dict, cache: ResponseCache, provenance: Provenanc
         if incomplete:
             not_checked.append("core")
 
-        if hits:
-            # The first hit for an invented title is still some real paper, so CORE
-            # must pass the same match as the searches above.
-            from fuzzy_match import best_match
-            match = best_match(title, author, year, hits, source="core")
-        else:
-            match = None
-        if match:
+        # The first result for an invented title is still some real paper.
+        from fuzzy_match import match_core
+        hit = match_core(title, author, year, hits)
+        if hit:
             prov_ref = provenance.store(ref_id, "core", core_result)
             result["provenance_refs"].append(prov_ref)
             result["resolved"] = True
-            result["confidence"] = "abstract-only verified" if match.get("abstract") else "metadata-only verified"
+            result["confidence"] = "abstract-only verified" if hit.get("abstract") else "metadata-only verified"
             result["source_tier"] = "core"
-            result["metadata"] = match
+            result["metadata"] = {
+                "title": hit.get("title", ""),
+                "authors": [a.get("name", "") for a in hit.get("authors", [])],
+                "year": str(hit.get("yearPublished", "")),
+            }
             result["resolution_status"] = "resolved"
             result["degraded_providers"] = ledger.degraded_providers() if ledger else []
             return result
