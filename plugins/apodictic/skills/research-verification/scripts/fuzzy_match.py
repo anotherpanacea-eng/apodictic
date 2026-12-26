@@ -12,7 +12,6 @@ Thresholds:
 """
 
 import re
-import unicodedata
 from difflib import SequenceMatcher
 
 
@@ -53,77 +52,10 @@ def _author_match(query_author: str, candidate_authors: list[str]) -> bool:
     if not query_author:
         return True  # No author constraint
     q_surname = _extract_surname(query_author)
-    q_words = _name_words(query_author.split(",")[0])
     for ca in candidate_authors:
-        # An organization is compared whole, since its last word is not a surname.
-        if (_is_group(query_author) or _is_group(ca)) and not any(
-                "," in name or len(name.split()) < 2 for name in (query_author, ca)):
-            if _group_name(query_author) == _group_name(ca):
-                return True
-            continue
-        if _differ_before_shared_word(query_author, ca):
-            continue
         if _extract_surname(ca) == q_surname:
             return True
-        # Providers disagree about particles, accents and double surnames, so
-        # `van der Berg` must still meet `Jan van der Berg` and `Berg, J.`.
-        c_words = _name_words(ca.split(",")[0])
-        if q_words and c_words and (
-                c_words[-len(q_words):] == q_words
-                or (len(q_words) > 1 and set(q_words[:-len(c_words)]) <= _PARTICLES
-                    and q_words[-len(c_words):] == c_words)):
-            return True
     return False
-
-
-_PARTICLES = {'van', 'von', 'de', 'del', 'della', 'der', 'den', 'di', 'da', 'dos',
-              'du', 'la', 'le', 'el', 'al', 'ter', 'ten', 'zu'}
-
-
-# Words that are rarely part of a person's name; `Service`, `Bank` and `Nations` are.
-_GROUP_WORDS = set("""organization organisation association ministry department institute institution
-university society committee commission agency foundation federation consortium collaboration
-administration academy corporation council international national world united""".split())
-
-
-def _is_group(name: str) -> bool:
-    return bool(_GROUP_WORDS & set(_name_words(name)))
-
-
-def _group_name(name: str) -> str:
-    """One spelling for `U.S.`/`United States`, `&`/`and`, `co-operation` and `-isation`."""
-    name = name.replace("&", " and ")
-    bare = re.sub(r"\([^()]*\)", " ", name)
-    letters = "".join(word[0] for word in bare.split() if word[0].isupper())
-    # `(WHO)` repeats the name; `(Berkeley)` is part of it.
-    name = re.sub(rf"\({letters}\)", " ", name) if len(letters) > 1 else name
-    words = [word for word in _name_words(name) if word != "the"]
-    for country in (["united", "states"], ["u", "s"], ["us"]):  # often left out
-        if words[:len(country)] == country and len(words) > len(country) + 1:
-            words = words[len(country):]
-    return "".join(words).replace("isation", "ization")
-
-
-# Surnames that also end the names of organizations.
-_SHARED_WORDS = set("""bank union nations service services bureau office group center centre trust fund
-board court network authority college school church museum library hospital press party""".split())
-
-
-def _differ_before_shared_word(name: str, other: str) -> bool:
-    """`Federal Reserve Bank` and `European Central Bank`, or two people named Bank."""
-    if "," in name or "," in other:
-        return False
-    a, b = _name_words(name), _name_words(other)
-    if len(a) < 2 or len(b) < 2 or a[-1] != b[-1] or a[-1] not in _SHARED_WORDS:
-        return False
-    return a[0][0] != b[0][0] if min(len(a[0]), len(b[0])) == 1 else a[0] != b[0]
-
-
-def _name_words(name: str) -> list[str]:
-    """Lowercase words of a name without accents or punctuation."""
-    plain = "".join(ch for ch in unicodedata.normalize("NFKD", name)
-                    if not unicodedata.combining(ch))
-    return re.sub(r"[^\w\s]", " ", plain.replace("'", "").replace("\u2019", "")).casefold().split()
 
 
 def _year_match(query_year: str, candidate_year: str, tolerance: int = 1) -> bool:
@@ -146,8 +78,6 @@ def _extract_metadata_crossref(item: dict) -> dict:
     authors = []
     for a in item.get("author", []):
         family = a.get("family", "")
-        if not family and isinstance(a.get("name"), str):
-            family = a["name"]  # an organization
         given = a.get("given", "")
         authors.append(f"{family}, {given}" if given else family)
 
@@ -210,19 +140,7 @@ def _extract_metadata_openalex(work: dict) -> dict:
     }
 
 
-def _extract_metadata_core(hit: dict) -> dict:
-    """Extract normalized metadata from a CORE result."""
-    return {
-        "title": hit.get("title", ""),
-        "authors": [a.get("name", "") for a in hit.get("authors", [])],
-        "year": str(hit.get("yearPublished", "") or ""),
-        "doi": hit.get("doi") if isinstance(hit.get("doi"), str) else "",
-        "abstract": hit.get("abstract", ""),
-    }
-
-
 EXTRACTORS = {
-    "core": _extract_metadata_core,
     "crossref": _extract_metadata_crossref,
     "s2": _extract_metadata_s2,
     "openalex": _extract_metadata_openalex,

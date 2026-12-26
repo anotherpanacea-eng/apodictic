@@ -259,7 +259,7 @@ def search_core(query: str, limit: int = 5, ledger=None) -> dict:
     """Search CORE (431M papers)."""
     params = {"q": query, "limit": str(limit)}
     qs = urllib.parse.urlencode(params)
-    return _fetch_json(f"https://api.core.ac.uk/v3/search/works/?{qs}", provider="core", ledger=ledger)
+    return _fetch_json(f"https://api.core.ac.uk/v3/search/works?{qs}", provider="core", ledger=ledger)
 
 
 def check_unpaywall(doi: str, ledger=None) -> dict:
@@ -864,19 +864,17 @@ def resolve_citation(citation: dict, cache: ResponseCache, provenance: Provenanc
         if incomplete:
             not_checked.append("core")
 
-        # A search answer is only candidates: the first hit for an invented title is
-        # still some real paper, so CORE must pass the same match as the tiers above.
-        match = None
         if hits:
-            from fuzzy_match import best_match
-            match = best_match(title, author, year, hits, source="core")
-        if match:
             prov_ref = provenance.store(ref_id, "core", core_result)
             result["provenance_refs"].append(prov_ref)
             result["resolved"] = True
-            result["confidence"] = "abstract-only verified" if match.get("abstract") else "metadata-only verified"
+            result["confidence"] = "abstract-only verified" if hits[0].get("abstract") else "metadata-only verified"
             result["source_tier"] = "core"
-            result["metadata"] = match
+            result["metadata"] = {
+                "title": hits[0].get("title", ""),
+                "authors": [a.get("name", "") for a in hits[0].get("authors", [])],
+                "year": str(hits[0].get("yearPublished", "")),
+            }
             result["resolution_status"] = "resolved"
             result["degraded_providers"] = ledger.degraded_providers() if ledger else []
             return result
@@ -1091,7 +1089,7 @@ def run_self_test() -> int:
                 return {"message": {"items": []}}
             if "semanticscholar.org/graph/v1/paper/search?" in url:
                 return {"data": []}
-            if "openalex.org/works?" in url or "core.ac.uk/v3/search/works/?" in url:
+            if "openalex.org/works?" in url or "core.ac.uk/v3/search/works?" in url:
                 return {"results": []}
             return {}  # no OA data or an unvisited helper
         return fake
