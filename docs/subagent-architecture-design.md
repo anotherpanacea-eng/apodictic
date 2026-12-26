@@ -154,6 +154,8 @@ The retroactive promotion mechanism (v1.0.3) also gains importance: Pass 8 might
 
 ## Token Cost Analysis
 
+> **Superseded 2026-12-23.** The figures in this section are design-time guesses and proved far too low. Measured use is in [`measured-run-costs.md`](measured-run-costs.md).
+
 Estimates for a 118k-word manuscript (~157k tokens). Framework load ~23k tokens.
 
 ### Current Architecture (Single Context)
