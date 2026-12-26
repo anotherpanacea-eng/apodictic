@@ -109,6 +109,74 @@ class CitationFormTests(unittest.TestCase):
                 rows = readings(sentence + "\n" + REFERENCES)
                 self.assertEqual(rows[0], ("author_year", "missing_definition", raw))
 
+    def test_a_name_or_body_the_reference_lacks_blocks_the_match(self):
+        for entry, sentences in (
+            ("Smith, A. (2019). One. Press.",
+             ("Jones/Smith (2019)", "Jones\u2013Smith (2019)", "(Jones + Smith, 2019)",
+              "(Jones, Lee, Smith 2019)", "(Jones, A., Smith, B., 2019)", "Jones und Smith (2019)")),
+            ("Health. (2019). One. Press.",
+             ("(Ministry of Health, 2019)", "(National Institute of Health, 2019)")),
+        ):
+            for sentence in sentences:
+                with self.subTest(sentence=sentence):
+                    rows = readings(f"{sentence} said.\n\n# References\n\n{entry}")
+                    self.assertEqual([row[1] for row in rows], ["missing_definition", None])
+        rows = readings("Critics of Smith (2019) agree.\n\n# References\n\nSmith, A. (2019). One. Press.")
+        self.assertEqual(rows, [("author_year", None, "Smith (2019)")])
+
+    def test_a_later_year_after_a_page_number_is_kept(self):
+        for sentence in ("(Jones 2018, 4; 2021, 7)", "(Jones, 2018, p. 4; 2021, p. 7)",
+                         "Jones (2018, p. 4; 2021, p. 7)", "(Jones 2018, 45, 2021, 12)"):
+            with self.subTest(sentence=sentence):
+                rows = readings(f"{sentence}\n\n# References\n\nJones, A. (2018). One. Press.")
+                self.assertEqual([row[1:] for row in rows][1:], [("missing_definition", "2021")])
+                self.assertIsNone(rows[0][1])
+
+    def test_references_run_together_are_split_or_left_unread(self):
+        for entries in ("Lee K. Long article name. Nature. 2019;1:1-2\nKim J. Second article. Nature. 2018;1:3-4",
+                        "SMITH, JOHN. The Way. London: Sage, 2011\nDOE, JANE. A Path. London: Sage, 2014"):
+            with self.subTest(entries=entries):
+                rows = readings("# References\n\n" + entries)
+                self.assertEqual(rows, [("reference", None, line) for line in entries.split("\n")])
+        merged = "Smith, A. (2019). One thing. Sage\nWHO Regional Office (2018) Two thing. Press"
+        self.assertEqual(readings("# References\n\n" + merged),
+                         [("reference", "unsupported_definition", merged)])
+        both = "Moe, E. (1995). Haven. Press. Noe, J. (1994). Third thing. Press."
+        self.assertEqual(readings(f"(Moe, 1995)\n\n# References\n\n{both}"),
+                         [("author_year", "unsupported_definition", "(Moe, 1995)"),
+                          ("reference", "unsupported_definition", both)])
+        rows = readings("A[^b].\n\n[^b]: Smith, A. (2020). Alpha. Press; Doe, B. (2019). Beta. Press.")
+        self.assertEqual([row[1:] for row in rows],
+                         [("unsupported_definition", "[^b]"), ("missing_definition", "Smith, A. (2020)"),
+                          ("missing_definition", "Doe, B. (2019)")])
+
+    def test_titles_end_where_the_reference_says(self):
+        for entry, title in (
+            ("[1] B. Klaus, Robot Vision. Cambridge, MA, USA: MIT Press, 1986.", None),
+            ("[1] A. Turing, Computing Machinery. Oxford University Press, 1950.", None),
+            ("Bell, Daniel, The Coming Society. New York: Basic Books, 1973.", None),
+            ("Bell, Daniel. The Coming Society. New York: Basic Books, 1973.", "The Coming Society"),
+            ("Doe, J. (2011). Uses of vitamin D. Journal of Health, 3(1), 4-9.", None),
+            ("Doe, J. (2011). The U.S. economy grows. Penguin.", "The U.S. economy grows"),
+            ("Doe, J. (2018). \u201cUlysses\u201d and \u201cDubliners\u201d compared. Press.",
+             "\u201cUlysses\u201d and \u201cDubliners\u201d compared"),
+            ("Doe, Jane. \u201cHow a \u201cMan on the Street\u201d Spread.\u201d Journal 3 (2011): 4.",
+             "How a \u201cMan on the Street\u201d Spread"),
+            ("Doe, J. (2019). 'Tis a pity: the rock 'n' roll years. Press.",
+             "'Tis a pity: the rock 'n' roll years"),
+        ):
+            with self.subTest(entry=entry):
+                (row,) = api.extract_citations("# References\n\n" + entry)["citations"]
+                self.assertEqual((row["normalized_citation"]["title"], row["status"]),
+                                 (title, "extracted" if title else "ambiguous"))
+
+    def test_an_escaped_or_second_doi_is_not_used(self):
+        text = "x https://doi.org/10.1007/978-3-030-1234\\_6 y"
+        self.assertEqual(readings(text), [("url", "unsupported_syntax", text[2:-2])])
+        rows = readings("# References\n\nDoe, A. (2004). Alpha. J, 2(3), 3. https://doi.org/10.1234/b\n"
+                        "https://doi.org/10.9999/preprint")
+        self.assertEqual([row[1] for row in rows], ["unsupported_definition"])
+
     def test_dates_and_plain_prose_are_not_citations(self):
         for text in ("In Paris (March 2020) we met.", "World War II (1939\u20131945) ended.",
                      "It rose (in 2020) again.", "In (2020) it fell.", "Since 2020 it fell.",

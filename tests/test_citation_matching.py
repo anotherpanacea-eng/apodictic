@@ -57,6 +57,11 @@ class AuthorMatchTests(unittest.TestCase):
     def test_a_different_author_still_fails(self):
         self.assertFalse(self.matches("Smith", family="Jones", given="A."))
         self.assertFalse(self.matches("van der Berg", family="Bergman", given="A."))
+        for cited, found in (("World Health Organization", "International Labour Organization"),
+                             ("American Psychological Association", "American Medical Association"),
+                             ("Department of Education", "Ministry of Education")):
+            with self.subTest(cited=cited):
+                self.assertFalse(self.matches(cited, name=found))
 
 
 if __name__ == "__main__":

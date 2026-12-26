@@ -168,6 +168,14 @@ These pass without a record at the citation itself: author-page citations (`(Smi
 superscript numbers, years outside any bracket (`Smith 2020`), an uncapitalized
 narrative name with no matching reference, `(2020a, b)` after the first letter, and
 legal citations. The matching reference entry, when the document has a recognized list,
-is still listed. A no-match result never proves absence, and this API emits no
+is still listed. Initials are ignored, so `(Q. Smith, 2020)` meets an entry by `Smith, A.`
+
+Some readable entries are left unread on purpose, because a guess could look up the wrong
+work: a title that ends in a lone letter, `U.S.` or `Inc.` before the next sentence
+(`Uses of vitamin D. Journal of X`), a list of names that does not close with "and" in an
+undated-lead entry (`B. Klaus, Robot Vision. Cambridge: MIT Press`), and an entry or note
+that holds two references. A DOI written with a Markdown escape (`1234\_6`) is unread too.
+
+A no-match result never proves absence, and this API emits no
 recall estimate, confidence, claim judgment, source-health or access result, or
 citation-integrity rating.

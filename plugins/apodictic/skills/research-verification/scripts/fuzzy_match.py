@@ -55,11 +55,17 @@ def _author_match(query_author: str, candidate_authors: list[str]) -> bool:
     q_surname = _extract_surname(query_author)
     q_words = _name_words(query_author.split(",")[0])
     for ca in candidate_authors:
+        # An organization is compared whole, since its last word is not a surname.
+        q_group, c_group = _group_words(query_author), _group_words(ca)
+        if q_group or c_group:
+            shorter, longer = sorted((q_group or q_words, c_group or _name_words(ca)), key=len)
+            if len(shorter) > 1 and shorter in (longer[:len(shorter)], longer[-len(shorter):]):
+                return True
+            continue
         if _extract_surname(ca) == q_surname:
             return True
         # Providers disagree about particles, accents and double surnames, so
-        # `van der Berg` must still meet `Jan van der Berg` and `Berg, J.`. An
-        # organization is compared whole, since its last word is not a surname.
+        # `van der Berg` must still meet `Jan van der Berg` and `Berg, J.`.
         c_words = _name_words(ca.split(",")[0])
         if q_words and c_words and (
                 c_words[-len(q_words):] == q_words
@@ -71,6 +77,22 @@ def _author_match(query_author: str, candidate_authors: list[str]) -> bool:
 
 _PARTICLES = {'van', 'von', 'de', 'del', 'della', 'der', 'den', 'di', 'da', 'dos',
               'du', 'la', 'le', 'el', 'al', 'ter', 'ten', 'zu'}
+
+
+_GROUP_WORDS = set("""organization organisation association ministry department institute institution
+university society committee commission agency bureau foundation federation nations government
+consortium collaboration administration academy corporation""".split())
+_GROUP_WORDS_IN_LONG_NAMES = {"bank", "union", "group", "council", "office", "center", "centre",
+                              "network", "team", "service", "services"}
+
+
+def _group_words(name: str) -> list[str]:
+    """The words of an organization's name, or an empty list for a person's."""
+    words = [word for word in _name_words(name) if word != "the"]
+    if len(words) > 1 and (_GROUP_WORDS & set(words) or (
+            len(words) > 2 and "," not in name and _GROUP_WORDS_IN_LONG_NAMES & set(words))):
+        return words
+    return []
 
 
 def _name_words(name: str) -> list[str]:

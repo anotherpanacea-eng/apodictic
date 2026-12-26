@@ -8,4 +8,5 @@ entries that no citation reached are listed too. Result grammar `m1-local-v2`, s
 
 Lookups by title no longer accept the first CORE search hit unchecked. Before this, an
 invented title could be reported as found. Author matching also copes with particles,
-accents and organization names.
+accents and organization names, and
+no longer takes one organization for another that shares its last word.
