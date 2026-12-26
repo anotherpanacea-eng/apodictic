@@ -1,0 +1,3 @@
+### Workflows — Author Scorebook
+
+A writer can keep a private record of which kinds of finding held up when readers weighed in. In feedback triage an item may carry `bears_on` (a finding from an earlier letter, `confirms` or `contradicts`); it counts only after the writer confirms it with the new `author-scorebook record`, which keeps the answers in the project's `Reader_Outcomes.json`. `author-scorebook fold` tallies those files across the writer's projects into `Author_Scorebook.md`, and `cite` gives a letter one fixed line under a finding once its kind has at least 5 outcomes. Opt-in per project, local only, and it never changes a severity or a remembered decision. Feedback triage gains E7 (a `bears_on` finding missing from the ledger).

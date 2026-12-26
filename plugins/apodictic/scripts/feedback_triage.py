@@ -28,6 +28,9 @@ machine-checkable invariants — contract hygiene + conflict referential integri
                           apodictic.finding.v1 in the supplied Findings Ledger — a phantom / typo'd
                           finding reference. Cross-artifact referential integrity, mirroring
                           finding-trace E1. Requires the ledger (2nd file); skipped without it.
+  E7 dangling bears_on  an item's `bears_on.finding` is not in the supplied Findings Ledger. bears_on
+                          (docs/author-scorebook.md) says whether an earlier finding held up, so it
+                          must name one that exists. Skipped without a ledger, like E5.
   W4 unmapped validated   a `validated` item that carries no `maps_to` — the spec's "a validated
                           feedback item must point at a real F-…", made checkable. Advisory (ERROR
                           under --strict) so an item validated ahead of its ledger entry, and every
@@ -132,6 +135,8 @@ def parse_items(text):
             items.append((None, ["%s: invalid JSON — %s" % (where, jerr)], idx))
             continue
         errs = art.validate_obj(obj, schema, where)
+        if isinstance(obj, dict) and isinstance(obj.get("bears_on"), dict):  # the engine checks one level
+            errs += art.validate_obj(obj["bears_on"], schema["properties"]["bears_on"], where + ".bears_on")
         items.append((obj, errs, idx))
     return items
 
@@ -229,6 +234,12 @@ def triage(text, ledger_text=None, strict=False, draft=None):
     # skipped, not failed. E5 is a hard referential-integrity error (a maps_to must resolve to a real
     # ledger finding — assessment-independent, mirroring finding-trace E1); W4 is the advisory
     # presence gate for the spec's "a validated feedback item must point at a real F-…".
+    if ledger_text is not None:  # E7 holds even for a ledger without findings: there is nothing to bear on
+        for fid, obj in sorted(by_id.items()):
+            bears = (obj.get("bears_on") or {}).get("finding")
+            if bears and art is not None and art.fid_key(bears) not in led:
+                errs.append("E7 dangling bears_on: %s.bears_on cites %s — not in the Findings Ledger"
+                            % (fid, bears))
     if have_ledger:
         for fid, obj in sorted(by_id.items()):
             mapped = obj.get("maps_to")
@@ -413,6 +424,17 @@ def run_self_test():
     check("rr_bad_status", triage(item("FB-01", response_status="nonsense"))[0] == 1)
     code, lines = triage(item("FB-01", response_status="addressed", response_locations=["", "   "]))
     check("rr_blank_locations", any("W6 response without locations" in ln for ln in lines))
+
+    # bears_on: absent stays valid (every fixture here), a real finding passes, a phantom is E7,
+    # and the nested object is closed.
+    bears = {"finding": "F-P5-01", "verdict": "confirms"}
+    check("bears_on_resolves", triage(item("FB-01", triage_="monitor", maps_to="F-P5-01", bears_on=bears),
+                                      ledger_text=ledger("F-P5-01"))[0] == 0)
+    code, lines = triage(item("FB-01", bears_on=bears), ledger_text=ledger("F-P1-01"))
+    check("e7_with_a_ledger_that_has_no_findings", any("E7" in ln for ln in triage(item("FB-01", bears_on=bears), "## Findings Ledger\n")[1]))
+    check("e7_dangling_bears_on", code == 1 and any("E7 dangling bears_on" in ln for ln in lines))
+    for bad in ({"finding": "F-P5-01"}, dict(bears, verdict="maybe"), dict(bears, severity="Must-Fix"), "F-P5-01"):
+        check("e1_bad_bears_on", triage(item("FB-01", bears_on=bad))[0] == 1)
 
     # bad enums / id / missing field -> E1
     check("bad_assessment", triage(item("FB-01").replace("validated", "true"))[0] == 1)
