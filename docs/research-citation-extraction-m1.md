@@ -172,9 +172,12 @@ quotations, notes, unclosed brackets and lines with a stray backtick. It lists, 
 - `[4]`, `[2, 5]`, `[4, p. 12]` and letter keys such as `[RWC+19]` as `numeric`;
 - `[@key]`, `@key2020` and `\cite{key}` as `citekey`;
 - a footnote mark, URL or DOI that the grammar passed over, as `footnote`, `url` or `doi`;
-- each line of a reference list as `reference`, with reason `unsupported_definition`. The
-  list may be headed `References`, `Works Cited`, `Bibliography` and the like, in any heading
-  style. A line whose locator was read is not listed again, unless it holds two dates.
+- lines of a reference list as `reference`, with reason `unsupported_definition`. The list
+  may be headed `References`, `Works Cited`, `Bibliography` and the like, in any heading
+  style. A line needs at least one letter, so a line holding only `2020.` is passed over. A
+  line in which the grammar already produced a record, such as an address or an unresolved
+  `[^a]`, is not listed again; only when it holds two or more bracketed years are those
+  years listed too.
 
 It leaves out fenced code, closed inline code, picture addresses, link addresses without
 spaces that are local files, and brackets that are plainly dates (`(March 2020)`, `(1939-1945)`, `in (2020)`).
@@ -182,7 +185,8 @@ spaces that are local files, and brackets that are plainly dates (`(March 2020)`
 The list errs toward too much. An aside such as `(the halcyon 1950s)` is listed. A reference
 wrapped over three lines gives three records, since joining lines could merge two references. It can
 still miss a year outside any bracket (`Smith 2020`), page-only citations (`(Smith 45)`),
-superscript numbers, a bracket that never closes, and legal citations. When only the address
+superscript numbers, a bracket that never closes, legal citations, and a bare `@jones`
+without a year. In `[4][Smith,2020]` it lists only the first bracket. When only the address
 in a reference line was read, nothing says that its author and title match that address.
 
 ## Location and small quote association
