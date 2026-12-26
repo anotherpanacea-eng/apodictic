@@ -9,9 +9,14 @@ Thresholds:
 - Title: >=80% word-token similarity
 - Author: surname match (case-insensitive)
 - Year: +-1 tolerance (online-first vs. print dates)
+
+CORE is stricter: `match_core` compares whole words, because its search ranks loosely and
+character similarity takes `cats eat mice` for `rats eat rice`.
 """
 
+import html
 import re
+import unicodedata
 from difflib import SequenceMatcher
 
 
@@ -186,6 +191,90 @@ def best_match(
             best["_match_source"] = source
 
     return best
+
+
+# ---------------------------------------------------------------------------
+# CORE: same words, not similar spelling
+# ---------------------------------------------------------------------------
+
+_MARKUP = re.compile(
+    r"</?(?:i|b|u|em|strong|sub|sup|sc|scp|span|p|br|title|jats:\w+|mml:\w+)(?:\s[^<>]*)?/?>",
+    re.IGNORECASE)
+_ABBREVIATION = re.compile(r"(?<!\w)(?:[^\W\d_]\.){2,}[^\W\d_]?(?!\w)|(?<!\w)[^\W\d_]\.[^\W\d_](?!\w)")
+_EMPHASIS = re.compile(r"(?<!\w)([*_]{1,3})(?=[^\s*_])(.{1,300}?)(?<=[^\s*_])\1(?!\w)")  # `*Emma*`, never `A*`
+_MINUS = re.compile(r"(?<![\w)])[-\u2013](?=\.?\d)")
+_POWER = re.compile(r"(?<=\d)<sup>", re.IGNORECASE)
+# Punctuation that only separates words. Any other symbol tells titles apart, and so does a
+# mark between digits: `1.2`, `1/2`.
+_TITLE_WORD = re.compile(r"(?<=\d)[.,:/](?=\d)|(?:(?<![\w.])\.)?\w+(?:'\w+)*[+#*]*|[^\w\s.,;:!?'\"()\[\]{}/\u2026\u00ab\u00bb\u201c-\u201f\u2010-\u2015-]")
+_NAME_ENDS = frozenset(("jr", "sr", "ii", "iii", "iv", "al", "et"))
+_INITIALS = re.compile(r"[^\W\d_](?:[.\u2010-\u2015-]+[^\W\d_])*\.?")
+_LETTERS = str.maketrans({"\u00f8": "o", "\u0142": "l", "\u0111": "d", "\u00e6": "ae", "\u0153": "oe"})
+_SUBTITLE = re.compile(r"\s*(?::(?!\d)|\?|\u2014|\s[\u2013-]\s)\s*")
+
+
+def _plain(text: str) -> str:
+    """Undo HTML entities (also doubled ones), markup, case, Latin accents and `U.S.` stops."""
+    for _ in range(3):
+        text = html.unescape(text)
+    text = _EMPHASIS.sub(r"\2", _MARKUP.sub("", _POWER.sub("^", text)))
+    text = unicodedata.normalize("NFD", _MINUS.sub("\u2212", text).casefold().translate(_LETTERS))
+    text = re.sub(r"(?<=[a-z])[\u0300-\u036f]+", "", text)
+    text = unicodedata.normalize("NFC", text).replace("\u2019", "'").replace("\u2018", "'")
+    return _ABBREVIATION.sub(lambda m: m.group().replace(".", ""), text)
+
+
+def _title_words(plain: str) -> tuple[str, ...]:
+    return tuple(_TITLE_WORD.findall(plain.replace("&", " and ")))
+
+
+def _author_listed(cited: str, names: list[str]) -> bool:
+    """Whether some result author's name contains the cited family name as whole words.
+
+    The cited family name is the last word before any comma, leaving out initials and `Jr.`.
+    Two or three capitals (`Smith JA`, `WEI LI`) may be initials or a name, so either will do.
+    """
+    if not cited:
+        return True  # No author constraint
+    parts = cited.split(",")[0].split()
+    wanted = []
+    for part in reversed(parts):
+        if _INITIALS.fullmatch(part) or part.casefold().strip(".") in _NAME_ENDS:
+            continue
+        wanted.append(_name_words(part))
+        if not re.fullmatch(r"[A-Z]{2,3}\.?", part):
+            break
+    wanted = [words for words in wanted if words] or [_name_words(part) for part in parts[:1]]
+    listed = [_name_words(name) for name in names]
+    return any(words and words <= name for words in wanted for name in listed)
+
+
+def _name_words(name: str) -> set[str]:
+    return set(re.findall(r"[^\W\d_]+", _plain(name)))
+
+
+def match_core(title: str, author: str, year: str, hits: list[dict]) -> dict | None:
+    """Return the first CORE result, in CORE's order, that passes every check, or None.
+
+    The titles must hold the same words in the same order, except that one side may lack
+    the subtitle. The author check is loose on purpose: working out which part of a printed
+    name is the family name goes wrong too often, and CORE's own order is the better guide.
+    The year may differ by one or be missing.
+    """
+    cited = _plain(title)
+    words, main = _title_words(cited), _title_words(_SUBTITLE.split(cited, maxsplit=1)[0])
+    if not words:
+        return None
+    for hit in hits:
+        found = _plain(hit.get("title") or "")
+        found_words = _title_words(found)
+        if (found_words
+                and (found_words in (words, main)
+                     or _title_words(_SUBTITLE.split(found, maxsplit=1)[0]) == words)
+                and _author_listed(author, [a.get("name") or "" for a in hit.get("authors") or []])
+                and _year_match(year, hit.get("yearPublished"))):
+            return hit
+    return None
 
 
 # ---------------------------------------------------------------------------
