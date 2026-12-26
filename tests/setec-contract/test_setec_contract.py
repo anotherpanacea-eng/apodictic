@@ -104,12 +104,13 @@ def _resolve_real_setec() -> "setec_discovery.SetecLocation | None":
         return None
     if not (loc.scripts_dir / setec_runner.DISPATCHER_SCRIPT).is_file():
         return None
-    output_schema = loc.scripts_dir / "output_schema.py"
-    if not output_schema.is_file():
-        return None
-    if "def build_error_output" not in output_schema.read_text(encoding="utf-8"):
-        return None
-    return loc
+    # SETEC 2.0.0 moved output_schema.py under setec/contract/; accept either home.
+    for output_schema in (loc.scripts_dir / "output_schema.py",
+                          loc.scripts_dir / "setec" / "contract" / "output_schema.py"):
+        if output_schema.is_file() and "def build_error_output" in output_schema.read_text(
+                encoding="utf-8"):
+            return loc
+    return None
 
 
 # --------------------------------------------------------------------------
