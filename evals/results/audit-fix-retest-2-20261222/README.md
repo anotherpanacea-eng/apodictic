@@ -48,5 +48,8 @@ it out was decided after the scores: two hits on one passage could be chance.
   tells it to do.
 - Two short passages per audit, all written, run and scored by Claude models. No human editor has checked them. Not
   tested: long manuscripts, deliberate blank scenes that no line registers, and the one-line "ambiguous" case.
+- On 2026-12-26 the audit gained two sentences saying that a scene cleared by its two quotes still counts in the
+  manuscript-level pattern checks. The scores above predate them. No passage pair tests that case: every blank scene
+  quoted and cleared, but the blanks falling only on her.
 
 `SCORES.json` has all 60 scores with the scorer's quoted reason. Full reports stay outside the repo.
