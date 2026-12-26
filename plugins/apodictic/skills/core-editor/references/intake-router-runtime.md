@@ -127,13 +127,17 @@ The one procedure every entry point uses (`/start` option A, `/new-project`, sup
 
 *Context-aware behavior: If the parent orchestrator has ≥1M context tokens and the pre-flight estimated single-agent load is under 600K tokens, single-agent mode is the automatic default. In this case, §2b asks nothing: there is no option B to offer (see the large-context version below).*
 
-*Goal = `submit` never adds swarm (Q5 retired, `docs/cost-honest-routing.md`). On standard-context hosts at `/ready`, option B is offered only when the manuscript is past the token-fit floor or Q3/Q4 fires (below), always with its cost and never pre-selected; otherwise the writer gets A and B runs only if they ask for swarm by name.*
+*Goal = `submit` never adds swarm (Q5 retired, `docs/cost-honest-routing.md`). On standard-context hosts at `/ready`, option B is offered only when the manuscript is 100,000 words or more or Q3/Q4 fires (below), always with its cost and never pre-selected; otherwise the writer gets A and B runs only if they ask for swarm by name.*
 
 *When to ask: After Q2 resolves the goal, before Q3 constraints. If the user has already selected an execution mode via §3 options H/I or by stating "run this in swarm mode" at any point, skip this question.*
 
 **Large-context version (≥1M tokens, manuscript fits in single-agent):**
 
 Ask nothing. Set `execution:single-agent` and continue, whatever the goal, and do not suggest swarm; the Q3/Q4 overlay does not apply here (`run-core.md` §Quality-Risk Mode Selection, Scope). If the writer asks for swarm by name, confirm the cost first ("That costs a good deal more than the standard read. Still want it?") and then run it.
+
+**Large-context version (≥1M tokens, estimated single-agent load of 600K tokens or more):**
+
+The standard single-agent read no longer fits. Default to `execution:sequential`, which is the token-fit floor here at any length; the 100,000-word floor below is for standard-context hosts only. Do not offer swarm unless Q3 or Q4 fires (overlay below) or the writer asks for it by name; then give its cost and let the writer choose.
 
 **Standard-context version (<1M tokens):**
 
@@ -149,7 +153,7 @@ Ask nothing. Set `execution:single-agent` and continue, whatever the goal, and d
 | Condition | Recommendation |
 |-----------|---------------|
 | Any length, goal = `repair` | Default to A. |
-| Any length, goal = `submit` | Default to A. Do not offer B unless Q3 or Q4 fires (overlay below), the writer asks for swarm by name, or the fit floor applies. Fit floor: past the token-fit floor (100,000 words or more), A no longer fits: say so, give B's cost, and let the writer choose B or a below-floor read (recorded as below). |
+| Any length, goal = `submit` | Default to A. Do not offer B unless Q3 or Q4 fires (overlay below), the writer asks for swarm by name, or the fit floor applies. Fit floor: at 100,000 words or more, A no longer fits: say so, give B's cost, and let the writer choose B or a below-floor read (recorded as below). |
 | User selects B | Confirm: "That adds to the token cost. Still want it?" |
 | User asks for a targeted or excerpt-based read | That is targeted diagnosis on the named material (`pass-dependencies.md` §2 concern-to-pass table), not a mode change. Hybrid (`execution:hybrid`, option H below) runs only when the writer asks for hybrid by name. |
 | User selects A or skips | When neither the fit floor nor Q3/Q4 applies, proceed with sequential. No friction. When one applies, a skip is not a pick: wait for an explicit choice, and record the applicable override (`cost_floor_override` below the floor, `quality_risk_override` below a fired Q-target). |
@@ -160,7 +164,7 @@ Ask nothing. Set `execution:single-agent` and continue, whatever the goal, and d
 - It does not ask about token budgets. The user rarely knows their budget in tokens. "Roughly 2–3x" and "roughly 5x" are sufficient framing.
 - It does not override the user's choice. If they pick standard read on a 120k novel, that's their call.
 
-**Quality-risk overlay (router-side detection; standard-context hosts, or a manuscript past the 600K single-agent load).** Before presenting §2b options, the router scans the contract draft and intake answers for the quality-risk triggers (Q3 and Q4; Q1, Q2 and Q5 are retired) defined in `run-core.md` §Quality-Risk Mode Selection. Detection is mechanical — based on contract fields and intake values, not model judgment:
+**Quality-risk overlay (router-side detection; standard-context hosts, or an estimated single-agent load of 600K tokens or more).** Before presenting §2b options, the router scans the contract draft and intake answers for the quality-risk triggers (Q3 and Q4; Q1, Q2 and Q5 are retired) defined in `run-core.md` §Quality-Risk Mode Selection. Detection is mechanical — based on contract fields and intake values, not model judgment:
 
 - **Q3 — Six or more POVs:** contract POV count ≥6.
 - **Q4 — Prior thin synthesis:** prior-run `Diagnostic_State.meta.json` shows Underdiagnosis Retry Loop fired in prior runs; OR user states "last round felt thin."
@@ -168,7 +172,7 @@ Ask nothing. Set `execution:single-agent` and continue, whatever the goal, and d
 
 When Q3 or Q4 fires, the router surfaces the rationale and the cost *before* §2b's recommendation table, as a reason about this manuscript, not about submitting. At `/ready` it does not pre-select the escalation target; the writer picks. Elsewhere it may pre-fill the target as before (per `run-core.md` §Quality-Risk Mode Selection). Stacking triggers cap at swarm. The user retains the override path (explicit acknowledgment recorded in run metadata as `quality_risk_override`; and, to cap *below* the floor, the sibling `cost_floor_override` — see the below-floor recording step next). See `run-core.md` §Quality-Risk Mode Selection for the canonical rationale per trigger and `python scripts/validate.py quality-risk-triggers` for the mechanical check.
 
-**Below-floor pick → the gated cost-floor front door (router-side recording).** A §2b selection strictly **below** the token-fit floor (e.g. the user picks "standard read"/sequential on a >100K-word standard-context manuscript whose floor is swarm) is NOT a frictionless `execution:<mode>` write — it is the *same* recorded artifact as a hand-authored cap, routed through the same gate. On detecting `selected_mode < token-fit-floor`, the router:
+**Below-floor pick → the gated cost-floor front door (router-side recording).** A §2b selection strictly **below** the token-fit floor (e.g. the user picks "standard read"/sequential on a standard-context manuscript of 100,000 words or more, whose floor is swarm) is NOT a frictionless `execution:<mode>` write — it is the *same* recorded artifact as a hand-authored cap, routed through the same gate. On detecting `selected_mode < token-fit-floor`, the router:
 
 1. **Records** a `cost_floor_override` marker + token — `<!-- override: cost-floor-<mode> — <rationale> -->` plus `cost_floor_override: <mode>[; context_tier: standard|large] — <rationale>` (the `context_tier` sub-field is required when `<mode> = single-agent`) — per `run-core.md` §Cost-Floor Override (Budget Cap).
 2. **Runs the three-part disclosure** (the numbers from the preflight `## Per-Mode Token Cost Estimate`; the named trade typed correctly — safety if below the token-fit floor, quality if it demotes a fired Q-target, which additionally needs the paired `quality-risk-Q[n]` marker; and the honest N=1-hedged framing of what swarm buys).
