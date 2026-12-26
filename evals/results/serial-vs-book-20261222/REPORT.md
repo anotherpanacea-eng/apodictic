@@ -64,7 +64,7 @@ Every finding and change was rewritten without names or plot, pooled, and scored
 | Direct match | 6 | 0 |
 | Direct or partial match | 19 to 22 | 8 |
 
-Without the equal-numbers adjustment, seven changes had a direct match in the same book. Shuffling the book labels at random gave an average of 2.4 and reached seven in about one run in a thousand. Six of these seven changes are in the table of direct hits above. The plot-free wording lost the hero’s return in Brooke Street and gained the inheritance in Bella Donna.
+Without the equal-numbers adjustment, seven changes had a direct match in the same book. Shuffling the book labels at random gave an average of 2.4 and reached seven in about one run in a thousand. Six of these seven changes are in the table of direct hits above. The plot-free wording lost the hero’s return in Brooke Street and gained the inheritance in Bella Donna. That figure treats each finding as separate. With only three novels by two authors, it says nothing about how often the result would hold for other books.
 
 The partial matches deserve less weight. About 8 of 29 changes can be partly matched by findings about a different novel, because “show this scene on the page” fits many books.
 
@@ -76,6 +76,7 @@ The partial matches deserve less weight. About 8 of 29 changes can be partly mat
 4. **Authors had other reasons to add.** Books were sold in two or three volumes, and length paid. An addition is not always an improvement.
 5. **The judges are one model.** Both were Fable 5.2, so their agreement is weak confirmation. I wrote the list of changes myself, before any letter existed.
 6. **The runs had limits.** The three agents could not start the separate checkers that the plugin asks for, so each one checked its own findings. Scanning errors and my name changes also produced a few minor findings about inconsistent names. None is a Must-Fix.
+7. **The detailed match left out one step of the protocol.** Step 5 asked for a supporting quote with every match. The judges gave a written reason for each of the 39 matches and no quote, so a reader can trace each match to its finding and change, but not to an exact passage. The protocol is unchanged.
 
 ## What I would conclude
 
