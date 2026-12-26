@@ -25,7 +25,7 @@ The brief asks:
 
 ### 1.1 Shklovsky and defamiliarization
 
-Viktor Shklovsky's "Art as Technique" (1917) provides the foundational diagnostic concept. Shklovsky argued that literary technique overcomes the "deadening effects of habit" by presenting familiar aspects of existence in unfamiliar ways. Effective literary prose breaks "automatization," forcing the reader to truly *see* an object rather than merely recognize its outline.
+Viktor Shklovsky's "Art as Technique" (1917) provides the foundational diagnostic concept. Shklovsky argued that literary technique overcomes the deadening effects of habit by presenting familiar aspects of existence in unfamiliar ways. Effective literary prose breaks "automatization," forcing the reader to truly *see* an object rather than merely recognize its outline.
 
 Diagnostic conversion: defamiliarization passes when it produces sharper seeing or altered understanding. It fails when it produces friction without epistemic payoff. This directly supports a flag category for **difficulty without reward** — and grounds the audit's central Defamiliarization Test: does the literary element produce *perception* or *appreciation*?
 
@@ -35,7 +35,7 @@ New Critical practice (Brooks, Empson, Wimsatt, Ransom) can be stripped of class
 
 Cleanth Brooks (*The Well Wrought Urn*) provides the diagnostic test: metaphor and metric must be strictly functional. An image or metaphor is load-bearing only if it plays a part in establishing or qualifying the total meaning of the work. It cannot be an isolated sensuous beauty or an "embellishment."
 
-William Empson (*Seven Types of Ambiguity*) provides the benchmark for productive ambiguity: true literary ambiguity occurs when multiple, sometimes contradictory meanings are held in productive interpretive juxtaposition. Narrative ambiguity must call for two or more distinct interpretations without allowing easy resolution. If the text is simply confusing or lacks stakes to anchor the reader, it triggers the **Interpretive Vacuum** flag.
+William Empson (*Seven Types of Ambiguity*) grounds productive ambiguity. Empson defines ambiguity broadly, as any verbal nuance that allows alternative reactions; the audit applies a narrower benchmark, in which multiple, sometimes contradictory meanings are held in productive interpretive juxtaposition. Narrative ambiguity must call for two or more distinct interpretations without allowing easy resolution. If the text is simply confusing or lacks stakes to anchor the reader, it triggers the **Interpretive Vacuum** flag.
 
 For audit design, this yields a fundamental rule: **A device counts only if removing it changes meaning, pressure, or recognition.**
 
@@ -61,7 +61,7 @@ Practical diagnostic consequence: sentence beauty alone is neutral; sentence per
 
 **George Saunders** (*A Swim in a Pond in the Rain*) provides the ultimate diagnostic test for prose necessity — the "bouncer at Club Story" rule: every single element must justify its presence. If a detail or stylistic flourish feels random and fails to serve the heart of the story, it is not literary complexity; it is an inefficiency that generates a mental "error message" for the reader.
 
-**Zadie Smith** ("Two Paths for the Novel," "Fail Better") diagnoses the dominance of "lyrical Realism" — the default use of nicely constructed sentences to constantly generate mood without structural rigor. When a manuscript defaults to beautiful but inert prose, the framework triggers Register Cosplay or Sensory Wallpaper.
+**Zadie Smith** ("Two Paths for the Novel") diagnoses the dominance of "lyrical Realism" — a well-made style resting on what she calls a "consoling myth" about the self. When a manuscript defaults to beautiful but inert prose, the framework triggers Register Cosplay or Sensory Wallpaper.
 
 **James Baldwin** (essays and interviews on sentence ethics): the sentence as moral act, voice as ethical attention, not only sound.
 
@@ -71,7 +71,7 @@ For diagnostics, these converge on a measurable question: **Does the prose force
 
 ### 1.7 Wallace and postmodern irony
 
-David Foster Wallace's "E Unibus Pluram" serves as the diagnostic foundation for **Ironic Collapse**. Wallace warned that while postmodern irony is a powerful deconstructive tool, it is frequently adopted as a defensive shield. When irony is used continuously to prevent the author or reader from being caught caring about anything, it becomes a "dead end" that destroys emotional stakes and narrative momentum. This grounds ST-4 directly.
+David Foster Wallace's "E Unibus Pluram" serves as the diagnostic foundation for **Ironic Collapse**. Wallace warned that while postmodern irony is a powerful deconstructive tool, it is frequently adopted as a defensive shield. When irony is used continuously to prevent the author or reader from being caught caring about anything, it becomes what he calls an agent of "great despair and stasis"; in a manuscript, it destroys emotional stakes and narrative momentum. This grounds ST-4 directly.
 
 ### 1.8 McGurl and the Program Era
 
@@ -269,7 +269,7 @@ Before assigning systemic failure, confirm:
 3. William Empson, *Seven Types of Ambiguity*.
 4. Wayne Booth, *The Rhetoric of Fiction*.
 5. James Wood, *How Fiction Works*.
-6. James Phelan, *Narrative as Rhetoric*.
+6. James Phelan, *Narrative as Rhetoric* (1996); *Somebody Telling Somebody Else* (2017).
 7. David Foster Wallace, "E Unibus Pluram."
 
 ### Craft and practitioner references

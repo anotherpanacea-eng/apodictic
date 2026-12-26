@@ -25,7 +25,7 @@ An evidence stress-test. It takes the diagnostic outputs of the Nonfiction Argum
 ### What this module is not
 
 - **Not a second Red Team.** Red Team builds the strongest opposing *case* — opposition memos, adversary personas, full countercases. This module attacks individual *evidence nodes*. It does not construct countercases or audience-framed rhetorical attacks.
-- **Not a replacement for independent review.** The level-setting research (Huang et al. ICLR 2024; Basil & Shapiro SSRN 2025) establishes that LLM self-critique without external grounding degrades performance, and persona prompting changes tone without changing the distribution of substantive findings. This module uses task structure and external grounding to partially compensate, but it cannot replicate genuine epistemic independence.
+- **Not a replacement for independent review.** The level-setting research (Huang et al. ICLR 2024; Basil & Shapiro SSRN 2025) finds that LLM self-critique without external grounding can degrade performance, and that expert personas generally do not improve factual accuracy. This module expects the same limit on a persona's substantive findings. It uses task structure and external grounding to partially compensate, but it cannot replicate genuine epistemic independence.
 - **Not a diagnostic module.** Dialectical Clarity and Argument Evidence diagnose. This module attacks. The difference: a diagnostic code says "WR1 — missing backing for contested warrant." This module says "Here is the specific counter-evidence a hostile reviewer would cite, here is the specific inferential gap they would exploit, and here is whether the claim survives the attack."
 
 ### When to activate
