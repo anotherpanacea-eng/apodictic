@@ -1,5 +1,5 @@
 ### Citation lookup
 
 A title search in CORE no longer accepts the first result unchecked, which could report an invented title as found.
-The titles must now hold the same words, and the author's family name must agree when one is cited. A missing subtitle is accepted. When several titles fit and none is the very title cited, the search reports no match. The year may differ by
-one, and a missing year does not block a match.
+It now takes the first result whose title holds the same words, whose authors include the cited family name, and
+whose year agrees. A missing subtitle, a missing year and a difference of one year are accepted.

@@ -208,7 +208,7 @@ _POWER = re.compile(r"(?<=\d)<sup>", re.IGNORECASE)
 # mark between digits: `1.2`, `1/2`.
 _TITLE_WORD = re.compile(r"(?<=\d)[.,:/](?=\d)|(?:(?<![\w.])\.)?\w+(?:'\w+)*[+#*]*|[^\w\s.,;:!?'\"()\[\]{}/\u2026\u00ab\u00bb\u201c-\u201f\u2010-\u2015-]")
 _NAME_ENDS = frozenset(("jr", "sr", "ii", "iii", "iv", "al", "et"))
-_PARTICLES = frozenset(("van", "von", "de", "del", "der", "den", "di", "da", "la", "le", "el"))
+_INITIALS = re.compile(r"[^\W\d_](?:[.\u2010-\u2015-]+[^\W\d_])*\.?")
 _LETTERS = str.maketrans({"\u00f8": "o", "\u0142": "l", "\u0111": "d", "\u00e6": "ae", "\u0153": "oe"})
 _SUBTITLE = re.compile(r"\s*(?::(?!\d)|\?|\u2014|\s[\u2013-]\s)\s*")
 
@@ -228,81 +228,53 @@ def _title_words(plain: str) -> tuple[str, ...]:
     return tuple(_TITLE_WORD.findall(plain.replace("&", " and ")))
 
 
-def _family_names(name: str) -> tuple[set, set]:
-    """Return (sure, possible) readings of the family name, each a tuple of words.
+def _author_listed(cited: str, names: list[str]) -> bool:
+    """Whether some result author's name contains the cited family name as whole words.
 
-    Without a comma the family name is the last word, or the last two (`Garcia Marquez`). A
-    hyphenated name stays whole. In `Smith JA` and `Wei LI` the capitals may be either
-    initials or the family name, so both readings are only possible.
+    The cited family name is the last word before any comma, leaving out initials and `Jr.`.
+    Two or three capitals (`Smith JA`, `WEI LI`) may be initials or a name, so either will do.
     """
-    def words(parts):
-        return tuple(re.findall(r"[^\W\d_]+", _plain(" ".join(parts))))
-
-    def readings(parts):
-        return {words(parts[-1:]), words(parts[-2:])}
-
-    family, comma, _ = name.partition(",")
-    parts = family.split()
-    if comma:
-        whole = words(parts)
-        rest = whole
-        while len(rest) > 1 and rest[0] in _PARTICLES:
-            rest = rest[1:]
-        return {whole, rest} - {()}, set()
-    while len(parts) > 1 and (len(parts[-1].strip(".")) == 1
-                              or parts[-1].casefold().strip(".") in _NAME_ENDS):
-        parts.pop()
-    if len(parts) > 1 and re.fullmatch(r"[A-Z]{2,3}|(?:[A-Z]\.-?){2,3}", parts[-1]) and not parts[0].isupper():
-        if "." in parts[-1]:
-            return readings(parts[:-1]) - {()}, set()
-        return set(), (readings(parts) | readings(parts[:-1])) - {()}
-    return readings(parts) - {()}, set()
-
-
-def _family_agrees(cited: str, names: list[str]) -> str | None:
-    """Return `sure`, `possible` or None for a cited author against a result's authors."""
     if not cited:
-        return "sure"  # No author constraint
-    sure, possible = _family_names(cited)
-    found = [_family_names(name) for name in names]
-    if any(sure & other for other, _ in found):
-        return "sure"
-    if any((sure | possible) & (other | unsure) for other, unsure in found):
-        return "possible"
-    return None
+        return True  # No author constraint
+    parts = cited.split(",")[0].split()
+    wanted = []
+    for part in reversed(parts):
+        if _INITIALS.fullmatch(part) or part.casefold().strip(".") in _NAME_ENDS:
+            continue
+        wanted.append(_name_words(part))
+        if not re.fullmatch(r"[A-Z]{2,3}", part):
+            break
+    wanted = [words for words in wanted if words] or [_name_words(part) for part in parts[:1]]
+    listed = [_name_words(name) for name in names]
+    return any(words and words <= name for words in wanted for name in listed)
+
+
+def _name_words(name: str) -> set[str]:
+    return set(re.findall(r"[^\W\d_]+", _plain(name)))
 
 
 def match_core(title: str, author: str, year: str, hits: list[dict]) -> dict | None:
-    """Return the CORE result that is the cited work, or None when that is not certain.
+    """Return the first CORE result, in CORE's order, that passes every check, or None.
 
     The titles must hold the same words in the same order, except that one side may lack
-    the subtitle. The author's family name must agree. The year may differ by one or be missing.
-    When results with different titles fit, only one with the very title cited is taken.
+    the subtitle. The author check is loose on purpose: working out which part of a printed
+    name is the family name goes wrong too often, and CORE's own order is the better guide.
+    The year may differ by one or be missing.
     """
-    def literal(value):
-        return " ".join(value.casefold().split())
-
     cited = _plain(title)
     words, main = _title_words(cited), _title_words(_SUBTITLE.split(cited, maxsplit=1)[0])
     if not words:
         return None
-    fits, unsure = {}, False
     for hit in hits:
-        raw = hit.get("title") or ""
-        found = _plain(raw)
+        found = _plain(hit.get("title") or "")
         found_words = _title_words(found)
-        if not found_words or not (found_words in (words, main) or
-                                   _title_words(_SUBTITLE.split(found, maxsplit=1)[0]) == words):
-            continue
-        agrees = _family_agrees(author, [a.get("name") or "" for a in hit.get("authors") or []])
-        if agrees and _year_match(year, hit.get("yearPublished")):
-            unsure |= agrees == "possible"
-            fits.setdefault(literal(raw), []).append(hit)
-    if unsure and sum(map(len, fits.values())) > 1:
-        return None
-    if literal(title) in fits:
-        return fits[literal(title)][0]
-    return next(iter(fits.values()))[0] if len(fits) == 1 else None
+        if (found_words
+                and (found_words in (words, main)
+                     or _title_words(_SUBTITLE.split(found, maxsplit=1)[0]) == words)
+                and _author_listed(author, [a.get("name") or "" for a in hit.get("authors") or []])
+                and _year_match(year, hit.get("yearPublished"))):
+            return hit
+    return None
 
 
 # ---------------------------------------------------------------------------

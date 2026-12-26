@@ -81,43 +81,42 @@ class CoreSearchTests(unittest.TestCase):
                 self.assertEqual(self.found(cited, other), other)
                 self.assertEqual(self.found(other, cited), cited)
 
-    def test_a_missing_subtitle_matches_only_when_one_title_fits(self):
+    def test_a_subtitle_may_be_missing_on_one_side(self):
         boston, paris = "Urban Heat: A Study of Boston", "Urban heat \u2014 Paris"
-        self.assertEqual(self.found("Urban Heat", boston, "Urban Health"), boston)
+        self.assertEqual(self.found("Urban Heat", boston), boston)
         self.assertEqual(self.found(boston, "Urban health", "Urban heat"), "Urban heat")
-        self.assertEqual(self.found("Urban Heat", boston, boston.upper()), boston)
-        self.assertIsNone(self.found("Urban Heat", boston, paris))
         self.assertIsNone(self.found(boston, paris))
-        self.assertEqual(self.found("Urban Heat", boston, paris, "Urban heat"), "Urban heat")
         self.assertIsNone(self.found("Urban Heat", "Urban heat in Boston"))
 
-    def test_several_possible_works_are_not_chosen_between(self):
-        self.assertEqual(self.found("A*", "A*: A Survey", "A"), "A*: A Survey")
-        self.assertEqual(self.found("Growth at -5 \u00b0C", "Growth at -5 \u00b0C: A Study", "Growth at 5 \u00b0C"),
-                         "Growth at -5 \u00b0C: A Study")
-        self.assertIsNone(self.found("Cafe life", "Caf\u00e9 life", "Cafe life: Paris"))
-        self.assertIsNone(self.found("U.S. trade", "US trade", "The US trade", "US trade: a history"))
-        self.assertEqual(self.found("Cafe life", "Caf\u00e9 life", "Cafe life"), "Cafe life")
+    def test_the_first_result_that_passes_is_taken(self):
+        for cited, *titles in (("A*", "A*: A Survey", "A"), ("Urban Heat", "Urban Heat: Boston", "Urban heat"),
+                               ("Growth at -5 \u00b0C", "Growth at -5 \u00b0C: A Study", "Growth at 5 \u00b0C")):
+            with self.subTest(cited=cited):
+                self.assertEqual(self.found(cited, *titles), titles[0])
+        self.assertEqual(self.found("A*", "A", "A*: A Survey"), "A*: A Survey")
 
-    def test_a_name_that_reads_two_ways_is_taken_only_alone(self):
-        for cited in ("Li", "Wei"):
-            self.assertTrue(self.resolve(hit(TITLE, "Wei LI"), author=cited)["resolved"])
-        self.assertFalse(self.resolve(hit(TITLE, "Wei LI"), hit(TITLE, "Jane Wei"), author="Wei")["resolved"])
-        result = self.resolve(hit(TITLE, "John Jones-Smith"), hit(TITLE + ": a study", "Ann Smith"), author="Smith")
-        self.assertEqual(result["metadata"]["authors"], ["Ann Smith"])
+    def test_a_right_first_author_is_kept_and_a_wrong_one_passed_over(self):
+        for cited, right, wrong in (("Smith J-P", "Jean-Paul Smith", "Jones J-P"), ("Smith J.A", "John Smith", "Jones J.A."),
+                                    ("Garcia Marquez", "Gabriel Garc\u00eda-M\u00e1rquez", "Ana Garcia"),
+                                    ("Smith", "Ann Smith", "Jones, John"), ("Wei", "Jane Wei", "Ann Li")):
+            for names in ((right, wrong), (wrong, right)):
+                with self.subTest(cited=cited, names=names):
+                    result = self.resolve(*(hit(TITLE, name) for name in names), author=cited)
+                    self.assertEqual(result["metadata"]["authors"], [right])
 
     def test_family_names_agree_however_the_name_is_printed(self):
         for cited, name in (("Smith", "Smith, John"), ("Smith", "John Smith"), ("Smith", "Smith JA"),
-                            ("Smith, J.", "John Smith Jr."), ("John Smith", "SMITH, J."),
+                            ("Smith, J.", "John Smith Jr."), ("John Smith", "SMITH, J."), ("SMITH JA", "John Smith"),
+                            ("King, M. L.", "Martin Luther King, Jr."), ("Martin Luther King, Jr.", "King, M. L."),
+                            ("Smith", "John Smith, III"), ("John Smith III", "Smith, J."), ("Smith et al.", "Smith, J."),
                             ("Garc\u00eda M\u00e1rquez", "Gabriel Garcia Marquez"), ("van der Berg", "Berg, Jan van der"),
                             ("van der Berg, J.", "Jan van der Berg"), ("O\u2019Neil", "Cathy O'Neil"),
                             ("Smith-Jones", "Ann Smith-Jones"), ("Smith-Jones", "Ann Smith Jones"),
-                            ("Garc\u00eda M\u00e1rquez", "Gabriel Garc\u00eda-M\u00e1rquez"), ("Li", "WEI LI"),
-                            ("Smith", "Smith J.A."), ("Li", "Li, Wei"), ("\u738b", "\u738b")):
+                            ("WEI LI", "Li, Wei"), ("Li", "Wei LI"), ("Wei LI", "Li, W."), ("\u738b", "\u738b")):
             with self.subTest(cited=cited, name=name):
                 self.assertTrue(self.resolve(hit(TITLE, name), author=cited)["resolved"])
-        for cited, name in (("Smith", "Smithson, J."), ("James", "James Smith"), ("Smith-Jones", "Ann Jones"), ("Smith", "John Jones-Smith"),
-                            ("Berg", "Bergman, A.")):
+        for cited, name in (("Smith", "Smithson, J."), ("Smith-Jones", "Ann Jones"), ("Berg", "Bergman, A."),
+                            ("Smith J-P", "Jones J-P"), ("Smith, J.", "J. Jones")):
             with self.subTest(cited=cited, name=name):
                 self.assertFalse(self.resolve(hit(TITLE, name), author=cited)["resolved"])
 
