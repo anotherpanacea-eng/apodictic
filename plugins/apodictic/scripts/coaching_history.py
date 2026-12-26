@@ -100,7 +100,6 @@ re-derived). Stdlib-only; requires Python 3.10+. See docs/coaching-history.md.
 
 Exit: 0 clean / WARN-only, 1 ERROR (or WARN under --strict), 2 usage / no artifact.
 """
-import glob
 import json
 import os
 import re
@@ -289,24 +288,6 @@ def _read(path):
 
 def _newest(paths):
     return max(paths, key=os.path.getmtime) if paths else None
-
-
-def _glob_multi(dirs, pattern):
-    out = []
-    for d in dirs:
-        out.extend(glob.glob(os.path.join(d, pattern)))
-    return sorted(set(out))
-
-
-def _scan_dirs(project_root):
-    """The H5/H6 scan scope: the project root + each runs/* archive dir (the disposition_check DP2.6
-    reachable-evidence scope). NOTE: the .md SIGNATURE scan and the Coaching_History enumeration walk
-    the tree RECURSIVELY via _all_md_files / _history_files — this dir list is retained only for the
-    doc-comment scope description; the completeness of the scan is the guarantee (Codex round-1 class:
-    check every depth, not the known ones)."""
-    dirs = [project_root]
-    dirs.extend(sorted(d for d in glob.glob(os.path.join(project_root, "runs", "*")) if os.path.isdir(d)))
-    return dirs
 
 
 def _all_md_files(project_root):
