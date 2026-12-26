@@ -140,7 +140,18 @@ def _extract_metadata_openalex(work: dict) -> dict:
     }
 
 
+def _extract_metadata_core(work: dict) -> dict:
+    """Extract normalized metadata from a CORE result."""
+    return {
+        "title": work.get("title") or "",
+        "authors": [a.get("name") or "" for a in work.get("authors") or []],
+        "year": str(work.get("yearPublished") or ""),
+        "abstract": work.get("abstract") or "",
+    }
+
+
 EXTRACTORS = {
+    "core": _extract_metadata_core,
     "crossref": _extract_metadata_crossref,
     "s2": _extract_metadata_s2,
     "openalex": _extract_metadata_openalex,
