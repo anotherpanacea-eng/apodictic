@@ -44,7 +44,7 @@ Dickinson's Baru Cormorant extends the frame: the protagonist's cynicism is the 
 
 Joe Abercrombie's work defines the central craft challenge of grimdark: making the reader invest deeply in characters and outcomes the text will then deny, betray, or reveal as compromised — while keeping the reader's investment alive through and past the denial. This is the genre's foundational paradox. The reader must care enough that the futility hurts, but the futility must not destroy the caring.
 
-Abercrombie's technique toolkit: gallows humor as investment anchor (Glokta's sardonic inner monologue), intermittent genuine vulnerability beneath hardened exteriors (Logen's self-disgust), delayed character reveals that retroactively recontextualize everything (the Bloody-Nine), and structural subversion where the quest-plot architecture is preserved but its payload is weaponized (the quest succeeds, but the artifact serves the villain's purpose).
+Abercrombie's technique toolkit: gallows humor as investment anchor (Glokta's sardonic inner monologue), intermittent genuine vulnerability beneath hardened exteriors (Logen's self-disgust), delayed character reveals that retroactively recontextualize everything (the Bloody-Nine), and structural subversion where the quest-plot architecture is preserved but its payload is weaponized (the quest fails, and the artifact, found back home, serves the villain's purpose).
 
 The problem has two failure modes. **Failure left:** insufficient investment before the denial. The reader shrugs at the betrayal because they never cared. Nihilism by default. **Failure right:** investment so strong that denial feels like authorial sadism. The reader feels punished for caring. The author loses trust.
 
@@ -72,7 +72,7 @@ Abercrombie's Battle of the Heroes (in *The Heroes*) is a positive case: a three
 
 Grimdark's relationship to fantasy conventions is revisionist: it takes heroic-fantasy tropes (the quest, the chosen one, the righteous war, the noble sacrifice) and subverts them to expose what the conventional version conceals. But subversion is a technique with its own failure mode: when every trope is routinely inverted, inversion becomes the new convention, and the subversions stop illuminating anything.
 
-Abercrombie is again the paradigm. The quest in The First Law succeeds, but the artifact was always the villain's tool. The "chosen one" was chosen by a manipulator, not by destiny. The subversion illuminates: it shows how power uses idealism. But Abercrombie himself has noted that subversion can become predictable — that readers of his later work begin expecting every hopeful beat to be undercut, which neutralizes the subversion's force.
+Abercrombie is again the paradigm. The quest in The First Law fails, and the artifact, found back home, becomes the villain's tool. The "chosen one" was chosen by a manipulator, not by destiny. The subversion illuminates: it shows how power uses idealism. But Abercrombie himself has noted that subversion can become predictable — that readers of his later work begin expecting every hopeful beat to be undercut, which neutralizes the subversion's force.
 
 The diagnostic distinction: **illuminating subversion** shows what the conventional trope conceals (the quest reveals how idealism serves power); **negating subversion** merely denies the conventional trope without replacing it with insight (the quest was pointless, the hero was evil, the princess was a monster — and the text offers nothing beyond the denial). Paul de Man's insight applies: "A literature of nihilism is not necessarily nihilistic."
 
@@ -248,7 +248,7 @@ The foundational grimdark mechanism: make the reader invest deeply, then deny, b
 
 **Miura** (Berserk) runs the same mechanism at manga scale. The Eclipse sequence succeeds because the preceding 80+ chapters built genuine investment in the Band of the Hawk's bonds. Griffith's sacrifice demonstrates the literal cost of one person's ambition measured in the bodies of everyone who trusted him. The cycle's two failure modes are visible here: too little investment (the reader shrugs at the betrayal) and too much (the reader feels punished). Miura navigates by making the investment deep enough that the betrayal becomes the defining event of the entire work.
 
-**Jemisin** (Broken Earth) runs a variant: Essun's rage is the product of the investment cycle applied to motherhood. The system murdered her son; the system classified her people as subhuman. The futility isn't abstract. It's a mother whose child was killed by the world she tried to survive within. This produces a harder, more specific investment than Abercrombie's ensemble approach because the thing at stake is irreducible.
+**Jemisin** (Broken Earth) runs a variant: Essun's rage is the product of the investment cycle applied to motherhood. Her husband murdered her son; the system classified her people as subhuman. The futility isn't abstract. It's a mother whose child was killed by the world she tried to survive within. This produces a harder, more specific investment than Abercrombie's ensemble approach because the thing at stake is irreducible.
 
 ### Voice as investment anchor
 
@@ -398,7 +398,7 @@ The core editorial question: when darkness isn't working, is it failing at grimd
 
 **Productive Darkness** uses suffering, moral compromise, and bleakness to illuminate how power works, what human nature is capable of, or what institutional violence does to people. The reader may not yet see the argument, but it is articulable upon reflection.
 
-**Deliberately Nihilistic** argues for meaninglessness itself — the text's position is that suffering IS purposeless, that searching for meaning is the delusion. This is an intentional aesthetic and philosophical commitment (Camus's absurdism, McCarthy's Blood Meridian). It works when the form of the nihilism is crafted with precision. Paul de Man's insight is essential: "A literature of nihilism is not necessarily nihilistic."
+**Deliberately Nihilistic** argues for meaninglessness itself — the text's position is that suffering IS purposeless, that searching for meaning is the delusion. This is an intentional aesthetic and philosophical commitment (McCarthy's Blood Meridian; Camus's absurdism starts from the same premise but argues past it). It works when the form of the nihilism is crafted with precision. Paul de Man's insight is essential: "A literature of nihilism is not necessarily nihilistic."
 
 **Inert Darkness** neither argues nor creates felt understanding — it exists as texture, wallpaper, or default setting. Violence and bleakness accumulate without building toward insight. The text is dark because the author assumes darkness equals seriousness.
 

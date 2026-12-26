@@ -45,7 +45,7 @@ This brief answers five questions:
 
 ### 1.1 Reception theory: the reader co-constructs meaning
 
-Hans Robert Jauss's *aesthetics of reception* and Wolfgang Iser's *implied reader* establish the foundational principle: meaning is not deposited in the text by the author and extracted by the reader. It is co-constructed in the encounter between text and reader, and the reader's "horizon of expectations" — shaped by social position, cultural moment, genre knowledge, and personal experience — determines what the text *means* for that reader.
+Hans Robert Jauss's *aesthetics of reception* and Wolfgang Iser's *implied reader* establish the foundational principle: meaning is not deposited in the text by the author and extracted by the reader. It is co-constructed in the encounter between text and reader, and the reader's "horizon of expectations" — shaped by cultural moment, genre knowledge, and earlier reading — conditions what the text *means* for that reader.
 
 Stanley Fish's *interpretive communities* sharpens this: readers do not encounter texts as isolated individuals but as members of communities that share interpretive conventions. A passage that is legible as irony within one interpretive community may register as endorsement within another. The text cannot control which community reads it.
 
@@ -402,7 +402,7 @@ Synthesis rules:
 1. Hans Robert Jauss, *Toward an Aesthetic of Reception* (University of Minnesota Press).
 2. Wolfgang Iser, *The Act of Reading* (Johns Hopkins University Press).
 3. Stanley Fish, *Is There a Text in This Class?* (Harvard University Press).
-4. Stuart Hall, "Encoding and Decoding in the Television Discourse" (1973; repr. in *Culture, Media, Language*, Hutchinson, 1980). Hall's encoding/decoding model demonstrates that audiences actively negotiate or oppose intended meanings based on cultural position — the theoretical bridge between reader-response theory and the audit's hostile-reader concept.
+4. Stuart Hall, "Encoding and Decoding in the Television Discourse" (1973; repr. in *Culture, Media, Language*, Hutchinson, 1980). Hall's encoding/decoding model proposes that audiences actively negotiate or oppose intended meanings based on cultural position — the theoretical bridge between reader-response theory and the audit's hostile-reader concept.
 5. Wayne C. Booth, *The Rhetoric of Fiction* (University of Chicago Press).
 6. Gerard Genette, *Narrative Discourse* (Cornell University Press).
 7. James Phelan, rhetorical narrative theory on ethics and reader judgment.
@@ -411,9 +411,9 @@ Synthesis rules:
 
 1. Alice Marwick and danah boyd, "I tweet honestly, I tweet passionately..." — context collapse and networked publics.
 2. danah boyd, "Social Network Sites as Networked Publics."
-3. Editorial Freelancers Association, sensitivity/authenticity reading service definitions.
+3. Editorial Freelancers Association, "Editorial Service Definitions" (sensitivity and authenticity reading).
 4. Society of Authors, sensitivity/authenticity reading process guidance.
-5. We Need Diverse Books, retirement of #OwnVoices as industry shorthand.
+5. We Need Diverse Books, "Why We Need Diverse Books Is No Longer Using the Term #OwnVoices" (2021).
 
 Topic-specific community discourse should be gathered per manuscript using Representation Context mode.
 

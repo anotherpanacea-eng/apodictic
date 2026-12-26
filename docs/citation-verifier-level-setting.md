@@ -25,9 +25,9 @@ The verification gap exists because writers — and especially AI-assisted write
 
 The core theoretical problem is **citation-claim fit**: the relationship between what a source says and what a manuscript claims it says. This is not a binary (correct/incorrect) but a spectrum with identifiable failure modes.
 
-Greenberg (2009) showed that citation chains in biomedical literature systematically distort claims through successive paraphrasing. A hedged finding ("may contribute to") becomes certain ("causes") within 3-4 citation hops. This "citation mutation" is the empirical basis for APODICTIC's hedge fidelity analysis.
+Greenberg (2009) showed how citations distorted one biomedical claim through citation bias, amplification, and invention. Hypotheses were converted into fact through citation alone. This "citation transmutation" is the empirical basis for APODICTIC's hedge fidelity analysis.
 
-Simkin & Roychowdhury (2005) estimated that 70-90% of citations in physics papers were copied from reference lists without consulting the cited paper. While the specific percentage is contested, the phenomenon — citing sources you haven't read — is well-documented across fields.
+Simkin & Roychowdhury (2005) estimated that 70-90% of scientific citations are copied from the reference lists of other papers. While the specific percentage is contested, the phenomenon — citing sources you haven't read — is well-documented across fields.
 
 ### Verification methodology in existing systems
 
@@ -40,17 +40,17 @@ Simkin & Roychowdhury (2005) estimated that 70-90% of citations in physics paper
 
 SemanticCite outputs four verdicts: Supported, Partially Supported, Unsupported, Uncertain. APODICTIC's seven-verdict set adds editorial nuance: SUPPORTED WITH CAVEAT, MISREPRESENTED, OUTDATED, and NEEDS EXPERT REVIEW capture distinctions that matter for editorial repair but not for bibliometric analysis.
 
-**Key methodological insight from SemanticCite:** hybrid retrieval (combining dense semantic search with sparse keyword matching, followed by neural reranking) significantly outperforms sequential API fallback. APODICTIC's current spec uses a sequential chain (CrossRef → Semantic Scholar → OpenAlex → Wayback). This works for *existence verification* but may underperform for *content retrieval* when source text is needed for quote/paraphrase checking.
+**Key methodological insight from SemanticCite:** hybrid retrieval (combining dense semantic search with sparse keyword matching, followed by neural reranking) outperforms either retrieval method alone. APODICTIC's current spec uses a sequential chain (CrossRef → Semantic Scholar → OpenAlex → Wayback). This works for *existence verification* but may underperform for *content retrieval* when source text is needed for quote/paraphrase checking.
 
 **CiteAudit** (arxiv 2602.23452, checkcitation.com) uses a multi-agent pipeline: claim extraction agent, evidence retrieval agent, passage matching agent, reasoning agent, and calibrated judgment agent. The multi-agent architecture is relevant because APODICTIC already uses subagent parallelism within passes. CiteAudit's human-validated dataset could serve as a benchmark for APODICTIC's verdict accuracy.
 
-**Loki / OpenFactVerification** (MIT-licensed, ACL 2025) demonstrates a five-step pipeline closest to APODICTIC's design: decompose → assess worthiness → generate queries → retrieve evidence → verify. Loki's explicit human-in-the-loop philosophy matches APODICTIC's guardrail that research supplements author knowledge rather than overriding judgment.
+**Loki / OpenFactVerification** (MIT-licensed, COLING 2025) demonstrates a five-step pipeline closest to APODICTIC's design: decompose → assess worthiness → generate queries → retrieve evidence → verify. Loki's explicit human-in-the-loop philosophy matches APODICTIC's guardrail that research supplements author knowledge rather than overriding judgment.
 
 ### Hedge detection
 
 The hedge fidelity patterns in the APODICTIC spec (certainty inflation, population inflation, geographic inflation, temporal inflation, precision inflation, deflation) are grounded in a well-established NLP subfield.
 
-The CoNLL-2010 Shared Task established benchmark evaluation for hedge detection in biomedical text. More recent work (arxiv 2405.13319, "You should probably read this: Hedge Detection in Text," 2024) surveys transformer-based approaches to detecting uncertainty language (modal verbs, peacock expressions, weasel words).
+The CoNLL-2010 Shared Task established benchmark evaluation for hedge detection in biomedical text. More recent work (arxiv 2405.13319, "You should probably read this: Hedge Detection in Text," 2024) presents a joint model using words and part-of-speech tags that set a new top score on the CoNLL-2010 Wikipedia corpus.
 
 APODICTIC's innovation is applying hedge detection not to the manuscript's own hedging, but to the *gap between source hedging and manuscript hedging*. This is a comparison task, not a detection task. No existing tool does this systematically.
 
@@ -110,7 +110,7 @@ The Citation-Hallucination-Detection repo (Vikranth3140) adds an important capab
 
 1. Add note: Semantic Scholar now effectively requires a free API key for reliable use. Register at semanticscholar.org/product/api.
 2. Add note: Unpaywall requires a legitimate email address (not test@example.com).
-3. Consider adding: OpenAlex now offers a free API key (100K credits/day) for higher rate limits, though unauthenticated access still works.
+3. Consider adding: OpenAlex now offers a free API key that raises the daily limit; basic queries still work without one.
 
 ### Resolution strategy assessment
 
@@ -176,7 +176,7 @@ The verifier should adjust thresholds by form, not apply academic-article standa
 
 1. **Should the verifier run standalone or always require Argument_State.md?** The current spec allows standalone mode with "lower-confidence prioritization." But standalone mode means verifying in document order without knowing which citations are argumentatively central. This may produce a ledger that's accurate but unhelpful — flagging a passing citation while missing a load-bearing one.
 
-2. **How should fuzzy matching work?** The Citation-Hallucination-Detection repo shows that metadata variations (misspellings, format differences, partial titles) are common. The spec doesn't specify a fuzzy matching threshold. Options: Levenshtein distance on title strings, cosine similarity on title embeddings, or delegating to the APIs' built-in fuzzy search.
+2. **How should fuzzy matching work?** The Citation-Hallucination-Detection repo handles metadata variations (misspellings, format differences, partial titles) with fuzzy matching and a "partially valid" label. The spec doesn't specify a fuzzy matching threshold. Options: Levenshtein distance on title strings, cosine similarity on title embeddings, or delegating to the APIs' built-in fuzzy search.
 
 3. **What about non-English sources?** The API stack is English-heavy. OpenAlex has broader international coverage, but quote/paraphrase verification of non-English sources requires language-specific LLM capability. The spec is silent on this.
 
@@ -218,7 +218,7 @@ PhilLit (github.com/AI-4-Phi/PhilLit, Himmelreich & Meyer) is an open-source mul
 
 ### Anti-hallucination validation hooks
 
-PhilLit stores every API response as a JSON intermediate. A `PreToolUse` hook validates that every bibliographic field in every BibTeX entry traces back to an actual API response. If the LLM writes a journal name, volume, page range, or DOI that was not returned by any API, the hook blocks the write. This is a hard enforcement layer — not a prompt instruction.
+PhilLit stores every API response as a JSON intermediate. A `SubagentStop` hook checks that fields such as journal, volume, pages, and DOI trace back to an actual API response. If the LLM writes a journal name, volume, page range, or DOI that was not returned by any API, the hook removes the field. This is a hard enforcement layer — not a prompt instruction.
 
 **For APODICTIC:** The Citation Verifier should adopt this pattern. Store API resolution responses as intermediates. Validate that any claim about a source's content or metadata traces to a stored response. This converts the guardrail "never bluff verification" from a prompt instruction to an enforced constraint.
 
@@ -248,17 +248,17 @@ PhilLit annotates each source with structured fields: what it argues, how it con
 
 **For APODICTIC:** The Citation Ledger could adopt this structure. For each verified citation, record: what the source actually argues (from source text), what the manuscript claims it argues (from manuscript text), and the gap between them. This makes the ledger more useful for revision than a flat verdict list.
 
-### Counterevidence as a required domain
+### Counterevidence as a named domain
 
-PhilLit's planner explicitly requires a "Critical Perspectives" domain covering objections, limitations, and contrary evidence. Quality checks include "Identified objections and criticism?"
+PhilLit's planner lists a "Critical Perspectives" domain type covering objections, limitations, and contrary evidence. Quality checks include "Identified objections and criticism of research proposal?"
 
-**For APODICTIC:** Field Recon already does this, but PhilLit's explicit requirement — that any literature review must include a domain specifically for counter-positions — validates the design and suggests it should be a hard gate, not optional.
+**For APODICTIC:** Field Recon already does this, and PhilLit's inclusion of a domain type for counter-positions supports the design. Our view remains that it should be a hard gate, not optional.
 
 ### Metadata provenance validation as enforcement
 
-Beyond bibliography, PhilLit enforces: "every factual claim must trace to a verifiable source, enforced by hook, not by honor system."
+PhilLit enforces provenance by hook for bibliographic metadata only; its annotations and claims about sources are not checked by hook.
 
-**For APODICTIC:** This principle extends beyond the Citation Verifier. Any APODICTIC module that makes claims about sources (Evidence, Red Team, Field Recon) should enforce provenance tracking. The hook-based enforcement pattern is available in Claude Code's infrastructure.
+**For APODICTIC:** Provenance enforcement should cover claims as well as metadata, and extend beyond the Citation Verifier. Any APODICTIC module that makes claims about sources (Evidence, Red Team, Field Recon) should enforce provenance tracking. The hook-based enforcement pattern is available in Claude Code's infrastructure.
 
 ### Additional APIs discovered via PhilLit
 
@@ -276,7 +276,7 @@ OpenScholar (Allen Institute for AI, published in Nature Feb 2026: "Synthesizing
 
 ### Self-feedback retrieval loop
 
-OpenScholar's key innovation: after initial generation, the model generates 2-3 natural-language feedback sentences identifying gaps in its own response. Each feedback item triggers a new retrieval query, new passages are added to context, and the model regenerates. The loop continues until all gaps are addressed.
+OpenScholar's key innovation: after initial generation, the model generates 2-3 natural-language feedback sentences identifying gaps in its own response. Feedback that identifies missing content triggers a new retrieval query, new passages are added to context, and the model regenerates. The loop continues until all gaps are addressed.
 
 **For APODICTIC:** Field Recon's counterevidence search could adopt this pattern. After initial search results, the module generates self-feedback: "What claims did I not find counterevidence for? What perspectives are missing?" Then triggers additional targeted searches. This replaces the fixed 3-5 queries per claim with an adaptive loop that terminates when coverage is adequate.
 
@@ -332,7 +332,7 @@ Based on level-setting research and author input:
 - Simkin, M. V., & Roychowdhury, V. P. (2005). "Stochastic modeling of citation slips." *Scientometrics*, 62(3), 367-384.
 - SemanticCite (2025). arxiv 2511.16198. Four-stage citation verification pipeline.
 - CiteAudit (2026). arxiv 2602.23452. Multi-agent verification pipeline.
-- Loki / OpenFactVerification (2025). ACL 2025 Demos. Five-step fact verification.
+- Loki / OpenFactVerification (2025). COLING 2025 Demos. Five-step fact verification.
 - CiteME (2024). NeurIPS 2024. Benchmark for citation attribution by LLMs.
 - "Assessing citation integrity in biomedical publications" (2024). *Bioinformatics*, 40(7).
 - "You should probably read this: Hedge Detection in Text" (2024). arxiv 2405.13319.

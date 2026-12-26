@@ -48,7 +48,7 @@ The audit should never test whether characters make *good* decisions. It should 
 
 ### 1.2 Counterfactual generation and option visibility
 
-Readers generate counterfactuals automatically. When a character makes a major choice, readers unconsciously ask: "Why didn't they just...?" This is not a flaw in reading—it is how human cognition processes choice. Readers are theory-of-mind machines; they model character decision spaces and test choices against their own option generation (Zunshine, 2006).
+Readers generate counterfactuals automatically. When a character makes a major choice, readers unconsciously ask: "Why didn't they just...?" This is not a flaw in reading—it is how human cognition processes choice. Readers are theory-of-mind machines (Zunshine, 2006); they model character decision spaces and test choices against their own option generation.
 
 A decision reads as believable when either:
 
@@ -78,9 +78,9 @@ The audit should assess multi-axis pressure at major decision points. Decisions 
 
 ### 1.4 Emotion-cognition interaction under stress
 
-Stress and emotion systematically alter cognition. Fear narrows attention (Easterbrook, 1959). Anger increases risk tolerance (Lerner & Keltner, 2001). Shame produces avoidance. Attachment produces risk acceptance toward the attached object. Exhaustion degrades executive function.
+Stress and emotion systematically alter cognition. Emotional arousal, such as fear, narrows attention (Easterbrook, 1959). Anger can increase risk tolerance (Lerner & Keltner, 2001). Shame produces avoidance. Attachment produces risk acceptance toward the attached object. Exhaustion degrades executive function.
 
-At the neurobiological level, acute stress activates the locus coeruleus-noradrenaline system, shifting cognition from deliberative to reactive processing. Cortisol elevation under sustained stress degrades working memory and executive function. These are not personality quirks—they are cognitive architecture.
+At the neurobiological level, acute stress activates the locus coeruleus-noradrenaline system, shifting cognition from deliberative to reactive processing (Arnsten, 2009). Cortisol elevation under sustained stress degrades working memory and executive function. These are not personality quirks—they are cognitive architecture.
 
 A character under fear who makes a broad, calm, strategic assessment is less believable than a character under fear who focuses on the nearest escape route. A character in the grip of anger who carefully weighs all options is less believable than one who takes the aggressive path without full consideration.
 
@@ -527,10 +527,11 @@ The production audit should include:
 1. Simon, H. A. (1955). "A Behavioral Model of Rational Choice." *Quarterly Journal of Economics* 69(1): 99-118. [Bounded rationality, satisficing]
 2. Kahneman, D. & Tversky, A. (1979). "Prospect Theory: An Analysis of Decision under Risk." *Econometrica* 47(2): 263-292. [Loss aversion, framing effects]
 3. Gigerenzer, G. (2007). *Gut Feelings: The Intelligence of the Unconscious*. Viking. [Fast-and-frugal heuristics]
-4. Easterbrook, J. A. (1959). "The Effect of Emotion on Cue Utilization and the Organization of Behavior." *Psychological Review* 66(3): 183-201. [Attentional narrowing under stress]
+4. Easterbrook, J. A. (1959). "The Effect of Emotion on Cue Utilization and the Organization of Behavior." *Psychological Review* 66(3): 183-201. [Attentional narrowing under emotional arousal]
 5. Lerner, J. S. & Keltner, D. (2001). "Fear, Anger, and Risk." *Journal of Personality and Social Psychology* 81(1): 146-159. [Emotion-specific effects on risk judgment]
-6. Damasio, A. R. (1994). *Descartes' Error*. Penguin. [Somatic marker hypothesis, emotion in decision-making]
-7. Aston-Jones, G. & Cohen, J. D. (2005). "An Integrative Theory of Locus Coeruleus-Norepinephrine Function." *Annual Review of Neuroscience* 28: 403-450. [Stress-shifted cognitive processing]
+6. Damasio, A. R. (1994). *Descartes' Error*. Putnam. [Somatic marker hypothesis, emotion in decision-making]
+7. Aston-Jones, G. & Cohen, J. D. (2005). "An Integrative Theory of Locus Coeruleus-Norepinephrine Function." *Annual Review of Neuroscience* 28: 403-450. [Locus coeruleus activity modes and task engagement]
+8. Arnsten, A. F. T. (2009). "Stress signalling pathways that impair prefrontal cortex structure and function." *Nature Reviews Neuroscience* 10(6): 410-422. [Stress-shifted cognitive processing]
 
 ### Narrative theory and reader cognition
 

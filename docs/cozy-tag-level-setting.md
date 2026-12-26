@@ -54,11 +54,11 @@ Circana BookScan coverage in PW (Jan 9, 2026) shows a mostly flat but durable pr
 
 ### Moderate signal (trade commentary) `MARKET INFERENCE`
 
-Library Journal reporting (Nov 2024) describes mystery/thriller as strong in a mostly flat market, with cozy remaining a stable and visible substream. Additional LJ preview reporting notes format and subsegment shifts inside cozy (format mix, culinary growth, geographic diversification).
+Library Journal reporting (Nov 2024) describes mystery/thriller as strong in a mostly flat market, and treats cozy as one of the genre's mainstay subgenres. Additional LJ preview reporting notes format and subsegment shifts inside cozy (format mix, culinary growth, geographic diversification).
 
 ### Weaker signal (media trend coverage) `MARKET INFERENCE`
 
-Popular-press reporting (Goodreads trend coverage via syndication) indicates "comfort read" demand and cozy visibility.
+Popular-press reporting (Goodreads trend coverage by Whitney Danhauer, Parade, Oct 3, 2025, syndicated by AOL) indicates "comfort read" demand and cozy visibility.
 
 **Operational rule:** Treat consumer-trend articles as directional, not dispositive. Use for hypothesis generation, not hard market claims.
 
@@ -70,25 +70,25 @@ Popular-press reporting (Goodreads trend coverage via syndication) indicates "co
 
 Communication and media psychology findings support a recovery model: entertaining media can support psychological detachment, relaxation, and vitality (Rieger et al., 2014). Experimental work with physiological measurement (cortisol-linked design) suggests entertainment features can amplify stress recovery effects (Rieger & Bente, 2018).
 
-**Editorial inference:** Cozy value is not just "low conflict" — it is reliable recovery architecture (pressure + decompression + restored orientation). This directly supports the Recovery Rhythm axis and the distinction between high-stakes cozy (which can work) and recovery-deficit cozy (which can't).
+**Editorial inference:** Cozy value is not just "low conflict" — it is reliable recovery architecture (pressure + decompression + restored orientation). By analogy (the 2018 experiment used movies, not books), this supports the Recovery Rhythm axis and the distinction between high-stakes cozy (which can work) and recovery-deficit cozy (which can't).
 
 ### Narrative Resistance and Trust `SOURCE-VERIFIED`
 
-Narrative persuasion research indicates that story forms can reduce reactance/counterarguing in some conditions via character involvement and lowered overt persuasive pressure (Moyer-Gusé et al., 2010).
+Narrative persuasion research indicates that story forms can reduce reactance/counterarguing in some conditions via character involvement and lowered overt persuasive pressure (Moyer-Gusé & Nabi, 2010).
 
 **Editorial inference:** Cozy delivery is undermined by didactic pressure, not by conflict itself. Trust is preserved when guidance is embedded in scene consequence and relationship dynamics rather than explicit lecturing. This supports the false-positive diagnosis: conflict doesn't break cozy; lecturing does.
 
 ### Social Connectedness Mechanism `SOURCE-VERIFIED`
 
-Nostalgia/social connectedness research repeatedly links comfort-oriented memory states with strengthened perceived social connection and support-seeking tendencies (Wildschut et al., 2010; Juhl et al., 2021).
+Nostalgia/social connectedness research links nostalgia with stronger perceived social connection, especially for people low in attachment avoidance (Wildschut et al., 2010), and with more help-seeking (Juhl et al., 2021).
 
-**Editorial inference:** Belonging is not decorative in cozy work; it is load-bearing craft infrastructure. This is the empirical foundation for the Belonging Engine axis and the "return address" concept.
+**Editorial inference:** Belonging is not decorative in cozy work; it is load-bearing craft infrastructure. This is indirect support (the studies test nostalgia, not cozy fiction) for the Belonging Engine axis and the "return address" concept.
 
 ---
 
 ## 4. Cross-Media Transfer (With Guardrails)
 
-Game-studies work on "cozy" (Project Horseshoe, 2017) converges on: safety, softness, abundance/sufficiency, bounded challenge with recoverable stakes. Related scholarship on "dark cozy" (Waszkiewicz, 2024) suggests darker themes can coexist with cozy framing if safety cues and recovery structure remain intact.
+A game designers' think-tank report on "cozy" (Project Horseshoe, 2017) defines it as safety, abundance, and softness, with danger kept outside the cozy space. Related scholarship on "dark cozy" (Waszkiewicz, 2024) suggests darker themes can coexist with cozy framing when visual softness and some degree of gameplay safety are present.
 
 **Editorial transfer (book-facing):** Cozy should be modeled as an affective contract with bounded threat and predictable restoration, not as a ban on all intensity. Cross-media evidence should be treated as analogical, not directly prescriptive — game and book cozy share experience-layer logic but differ in reader agency and pacing.
 
@@ -98,7 +98,7 @@ Game-studies work on "cozy" (Project Horseshoe, 2017) converges on: safety, soft
 
 1. Keep cozy as a cross-genre tag, not a parent genre. Both BISAC and Thema now support this architecturally.
 2. Calibrate by market locale: BISAC workflows show cozy present but uneven across parent genres; Thema codifies cross-genre cozy more explicitly.
-3. In diagnostics, prioritize Safety Envelope, Recovery Rhythm, Belonging Engine, and Restoration Arc — the four axes with the strongest empirical support.
+3. In diagnostics, prioritize Safety Envelope, Recovery Rhythm, Belonging Engine, and Restoration Arc — the four axes with the most external support, much of it indirect.
 4. Explicitly separate `high stakes` from `high threat load`, and `sadness/grief` from `unbuffered despair`.
 5. Use evidence labels in reports when citing external findings: `SOURCE-VERIFIED` vs. `MARKET INFERENCE`.
 
@@ -122,7 +122,7 @@ Game-studies work on "cozy" (Project Horseshoe, 2017) converges on: safety, soft
 ### Reader Psychology / Narrative Effects
 - Rieger et al. (2014), *Journal of Communication*: https://doi.org/10.1111/jcom.12097
 - Rieger & Bente (2018), cortisol/recovery study: https://doi.org/10.5771/2192-4007-2018-2-103
-- Moyer-Gusé et al. (2010), resistance/reactance in narrative influence: https://doi.org/10.1111/j.1468-2958.2009.01367.x
+- Moyer-Gusé & Nabi (2010), resistance/reactance in narrative influence: https://doi.org/10.1111/j.1468-2958.2009.01367.x
 - Wildschut et al. (2010), nostalgia and social connectedness: https://pubmed.ncbi.nlm.nih.gov/20307130/
 - Juhl et al. (2021), nostalgia/help-seeking via social connectedness: https://pubmed.ncbi.nlm.nih.gov/32297755/
 

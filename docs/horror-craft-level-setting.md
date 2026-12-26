@@ -27,7 +27,7 @@ The brief asks:
 
 Noël Carroll's *The Philosophy of Horror* (1990) provides the foundational analytical framework. Carroll defines "art-horror" as a compound emotional state requiring both cognitive elements (the monster/threat violates ontological categories — it is categorically impossible or impure) and affective elements (the audience experiences fear, revulsion, or dread in response).
 
-Carroll's monster taxonomy identifies four techniques of impurity: fusion (combining contradictory entities into one), fission (splitting identity into contradictory parts), magnification (scaling mundane threats to unnatural proportions), and massification (overwhelming through unnatural multiplication). These operate as structural techniques — when absent, the threat risks registering as a conventional hazard rather than a horror entity.
+Carroll's monster taxonomy identifies five major tropes for presenting monsters: fusion (combining contradictory entities into one), fission (splitting identity into contradictory parts), magnification (scaling already repellent creatures to unnatural size), massification (massing them in swarms), and horrific metonymy (surrounding the monster with vermin, decay, and other impure things). These operate as structural techniques — when absent, the threat risks registering as a conventional hazard rather than a horror entity.
 
 The paradox of horror — why audiences seek fear and disgust — is resolved through the cognitive fascination elicited by conceptual anomalies: curiosity about the impossible balances against revulsion, provided the narrative sustains both.
 
@@ -37,7 +37,7 @@ Diagnostic conversion: horror fails when the cognitive component is present (the
 
 Freud's "Das Unheimliche" (1919) identifies the uncanny as the return of something familiar that has been repressed or surmounted — the familiar-made-strange. The uncanny creates its unsettling effect not through novelty but through recognition: *I know this, but something is wrong with it.*
 
-Diagnostic conversion: the uncanny is a specific mode of horror pressure — it works through the corruption of the familiar, not the introduction of the alien. Horror that aims for uncanny effect but only achieves alien effect (weird but not personally destabilizing) has failed at this mechanism. The uncanny depends on the reader recognizing themselves or their world in what's being distorted.
+Diagnostic conversion: the uncanny is a specific mode of horror pressure — it works through the corruption of the familiar, not the introduction of the alien. Horror that aims for uncanny effect but only achieves alien effect (weird but not personally destabilizing) has failed at this mechanism. In fiction, this audit takes the uncanny to depend on the reader recognizing themselves or their world in what's being distorted.
 
 For audit design: domestic horror, psychological horror, and body horror all depend heavily on uncanny mechanisms. The reader must recognize the familiar *before* it becomes wrong. Horror that skips the recognition step — going straight to "strange" without establishing "known" — loses the uncanny's specific power. Baseline normalcy establishment is a structural requirement, not optional scene-setting.
 
@@ -301,9 +301,9 @@ Before assigning systemic failure, confirm:
 
 ### Craft and practitioner references
 1. Stephen King, *Danse Macabre* (1981) and *On Writing* (2000).
-2. Paul Tremblay, essays on ambiguity in horror.
+2. Christina Connor and Paul Tremblay, "'The Ambiguous Horror of Modern Life': An Interview with Paul Tremblay" (2023).
 3. Carmen Maria Machado, interviews on body and identity horror.
-4. Shirley Jackson, *Let Me Tell You* (essays on writing and fear).
+4. Shirley Jackson, *Let Me Tell You* (stories, essays, and other writings).
 5. Narrative psychology work on anticipatory anxiety, predictive processing, habituation, and uncertainty tolerance.
 
 ### Exemplar authors for calibration

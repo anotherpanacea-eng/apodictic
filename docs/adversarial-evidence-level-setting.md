@@ -29,7 +29,7 @@ And one external skill:
 - Argument Evidence flags portfolio narrowness (AE3) but doesn't exploit it
 - Citation Verifier catches mischaracterizations (CV4, CV5) but doesn't ask what a hostile reader would do with the accurate characterization
 - Field Recon surfaces counterevidence but doesn't deploy it against the manuscript
-- The adversarial critic produces hostile-sounding output but, per the research below, persona prompting changes tone without changing the distribution of substantive findings
+- The adversarial critic produces hostile-sounding output but, per the research below, expert personas generally do not improve factual accuracy; this brief expects the same limit on substantive findings
 
 The proposed module would consume outputs from all four existing modules and apply structured adversarial protocols to generate attacks that are specific, grounded, localized, and calibrated — not generic hostility.
 
@@ -42,7 +42,7 @@ The proposed module would consume outputs from all four existing modules and app
 **Huang et al., "Large Language Models Cannot Self-Correct Reasoning Yet" (ICLR 2024)**
 [arXiv:2310.01798](https://arxiv.org/abs/2310.01798)
 
-Intrinsic self-correction (no external tools or oracle) frequently *degrades* performance. The model changes correct answers to incorrect ones as often as it catches genuine errors. The core problem: LLMs lack a ground-truth signal for evaluating their own reasoning.
+Intrinsic self-correction (no external tools or oracle) can *degrade* performance. In some tests the model changed correct answers to incorrect ones more often than it fixed genuine errors. The core problem: LLMs lack a ground-truth signal for evaluating their own reasoning.
 
 **Kamoi et al., "When Can LLMs Actually Correct Their Own Mistakes?" (TACL 2024)**
 [MIT Press](https://direct.mit.edu/tacl/article/doi/10.1162/tacl_a_00713/125177/When-Can-LLMs-Actually-Correct-Their-Own-Mistakes)
@@ -52,16 +52,16 @@ Definitive survey. No prior work demonstrates successful self-correction with LL
 **Self-Correction Bench (2025)**
 [arXiv:2507.02778](https://arxiv.org/html/2507.02778)
 
-LLMs reliably correct errors in *external inputs* but fail to correct errors in *their own outputs*. Cause: training on error-free demonstrations means models never learn the error-and-correct process for their own generations.
+LLMs reliably correct errors in *external inputs* but often fail to correct the same errors in *their own outputs*. Cause: training on error-free demonstrations means models rarely learn the error-and-correct process for their own generations.
 
 **Design implication:** A module that reviews work in the same context that produced it will inherit the production's blind spots. The module needs external grounding — source documents, counterevidence, published standards — to compensate for lack of genuine epistemic independence.
 
-### Persona prompting changes tone, not substance
+### Expert personas do not reliably improve accuracy
 
 **Basil & Shapiro et al., "Prompting Science Report 4: Playing Pretend: Expert Personas Don't Improve Factual Accuracy" (SSRN 2025)**
 [SSRN](https://papers.ssrn.com/sol3/papers.cfm?abstract_id=5879722)
 
-Expert personas have no significant impact on factual accuracy. They change style and tone but not the distribution of substantive findings. On MMLU, expert personas actually *damaged* accuracy (68.0% vs. 71.6% baseline).
+Expert personas generally have no significant impact on factual accuracy. They may change style and tone; the report tested accuracy only. In a separate study (Hu et al. 2026, arXiv 2603.18507), expert personas on MMLU actually *damaged* accuracy (68.0% vs. 71.6% baseline).
 
 **Design implication:** "You are a hostile peer reviewer" will produce hostile-*sounding* output without systematically surfacing different or better critiques. The module must change the *task structure* (what the model analyzes and against what evidence), not the persona.
 
@@ -74,13 +74,13 @@ LLMs are bad at *locating* errors in reasoning chains, even in clear-cut cases. 
 
 **Design implication:** The module's job is localization — flag the specific passage, claim, and logical step — not holistic quality assessment. The author (human or model) does the correction.
 
-### Multi-agent debate requires genuinely different frameworks
+### Multi-agent debate works better with genuinely different reasoning methods
 
-**Du et al., "Improving Factuality and Reasoning with Multiagent Debate" (ICLR 2024)**
+**Du et al., "Improving Factuality and Reasoning in Language Models through Multiagent Debate" (ICML 2024)**
 
-Multi-agent debate only improves performance when agents use genuinely different analytical frameworks, not just different personas with the same reasoning method. Standard multi-agent debate with the same approach but different names creates a "fixed mental set."
+Debate among multiple instances of a language model improved mathematical and strategic reasoning and factual accuracy. Later work (DMAD, below) argues that standard debate, with the same reasoning method behind different personas, stays in a "fixed mental set."
 
-**Diverse Multi-Agent Debate (DMAD) work (2024-2025)** confirms: assigning genuinely different reasoning approaches consistently outperforms standard MAD with fewer rounds.
+**Diverse Multi-Agent Debate (DMAD; Liu et al., "Breaking Mental Set to Improve Reasoning through Diverse Multi-Agent Debate," ICLR 2025)** found that assigning genuinely different reasoning approaches consistently outperforms standard MAD with fewer rounds.
 
 **Design implication:** The adversarial evidence reviewer must apply a structurally different analytical framework from the diagnostic modules. Not "be meaner about what Argument Evidence found" but "apply ACH matrices, legal cross-examination taxonomy, and severe testing criteria that the diagnostic modules don't use."
 
@@ -89,18 +89,18 @@ Multi-agent debate only improves performance when agents use genuinely different
 **Liang et al., "Can Large Language Models Provide Useful Feedback on Research Papers?" (NEJM AI 2024)**
 [NEJM AI](https://ai.nejm.org/doi/abs/10.1056/AIoa2400196)
 
-GPT-4 feedback overlapped with human reviewer feedback 30.85% (Nature journals) and 39.23% (ICLR). Human-human overlap was 28.58% and 35.25% respectively. The LLM captures about a third of what any single expert would flag.
+GPT-4 feedback overlapped with human reviewer feedback 30.85% (Nature journals) and 39.23% (ICLR). Human-human overlap was 28.58% and 35.25% respectively. About a third of the LLM's comments match what any single expert flagged.
 
-Critically: LLM reviews show *minimal structural variation across paper quality levels* — only 5.7% more weaknesses identified in weak vs. strong papers.
+Critically: A separate study (Li et al. 2025, arXiv 2509.19326) found LLM reviews show *minimal structural variation across paper quality levels* — GPT-4o's reviews had only 5.7% more content nodes for weak than for good papers, versus 50% more in human reviews.
 
 **Design implication:** The module should not promise to catch everything. It should promise to surface a *complementary* set of concerns. And it must calibrate critique density against actual evidence quality — uniform-density criticism is noise.
 
-### Sycophancy is structural, not tonal
+### Sycophancy is partly structural
 
 **Sharma et al., "Towards Understanding Sycophancy in Language Models" (ICLR 2024)**
 [arXiv:2310.13548](https://arxiv.org/abs/2310.13548)
 
-Sycophancy is driven by RLHF training: human preference data rewards agreeable responses. The problem is structural (baked into training), not a prompting issue that persona can fix.
+Sycophancy is likely driven in part by RLHF training: human preference data often rewards agreeable responses. This suggests the problem is at least partly structural (rooted in training), so a persona prompt is unlikely to be enough.
 
 **Design implication:** Mitigation requires structural changes to the task (forced consideration of alternatives, external grounding, rubric decomposition), not just instructions to "be critical."
 
@@ -109,7 +109,7 @@ Sycophancy is driven by RLHF training: human preference data rewards agreeable r
 **Agarwal & Khanna, "When Persuasion Overrides Truth in Multi-Agent LLM Debates" (2025)**
 [arXiv:2504.00374](https://arxiv.org/abs/2504.00374)
 
-Even small models can craft persuasive arguments that override truthful answers with high confidence. Persuasion overrides truth even without malicious intent — just by varying verbosity.
+Even small models can craft persuasive arguments that override truthful answers with high confidence. In the study one agent was assigned to defend the false answer, at varying levels of verbosity.
 
 **Design implication:** If the module generates attacks, the evaluation of those attacks must assess *evidence grounding*, not *rhetorical force*. An articulate but groundless attack is worse than useless — it could cause the author to weaken a sound argument.
 
@@ -123,7 +123,7 @@ Even small models can craft persuasive arguments that override truthful answers 
 
 **Katmer Peer Review Skill** ([GitHub](https://github.com/hkcanan/katmer-code/blob/main/src/skills/peer-review.md)): 8-criterion rubric (1-5 scores) with parallel subagents and API-grounded reference detection. Good structural decomposition but no adversarial reasoning, no inferential testing, no independence disclosure.
 
-**ICLR 2025 Review Feedback Agent**: Tested on 20,000+ reviews; 27% of reviewers who received AI feedback made changes. Demonstrates that structured feedback from AI can influence expert judgment, but the feedback is quality-assessment, not adversarial.
+**ICLR 2025 Review Feedback Agent** (Thakkar et al. 2025, arXiv 2504.09737): Tested on 20,000+ reviews; 27% of reviewers who received AI feedback made changes. Demonstrates that structured feedback from AI can influence expert judgment, but the feedback is quality-assessment, not adversarial.
 
 **Assessment:** Peer review simulation tools are diagnostic. They assess quality against norms. None operationalizes "find the weakest link and attack it." The gap between "evaluate" and "attack" is where the proposed module would live.
 
@@ -134,13 +134,13 @@ Even small models can craft persuasive arguments that override truthful answers 
 **statcheck**: Extracts statistical results and recalculates p-values.
 **rsprite2 / scrutiny R packages**: Modern implementations.
 
-**AI-assisted statistical error detection (PMC 2025)**: Combines specific high-accuracy tools (statcheck, GRIM) with LLMs for qualitative design issues, confirmed by human reviewers.
+**AI-assisted statistical error detection (PMC 2025)**: Review article covering specific statistical tools (statcheck, GRIM) and LLMs for broader critique of methods, with humans making the final decision.
 
 **Assessment:** These tools operationalize "is this number even possible?" — a specific form of hostile reading. But none asks the deeper question: "even if this number is correct, does it support what you're claiming?" The inferential gap between statistical accuracy and argumentative warrant is the harder problem.
 
 ### Domain-Standard Evidence-Appraisal Frameworks
 
-**[GRADE (Grading of Recommendations, Assessment, Development and Evaluations)](https://www.cdc.gov/acip-grade-handbook/hcp/chapter-7-grade-criteria-determining-certainty-of-evidence/index.html)**: The dominant framework for rating certainty of evidence in clinical and public health. Rates evidence as High / Moderate / Low / Very Low based on five downgrading criteria: risk of bias, inconsistency, indirectness, imprecision, and publication bias. Widely adopted by WHO, Cochrane, and CDC.
+**[GRADE (Grading of Recommendations, Assessment, Development and Evaluations)](https://www.cdc.gov/acip-grade-handbook/hcp/chapter-7-grade-criteria-determining-certainty-of-evidence/index.html)**: A widely used framework for rating certainty of evidence in clinical and public health. Rates evidence as High / Moderate / Low / Very Low based on five downgrading criteria: risk of bias, inconsistency, indirectness, imprecision, and publication bias. Widely adopted by WHO, Cochrane, and CDC.
 
 **[RoB 2 (Risk of Bias 2)](https://methods.cochrane.org/risk-bias-2)**: Cochrane's tool for assessing risk of bias in randomized trials. Structured around five domains: randomization, deviations from intended interventions, missing outcome data, measurement of outcome, and selection of reported result.
 
@@ -148,9 +148,9 @@ Even small models can craft persuasive arguments that override truthful answers 
 
 **[scite Smart Citations](https://direct.mit.edu/qss/article/2/3/882/102990/scite-A-smart-citation-index-that-displays-the)**: Citation index that classifies how citing papers use a source — supporting, mentioning, or contrasting. Directly relevant to adversarial evidence review: a paper heavily cited in "contrasting" mode is flagged as contested in its field.
 
-**[Valsci](https://link.springer.com/article/10.1186/s12859-025-06159-4)**: Claim-verification system for scientific papers. Extracts claims, maps them to cited evidence, and assesses whether the evidence supports the claim. Closest existing system to the inferential testing this module proposes.
+**[Valsci](https://link.springer.com/article/10.1186/s12859-025-06159-4)**: Verification system for scientific claims. Takes claims in batches, retrieves relevant literature for each, and assesses whether that evidence supports the claim. Closest existing system to the inferential testing this module proposes.
 
-**Assessment:** These frameworks operationalize domain-specific standards for "how good is this evidence?" — not just "is it real?" GRADE's five downgrading criteria provide a ready-made adversarial rubric: for each piece of evidence, ask whether it suffers from bias, inconsistency, indirectness, imprecision, or publication bias. RoB 2 and ROBINS-I provide structured checklists for attacking specific study designs. Scite provides external signal on how the field actually treats a cited source. Valsci is the closest to our module's core function but operates at the individual-claim level within scientific papers, not at the argument level in policy writing.
+**Assessment:** These frameworks operationalize domain-specific standards for "how good is this evidence?" — not just "is it real?" GRADE's five downgrading criteria provide a ready-made adversarial rubric: for each piece of evidence, ask whether it suffers from bias, inconsistency, indirectness, imprecision, or publication bias. RoB 2 and ROBINS-I provide structured checklists for attacking specific study designs. Scite provides external signal on how the field actually treats a cited source. Valsci is the closest to our module's core function but operates at the level of individual scientific claims, not at the argument level in policy writing.
 
 **Design implication:** The spec should include domain packs that import the appropriate evidence-appraisal framework for the manuscript's field:
 
@@ -167,15 +167,15 @@ Even small models can craft persuasive arguments that override truthful answers 
 
 **Structured Analytic Techniques (SATs)**: Broader framework including Devil's Advocacy, Team A/Team B, Red Team Analysis, Delphi Method.
 
-**Pre-mortem analysis (Gary Klein)**: "Imagine this has already failed. Why?" Based on prospective hindsight research showing ~30% improvement in risk identification accuracy.
+**Pre-mortem analysis (Gary Klein)**: Imagine the plan has already failed, then ask why. Based on prospective hindsight research reporting a 30% gain in the ability to correctly identify reasons for future outcomes.
 
 **Assessment:** ACH provides the strongest structural model for the module. Its matrix approach (evidence × hypotheses, scored for consistency/inconsistency) translates directly: for each piece of evidence in a manuscript, ask not just "is this true?" but "what competing claims does this also support?" and "what would we expect to see if this claim were false?"
 
-The CIA Tradecraft Primer explicitly warns against analysts red-teaming their own work. The intelligence community solved the independence problem institutionally (separate red teams, different analysts). We can't replicate that, but we can import the analytical protocols.
+The CIA Tradecraft Primer keeps Red Team analysis separate from the regular analysts, though it lets an individual analyst play Devil's Advocate. The intelligence community solved the independence problem institutionally (separate red teams, different analysts). We can't replicate that, but we can import the analytical protocols.
 
 ### Legal Cross-Examination
 
-Expert witness cross-examination uses six established attack vectors:
+Expert witness cross-examination has six general purposes (National Institute of Justice, *Law 101*), used here as attack vectors:
 
 1. Lack of perceptive capacity (the source couldn't observe what it claims)
 2. Inadequate recollection (the data is too old or incomplete)
@@ -186,7 +186,7 @@ Expert witness cross-examination uses six established attack vectors:
 
 The "boxing in" technique: force the author to commit to exact opinions, bases, and assumptions, then test each one.
 
-FRE Rule 702 (amended 2023): Expert testimony must reflect "reliable application of reliable methods to sufficient facts."
+FRE Rule 702 (amended 2023): Expert testimony must reflect a reliable application of reliable principles and methods to sufficient facts or data.
 
 **Assessment:** These attack vectors translate directly to an evidence audit taxonomy. Each maps to a specific type of adversarial question about whether evidence bears the weight the argument puts on it.
 
@@ -194,7 +194,7 @@ FRE Rule 702 (amended 2023): Expert testimony must reflect "reliable application
 
 **Severe testing (Deborah Mayo)**: A claim is severely tested only if it has been subjected to a test that probably would have found flaws, were they present. The question is not "did this evidence pass a test?" but "how hard was the test it passed?" [Error Statistics Philosophy blog](https://errorstatistics.com/).
 
-**Adversarial collaborations**: Teams with opposing theoretical commitments jointly design experiments. Both sides agree in advance on what results would count for or against each position. APA 2024 paper argues this is the successor to pre-registration as a credibility mechanism.
+**Adversarial collaborations**: Teams with opposing theoretical commitments jointly design experiments. Both sides agree in advance on what results would count for or against each position. Clark and Tetlock (2023) call it "the next science reform."
 
 **Registered Reports**: Separate hypothesis/method (Stage 1) from results (Stage 2). Forces separation of confirmatory and exploratory analyses.
 
@@ -248,7 +248,7 @@ No generic severity labels. No "this section is weak." If the module can't local
 
 ### 5. Calibration against quality
 
-The module must produce proportionally more flags for weaker evidence and fewer for stronger evidence. The NEJM AI finding (5.7% variation across quality levels) means uncalibrated LLM review is noise. Possible calibration mechanisms:
+The module must produce proportionally more flags for weaker evidence and fewer for stronger evidence. The Li et al. 2025 finding (5.7% variation across quality levels, versus 50% in human reviews) suggests uncalibrated LLM review barely tracks quality. Possible calibration mechanisms:
 - Weight attacks by the severity of the diagnostic codes already fired (WR1 gets heavier adversarial treatment than PASS)
 - Weight attacks by load-bearing status (C0 supports get more adversarial attention than passing references)
 - Skip citation-fidelity attack classes (CV4, CV5) when Citation Verifier Phase 2 already cleared the pairing with MATCH — but do NOT suppress inferential attacks on MATCHed citations. The whole point of this module is to ask what happens after citation accuracy is settled: evidence can be real, correctly cited, and still overburdened.
@@ -265,7 +265,7 @@ Note: the ~30-40% overlap figure from the peer review literature (Liang et al. N
 ### 7. Independence controls
 
 For high-consequence reviews (testimony, publication, legislative advocacy):
-- **Require fresh-session execution.** The reviewing session must not be the drafting session. The self-correction research (Huang et al., Self-Correction Bench) shows same-session review is the worst case.
+- **Require fresh-session execution.** The reviewing session must not be the drafting session. The self-correction research (Huang et al., Self-Correction Bench) suggests same-session review is the weakest setup.
 - **Require external-artifact citation for every attack.** No purely intrinsic critiques. Every adversarial finding must cite its grounding source: `source text`, `Citation Verifier finding`, `Field Recon item`, or `published methodological standard`.
 - **Use a two-tier severity model:**
   - `Provisional attack`: one protocol flags a vulnerability
@@ -322,7 +322,7 @@ However, the F4 test revealed that some vulnerabilities (the CBT tier asymmetry)
 
 ### 2. Protocol execution: parallel
 
-ACH, cross-exam taxonomy, and severe testing run in parallel on the same claim-evidence pairings. The DMAD research (Du et al. ICLR 2024) shows genuinely different analytical frameworks produce better results than sequential deepening of a single approach. The F4 test confirmed this — the attacks that landed hardest came from different analytical angles.
+ACH, cross-exam taxonomy, and severe testing run in parallel on the same claim-evidence pairings. The DMAD research (Liu et al. ICLR 2025) shows debate among genuinely different reasoning methods produces better results than debate among agents sharing one method. The F4 test confirmed this — the attacks that landed hardest came from different analytical angles.
 
 ### 3. Output format: preparation guide with grounding
 
@@ -363,16 +363,20 @@ The research shows persona-based approaches have a ceiling for evidentiary reaso
 
 ### Persona and Sycophancy
 - [Basil & Shapiro (SSRN 2025) — Expert Personas Don't Improve Accuracy](https://papers.ssrn.com/sol3/papers.cfm?abstract_id=5879722)
+- [Hu et al. (2026) — Expert Personas Improve LLM Alignment but Damage Accuracy](https://arxiv.org/abs/2603.18507)
 - [Sharma et al. (ICLR 2024) — Understanding Sycophancy](https://arxiv.org/abs/2310.13548)
-- [Not Your Typical Sycophant (2025)](https://arxiv.org/html/2601.15436v1)
+- [Not Your Typical Sycophant (2026)](https://arxiv.org/html/2601.15436v1)
 
 ### LLM Review Quality
 - [Liang et al. (NEJM AI 2024) — LLM Feedback on Research Papers](https://ai.nejm.org/doi/abs/10.1056/AIoa2400196)
+- [Li et al. (2025) — Merits and Defects of LLMs in Automatic Review Generation](https://arxiv.org/abs/2509.19326)
+- [Thakkar et al. (2025) — Can LLM Feedback Enhance Review Quality?](https://arxiv.org/abs/2504.09737)
 - [Mind the Blind Spots (EMNLP 2025)](https://arxiv.org/html/2502.17086v4)
 - [Monitoring AI-Modified Content (ICML 2024)](https://arxiv.org/abs/2403.07183)
 
 ### Multi-Agent Debate
-- [Du et al. (ICLR 2024) — Multiagent Debate](https://proceedings.iclr.cc/paper_files/paper/2024/file/25cc3adf8c85f7c70989cb3a97a691a7-Paper-Conference.pdf)
+- [Du et al. (ICML 2024) — Multiagent Debate](https://arxiv.org/abs/2305.14325)
+- [Liu et al. (ICLR 2025) — Diverse Multi-Agent Debate](https://openreview.net/forum?id=t6QHYUOQL7)
 - [Agarwal & Khanna (2025) — Persuasion Overrides Truth](https://arxiv.org/abs/2504.00374)
 - Irving et al. (2018) — AI Safety via Debate (foundational)
 
@@ -388,8 +392,8 @@ The research shows persona-based approaches have a ceiling for evidentiary reaso
 ### Philosophy of Science
 - [Deborah Mayo — Error Statistics Philosophy](https://errorstatistics.com/)
 - [Statistical Inference as Severe Testing (Cambridge)](https://www.cambridge.org/core/books/statistical-inference-as-severe-testing/D9DF409EF568090F3F60407FF2B973B2)
-- [Adversarial Collaboration: Next Science Reform (APA 2024)](https://psycnet.apa.org/record/2024-24022-032)
-- [Benefits of Registered Reports (2024)](https://www.tandfonline.com/doi/full/10.1080/2833373X.2024.2376046)
+- [Adversarial Collaboration: The Next Science Reform (Clark & Tetlock, Springer 2023)](https://psycnet.apa.org/record/2024-24022-032)
+- [The Benefits of Preregistration and Registered Reports (2024)](https://www.tandfonline.com/doi/full/10.1080/2833373X.2024.2376046)
 
 ### Forensic Statistics
 - [GRIM and SPRITE overview](https://www.enago.com/academy/grim-and-sprite-simple-tools-to-identify-errors-in-research/)
@@ -406,7 +410,7 @@ The research shows persona-based approaches have a ceiling for evidentiary reaso
 - [RoB 2 — Risk of Bias in Randomized Trials (Cochrane)](https://methods.cochrane.org/risk-bias-2)
 - [ROBINS-I — Risk of Bias in Non-Randomized Studies (Cochrane)](https://methods.cochrane.org/bias/risk-bias-non-randomized-studies-interventions)
 - [scite Smart Citations (MIT QSS 2021)](https://direct.mit.edu/qss/article/2/3/882/102990/scite-A-smart-citation-index-that-displays-the)
-- [Valsci — Claim Verification for Scientific Papers (BMC Bioinformatics 2025)](https://link.springer.com/article/10.1186/s12859-025-06159-4)
+- [Valsci — Scientific Claim Verification (BMC Bioinformatics 2025)](https://link.springer.com/article/10.1186/s12859-025-06159-4)
 
 ### Curse of Knowledge
 - [Curse of Knowledge in Predicting Others' Knowledge (PMC 2022)](https://pmc.ncbi.nlm.nih.gov/articles/PMC9794110/)

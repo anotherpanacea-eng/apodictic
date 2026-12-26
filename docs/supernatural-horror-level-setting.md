@@ -28,7 +28,7 @@ Each frame below identifies a distinct craft challenge unique to or amplified by
 
 ### 1.1 Belief threshold management (Todorov, Lovecraft, King)
 
-Tzvetan Todorov's *The Fantastic* (1970) defines the fantastic as the duration of hesitation between natural and supernatural explanation. Three adjacent genres: if the reader decides events are natural, the text is *uncanny*; if supernatural, *marvelous*. The fantastic exists only in between. Todorov's formula: "'I nearly reached the point of believing' — that is the formula which sums up the spirit of the fantastic."
+Tzvetan Todorov's *The Fantastic* (1970) defines the fantastic as the duration of hesitation between natural and supernatural explanation. Two genres border it: if the reader decides events are natural, the text is *uncanny*; if supernatural, *marvelous*. The fantastic exists only in between. Todorov's formula: "'I nearly reached the point of believing' — that is the formula which sums up the spirit of the fantastic."
 
 Lovecraft's complementary position: supernatural horror requires "a malign and particular suspension or defeat of those fixed laws of Nature." Stephen King's analysis in *Danse Macabre* posits that the belief threshold is successfully crossed only when the supernatural is anchored in hyper-realistic, mundane grounding. King's detailed rendering of everyday life — specific brands, exact street layouts, mundane anxieties — creates a high-contrast baseline against which supernatural intrusion registers as genuine violation.
 
@@ -42,15 +42,15 @@ Lovecraft's complementary position: supernatural horror requires "a malign and p
 
 Rudolf Otto's *The Idea of the Holy* (1917) identifies the numinous as an irreducibly non-rational encounter with the "wholly other" (*ganz Andere*). Two inseparable poles: *mysterium tremendum* (awefulness, overpoweringness, energy — "the hushed, trembling, and speechless humility of the creature") and *mysterium fascinans* (irresistible attraction — "a something that captivates and transports him with a strange ravishment"). These are not separate experiences but two aspects of a single encounter.
 
-Otto specifically identifies ghost stories as primitive expressions of the numinous. Scholar Jack Hunter argues that weird fiction — Stoker, Machen, Lovecraft — is "a vivid exploration" of exactly what Otto described. Non-supernatural horror produces threat and fear but rarely this compound emotion of dread-fascination-awe. A serial killer is frightening; a demon is numinous. The difference: the demon signals that reality has a hidden dimension.
+Otto treats the fear of ghosts as an off-shoot, even a caricature, of the numinous. Scholar Jack Hunter argues that weird fiction — Stoker, Machen, Lovecraft — is "a vivid exploration" of exactly what Otto described. Non-supernatural horror produces threat and fear but rarely this compound emotion of dread-fascination-awe. A serial killer is frightening; a demon is numinous. The difference: the demon signals that reality has a hidden dimension.
 
-Effective supernatural horror enacts the *tremendum* (overwhelming, paralyzing dread of a superior presence) while maintaining the *fascinans* (magnetic, trance-like allure of the unknown). Otto identifies specific physiological correlates: plunging blood pressure, sensation of cold, creeping flesh, "blank wonder" or stupor. A craft failure occurs when a ghost merely startles the protagonist rather than plunging them into this state of profound, paralyzing awe.
+Effective supernatural horror enacts the *tremendum* (overwhelming, paralyzing dread of a superior presence) while maintaining the *fascinans* (magnetic, trance-like allure of the unknown). Otto identifies specific physiological correlates: blood running cold, creeping flesh, "blank wonder" or stupor. A craft failure occurs when a ghost merely startles the protagonist rather than plunging them into this state of profound, paralyzing awe.
 
-**Durable claim:** The numinous register distinguishes supernatural horror from general horror at the phenomenological level. It produces "creature-feeling" — the sense of being in the presence of something that dwarfs human categories.
+**Durable claim:** The numinous register distinguishes supernatural horror from general horror at the phenomenological level. It produces "creature-feeling" — the sense of one's own nothingness before an overpowering presence.
 
 **Inference requiring caution:** The numinous may be mode-specific rather than universal. Morrison's *Beloved* achieves its effects through abjection and moral architecture rather than numinous awe. Enriquez's social-realist ghosts feel present rather than transcendent. Japanese horror traditions often produce dread without the Western compound of awe-plus-terror. The audit should test for the numinous without requiring it.
 
-**Diagnostic:** Does the supernatural element produce creature-feeling — the sense of being in the presence of something that dwarfs human categories — or does it merely function as a problem to be solved?
+**Diagnostic:** Does the supernatural element produce creature-feeling — the sense of one's own nothingness before an overpowering presence — or does it merely function as a problem to be solved?
 
 ### 1.3 Wrongness as a felt quality (Fisher, Freud)
 
@@ -66,11 +66,11 @@ Fisher explicitly separates both from Freud's **uncanny** (the strange within th
 
 Julia Kristeva's *Powers of Horror* (1980) defines the abject as that which "disturbs identity, system, order. What does not respect borders, positions, rules." The abject draws the subject "toward the place where meaning collapses." It is not the merely disgusting (which can be managed, categorized, cleaned up) but what cannot be fully expelled — "something rejected from which one does not part."
 
-In non-supernatural horror, abjection operates at the bodily level (gore, disease, violation). In supernatural horror, abjection operates at the **ontological** level: the possessed body is abject because the boundary between self and other has been supernaturally transgressed; the ghost is abject because it is "death infecting life."
+In non-supernatural horror, abjection operates at the bodily level (gore, disease, violation). In supernatural horror, abjection operates at the **ontological** level: the possessed body, as Barbara Creed argues, is abject because the boundary between self and other has been supernaturally transgressed; the ghost is abject because it is, as Kristeva says of the corpse, "death infecting life."
 
-Noël Carroll's complementary framework (*The Philosophy of Horror*, 1990) requires horror monsters to be both threatening and **impure** — categorically transgressive through fusion (living/dead = zombie), fission (human/wolf = werewolf), or horrific metonymy (Dracula associated with rats, decay). Carroll's key insight: monsters are "not only physically threatening; they are cognitively threatening — threats to common knowledge."
+Noël Carroll's complementary framework (*The Philosophy of Horror*, 1990) requires horror monsters to be both threatening and **impure** — categorically transgressive through fusion (living/dead = zombie), fission (human/wolf = werewolf), or marked impure from the outside by horrific metonymy (Dracula associated with rats, decay). Carroll's key insight: monsters are "not only physically threatening; they are cognitively threatening — threats to common knowledge."
 
-Barbara Creed's *The Monstrous-Feminine* (1993) extends abjection into the gendering of supernatural threat. Possession, haunting, and cursing are fundamentally about bodily/spiritual invasion, and these invasions are consistently gendered. The Exorcist's Regan is horrifying because a girl's body becomes the site of simultaneous sexual and metaphysical transgression. Drawing on Kristeva, Creed argues horror's power often derives from reminding us of our origin in the maternal body.
+Barbara Creed's *The Monstrous-Feminine* (1993) extends abjection into the gendering of monsters in horror film. Possession, haunting, and cursing are fundamentally about bodily/spiritual invasion, and these invasions are consistently gendered. The Exorcist's Regan is horrifying because a girl's body becomes the site of simultaneous sexual and metaphysical transgression. Drawing on Kristeva, Creed argues horror's power often derives from reminding us of our origin in the maternal body.
 
 **Durable claim:** Abjection provides the mechanism for why possession, haunting, and transformation produce horror beyond physical threat. The supernatural threatens categorical stability — the distinction between living/dead, self/other, inside/outside — not merely physical safety.
 
@@ -110,7 +110,7 @@ Three qualitative escalation modes emerge from the research, independent of Clut
 
 Supernatural horror manages information across three layers: what the reader knows, what the character knows, and what is actually true. Power comes from misalignment between these layers.
 
-Simon Strantzas identifies productive varieties of ambiguity: ambiguity of suggestion (horror *around* the event), ambiguity of self (unreliable narration), and ambiguity of story/events (Robert Aickman's irreducible strangeness). The critical distinction: **productive ambiguity** leaves the reader in meaningful uncertainty where all possible answers are terrible; **evasive ambiguity** withholds information the author doesn't possess either.
+Simon Strantzas identifies productive varieties of ambiguity: ambiguity of suggestion (horror *around* the event), ambiguity of self (unreliable narration), and ambiguity of story/events (Robert Aickman's irreducible strangeness). This brief adds its own distinction: **productive ambiguity** leaves the reader in meaningful uncertainty where all possible answers are terrible; **evasive ambiguity** withholds information the author doesn't possess either.
 
 Information can increase or decrease dread depending on delivery: information that confirms the worst suspicion while suggesting something worse beyond it increases dread; information that fully explains and demystifies the threat decreases it. King's three-level hierarchy (*Danse Macabre*, 1981) — Terror (imagination fills the gap) > Horror (the door opens) > Gross-Out (explicit visceral) — is an information-management framework applied to supernatural revelation timing.
 
@@ -316,7 +316,7 @@ These appear across multiple successful works and function as reliable positive 
 
 1. **The Wrong Detail.** The first sign of the supernatural is a detail that doesn't fit, not an event that can't be explained. James's "dusty leaden colour," Jackson's self-closing doors, Morrison's handprints in cake. Present in every author studied.
 
-2. **Body Before Mind.** A character's body registers wrongness before the narrative explains what's wrong. James's Thomson "quivering all over" before we learn why. Morrison's sons fleeing 124 before the narrative confirms the reason. The most reliable craft-level signal.
+2. **Body Before Mind.** A character's body registers wrongness before the narrative explains what's wrong. James's Thomson "quivering all over" before we learn why. In Morrison, Sethe's sons fleeing 124, driven out, she believes, by the ghost. The most reliable craft-level signal.
 
 3. **The Perceptual-Doubt Envelope.** The supernatural event is wrapped in perceptual uncertainty — dream, peripheral vision, uncertain lighting, memory distortion. The reader cannot pin the event to objective reality.
 

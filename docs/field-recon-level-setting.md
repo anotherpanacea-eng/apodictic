@@ -34,19 +34,19 @@ The core challenge of counterevidence search is **relevance filtering**: the dif
 
 **Bibliometric analysis** provides quantitative methods for assessing source base adequacy:
 
-- **Temporal distribution:** Publication-year histograms reveal whether the source base is current for the field's pace of change. Waltman et al. (2011) established methods for field-normalized citation analysis that inform appropriate currency thresholds by discipline.
+- **Temporal distribution:** Publication-year histograms reveal whether the source base is current for the field's pace of change. Waltman et al. (2011) proposed a method for field-normalized citation analysis, a reminder that citation patterns differ by discipline.
 
 - **Methodological diversity:** Mixed-methods research methodology (Creswell & Plano Clark, 2018) provides frameworks for assessing whether a question that warrants multiple methodological approaches has been supported by evidence from multiple approaches.
 
 - **Geographic and perspectival coverage:** Epistemic justice literature (Fricker, 2007; Dotson, 2011) provides theoretical grounding for why perspectival gaps matter — not just as diversity concerns but as epistemic failures that can systematically distort conclusions.
 
-- **Source concentration:** Bibliometric coupling and co-citation analysis (Kessler, 1963; Small, 1973) provide methods for understanding whether a source base represents genuinely independent evidence or a narrow cluster of mutually-citing work.
+- **Source concentration:** Bibliographic coupling and co-citation analysis (Kessler, 1963; Small, 1973) provide methods for understanding how closely a source base's papers are linked by shared references and citations, which can flag a narrow cluster.
 
 ### Source ecosystem health
 
 **Retraction analysis** (Fang et al., 2012) documented the scope of retraction problems in scientific literature. The Retraction Watch database provides a practical resource for checking cited sources.
 
-**Link rot** (Zittrain et al., 2014, "Perma") documented that ~50% of URLs in Supreme Court opinions were dead within a decade. For any manuscript with web citations, dead link checking is maintenance, not optional.
+**Link rot** (Zittrain et al., 2014, "Perma") documented that ~50% of URLs in Supreme Court opinions no longer led to the material originally cited. For any manuscript with web citations, dead link checking is maintenance, not optional.
 
 **Predatory publishing** (Beall's criteria, now maintained in various forms) provides indicators for venues that lack meaningful peer review. Citing predatory journals undermines evidence credibility even if the specific paper is sound.
 
@@ -63,7 +63,7 @@ The core challenge of counterevidence search is **relevance filtering**: the dif
 | **Inciteful** | PageRank-based paper discovery + Literature Connector (bridging two domains) | PageRank ranking is more sophisticated than APODICTIC's "citation count x recency x relevance." Literature Connector maps interdisciplinary bridging. |
 | **Elicit** | LLM-based structured literature review | Structured data extraction from papers. Different job (synthesis vs. gap detection) but extraction methodology could inform how counterevidence is presented. |
 | **Consensus.app** | Answers research questions by synthesizing findings across studies | "Consensus meter" showing degree of agreement is conceptually related to counterevidence density. |
-| **Perplexity (Academic)** | Search with academic filter | Tow Center study found ~37% error rate in source attribution. Validates APODICTIC's design to be honest about confidence levels. |
+| **Perplexity (Academic)** | Search with academic filter | A Tow Center study (March 2025) found Perplexity wrong on ~37% of queries asking it to identify news articles from excerpts; it did not test the academic filter. Validates APODICTIC's design to be honest about confidence levels. |
 
 ### Key insight from the landscape
 
@@ -98,9 +98,9 @@ The spec's current search uses three query variants (direct negation, replicatio
 
 1. **Add synonym expansion.** Academic fields use different terminology for the same concept. A search for "recidivism" may miss relevant papers indexed under "reoffending," "criminal desistance," or "post-release outcomes."
 
-2. **Use OpenAlex's concept hierarchy.** OpenAlex assigns hierarchical concepts to papers. Searching by concept ID rather than keyword can capture terminological variation.
+2. **Use OpenAlex's topic hierarchy.** OpenAlex assigns hierarchical topics to papers (its older concepts are deprecated). Searching by topic ID rather than keyword can capture terminological variation.
 
-3. **Consider citation network traversal.** Papers that cite the manuscript's sources but reach different conclusions are strong counterevidence candidates. Connected Papers' co-citation methodology does this well.
+3. **Consider citation network traversal.** Papers that cite the manuscript's sources but reach different conclusions are strong counterevidence candidates. Connected Papers' co-citation methodology can surface related papers to check.
 
 4. **Add a "consensus check" step.** Before searching for counterevidence on a specific claim, check whether the claim represents established consensus or an active debate. If consensus, counterevidence search is less useful (the manuscript isn't claiming anything controversial). If active debate, counterevidence search is essential.
 
@@ -135,7 +135,7 @@ The spec flags when any single author is cited more than 3 times or any section 
 ### Dead links
 
 Link rot rates vary by domain:
-- Government URLs (.gov) have moderate rot (~20% within 5 years, per studies of Supreme Court citations)
+- Government URLs (.gov) also rot (the Supreme Court study cited above gives no separate .gov rate)
 - Academic publisher URLs are relatively stable (DOI system was designed for persistence)
 - News media URLs have high rot (~40% within 5 years)
 - Personal/blog URLs have the highest rot
@@ -144,7 +144,7 @@ The spec's approach (check URL, fall back to Wayback Machine) is correct. One ad
 
 ### Retracted sources
 
-Retraction checking via CrossRef metadata ("update-to" or "retracted-article" relations) catches formally retracted papers. But "expressions of concern," corrections, and partial retractions are harder to detect and arguably more common. The spec should note that retraction checking catches the worst cases but not all problematic sources.
+Retraction checking via CrossRef metadata ("updated-by" on the retracted work, "update-to" on the retraction notice) catches formally retracted papers. But "expressions of concern," corrections, and partial retractions are harder to detect and arguably more common. The spec should note that retraction checking catches the worst cases but not all problematic sources.
 
 ### Predatory venues
 
@@ -220,7 +220,7 @@ The two modules are complementary. Red Team may construct an objection that Fiel
 
 ### From PhilLit (github.com/AI-4-Phi/PhilLit)
 
-**Counterevidence as a required domain.** PhilLit's literature review planner explicitly requires a "Critical Perspectives" domain covering objections, limitations, and arguments against the research proposal. Quality checks include "Identified objections and criticism?" This validates Field Recon's design and suggests counterevidence search should be a hard gate in any argument-aware literature assessment.
+**Counterevidence as a named domain.** PhilLit's literature review planner lists a "Critical Perspectives" domain type covering objections, limitations, and arguments against the research proposal. Quality checks include "Identified objections and criticism of research proposal?" This supports Field Recon's design and suggests counterevidence search should be a hard gate in any argument-aware literature assessment.
 
 **Domain-adaptive source hierarchy.** PhilLit starts with SEP/IEP (philosophy encyclopedias) before broadening to academic databases. Field Recon should adopt a similar domain-aware hierarchy: for policy manuscripts, start with government databases; for biomedical, start with PubMed; for philosophy, start with PhilPapers and SEP. The current spec's flat API search should become a domain-aware priority queue.
 
@@ -272,7 +272,7 @@ Based on level-setting research and author input:
 ### Bibliometrics and citation analysis
 - Kessler, M. M. (1963). "Bibliographic coupling between scientific papers." *American Documentation*, 14(1).
 - Small, H. (1973). "Co-citation in the scientific literature." *Journal of the American Society for Information Science*, 24(4).
-- Waltman, L., van Eck, N. J., & Wouters, P. (2011). "Towards a new crown indicator." *Journal of Informetrics*, 5(1).
+- Waltman, L., van Eck, N. J., van Leeuwen, T. N., Visser, M. S., & van Raan, A. F. J. (2011). "Towards a new crown indicator." *Journal of Informetrics*, 5(1).
 
 ### Source ecosystem
 - Fang, F. C., Steen, R. G., & Casadevall, A. (2012). "Misconduct accounts for the majority of retracted scientific publications." *PNAS*, 109(42).

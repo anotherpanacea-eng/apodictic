@@ -60,7 +60,7 @@ Full interiority typically sustains third-order or higher ToM embedding — the 
 
 **Why this matters for gendered diagnosis:** The Parity Test (Distinguish Test #3 in the audit) becomes measurable through ToM orders. If a male character in the same scene sustains third-order intentionality while the female character drops to first-order, that's quantifiable differential thinning — not a subjective impression, but a countable structural gap.
 
-Zunshine demonstrates this through analysis of canonical fiction: when readers encounter a character described as "positively trembling," ToM mechanisms instantly attribute this to internal desire or overwhelm rather than neurological cause. A character written without the structural markers necessary to trigger ToM engagement effectively forces the reader into what Zunshine's framework identifies as "induced textual mindblindness" regarding that character. The reader's mind-simulation machinery has nothing to work with.
+Zunshine demonstrates this through analysis of canonical fiction: when readers encounter a character described as "positively trembling," ToM mechanisms instantly attribute this to internal desire or overwhelm rather than neurological cause. A character written without the structural markers necessary to trigger ToM engagement effectively forces the reader into something like what Simon Baron-Cohen calls "mindblindness" regarding that character. The reader's mind-simulation machinery has nothing to work with.
 
 ### Susan Lanser: Gendered Voice and Discursive Authority
 
@@ -68,7 +68,7 @@ Lanser's *Fictions of Authority: Women Writers and Narrative Voice* (1992) demon
 
 **Authorial Voice** (heterodiegetic, public, culturally validated omniscience). Historically coded as masculine default, claiming universal validity. *Vulnerability:* Can enforce a "neutral" perspective that chronically overrides, judges, or ignores female characters' specific psychological density. The narrator's authority substitutes for the character's — we get the narrator's assessment of her, not her assessment of herself.
 
-**Personal Voice** (homodiegetic, claiming validity over private experience only). Inherently lacks the distancing authority of omniscience. *Vulnerability:* Can trap female interiority in private and domestic registers. The character's interpretations remain "personal" — valid for her feelings but structurally prevented from driving macro-level narrative turns. Her knowledge stays private while male characters' knowledge drives plot.
+**Personal Voice** (autodiegetic, claiming validity over private experience only). Inherently lacks the distancing authority of omniscience. *Vulnerability:* Can trap female interiority in private and domestic registers. The character's interpretations remain "personal" — valid for her feelings but structurally prevented from driving macro-level narrative turns. Her knowledge stays private while male characters' knowledge drives plot.
 
 **Communal Voice** (collective, plural consciousness — singular, simultaneous, or sequential). Often used to represent marginalized communities. *Vulnerability:* Can dissolve individual female interiority into collective experience. The character becomes representative rather than specific — her thoughts are "women's thoughts" rather than *her* thoughts.
 
@@ -82,7 +82,7 @@ Lanser's *Fictions of Authority: Women Writers and Narrative Voice* (1992) demon
 | **Zunshine** | Cognitive complexity of mind-simulation | Measurable orders of intentionality. Makes the Parity Test countable rather than impressionistic. |
 | **Lanser** | Gendered distribution of narrative authority | Structural explanation for *why* thinning follows gendered patterns even in well-intentioned manuscripts. |
 
-Together, they establish that interiority thinning is not an ideological complaint but a structural phenomenon with identifiable syntactic markers (Cohn), measurable cognitive dimensions (Zunshine), and predictable gendered distributions (Lanser). This is why the audit works as a craft tool rather than a political checklist.
+Together, they establish that interiority thinning is not an ideological complaint but a structural phenomenon with identifiable syntactic markers (Cohn), measurable cognitive dimensions (Zunshine), and historically gendered conventions of narrative authority (Lanser). This is why the audit works as a craft tool rather than a political checklist.
 
 ---
 
@@ -157,7 +157,7 @@ This matrix helps editors predict where thinning will occur based on the manuscr
 **Shirley Jackson, *The Haunting of Hill House*.** Close-third narration so dense and continuous that Eleanor Vance's interiority slowly devours external reality. Jackson demonstrates that interiority can be sustained through horror sequences — the character's mind doesn't evacuate under terror but instead processes fear through her specific psychology, her specific loneliness, her specific need to belong. The horror *is* the interiority, not something that replaces it.
 
 ### Enforced Identification Through Voice
-**N.K. Jemisin, *The Broken Earth Trilogy*.** Second-person narration collapses distance between reader and female protagonist, making identification inescapable. Jemisin sustains Full interiority across action, caregiving, geological violence, and political strategy. Essun's rage, grief, and tactical thinking are never separated — she can be furious and calculating in the same sentence. Demonstrates that genre demands (epic fantasy action, worldbuilding exposition) need not thin female consciousness.
+**N.K. Jemisin, *The Broken Earth Trilogy*.** Second-person narration in Essun's chapters collapses distance between reader and female protagonist, making identification inescapable. Jemisin sustains Full interiority across action, caregiving, geological violence, and political strategy. Essun's rage, grief, and tactical thinking are never separated — she can be furious and calculating in the same sentence. Demonstrates that genre demands (epic fantasy action, worldbuilding exposition) need not thin female consciousness.
 
 ### Male Author Sustaining Female Interiority
 **Leo Tolstoy, *Anna Karenina*.** Maintains unbroken, granular access to female consciousness during social and domestic scenes, treating Anna's domestic anxieties and shifting desires with the same narratological weight as Levin's philosophical crises. Demonstrates that the gender of the author does not determine the gender of the interiority — what matters is whether the narrative invests the same craft attention in simulating a female mind as it does in simulating a male one.
@@ -167,7 +167,7 @@ This matrix helps editors predict where thinning will occur based on the manuscr
 - **Virginia Woolf, *Mrs. Dalloway* and *To the Lighthouse*:** The foundational demonstration of continuous female consciousness rendered through narrated monologue. Clarissa Dalloway's mind moves through social performance, memory, mortality, and desire in a single paragraph without ever thinning.
 - **Carmen Maria Machado, *Her Body and Other Parties*:** Deliberately deploys objectification and physical fragmentation to create epistemic horror about bodily autonomy — interiority thinning as subject matter rather than craft failure.
 - **Nella Larsen, *Passing*:** Characters suppress authentic interiority to navigate dangerous social structures. The thinning is a performance the narrative registers and examines.
-- **Laurie Halse Anderson, *Speak*:** Protagonist's interiority is severely constrained — she literally stops speaking and emotionally flatlines. Deliberate rendering of trauma-induced dissociation with visible onset, cost, and eventual recovery.
+- **Laurie Halse Anderson, *Speak*:** Protagonist's interiority is severely constrained — she nearly stops speaking and emotionally flatlines. Deliberate rendering of trauma-induced dissociation with visible onset, cost, and eventual recovery.
 - **Hilary Mantel, *Wolf Hall*:** Sustains dense interiority for male protagonist (Cromwell) while also rendering female characters with full consciousness in their limited scenes — demonstrating that limited page time doesn't require thinned interiority.
 
 ### Cross-Case Pattern

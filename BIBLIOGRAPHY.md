@@ -33,7 +33,7 @@ These six books directly shaped specific APODICTIC modules. Each is named as the
 - Aston-Jones, G. & Cohen, J. D. (2005). "An Integrative Theory of Locus Coeruleus-Norepinephrine Function." *Annual Review of Neuroscience*, 28, 403–450.
 - Bruner, J. S. (1986). *Actual Minds, Possible Worlds*. Harvard University Press.
 - Clark, A. (1997). *Being There: Putting Brain, Body, and World Together Again*. MIT Press.
-- Damasio, A. R. (1994). *Descartes' Error: Emotion, Reason, and the Human Brain*. Penguin.
+- Damasio, A. R. (1994). *Descartes' Error: Emotion, Reason, and the Human Brain*. Putnam.
 - Easterbrook, J. A. (1959). "The Effect of Emotion on Cue Utilization and the Organization of Behavior." *Psychological Review*, 66(3), 183–201.
 - Gigerenzer, G. (2007). *Gut Feelings: The Intelligence of the Unconscious*. Viking.
 - Kahneman, D. & Tversky, A. (1979). "Prospect Theory: An Analysis of Decision under Risk." *Econometrica*, 47(2), 263–292.
@@ -60,12 +60,12 @@ These six books directly shaped specific APODICTIC modules. Each is named as the
 
 - Baldwin, J. (essays and interviews on sentence ethics and voice as moral act).
 - Booth, W. C. (1961). *The Rhetoric of Fiction*. University of Chicago Press.
-- Brooks, C. (1947). *The Well Wrought Urn: Studies in the Structure of Poetry*. Harcourt Brace.
+- Brooks, C. (1947). *The Well Wrought Urn: Studies in the Structure of Poetry*. Reynal & Hitchcock.
 - Empson, W. (1930). *Seven Types of Ambiguity*. Chatto & Windus.
 - McGurl, M. (2009). *The Program Era: Postwar Fiction and the Rise of Creative Writing*. Harvard University Press.
 - Robinson, M. (essays on compression and omission).
 - Shklovsky, V. (1917). "Art as Technique." In *Russian Formalist Criticism: Four Essays*.
-- Smith, Z. "Two Paths for the Novel" (2008) and "Fail Better" (2007). *The Guardian* / *Changing My Mind*.
+- Smith, Z. "Two Paths for the Novel" (2008), *The New York Review of Books*, reprinted in *Changing My Mind*; and "Fail Better" (2007), *The Guardian*.
 - Wallace, D. F. (1993). "E Unibus Pluram: Television and U.S. Fiction." *Review of Contemporary Fiction*, 13(2).
 - Wood, J. (2008). *How Fiction Works*. Farrar, Straus and Giroux.
 
@@ -104,7 +104,7 @@ These six books directly shaped specific APODICTIC modules. Each is named as the
 
 - Coleridge, S. T. *Biographia Literaria* (1817). (Suspension of disbelief.)
 - Delany, S. R. (1969). "About 5,750 Words." In *The Jewel-Hinged Jaw*.
-- Hayakawa, S. I. (1939). *Language in Thought and Action*. Harcourt.
+- Hayakawa, S. I. (1949; first published 1939 as *Language in Action*). *Language in Thought and Action*. Harcourt.
 - Le Guin, U. K. (1986). "The Carrier Bag Theory of Fiction." In *Dancing at the Edge of the World*.
 - Mendlesohn, F. (2008). *Rhetorics of Fantasy*. Wesleyan University Press.
 - Suvin, D. (1979). *Metamorphoses of Science Fiction*. Yale University Press.
@@ -118,12 +118,12 @@ These six books directly shaped specific APODICTIC modules. Each is named as the
 
 ### Psychology & Media Studies
 
-- Juhl, J. et al. (2021). Nostalgia, social connectedness, and help-seeking.
-- Kuhn, G. & Rensink, R. A. (attention management and misdirection research from magic performance studies).
-- Moyer-Gusé, E. et al. (2010). Narrative persuasion and resistance reduction.
-- Rieger, D. et al. (2014). Stress recovery through entertainment. *Journal of Communication*.
-- Rieger, D. & Bente, G. (2018). Cortisol recovery through media consumption.
-- Wildschut, T. et al. (2010). Nostalgia and social connectedness.
+- Juhl, J. et al. (2021). "Nostalgia Promotes Help Seeking by Fostering Social Connectedness." *Emotion*, 21(3), 631–643.
+- Kuhn, G., Caffaratti, H. A., Teszka, R. & Rensink, R. A. (2014). "A Psychologically-Based Taxonomy of Misdirection." *Frontiers in Psychology*, 5, 1392.
+- Moyer-Gusé, E. & Nabi, R. L. (2010). "Explaining the Effects of Narrative in an Entertainment Television Program: Overcoming Resistance to Persuasion." *Human Communication Research*, 36(1), 26–52.
+- Rieger, D. et al. (2014). "Media Entertainment and Well-Being—Linking Hedonic and Eudaimonic Entertainment Experience to Media-Induced Recovery and Vitality." *Journal of Communication*, 64(3), 456–478.
+- Rieger, D. & Bente, G. (2018). "Watching Down Cortisol Levels? Effects of Movie Entertainment on Psychophysiological Recovery." *Studies in Communication | Media*, 7(2), 231–255.
+- Wildschut, T. et al. (2010). "Nostalgia as a Repository of Social Connectedness: The Role of Attachment-Related Avoidance." *Journal of Personality and Social Psychology*, 98(4), 573–586.
 
 ### Industry Standards
 
@@ -137,15 +137,15 @@ These six books directly shaped specific APODICTIC modules. Each is named as the
 
 ### Writing Craft
 
-- Bell, J. S. (2009). *The Art of Fiction*. Writer's Digest Books.
+- Bell, J. S. (2009). *The Art of War for Writers*. Writer's Digest Books.
 - Bickham, J. M. (1993). *Scene & Structure*. Writer's Digest Books.
 - Coyne, S. (2015). *The Story Grid*. Black Irish Entertainment.
 - Cron, L. (2012). *Wired for Story*. Ten Speed Press.
-- Field, S. (1984). *Screenplay: The Foundations of Screenwriting*. Delta.
-- Franklin, J. (1986). *Writing for Story*. Plume.
+- Field, S. (1984). *Screenplay: The Foundations of Screenwriting*. Dell.
+- Franklin, J. (1986). *Writing for Story*. Atheneum.
 - Gornick, V. (2001). *The Situation and the Story*. Farrar, Straus and Giroux.
 - Hart, J. (2011). *Storycraft: The Complete Guide to Writing Narrative Nonfiction*. University of Chicago Press.
-- Highsmith, P. (1966/1983). *Plotting and Writing Suspense Fiction*. St. Martin's Griffin.
+- Highsmith, P. (1966/2001). *Plotting and Writing Suspense Fiction*. St. Martin's Griffin.
 - Maass, D. (2016). *The Emotional Craft of Fiction*. Writer's Digest Books.
 - McKee, R. (1997). *Story: Substance, Structure, Style, and the Principles of Screenwriting*. HarperCollins.
 - Saunders, G. (2021). *A Swim in a Pond in the Rain*. Random House.
@@ -153,7 +153,7 @@ These six books directly shaped specific APODICTIC modules. Each is named as the
 
 ### Craft Concepts (attributed but not book-length)
 
-- Child, L. — "what's happening now" vs. "what happens next" (thriller pacing principle).
+- Child, L. — ask or imply a question early and delay the answer ("A Simple Way to Create Suspense," *The New York Times*, 2012).
 - Sanderson, B. — Sanderson's Laws of Magic (system consistency and cost).
 - Walton, J. — "incluing" (exposition through natural integration).
 
@@ -167,7 +167,7 @@ Authors and works cited as positive examples of specific craft techniques across
 
 - Anderson, L. H. *Speak* (1999). Trauma-induced dissociation; visible onset, cost, and recovery.
 - Cusk, R. *Outline* trilogy. Controlled surface; indirection generating interpretive pressure.
-- Ferrante, E. *The Neapolitan Novels* (2011–2015). Ruthless psycho-narration; socially unacceptable thought.
+- Ferrante, E. *The Neapolitan Novels* (2011–2014). Ruthless psycho-narration; socially unacceptable thought.
 - Larsen, N. *Passing* (1929). Performative suppression of interiority.
 - Mantel, H. *Wolf Hall* (2009). Dense interiority for protagonist; historical consciousness.
 - Milan, C. *The Duchess War* (2012). Autonomous female desire as plot engine.
@@ -248,8 +248,8 @@ Authors and works cited as positive examples of specific craft techniques across
 - Miéville, C. *The City & The City* (2009). World-rule as plot and politics.
 - O'Brien, T. *The Things They Carried* (1990). Truth-by-contradiction; military narrative.
 - Ogawa, Y. *The Memory Police* (1994). World as perceptual necessity.
-- Okofor, N. *Binti* (2015). Cultural specificity into perception into prose.
-- Peake, M. *Gormenghast* (1946–1959). Sentence rhythm encoding institutional burden.
+- Okorafor, N. *Binti* (2015). Cultural specificity into perception into prose.
+- Peake, M. Gormenghast novels (1946–1959). Sentence rhythm encoding institutional burden.
 - Singh, V. (selected SF stories). Scientific imagination at line level.
 - Wight, W. *Cradle* series. Advancement-cost coupling.
 - Wolfe, G. *The Book of the New Sun* (1980–1983). Lexical and inferential demands.
