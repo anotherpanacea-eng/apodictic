@@ -218,7 +218,7 @@ PhilLit (github.com/AI-4-Phi/PhilLit, Himmelreich & Meyer) is an open-source mul
 
 ### Metadata provenance check
 
-PhilLit stores every API response as a JSON intermediate. A step in its Python pipeline (`metadata_cleaner.py`) checks that fields such as journal, volume, pages, and DOI trace back to an actual API response, and removes a field that no API returned. Separate write and edit hooks reject bibliography files with BibTeX syntax errors or missing required fields; they do not check provenance. The enforcement is in code — not a prompt instruction.
+PhilLit stores every API response as a JSON intermediate. A step in its Python pipeline (`metadata_cleaner.py`) checks bibliographic fields against the stored responses. It removes a journal or book title that no API returned, and removes a volume, page range, or DOI only when a record verified as the same work contradicts it. Separate write and edit hooks reject bibliography files with BibTeX syntax errors or missing required fields; they do not check provenance. The enforcement is in code — not a prompt instruction.
 
 **For APODICTIC:** The Citation Verifier should adopt this pattern. Store API resolution responses as intermediates. Validate that any claim about a source's content or metadata traces to a stored response. This converts the guardrail "never bluff verification" from a prompt instruction to an enforced constraint.
 
@@ -256,7 +256,7 @@ PhilLit's planner lists a "Critical Perspectives" domain type covering objection
 
 ### Metadata provenance validation as enforcement
 
-PhilLit's cleaning step covers bibliographic metadata only. Its README describes separate pipeline checks of citations, quotations, and claims in the assembled review.
+PhilLit's cleaning step covers bibliographic metadata only. Its README describes a later pipeline check of citations, quotations, and claims in the assembled review.
 
 **For APODICTIC:** Provenance enforcement should cover claims as well as metadata, and extend beyond the Citation Verifier. Any APODICTIC module that makes claims about sources (Evidence, Red Team, Field Recon) should enforce provenance tracking. The hook-based enforcement pattern is available in Claude Code's infrastructure.
 
