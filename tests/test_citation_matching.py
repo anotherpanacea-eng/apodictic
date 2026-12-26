@@ -53,6 +53,13 @@ class AuthorMatchTests(unittest.TestCase):
         self.assertTrue(self.matches("Garcia Marquez", family="Garc\u00eda M\u00e1rquez", given="G."))
         self.assertTrue(self.matches("O\u2019Neil", family="O'Neil", given="C."))
         self.assertTrue(self.matches("World Health Organization", name="World Health Organization"))
+        self.assertTrue(self.matches("U.S. Department of Health & Human Services",
+                                     name="United States Department of Health and Human Services"))
+        self.assertTrue(self.matches("Organisation for Economic Co-operation and Development",
+                                     name="Organization for Economic Cooperation and Development"))
+        for surname in ("Service", "Bank", "Bureau", "Nations"):  # also words in organizations
+            with self.subTest(surname=surname):
+                self.assertTrue(self.matches(surname, name=f"Elman R. {surname}"))
 
     def test_a_different_author_still_fails(self):
         self.assertFalse(self.matches("Smith", family="Jones", given="A."))

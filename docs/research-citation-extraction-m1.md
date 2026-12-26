@@ -172,7 +172,8 @@ is still listed. Initials are ignored, so `(Q. Smith, 2020)` meets an entry by `
 
 Some readable entries are left unread on purpose, because a guess could look up the wrong
 work: a title that ends in a lone letter, `U.S.` or `Inc.` before the next sentence
-(`Uses of vitamin D. Journal of X`), a list of names that does not close with "and" in an
+(`Uses of vitamin D. Journal of X`), a question followed only by a publisher (`Why us? New York:
+Basic Books`), a short quoted run with no punctuation after it, a list of names that does not close with "and" in an
 undated-lead entry (`B. Klaus, Robot Vision. Cambridge: MIT Press`), and an entry or note
 that holds two references. A DOI written with a Markdown escape (`1234\_6`) is unread too.
 

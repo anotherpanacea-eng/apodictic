@@ -56,10 +56,10 @@ def _author_match(query_author: str, candidate_authors: list[str]) -> bool:
     q_words = _name_words(query_author.split(",")[0])
     for ca in candidate_authors:
         # An organization is compared whole, since its last word is not a surname.
-        q_group, c_group = _group_words(query_author), _group_words(ca)
-        if q_group or c_group:
-            shorter, longer = sorted((q_group or q_words, c_group or _name_words(ca)), key=len)
-            if len(shorter) > 1 and shorter in (longer[:len(shorter)], longer[-len(shorter):]):
+        if (_is_group(query_author) or _is_group(ca)) and not any(
+                "," in name or len(name.split()) < 2 for name in (query_author, ca)):
+            shorter, longer = sorted((_group_name(query_author), _group_name(ca)), key=len)
+            if longer.startswith(shorter) or longer.endswith(shorter):
                 return True
             continue
         if _extract_surname(ca) == q_surname:
@@ -79,20 +79,20 @@ _PARTICLES = {'van', 'von', 'de', 'del', 'della', 'der', 'den', 'di', 'da', 'dos
               'du', 'la', 'le', 'el', 'al', 'ter', 'ten', 'zu'}
 
 
+# Words that are rarely part of a person's name; `Service`, `Bank` and `Nations` are.
 _GROUP_WORDS = set("""organization organisation association ministry department institute institution
-university society committee commission agency bureau foundation federation nations government
-consortium collaboration administration academy corporation""".split())
-_GROUP_WORDS_IN_LONG_NAMES = {"bank", "union", "group", "council", "office", "center", "centre",
-                              "network", "team", "service", "services"}
+university society committee commission agency foundation federation consortium collaboration
+administration academy corporation council international national world united""".split())
 
 
-def _group_words(name: str) -> list[str]:
-    """The words of an organization's name, or an empty list for a person's."""
-    words = [word for word in _name_words(name) if word != "the"]
-    if len(words) > 1 and (_GROUP_WORDS & set(words) or (
-            len(words) > 2 and "," not in name and _GROUP_WORDS_IN_LONG_NAMES & set(words))):
-        return words
-    return []
+def _is_group(name: str) -> bool:
+    return bool(_GROUP_WORDS & set(_name_words(name)))
+
+
+def _group_name(name: str) -> str:
+    """One spelling for `U.S.`/`United States`, `&`/`and`, `co-operation` and `-isation`."""
+    words = "".join(word for word in _name_words(name.replace("&", " and ")) if word != "the")
+    return words.replace("unitedstates", "us").replace("isation", "ization")
 
 
 def _name_words(name: str) -> list[str]:

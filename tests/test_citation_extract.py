@@ -121,12 +121,21 @@ class CitationFormTests(unittest.TestCase):
                 with self.subTest(sentence=sentence):
                     rows = readings(f"{sentence} said.\n\n# References\n\n{entry}")
                     self.assertEqual([row[1] for row in rows], ["missing_definition", None])
+        for sentence, entry in (("Because WHO (2020)", "WHO. (2020). One. Press."),
+                                ("(Quoted in Smith, 2019)", "Smith, A. (2019). One. Press."),
+                                ("(World Health Organization [WHO], 2020)",
+                                 "World Health Organization. (2020). One. Press.")):
+            with self.subTest(sentence=sentence):
+                (row,) = readings(f"{sentence} said.\n\n# References\n\n{entry}")
+                self.assertIsNone(row[1])
         rows = readings("Critics of Smith (2019) agree.\n\n# References\n\nSmith, A. (2019). One. Press.")
         self.assertEqual(rows, [("author_year", None, "Smith (2019)")])
 
     def test_a_later_year_after_a_page_number_is_kept(self):
         for sentence in ("(Jones 2018, 4; 2021, 7)", "(Jones, 2018, p. 4; 2021, p. 7)",
-                         "Jones (2018, p. 4; 2021, p. 7)", "(Jones 2018, 45, 2021, 12)"):
+                         "Jones (2018, p. 4; 2021, p. 7)", "(Jones 2018, 45, 2021, 12)",
+                         "(Jones 2018, 45 and 2021, 12)", "(Jones 2018, ch. 4, 2021, ch. 3)",
+                         "(Jones 2018, emphasis added; 2021)"):
             with self.subTest(sentence=sentence):
                 rows = readings(f"{sentence}\n\n# References\n\nJones, A. (2018). One. Press.")
                 self.assertEqual([row[1:] for row in rows][1:], [("missing_definition", "2021")])
@@ -138,9 +147,15 @@ class CitationFormTests(unittest.TestCase):
             with self.subTest(entries=entries):
                 rows = readings("# References\n\n" + entries)
                 self.assertEqual(rows, [("reference", None, line) for line in entries.split("\n")])
-        merged = "Smith, A. (2019). One thing. Sage\nWHO Regional Office (2018) Two thing. Press"
-        self.assertEqual(readings("# References\n\n" + merged),
-                         [("reference", "unsupported_definition", merged)])
+        first = "Smith, A. (2019). One thing. Sage"
+        for merged in (first + "\nWHO Regional Office (2018) Two thing. Press",
+                       first + "\nBBC (n.d.) Two thing. BBC", first + "\n3M. (2016). Two thing. 3M",
+                       first + "\n\u201cTwo Thing.\u201d The Economist, 3 May 2016",
+                       first + ". World Bank. (2020). Beta. Press.",
+                       "Lee K. Alpha. BMJ. 2019;1:1-2. Doe K. Beta. BMJ. 2020;1:3-4."):
+            with self.subTest(merged=merged):
+                self.assertEqual(readings("# References\n\n" + merged),
+                                 [("reference", "unsupported_definition", merged)])
         both = "Moe, E. (1995). Haven. Press. Noe, J. (1994). Third thing. Press."
         self.assertEqual(readings(f"(Moe, 1995)\n\n# References\n\n{both}"),
                          [("author_year", "unsupported_definition", "(Moe, 1995)"),
@@ -157,11 +172,25 @@ class CitationFormTests(unittest.TestCase):
             ("Bell, Daniel, The Coming Society. New York: Basic Books, 1973.", None),
             ("Bell, Daniel. The Coming Society. New York: Basic Books, 1973.", "The Coming Society"),
             ("Doe, J. (2011). Uses of vitamin D. Journal of Health, 3(1), 4-9.", None),
+            ("Doe, J. (2011). Brown v. Board of Education revisited. Penguin.",
+             "Brown v. Board of Education revisited"),
+            ("Doe, Jane. 2015. Why us? New York: Basic Books.", None),
+            ("1. Doe J. Life of E. B. White. J Things. 2015;12(3):41-60.", None),
             ("Doe, J. (2011). The U.S. economy grows. Penguin.", "The U.S. economy grows"),
             ("Doe, J. (2018). \u201cUlysses\u201d and \u201cDubliners\u201d compared. Press.",
              "\u201cUlysses\u201d and \u201cDubliners\u201d compared"),
             ("Doe, Jane. \u201cHow a \u201cMan on the Street\u201d Spread.\u201d Journal 3 (2011): 4.",
              "How a \u201cMan on the Street\u201d Spread"),
+            ("Doe, Jane. \u201cReading \u2018The Waste Land.\u2019\u201d Modern Philology, vol. 12, 2015, pp. 4-6.",
+             "Reading \u2018The Waste Land.\u2019"),
+            ("Doe, J. (2015) \u2018Urban heat and housing\u2019 Housing Studies, 12(3), pp. 41-60.",
+             "Urban heat and housing"),
+            ("J. Doe, \u201cUrban heat\u201d, in Proc. Workshop \u201cCities and Climate,\u201d 2015, pp. 1-9.",
+             "Urban heat"),
+            ("Garc\u00eda M\u00e1rquez, Gabriel. One Hundred Years of Solitude. Harper, 1970.",
+             "One Hundred Years of Solitude"),
+            ("Doe J. Trends in admissions for\nCOVID, influenza and RSV. BMJ. 2021;3:1-4.",
+             "Trends in admissions for COVID, influenza and RSV"),
             ("Doe, J. (2019). 'Tis a pity: the rock 'n' roll years. Press.",
              "'Tis a pity: the rock 'n' roll years"),
         ):
