@@ -1,0 +1,130 @@
+# Italian, Spanish, French and German manuscripts, 2026-12-23
+
+**Result.** The edit works in all four languages. Eight of eight runs finished, saved the manuscript intact, wrote to the
+writer in the right language and quoted accurately, apart from one wrong word in each of the two German letters.
+Three things go wrong: the automatic prose measurements are English and don't say so, several checks pass without having checked anything, and the letters mix in English labels and sometimes
+misread a sentence.
+
+Tested: apodictic `c199724` (v2.20.0 plus later changes), SETEC 2.1.0, Opus 5.6. The manuscripts are public-domain pieces of 960 to 2,560 words.
+
+## What held up and what didn't
+
+| Part | Tried on | Verdict |
+| --- | --- | --- |
+| Core edit, story | it, es, fr, de | Holds up. Findings rest on the text, and dialect and old spelling are respected |
+| Core edit, argument, with the Dialectical Clarity kernel | it, es, fr, de | Holds up, with misreadings in Italian, French and German (below) |
+| Argument Red Team | es | Holds up; the memo's labels were largely in English |
+| Argument Persuasion | fr | Holds up; a few English labels |
+| Short Fiction | it, fr | Usable. Its length bands and workshop rules (70/30 implicit to explicit) are given as general norms |
+| Shelf Positioning | es | Holds up. It used Thema codes and Spanish venues and marked them unverified. It carries "shelf" over literally as *estante* |
+| AI-prose, close reading | it (2), de | Holds up. Found none of its flags and refused to give an authorship verdict |
+| AI-prose, SETEC measurements | all 8 | **Not valid.** See below |
+| Argument Decision (ArgScope) | de | Structure labels usable. Comparisons with its averages are not: it found 0 hedges in a text with "beinahe" and "vielleicht" |
+| Punctuation Cadence (script only) | it, es, fr, de | **Not valid as is.** Counts dialogue dashes as interruptions and French and Italian apostrophes as quotation marks (112 single-quote "pairs" in a French story with no single-quoted text) |
+| Copyedit, light | fr | **Check it.** Two of seven queries were wrong, and its consistency search gave only false leads |
+
+Not tried: the other audits, `/ready`, `/coach`, long books, and any language outside these four.
+
+## The measurements lean towards "looks human"
+
+SETEC's connective list, readability formula and thresholds are English. All eight pieces came back "Lightly smoothed", its
+lowest band, with no flags and no language warning. That is not evidence, because a list of English connectives finds none
+in Italian.
+
+To check, the same deliberately formulaic short essay was written in English and Italian, sentence for sentence:
+
+| | Band | Flags | Connectives per 1,000 |
+| --- | --- | --- | --- |
+| English | Heavily smoothed | sentence rhythm, connectives | 116 |
+| Italian | Moderately smoothed | sentence rhythm | 0 |
+
+The four AI-prose and Argument Decision runs all noticed this unprompted and told the writer the scores don't count. The skill now says so.
+
+## Validators on accented and quoted text
+
+**Fine:** Accented text went through the ledger, sidecar, contract hash and verbatim-quote checks. The annotated copy and
+its HTML, Word, PDF and Obsidian exports passed on French. Project names such as `Perché_così`, `Straße_Übermut` and a
+decomposed `Sustitución` passed the run gates.
+
+**Wrong or empty:**
+
+| Check | What happens |
+| --- | --- |
+| `refutation-evidence` | Didn't count « » as quotation marks. It warned in the Italian essay and the Spanish and French stories, and held up the French gate until the quotes were changed. **Fixed here** |
+| `tone-check` | "A masterpiece, stunning and flawless" fails; "una obra maestra, deslumbrante e impecable" passes |
+| `replacement-prose` | "Replace the last line with…" and "Add a scene where…" are caught in English and pass in Spanish |
+| `synthesis-sections` | Translated headings fail, 13 of 14. Every run kept English headings with a translation beside them |
+| `synthesis-coverage` | Crashes with a `ValueError` if the "estimated context utilization" phrase is translated |
+| `preflight.sh` | Finds 0% dialogue and no usable point-of-view signal in all eight. In a plain C locale it skips one-letter words such as "è", "à", "á" and counts up to 3% short |
+| HTML export | Marks every page `lang="en"`, which misleads screen readers |
+
+## The second read
+
+Sonnet 5.6 read each letter against its manuscript, without seeing the working notes.
+
+- **Quotations:** well over 100 checked. Two were wrong: "aber" for "nur" in the German essay, "aufstehn" for "aufzustehn" in the German story.
+- **Findings:** of 38 Must-Fix and Should-Fix findings, 8 were called sound, 25 arguable and 5 wrong. One of the five is our fault: the
+  test's text conversion had run dialogue turns together in the Italian story, and the edit reported that.
+- **Language:** correct and mostly natural. The common faults are literal translations of editorial jargon (*estante*, *pase*, *Behauptung bleibt
+  bestehen*) and English left in tables, ratings and the appendix. One Spanish phrase says the wrong thing: "dar una muerte".
+
+These wrong claims were checked against the manuscripts and are real:
+
+- **French essay:** the letter's strongest objection says nothing in the text answers "educate them first". The end of the paragraph it quotes does.
+- **German essay:** it says the bracket about women leaves its meaning unclear. The sentence blames the guardians.
+- **Italian story:** it calls the last sentence's subordinate clause its main clause, then advises a change on that basis.
+- **French copyedit:** it asks for a capital that is already there, and doubts an agreement that is correct ("un pied bot et chaussé").
+
+## What changed, and the retest
+
+1. `output-policy.md` has a language rule: what stays in English, what to translate, which checks prove nothing, and "parse before you correct".
+2. `refutation_check.py` counts « ».
+3. The prose-measurements skill and the language rule say to report SETEC scores as N/A outside English, including in a full edit's rhythm pass.
+
+The Italian story (with its paragraphs repaired) and the Spanish essay were rerun on the new text:
+
+| | Before | After |
+| --- | --- | --- |
+| English label and function words left in the letter, Italian story | 2.2% | 1.7% |
+| Same, Spanish essay | 3.5% | 1.8% |
+| Stress-test ratings and table headers | partly English | translated |
+| Wrong grammar claims found by the reader | 1 (Italian) | 0 |
+| Clear misreadings of the text | several | still at least one in each |
+
+So the rule fixes the language of the letter. It does not stop misreadings. Much of what is left in English is text the validators
+require. The Italian rerun also hit the crash in the table above by translating a pinned phrase, so the rule now names that phrase. A review after the reruns found two more spots where a translation would fail a validator, the Synthesis Coverage table and the Results Guide questions. The rule now names those too. A later review found that translating an audit name, an audit signal or a verdict band makes `audit-signal-propagation` or `severity-floor` pass without checking, and that `riga 120` or `Capitolo 2` does not count as a locator; a translated `Severity:` label skips the evidence check, even when the translation only sits between the word and its colon. All were reproduced, and the rule now covers them. None of this later wording has been rerun on a manuscript.
+
+## Two sentences for the README
+
+`README.md` is held by draft PR 513, so these are not in this change:
+
+> APODICTIC has been tested on short pieces in Italian, Spanish, French and German: it writes back in your language and nearly always quotes the text exactly (two German quotations had a wrong word), though some headings stay in English and you should double-check any advice about grammar. Its automatic prose measurements are built for English, so ignore those scores in other languages.
+
+## Left for later
+
+- **About language:** make preflight count words in UTF-8 and recognise dialogue dashes and « » (held by PR 517); have SETEC warn when the text isn't English;
+  add a caution to the copyedit command; set the page language in HTML exports; make `synthesis-coverage` fail with a message.
+- **Not about language, but hit in these runs:** `pass-header` can't find its own rules file unless given the path. The instructions'
+  "Adversarial Reader Stress Test" heading is rejected by `synthesis-sections`. The results-guide template cites a file its validator rejects. Opus 5.6
+  is missing from the model-tag table. `specificity-floor` ignores references shorter than four characters, such as L21. `docs/argument-state-schema.md`
+  is cited but not shipped.
+
+## Method and limits
+
+- One run per piece, Opus 5.6, fresh context, supplied intake, standard mode, no web. Seven writers wrote in their own language; the German essay's
+  writer wrote in English. The refutation and spot-check steps ran inline, not in a separate context.
+- The texts are 18th to early 20th century, from Project Gutenberg, with author names removed. The models probably know some of them. Modern prose might fare differently.
+- The second reader is also a Claude model, and some of its "arguable" calls are themselves arguable. No native speaker has read the letters.
+- There was no English control, so misreadings can't be blamed on language alone. The before-and-after comparison is one run each.
+- The percentage of English words comes from a short word list, so read it as a trend.
+
+| Piece | Source | Added audit |
+| --- | --- | --- |
+| Italian story | Capuana, "Un eccentrico" (42608) | AI-prose |
+| Italian argument | Mozzoni, "Il da farsi" (64899) | AI-prose |
+| Spanish story | Pardo Bazán, "Sustitución" (75814) | Shelf Positioning |
+| Spanish argument | Arenal, *La igualdad*, part 2, ch. 4 (52502) | Red Team |
+| French story | Maupassant, "Le Gueux" (14790) | Copyedit |
+| French argument | Condorcet, "Sur l'admission des femmes" (79017) | Persuasion |
+| German story | Kleist, "Das Bettelweib von Locarno" (6645) | AI-prose |
+| German argument | Kant, "Was ist Aufklärung?" (30821) | Argument Decision |
