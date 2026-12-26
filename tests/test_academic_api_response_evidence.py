@@ -18,7 +18,7 @@ EMPTY = {
     "crossref.org/works?": {"message": {"items": []}},
     "semanticscholar.org/graph/v1/paper/search?": {"data": []},
     "openalex.org/works?": {"results": []},
-    "core.ac.uk/v3/search/works?": {"results": []},
+    "core.ac.uk/v3/search/works/?": {"results": []},
     "unpaywall.org": {},
 }
 

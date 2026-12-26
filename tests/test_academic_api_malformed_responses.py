@@ -19,7 +19,7 @@ EMPTY = {
     "crossref.org/works?": {"message": {"items": []}},
     "semanticscholar.org/graph/v1/paper/search?": {"data": []},
     "openalex.org/works?": {"results": []},
-    "core.ac.uk/v3/search/works?": {"results": []},
+    "core.ac.uk/v3/search/works/?": {"results": []},
     "unpaywall.org": {},
 }
 
@@ -53,11 +53,11 @@ class MalformedResponseTests(unittest.TestCase):
                                     {"message": {"items": [None]}}),
             "semanticscholar.org/graph/v1/paper/search?": (None, {"data": None}, {"data": [42]}),
             "openalex.org/works?": ([], {"results": None}, {"results": [None]}),
-            "core.ac.uk/v3/search/works?": ({}, {"results": None}, {"results": [{"title": ""}]}),
+            "core.ac.uk/v3/search/works/?": ({}, {"results": None}, {"results": [{"title": ""}]}),
         }
         labels = {"crossref.org/works?": "crossref",
                   "semanticscholar.org/graph/v1/paper/search?": "semantic-scholar",
-                  "openalex.org/works?": "openalex", "core.ac.uk/v3/search/works?": "core"}
+                  "openalex.org/works?": "openalex", "core.ac.uk/v3/search/works/?": "core"}
         for endpoint, responses in bad.items():
             for response in responses:
                 for with_ledger in (False, True):
@@ -102,7 +102,7 @@ class MalformedResponseTests(unittest.TestCase):
             with self.subTest(expected=expected):
                 self.cache = ResponseCache()
                 self.provenance = ProvenanceStore()
-                endpoint = "openalex.org/works?" if expected == "openalex" else "core.ac.uk/v3/search/works?"
+                endpoint = "openalex.org/works?" if expected == "openalex" else "core.ac.uk/v3/search/works/?"
                 result, _ = self.resolve({"ref_id": "s", "title": TITLE}, {endpoint: answer})
                 self.assertEqual(result["source_tier"], expected)
                 self.assertEqual(result["metadata"]["year"], "")
@@ -154,7 +154,7 @@ class MalformedResponseTests(unittest.TestCase):
         self.provenance = ProvenanceStore()
         original = {"results": [{"title": ""}, {"title": TITLE, "authors": []}]}
         result, _ = self.resolve({"ref_id": "s", "title": TITLE},
-                                 {"core.ac.uk/v3/search/works?": original})
+                                 {"core.ac.uk/v3/search/works/?": original})
         self.assertEqual(result["source_tier"], "core")
         self.assertEqual(result["metadata"]["title"], TITLE)
         self.assertIsNone(self.cache.get(f"core:search:{TITLE}"))
