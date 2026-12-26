@@ -1,7 +1,9 @@
-"""Conservative, offline citation-surface extraction from supplied Unicode text.
+"""Offline citation-surface extraction from supplied Unicode text.
 
-The producer recognizes a deliberately finite grammar. It does not read files,
-resolve locators, verify quotations, or infer that an unmatched surface is absent.
+The producer recognizes a deliberately finite grammar and records the
+citation-like surfaces it could not read, so that a caller can show them as
+unchecked. It does not read files, resolve locators, verify quotations, or
+infer that a text without records has no citations.
 All offsets are half-open Python character offsets in the caller's exact string.
 """
 
@@ -15,16 +17,97 @@ class CitationExtractionError(ValueError):
     """The supplied text crosses the local extraction boundary."""
 
 
+GRAMMAR = "m1-local-v2"
+
 _DOI = re.compile(
     r"(?:doi:)?(10\.[0-9]{4,9}/[A-Za-z0-9][A-Za-z0-9._;/:+()\-]{0,255})",
     re.IGNORECASE | re.ASCII,
 )
-_BIB_PREFIX = re.compile(r"(.{1,64}), ([A-Z])\. \(([0-9]{4}[a-z]?)\)\.(.*)")
-_AUTHOR_YEAR = re.compile(r"\(([^,\n]{1,64}), ([0-9]{4}[a-z]?)\)")
-_FOOTNOTE = re.compile(r"\^([A-Za-z0-9_-]{1,32})")
-_BARE_STOP = set('<>"\'\x60\\')
-_TRAILING_PUNCTUATION = set(".,;:!?")
+_BARE_START = re.compile(r"doi:\s?(?=10\.)|10\.[0-9]{4,9}/|https?://(?=[^\s/])",
+                         re.IGNORECASE | re.ASCII)
+_BARE_STOP = set('<>"\'\x60\\\u201c\u201d')
+_TRAILING_PUNCTUATION = set(".,;:!?*")
 _CLUSTER_GAP = set(" \t,;")
+_FOOTNOTE = re.compile(r"\[\^([A-Za-z0-9_-]{1,32})\]")
+_CITEKEY = re.compile(
+    r"\[[^\[\]\n]{0,200}?(?<![\w])@[\w][^\[\]\n]{0,300}\]"
+    r"|(?<![\w@.])@[A-Za-z][\w:-]{0,60}[0-9]{4}[a-z]{0,20}"
+    r"|\\[A-Za-z]{0,12}cite[A-Za-z]{0,12}\*?(?:\[[^\]\n]{0,100}\]){0,2}\{[^}\n]{1,300}\}")
+_BRACKET = re.compile(r"\[[^\[\]\n]{0,300}\]")
+
+_YEAR = r"[12][0-9]{3}[a-z]?"
+_UNDATED = r"n\.\s?d\.|in press|forthcoming"
+_YEAR_TOKEN = re.compile(
+    rf"(?<![\w.\-\u2013/])(?:(?P<first>{_YEAR})(?:/(?P<second>{_YEAR}))?(?!\w)"
+    rf"|(?P<undated>{_UNDATED}))")
+_SCAN_TOKEN = re.compile(rf"[()\[\]]|\n[ \t]*(?=\n)|{_YEAR_TOKEN.pattern}")
+_WORD_CHARS = r"[^\W\d_][\w\u0300-\u036f]*"
+_TOKEN = re.compile(rf"{_WORD_CHARS}(?:['\u2019.\u2010\u2011-]{_WORD_CHARS})*['\u2019]?|\S")
+_INITIAL = re.compile(r"[^\W\d_](?:[.\u2010\u2011-][^\W\d_])*")
+_PARTICLES = frozenset("van von der den de del della di da dos du la le el al bin ibn "
+                       "ter ten zu zur af".split())
+_JOINERS = frozenset("of for the on in".split())
+_NOT_NAMES = frozenset("""
+the a an in on at by since from until before after during between as but and or if while when
+where although though however thus hence see also both unlike like following according to for
+with per cf table figure fig section chapter volume part page copyright published accessed
+updated retrieved version around circa about early mid late spring summer autumn fall winter
+january february march april may june july august september october november december
+jan feb mar apr jun jul aug sep sept oct nov dec
+""".split())
+_SIGNAL = re.compile(
+    r"\s*(?:(?:but see|see also|see|also|cf\.?|e\.g\.|i\.e\.|for example|compare|contra"
+    r"|as cited in|quoted in|cited in)\s*,?\s*)*", re.IGNORECASE)
+_AFTER_YEAR = re.compile(r"\s*(?:[,:][^()\[\];]{0,120})?")
+
+_SECTION_NAME = re.compile(
+    r"(?:(?P<level>#{1,6})\s+)?(?:\*\*|__)?(?:[0-9]{1,2}\.?\s+)?"
+    r"(?:references|reference list|references cited|works cited|literature cited"
+    r"|bibliography|sources cited)(?:\*\*|__)?:?\s*#*\s*", re.IGNORECASE)
+_HEADING = re.compile(r"(#{1,6})\s")
+_SECTION_END = re.compile(
+    r"(?:Appendix|Appendices|Acknowledge?ments?|Notes|Supplementary|About the [Aa]uthors?"
+    r"|APPENDIX|APPENDICES|ACKNOWLEDGE?MENTS?|NOTES|SUPPLEMENTARY)\b[^.]{0,60}")
+_ALPHA_KEY = r"[A-Z][A-Za-z+]{1,11}[0-9]{2}[a-z]?"  # `[RWC+19]`, the BibTeX alpha style
+_ENTRY_LABEL = re.compile(
+    rf"\s*(?:\[([0-9]{{1,3}}|{_ALPHA_KEY})\]|\(([0-9]{{1,3}})\)|([0-9]{{1,3}})[.)])\s+")
+_NUMERIC = re.compile(
+    r"\[(?:[0-9]{1,3}(?:\s?[,;\u2013-]\s?[0-9]{1,3}){0,40}"
+    rf"|{_ALPHA_KEY}(?:[,;]\s?{_ALPHA_KEY}){{0,40}})\](?![(:])")
+_NUMERIC_PART = re.compile(rf"[0-9]{{1,3}}(?:\s?[\u2013-]\s?[0-9]{{1,3}})?|{_ALPHA_KEY}")
+_BULLET = re.compile(r"\s*[-*+\u2022]\s+")
+_ENTRY_DATE = re.compile(
+    rf"\((?P<paren>{_YEAR}|{_UNDATED})(?:/{_YEAR})?(?:,[^()]{{1,40}})?\)[.,:]?"
+    rf"|(?<=\. )(?P<plain>{_YEAR}|n\.d\.)[.](?=\s)")
+_NAME = (r"(?:(?:[Vv]an|[Vv]on|[Dd]er|[Dd]en|[Dd]e|[Dd]el|[Dd]ella|[Dd]i|[Dd]a|[Dd]os|[Dd]u"
+         r"|[Ll]a|[Ll]e|[Ee]l|[Aa]l|[Tt]er|[Tt]en|[Zz]u) ){0,3}"
+         rf"{_WORD_CHARS}(?:['\u2019\u2010\u2011-]{_WORD_CHARS}){{0,4}}"
+         rf"(?: {_WORD_CHARS}(?:['\u2019\u2010\u2011-]{_WORD_CHARS}){{0,4}}){{0,2}}")
+_INVERTED = re.compile(
+    rf"({_NAME}), (?:[^\W\d_]\.[ \u2010\u2011-]?){{1,5}}(?:,? (?:Jr|Sr|II|III|IV)\.?)?"
+    r"(?: ?\(Eds?\.\))?")
+_AUTHOR_GAP = re.compile(
+    r"(?:,? ?(?:\. ?\. ?\.|\u2026) ?|,? ?& ?|,? and |, ?| (?=[^\W\d_]))")
+_ET_AL = re.compile(r",? et al\.?$")
+_ROLE = re.compile(r"\s*(?:\((?:Eds?|Trans)\.\)|, eds?\.?)", re.IGNORECASE)
+_FIRST_INVERTED = re.compile(rf"({_NAME}), ({_WORD_CHARS}[^,]{{0,60}})")
+_VANCOUVER = re.compile(
+    rf"(?P<authors>{_NAME} [A-Z]{{1,3}}(?:, {_NAME} [A-Z]{{1,3}}){{0,60}}(?:,? et al)?)\. "
+    rf"(?P<title>[^.]{{4,512}}[.?])\s.{{0,200}}?(?P<year>[12][0-9]{{3}})(?=[^.;]{{0,12}};)")
+_GIVEN_FIRST = re.compile(  # `Ada B. Lovelace, C. Babbage, and Jan van Dyck`
+    rf"(?:(?:[^\W\d_]\.[ \u2010\u2011-]?)+ ?|{_WORD_CHARS}(?:['\u2019-]{_WORD_CHARS})* )"
+    rf"(?:[^\W\d_]\.? |{_WORD_CHARS}(?:['\u2019-]{_WORD_CHARS})*\.? ){{0,4}}"
+    rf"{_WORD_CHARS}(?:['\u2019-]{_WORD_CHARS})*")
+_QUOTED_TITLE = re.compile(
+    "\u201c([^\u201c\u201d]{2,512})\u201d|\"([^\"]{2,512})\""
+    "|(?<!\\w)\u2018(.{2,512}?)\u2019(?=[,.\\s])|(?<!\\w)'(.{2,512}?)'(?=[,.\\s])")
+_ABBREVIATIONS = frozenset("vs dr mr mrs ms st no vol etc al pp cf jr sr inc".split())
+_NOT_TITLE = re.compile(
+    r"https?\s?:|www\.|\bdoi\b|\bISBN\b|\bISSN\b|^arxiv\b|^[0-9]+(?:st|nd|rd|th) ed\b"
+    r"|^in (?:proceedings|proc\.|advances|international conference)\b", re.IGNORECASE)
+_TITLE_TAIL = re.compile(
+    r"\s*(?:,\s(?:[A-Z][a-z]+ )?[12][0-9]{3}|\[[^\[\]]{1,60}\]|\((?:[^()]{0,30}\b(?:ed|eds|rev|vols?|pp|no)\b\.?[^()]{0,40})\))$",
+    re.IGNORECASE)
 
 
 def _span(start, end):
@@ -46,18 +129,6 @@ def _escaped(text, index):
 
 def _mark(mask, start, end):
     mask[start:end] = b"\x01" * (end - start)
-
-
-def _surname(value):
-    return (1 <= len(value) <= 64 and value[0].isalpha()
-            and value[-1].isalpha()
-            and all(ch.isalpha() or ch in "-'\u2019" for ch in value))
-
-
-def _year(value):
-    return (len(value) in (4, 5) and value[:4].isascii()
-            and value[:4].isdigit() and 1000 <= int(value[:4]) <= 2999
-            and (len(value) == 4 or "a" <= value[4] <= "z"))
 
 
 def _doi(value):
@@ -116,47 +187,6 @@ def _locator(value):
         if ("(" in value or ")" in value) and result["doi"] is None:
             return None
     return result
-
-
-def _bibliography_prefix(line):
-    match = _BIB_PREFIX.fullmatch(line)
-    if not match or not _surname(match.group(1)) or not _year(match.group(3)):
-        return None
-    return (match.group(1), match.group(3)), match.group(4)
-
-
-def _bibliography(line):
-    prefix = _bibliography_prefix(line)
-    if prefix is None:
-        return None
-    key, rest = prefix
-    if not rest.startswith(" "):
-        return key, None
-    body = rest[1:]
-    divider = body.rfind(". ")
-    if divider < 1:
-        return key, None
-    title = body[:divider]
-    if (len(title) > 512 or title != title.strip()
-            or any(unicodedata.category(ch) == "Cc" for ch in title)):
-        return key, None
-    normalized = _locator(body[divider + 2:])
-    if normalized is None:
-        return key, None
-    normalized["title"] = title
-    normalized["author"], normalized["year"] = key
-    return key, normalized
-
-
-def _footnote_body(body):
-    if not body.startswith(" "):
-        return None
-    body = body[1:]
-    direct = _locator(body)
-    if direct is not None:
-        return direct
-    bibliography = _bibliography(body)
-    return bibliography[1] if bibliography else None
 
 
 def _lines(text):
@@ -220,8 +250,7 @@ def _code_mask(text, lines):
                     break
                 close = close_end
             if not matched:
-                _mark(mask, pos, end)
-                break
+                pos = run_end  # an unclosed run is literal text, not code
     return mask
 
 
@@ -261,225 +290,6 @@ def _new_record(text, kind, start, end, normalized=None, *,
     }
 
 
-def _definition_like(text, start, end):
-    opener = start
-    while opener < end and text[opener] in " \t":
-        opener += 1
-    if opener >= end or text[opener] != "[":
-        return False
-    pos = opener + 1
-    while pos < end:
-        if text[pos] == "]" and not _escaped(text, pos):
-            return pos + 1 < end and text[pos + 1] == ":"
-        pos += 1
-    return False
-
-
-def _references_and_definitions(text, lines, mask):
-    references = {}
-    footnotes = {}
-    reference_line = len(lines)
-    for index, (start, end, _) in enumerate(lines):
-        if not mask[start] and text[start:end] in ("References", "## References"):
-            reference_line = index
-            break
-    for start, end, _ in lines[reference_line + 1:]:
-        if mask[start]:
-            continue
-        candidate = _bibliography(text[start:end])
-        if candidate:
-            key, normalized = candidate
-            references.setdefault(key, []).append((normalized, _span(start, end)))
-    if reference_line < len(lines):
-        _mark(mask, lines[reference_line][0], len(text))
-    index = 0
-    while index < reference_line:
-        start, end, full_end = lines[index]
-        if mask[start] or not _definition_like(text, start, end):
-            index += 1
-            continue
-        after = index + 1
-        while after < reference_line:
-            next_start, next_end, _ = lines[after]
-            content = text[next_start:next_end]
-            if content.startswith("\t") or content.startswith("    "):
-                after += 1
-            else:
-                break
-        block_end = lines[after - 1][2] if after > index + 1 else full_end
-        line = text[start:end]
-        match = re.match(r"\[\^([A-Za-z0-9_-]{1,32})\]:(.*)", line)
-        if match:
-            normalized = None if after > index + 1 else _footnote_body(match.group(2))
-            footnotes.setdefault(match.group(1), []).append((normalized, _span(start, end)))
-        _mark(mask, start, block_end)
-        index = after
-    return references, footnotes
-
-
-def _brackets(text, lines, base_mask, paragraph_starts, paragraph_by_line, footnotes):
-    mask = bytearray(len(text))
-    surfaces = []
-
-    def footnote(start, end, label):
-        options = footnotes.get(label, [])
-        if not options:
-            return _new_record(text, "footnote", start, end, reason="missing_definition")
-        if len(options) > 1:
-            return _new_record(text, "footnote", start, end, reason="multiple_definitions")
-        normalized, definition = options[0]
-        if normalized is None:
-            return _new_record(text, "footnote", start, end, reason="unsupported_definition")
-        return _new_record(text, "footnote", start, end,
-                           normalized=normalized.copy(), definition=definition)
-
-    for line_start, line_end, _ in lines:
-        pos = line_start
-        while pos < line_end:
-            if text[pos] != "[" or base_mask[pos]:
-                pos += 1
-                continue
-            opener = pos
-            cursor = pos + 1
-            bad = False
-            while cursor < line_end:
-                if base_mask[cursor]:
-                    cursor += 1
-                    continue
-                if text[cursor] == "]":
-                    break
-                if text[cursor] in "[\\()":
-                    bad = True
-                    break
-                cursor += 1
-            if bad or cursor == line_end:
-                _mark(mask, opener, line_end)
-                surfaces.append((opener, line_end, None))
-                break
-            first_end = cursor + 1
-            first_body = text[opener + 1:cursor]
-            escaped = _escaped(text, opener)
-            image = (opener > 0 and text[opener - 1] == "!"
-                     and not _escaped(text, opener - 1))
-            if first_end < line_end and text[first_end] == "(":
-                cursor = first_end + 1
-                depth = 1
-                bad = False
-                while cursor < line_end:
-                    if base_mask[cursor]:
-                        cursor += 1
-                        continue
-                    ch = text[cursor]
-                    if ch in "\\[]":
-                        bad = True
-                        break
-                    if ch == "(":
-                        depth += 1
-                        if depth > 3:
-                            bad = True
-                            break
-                    elif ch == ")":
-                        depth -= 1
-                        if depth == 0:
-                            break
-                    cursor += 1
-                if bad or cursor == line_end:
-                    end = line_end
-                    record = None
-                else:
-                    end = cursor + 1
-                    destination = text[first_end + 1:cursor]
-                    normalized = _locator(destination)
-                    valid_label = (1 <= len(first_body) <= 200
-                                   and first_body == first_body.strip(" \t")
-                                   and "`" not in first_body)
-                    record = None
-                    if not escaped and not image and valid_label and normalized:
-                        line_index = bisect_right(paragraph_starts, opener) - 1
-                        record = _new_record(
-                            text, "markdown_link", opener, end, normalized,
-                            corridor=paragraph_by_line[line_index])
-                _mark(mask, opener, end)
-                surfaces.append((opener, end, record))
-                pos = end
-                continue
-            if first_end < line_end and text[first_end] == "[":
-                second_start = first_end
-                cursor = second_start + 1
-                bad = False
-                while cursor < line_end:
-                    if base_mask[cursor]:
-                        cursor += 1
-                        continue
-                    if text[cursor] == "]":
-                        break
-                    if text[cursor] in "[\\()":
-                        bad = True
-                        break
-                    cursor += 1
-                if bad or cursor == line_end:
-                    _mark(mask, opener, line_end)
-                    surfaces.append((opener, line_end, None))
-                    break
-                second_end = cursor + 1
-                second_body = text[second_start + 1:cursor]
-                first_label = _FOOTNOTE.fullmatch(first_body)
-                second_label = _FOOTNOTE.fullmatch(second_body)
-                if first_label and second_label and not escaped and not image:
-                    _mark(mask, opener, second_end)
-                    surfaces.append((opener, first_end,
-                                     footnote(opener, first_end, first_label.group(1))))
-                    surfaces.append((second_start, second_end,
-                                     footnote(second_start, second_end, second_label.group(1))))
-                else:
-                    _mark(mask, opener, second_end)
-                    surfaces.append((opener, second_end, None))
-                pos = second_end
-                continue
-            match = _FOOTNOTE.fullmatch(first_body)
-            record = (footnote(opener, first_end, match.group(1))
-                      if match and not escaped and not image else None)
-            _mark(mask, opener, first_end)
-            surfaces.append((opener, first_end, record))
-            pos = first_end
-    return mask, surfaces
-
-
-def _quotes(text, lines, base_mask, bracket_mask):
-    mask = bytearray(len(text))
-    quotes = []
-    for start, end, _ in lines:
-        pos = start
-        while pos < end:
-            ch = text[pos]
-            if (ch not in ('"', "\u201c") or base_mask[pos]
-                    or bracket_mask[pos] or _escaped(text, pos)):
-                pos += 1
-                continue
-            closer = '"' if ch == '"' else "\u201d"
-            cursor = pos + 1
-            found = False
-            while cursor < end:
-                candidate = text[cursor]
-                if base_mask[cursor] or bracket_mask[cursor]:
-                    cursor += 1
-                    continue
-                if candidate in ('"', "\u201c", "\u201d") and not _escaped(text, cursor):
-                    if candidate == closer:
-                        found = True
-                    break
-                cursor += 1
-            if found:
-                _mark(mask, pos, cursor + 1)
-                if cursor > pos + 1:
-                    quotes.append((pos + 1, cursor, cursor + 1))
-                pos = cursor + 1
-            else:
-                _mark(mask, pos, end)
-                break
-    return mask, quotes
-
-
 def _trim_bare(token):
     end = len(token)
     counts = {ch: token.count(ch) for ch in "()[]{}"}
@@ -498,76 +308,875 @@ def _trim_bare(token):
     return token[:end]
 
 
-def _bare_prefix(text, pos):
-    return (text[pos:pos + 4].lower() == "doi:" or text.startswith("10.", pos)
-            or text[pos:pos + 7].lower() == "http://"
-            or text[pos:pos + 8].lower() == "https://")
+def _name_key(token):
+    value = unicodedata.normalize("NFC", token).casefold().replace("\u2019", "'")
+    value = value.replace("\u2010", "-").replace("\u2011", "-")
+    if value.endswith("'s"):
+        return value[:-2]
+    return value.rstrip("'")
 
 
-def _surface_scan(text, base_mask, bracket_mask, quote_mask, references,
-                  paragraph_starts, paragraph_by_line, surfaces):
+def _name_tokens(text, offset=0):
+    """Tokens after the last sentence-like break: (key, original, start, end).
+
+    Initials and commas-before-ampersands disappear, so `Smith, J., & Jones`,
+    `Smith and Jones` and `J. Smith & Jones` compare equal.
+    """
+    raw = [(m.group(), m.start() + offset, m.end() + offset) for m in _TOKEN.finditer(text)]
+    out = []
+    index = 0
+    while index < len(raw):
+        token, start, end = raw[index]
+        following = raw[index + 1][0] if index + 1 < len(raw) else ""
+        folded = token.casefold()
+        if following == "." and _INITIAL.fullmatch(token):
+            index += 2
+            continue
+        if folded in ("et", "and") and following.casefold() in (
+                ("al",) if folded == "et" else ("colleagues", "others")):
+            stop = index + 1
+            if stop + 1 < len(raw) and raw[stop + 1][0] == ".":
+                stop += 1
+            while out and out[-1][0] == ",":
+                out.pop()
+            out.append(("et al", token, start, raw[stop][2]))
+            index = stop + 1
+            continue
+        if token == "&" or folded == "and":
+            while out and out[-1][0] == ",":
+                out.pop()
+            out.append(("&", token, start, end))
+        elif token == ",":
+            if out and out[-1][0] not in (",", "&"):
+                out.append((",", token, start, end))
+        elif token in "*_":
+            pass
+        elif token[0].isalpha():
+            out.append((_name_key(token), token, start, end))
+        else:
+            out = []
+        index += 1
+    while out and out[-1][0] == ",":
+        out.pop()
+    return out
+
+
+def _key(tokens):
+    return tuple(token[0] for token in tokens if token[0] != ",")
+
+
+def _year_value(value):
+    value = value.casefold() if value else None
+    return value if value and value[0].isdigit() else None
+
+
+def _bare_token(text, start, limit):
+    end = start
+    prefix = _BARE_START.match(text, start)
+    if prefix and prefix.group().endswith((" ", "\t")):
+        end = start = prefix.end()
+    while (end < limit and not text[end].isspace() and text[end] not in _BARE_STOP
+           and not text.startswith("](", end)):
+        end += 1
+    return start, _trim_bare(text[start:end]), end
+
+
+def _entry_locators(text, breaks):
+    """Return (single locator or None, count of distinct locators) for one entry.
+
+    A locator that touches a line break inside the entry may be cut short, so it
+    is not used: looking up half a DOI would report a real source as missing.
+    """
+    found, urls = {}, {}
     pos = 0
-    size = len(text)
-    while pos < size:
-        if base_mask[pos] or bracket_mask[pos] or quote_mask[pos]:
-            pos += 1
+    while True:
+        match = _BARE_START.search(text, pos)
+        if match is None:
+            break
+        start, token, end = _bare_token(text, match.start(), len(text))
+        pos = max(end, match.end())
+        normalized = _locator(token)
+        if normalized is None or end in breaks:
             continue
-        if text[pos] == "(" and not _escaped(text, pos):
-            match = _AUTHOR_YEAR.match(text, pos)
-            if match and _surname(match.group(1)) and _year(match.group(2)):
-                end = match.end()
-                if not (1 in base_mask[pos:end] or 1 in bracket_mask[pos:end]
-                        or 1 in quote_mask[pos:end]):
-                    key = match.group(1), match.group(2)
-                    options = references.get(key, [])
-                    if not options:
-                        record = None
-                    elif len(options) > 1:
-                        normalized = _empty_normalized()
-                        normalized["author"], normalized["year"] = key
-                        record = _new_record(
-                            text, "author_year", pos, end, normalized,
-                            reason="multiple_definitions")
-                    else:
-                        normalized, definition = options[0]
-                        if normalized is None:
-                            only_key = _empty_normalized()
-                            only_key["author"], only_key["year"] = key
-                            record = _new_record(
-                                text, "author_year", pos, end, only_key,
-                                reason="unsupported_definition")
-                        else:
-                            line_index = bisect_right(paragraph_starts, pos) - 1
-                            record = _new_record(
-                                text, "author_year", pos, end, normalized.copy(),
-                                definition=definition,
-                                corridor=paragraph_by_line[line_index])
-                    surfaces.append((pos, end, record))
-                    pos = end
+        if normalized["doi"] is not None:
+            if normalized["doi"] not in found or normalized["url"]:
+                found[normalized["doi"]] = normalized
+        else:
+            urls[normalized["url"]] = normalized
+    chosen = found or urls
+    return (next(iter(chosen.values())) if len(chosen) == 1 else None), len(chosen)
+
+
+def _clean_title(value):
+    value = value.replace("*", "").strip(" \t_")
+    while True:
+        shorter = _TITLE_TAIL.sub("", value).rstrip()
+        if shorter == value:
+            break
+        value = shorter
+    value = value.rstrip(".,").strip()
+    if not value or len(value) > 512 or _NOT_TITLE.search(value) or any(
+            unicodedata.category(ch) == "Cc" for ch in value):
+        return None
+    return value
+
+
+def _sentence_title(rest):
+    """The first sentence of a reference body, or None when it does not end."""
+    question = None
+    for match in re.finditer(r"[.?!](?=[*_]{0,2}(?:\s|$))", rest[:1200]):
+        end = match.start()
+        if match.group() != ".":
+            if question is None:
+                question = end + 1
+            continue
+        word = re.search(r"[^\W_]*$", rest[max(0, end - 30):end]).group()
+        following = rest[end + 1:].lstrip("*_ \t")
+        resumes = following[:1].islower() and not re.match(r"https?\s?:|doi|arxiv", following,
+                                                           re.IGNORECASE)
+        if (len(word) == 1 and word.isalpha()) or word.casefold() in _ABBREVIATIONS \
+                or resumes:
+            continue
+        # `Who decides? Journal of X, 3(1), 1-9.` ends at the question mark.
+        if question is not None and re.search(
+                r",\s*(?:[*_]|[A-Z][a-z]+ )?[0-9]", rest[question:end]):
+            return rest[:question]
+        return rest[:end]
+    return rest[:question] if question is not None else None
+
+
+def _last_name(value):
+    words = value.replace(".", ". ").split()
+    index = len(words) - 1
+    while index > 0 and words[index - 1].casefold() in _PARTICLES:
+        index -= 1
+    return " ".join(words[max(index, 0):])
+
+
+def _given_first(value):
+    """Surnames of a `Given Surname, Given Surname, and ...` list, or None."""
+    names = []
+    for part in re.split(r",\s*(?:and |& )?|\s(?:and|&)\s", value):
+        part = part.strip()
+        words = part.split()
+        if (not _GIVEN_FIRST.fullmatch(part) or words[0].casefold() in _PARTICLES or any(
+                not word[0].isupper() and word not in _PARTICLES for word in words)):
+            return None
+        names.append(_last_name(part))
+    return names or None
+
+
+def _authors(value):
+    """Return (surname keys, display name of the first author, has-et-al) or None."""
+    value = _ROLE.sub("", value).strip(" ,")
+    if not value or len(value) > 3000:
+        return None
+    et_al = bool(_ET_AL.search(value))
+    value = _ET_AL.sub("", value)
+    surnames = []
+    pos = 0
+    while pos < len(value):
+        match = _INVERTED.match(value, pos)
+        if match is None:
+            break
+        surnames.append(match.group(1))
+        pos = match.end()
+        while pos < len(value) and value[pos - 1] == " ":
+            pos -= 1  # an initial may have taken the space that starts the gap
+        if pos == len(value):
+            break
+        gap = _AUTHOR_GAP.match(value, pos)
+        if gap is None or gap.end() == pos:
+            break
+        pos = gap.end()
+    if surnames and pos >= len(value):
+        return surnames, surnames[0], et_al
+    if re.search(r"[0-9\"\u201c\u201d]", value):
+        return None  # a title or a journal, not an author list
+    given_first = _given_first(value.rstrip("."))
+    if given_first and len(given_first) > 1:
+        return given_first, given_first[0], et_al
+    first = _FIRST_INVERTED.match(value)
+    if first and first.group(2).strip(" .").casefold() not in ("inc", "ltd", "llc", "et al"):
+        names = [first.group(1)]
+        given = first.group(2)
+        lead = re.split(r"\s(?:and|&)\s", given, maxsplit=1)
+        rest = value[first.end():]
+        others = [lead[1]] if len(lead) > 1 else []
+        others += [part for part in re.split(r",\s*(?:and |& )?|\s(?:and|&)\s", rest) if part.strip()]
+        names += [_last_name(other) for other in others]
+        return names, names[0], et_al
+    if re.search(r"[^\W\d_]{2,}\. ", value) or len(value.split()) > 15:
+        return None  # more than one sentence is not an organization's name
+    return [value.rstrip(".")], value.rstrip("."), et_al
+
+
+def _plain_lead(body):
+    """Authors that open an undated entry, `Lovelace, Ada. Title...`, with their end.
+
+    An initial just before the title hides where the authors stop, so such an entry
+    stays unread rather than being looked up under its publisher's name.
+    """
+    lead = _sentence_title(body)
+    if not lead or len(lead) > 3000 or re.search(
+            r"[0-9\"\u201c]|[^\W\d_]{2}\.[^\W\d_]", lead):
+        return None  # digits, a quoted title, or sentences a PDF ran together
+    plain = _ET_AL.sub("", lead)
+    et_al = plain != lead
+    names = _given_first(plain)
+    if names:
+        # One name may be an organization, which has no surname.
+        return names, names[0] if len(names) > 1 else plain, et_al, len(lead)
+    inverted = _FIRST_INVERTED.match(plain)
+    given = inverted.group(2).split() if inverted else []
+    if not given or not all(word[0].isupper() or word in _PARTICLES or word in ("and", "&")
+                            for word in given) or any(
+            len(word.rstrip(".")) == 1 for word in given[:-1]):
+        return None
+    authors = _authors(plain)
+    return (*authors, len(lead)) if authors else None
+
+
+def _citation_keys(names, et_al):
+    """The in-text spellings that name this author list."""
+    parts = [_key(_name_tokens(name)) for name in names]
+    if not all(parts):
+        return set()
+    keys = set()
+    if not et_al:
+        joined = ()
+        for index, part in enumerate(parts):
+            if index and index == len(parts) - 1:
+                joined += ("&",)
+            joined += part
+        keys.add(joined)
+    if et_al or len(parts) > 1:
+        keys.add(parts[0] + ("et al",))
+    return keys
+
+
+def _entry(text, breaks=(), *, note=False):
+    """Parse one reference entry; `normalized` is None when nothing can be looked up.
+
+    A note may be prose (`See Smith (2020), who ...`), so its author must look like
+    a bibliography author before the note is read as one reference.
+    """
+    entry = {"label": None, "keys": set(), "author": None, "year": None,
+             "year_key": None, "normalized": None, "structured": False}
+    start = 0
+    label = _ENTRY_LABEL.match(text)
+    if label:
+        entry["label"] = next(group for group in label.groups() if group).lstrip("0")
+        start = label.end()
+    else:
+        bullet = _BULLET.match(text)
+        if bullet:
+            start = bullet.end()
+    body = re.sub(r"\s", " ", re.sub(r"(?<=[^\W\d_])-\n(?=[a-z])", "", text[start:]))
+    title = None
+    date = _ENTRY_DATE.search(body[:3000])
+    if date and date.start() > 0:
+        lead = body[:date.start()].strip()
+        listed = (not note or lead.endswith(".") or _INVERTED.match(lead)
+                  or _FIRST_INVERTED.match(lead))
+        authors = _authors(lead) if listed else None
+        if authors and not _BARE_START.search(authors[1]) and len(authors[1]) <= 200:
+            names, entry["author"], et_al = authors
+            entry["year_key"] = (date.group("paren") or date.group("plain")).casefold().replace(" ", "")
+            entry["year"] = _year_value(entry["year_key"])
+            entry["keys"] = _citation_keys(names, et_al)
+            entry["structured"] = True
+            rest = body[date.end():].lstrip(" .,")
+            quoted = _QUOTED_TITLE.match(rest)
+            title = (next(group for group in quoted.groups() if group) if quoted
+                     else _sentence_title(rest))
+    if not entry["structured"]:
+        vancouver = _VANCOUVER.match(body)
+        if vancouver:
+            entry["author"] = re.match(_NAME, body).group().rsplit(" ", 1)[0]
+            entry["year"] = vancouver.group("year")
+            title = vancouver.group("title")
+            entry["structured"] = True
+        else:
+            quoted = _QUOTED_TITLE.search(body[:3000])
+            if quoted:
+                title = next(group for group in quoted.groups() if group)
+                lead = (re.match(rf"({_NAME}), [^\W\d_]", body)
+                        or re.match(rf"(?:[^\W\d_]\.[ -]?)+({_NAME})(?=,| and | et al)", body))
+                entry["author"] = lead.group(1) if lead else None
+                years = set(re.findall(r"(?<![\w-])[12][0-9]{3}(?![\w-])", body[quoted.end():]))
+                entry["year"] = years.pop() if len(years) == 1 else None
+                entry["structured"] = lead is not None
+    if not entry["structured"] and title is None and not note:
+        # `Ada Lovelace and Jan van Dyck. A title. Venue, 2016.`
+        lead = _plain_lead(body)
+        years = re.findall(r"(?<![\w:/.-])[12][0-9]{3}(?![\w-])", body[lead[3]:]) if lead else []
+        title = _sentence_title(body[lead[3] + 1:].lstrip()) if years else None
+        # More names here mean the lead stopped early at an abbreviated one.
+        if title is not None and not (re.search(r",? and ", title) and _given_first(title)):
+            names, entry["author"], et_al, _ = lead
+            entry["year"] = entry["year_key"] = years[-1]
+            entry["keys"] = _citation_keys(names, et_al)
+            entry["structured"] = True
+        else:
+            title = None
+    title = _clean_title(title) if title else None
+    offset = start
+    locator, count = _entry_locators(text[offset:], {pos - offset for pos in breaks})
+    if count > 1 or (locator is None and not (title and entry["structured"])):
+        return entry
+    normalized = locator.copy() if locator else _empty_normalized()
+    normalized.update(title=title, author=entry["author"], year=entry["year"])
+    entry["normalized"] = normalized
+    return entry
+
+
+def _starts_entry(line):
+    if _ENTRY_LABEL.match(line) or _BULLET.match(line):
+        return True
+    date = _ENTRY_DATE.search(line[:600])
+    if not line[0].isalpha():
+        return False
+    if re.match(rf"{_NAME}, {_WORD_CHARS}[^.]{{0,200}}\. ?[\"\u201c]", line):
+        return True
+    if not date or not date.start():
+        return False
+    lead = line[:date.start()].strip()
+    return bool(_INVERTED.match(lead) or _FIRST_INVERTED.match(lead)
+                or (date.group("paren") and lead.endswith(".") and "," not in lead))
+
+
+def _entry_blocks(text, lines, mask):
+    """Group section lines into entries, joining wrapped lines conservatively.
+
+    Joining too little yields a visible unread fragment. Joining too much would
+    hide an entry, so a line joins only when the previous one looks unfinished, or
+    when the list labels its entries and this line has no label.
+    """
+    labelled = sum(bool(_ENTRY_LABEL.match(text[start:end])) for start, end, _ in lines[:60]) > 1
+    blocks = []
+    previous = None
+    for start, end, _ in lines:
+        line = text[start:end]
+        if (mask[start:start + 1] == b"\x01" or not line.strip()
+                or re.fullmatch(r"\s*(?:[0-9]{1,4}|[=-]{3,})\s*", line)
+                or _HEADING.match(line) or _SECTION_NAME.fullmatch(line.strip())):
+            previous = None
+            continue
+        joins = False
+        stripped = (previous or "").rstrip()
+        if previous is None:
+            pass
+        elif labelled:
+            joins = not _ENTRY_LABEL.match(line) and len(blocks[-1][2]) < 12
+        elif stripped[-1] in ",;:&-/" or stripped.endswith(" and"):
+            joins = True
+        elif not _starts_entry(line):
+            tail = stripped.split()[-1]
+            unfinished = stripped[-1] not in ".)" and not _BARE_START.match(tail)
+            cut_locator = (_BARE_START.match(tail) is not None and stripped[-1] != "."
+                           and len(line.split()) == 1)
+            joins = line[0] in " \t" or unfinished or cut_locator
+        if joins:
+            blocks[-1][2].append(end)
+            blocks[-1][3].append(blocks[-1][1])
+            blocks[-1][1] = end
+        else:
+            blocks.append([start, end, [end], []])
+        previous = line
+    return [(start, end, breaks) for start, end, _, breaks in blocks]
+
+
+def _reference_sections(text, lines, mask):
+    """Yield (heading line, first line, stop line) for each reference section."""
+    def section_end(index, level):
+        stop = index + 1
+        while stop < len(lines):
+            line = text[lines[stop][0]:lines[stop][1]]
+            other = _HEADING.match(line)
+            if mask[lines[stop][0]:lines[stop][0] + 1] != b"\x01" and (
+                    (other and (not level or len(other.group(1)) <= level))
+                    or _SECTION_END.fullmatch(line.strip())):
+                break
+            stop += 1
+        return stop
+
+    sections, passed_over = [], None
+    index = 0
+    while index < len(lines):
+        start, end, _ = lines[index]
+        heading = None if mask[start:start + 1] == b"\x01" else _SECTION_NAME.fullmatch(
+            text[start:end].strip())
+        if heading is None:
+            index += 1
+            continue
+        level = len(heading.group("level") or "")
+        if not level:
+            # A contents page also prints a bare "References" line; a real list
+            # is followed by something dated or locatable.
+            following = []
+            for a, b, _ in lines[index + 1:index + 12]:
+                line = text[a:b].strip()
+                if _HEADING.match(line) or _SECTION_NAME.fullmatch(line) or len(following) == 4:
+                    break
+                if line:
+                    following.append(line)
+            dated = sum(bool(re.search(r"\b(?:1[5-9]|20)[0-9]{2}\b", line)) for line in following)
+            if dated < 2 and not any(_starts_entry(line) or _BARE_START.search(line)
+                                     for line in following):
+                passed_over = index
+                index += 1
+                continue
+        stop = section_end(index, level)
+        sections.append((index, index + 1, stop))
+        index = stop
+    if not sections and passed_over is not None:
+        # Nothing looked like an entry, so list the lines as unread, not as absent.
+        sections.append((passed_over, passed_over + 1, section_end(passed_over, 0)))
+    return sections
+
+
+def _references(text, lines, mask):
+    entries = []
+    for heading, first, stop in _reference_sections(text, lines, mask):
+        for start, end, breaks in _entry_blocks(text, lines[first:stop], mask):
+            entry = _entry(text[start:end], [pos - start for pos in breaks])
+            entry.update(span=(start, end), claimed=False)
+            entries.append(entry)
+        _mark(mask, lines[heading][0], lines[stop - 1][2])
+    return entries
+
+
+def _footnote_definitions(text, lines, mask):
+    definitions = {}
+    index = 0
+    while index < len(lines):
+        start, end, _ = lines[index]
+        match = None if mask[start:start + 1] == b"\x01" else re.match(
+            r" {0,3}\[\^([A-Za-z0-9_-]{1,32})\]:", text[start:end])
+        if match is None:
+            index += 1
+            continue
+        after = index + 1
+        while after < len(lines) and text[lines[after][0]:lines[after][1]].startswith(("\t", "    ")):
+            after += 1
+        stop = lines[after - 1][1]
+        body = start + match.end()
+        breaks = [line[1] - body for line in lines[index:after - 1]]
+        entry = _entry(text[body:stop], breaks, note=True)
+        entry.update(span=(start, stop), claimed=False, whole=False, locator=None)
+        # A note may be prose with citations of its own. Those stay readable;
+        # a note that is one reference is consumed whole.
+        _mark(mask, start, body)
+        if entry["normalized"] is not None:
+            if entry["structured"] or not re.search(r"\s", text[body:stop].strip()):
+                _mark(mask, body, stop)
+                entry["whole"] = True
+            else:
+                entry["locator"] = (body, stop)
+        definitions.setdefault(match.group(1), []).append(entry)
+        index = after
+    return definitions
+
+
+def _new_record(text, kind, start, end, normalized=None, *,
+                reason=None, definition=None, corridor=None):
+    return {
+        "kind": kind,
+        "status": "ambiguous" if reason else "extracted",
+        "reason": reason,
+        "span": _span(start, end),
+        "raw_citation_text": text[start:end],
+        "normalized_citation": normalized if normalized is not None else _empty_normalized(),
+        "definition_span": definition,
+        "quote_span": None,
+        "claim_corridor_span": corridor,
+        "attachment_method": "paragraph" if corridor is not None else "none",
+    }
+
+
+class _Scan:
+    """One extraction: the text, its masks and the surfaces found so far."""
+
+    def __init__(self, text):
+        self.text = text
+        self.lines = _lines(text)
+        self.used = _code_mask(text, self.lines)
+        self.entries = _references(text, self.lines, self.used)
+        self.footnotes = _footnote_definitions(text, self.lines, self.used)
+        self.starts, self.by_line = _paragraphs(text, self.lines)
+        self.surfaces = []
+        self.by_name = {}
+        self.by_label = {}
+        for entry in self.entries:
+            if entry["label"] is not None:
+                self.by_label.setdefault(entry["label"], []).append(entry)
+            for key in entry["keys"]:
+                self.by_name.setdefault(entry["year_key"], {}).setdefault(key, []).append(entry)
+
+    def corridor(self, pos):
+        return self.by_line[bisect_right(self.starts, pos) - 1]
+
+    def emit(self, start, end, record):
+        _mark(self.used, start, end)
+        self.surfaces.append((start, end, record))
+
+    def unread(self, kind, start, end):
+        self.emit(start, end, _new_record(self.text, kind, start, end,
+                                          reason="unsupported_syntax"))
+
+    def defined(self, kind, start, end, options, *, literal=None):
+        """A record for a surface whose details come from a definition elsewhere."""
+        reason = (None if len(options) == 1 and options[0]["normalized"] is not None
+                  else "missing_definition" if not options
+                  else "multiple_definitions" if len(options) > 1
+                  else "unsupported_definition")
+        if len(options) == 1:
+            options[0]["claimed"] = True
+        if reason:
+            record = _new_record(self.text, kind, start, end, literal, reason=reason)
+        else:
+            record = _new_record(
+                self.text, kind, start, end, options[0]["normalized"].copy(),
+                definition=_span(*options[0]["span"]),
+                corridor=None if kind == "footnote" else self.corridor(start))
+        self.emit(start, end, record)
+
+    # --- Brackets: footnotes, numbers, citation keys and links ---------------
+
+    def brackets(self):
+        text, used = self.text, self.used
+        for match in _CITEKEY.finditer(text):
+            if (1 not in used[match.start():match.end()]
+                    and not (match.group()[0] == "[" and text.startswith("(", match.end()))):
+                self.unread("citekey", match.start(), match.end())
+        pos = text.find("[")
+        while pos >= 0:
+            if not used[pos] and not _escaped(text, pos):
+                pos = self._bracket(pos)
+            else:
+                pos += 1
+            pos = text.find("[", pos)
+        for entry in (entry for options in self.footnotes.values() for entry in options):
+            # The note's marker already carries its locator; do not list it twice.
+            if entry["claimed"] and entry["locator"]:
+                found = _BARE_START.search(text, *entry["locator"])
+                while found:
+                    end = max(_bare_token(text, found.start(), entry["locator"][1])[2], found.end())
+                    _mark(used, found.start(), end)
+                    found = _BARE_START.search(text, end, entry["locator"][1])
+
+    def _bracket(self, pos):
+        text = self.text
+        note = _FOOTNOTE.match(text, pos)
+        if note:
+            self.defined("footnote", pos, note.end(), self.footnotes.get(note.group(1), []))
+            return note.end()
+        numeric = _NUMERIC.match(text, pos)
+        if numeric:
+            parts = list(_NUMERIC_PART.finditer(text, pos + 1, numeric.end() - 1))
+            for part in parts:
+                start, end = ((pos, numeric.end()) if len(parts) == 1
+                              else (part.start(), part.end()))
+                if part.group().isalnum() or part.group()[0].isalpha():
+                    self.defined("numeric", start, end,
+                                 self.by_label.get(part.group().lstrip("0"), []))
+                else:
+                    self.unread("numeric", start, end)
+            _mark(self.used, pos, numeric.end())
+            return numeric.end()
+        label = _BRACKET.match(text, pos)
+        if label is None:
+            return pos + 1
+        if not text.startswith("(", label.end()):
+            self.surfaces.append((pos, label.end(), None))  # blocks quote association only
+            return pos + 1
+        close = self._destination_end(label.end())
+        if close is None:
+            return pos + 1
+        end = close + 1
+        if pos and text[pos - 1] == "!" and not _escaped(text, pos - 1):
+            self.emit(pos, end, None)
+            return end
+        destination = text[label.end() + 1:close].strip()
+        destination = re.sub(r"\s+(?:\"[^\"]*\"|'[^']*')$", "", destination)
+        if destination.startswith("<") and destination.endswith(">"):
+            destination = destination[1:-1]
+        normalized = _locator(destination)
+        if normalized is not None and label.group()[1:-1].strip():
+            self.emit(pos, end, _new_record(text, "markdown_link", pos, end, normalized,
+                                            corridor=self.corridor(pos)))
+        elif _BARE_START.match(destination):
+            self.unread("markdown_link", pos, end)
+        else:
+            _mark(self.used, label.end(), end)  # a local link; its label is still prose
+            self.surfaces.append((pos, end, None))
+            return pos + 1
+        return end
+
+    def _destination_end(self, opener):
+        depth = 0
+        for pos in range(opener, min(len(self.text), opener + 2200)):
+            ch = self.text[pos]
+            if ch == "\n" or self.used[pos]:
+                return None
+            if ch == "(":
+                depth += 1
+                if depth > 4:
+                    return None
+            elif ch == ")":
+                depth -= 1
+                if depth == 0:
+                    return pos
+        return None
+
+    # --- Bare DOIs and URLs --------------------------------------------------
+
+    def locators(self):
+        text, used = self.text, self.used
+        pos = 0
+        while True:
+            match = _BARE_START.search(text, pos)
+            if match is None:
+                return
+            pos = match.start()
+            if used[pos]:
+                pos += 1
+                continue
+            _, token, stop = _bare_token(text, pos, len(text))
+            masked = used.find(1, pos, stop)
+            token_start = stop if not token else text.index(token, pos)
+            end = token_start + len(token)
+            if masked >= 0:
+                stop = max(masked, pos + 1)
+                end = min(end, stop)
+            kind = "url" if text[pos:pos + 4].lower() == "http" else "doi"
+            # A PDF can glue a note number to a URL (`2https://...`) or break one
+            # just before `doi.org/`; both still leave a whole locator.
+            before = text[pos - 1:pos]
+            boundary = not _escaped(text, pos) and (
+                not before or (kind == "url" and before.isdigit())
+                or text[max(0, pos - 8):pos].casefold() == "doi.org/"
+                or not (before.isalnum() or before in "_/"))
+            normalized = _locator(token) if boundary and masked < 0 else None
+            if text[max(0, pos - 5):pos].casefold() in ('src="', "src='"):
+                self.emit(pos, max(end, pos + 1), None)
+            elif normalized is not None:
+                self.emit(pos, end, _new_record(text, kind, pos, end, normalized,
+                                                corridor=self.corridor(pos)))
+            elif end > pos:
+                self.unread(kind, pos, end)
+            pos = max(stop, pos + 1)
+
+    # --- Author-year citations -----------------------------------------------
+
+    def author_years(self):
+        text, used = self.text, self.used
+        closers = {"(": ")", "[": "]"}
+        pairs, stack = {}, []
+        tokens = [m for m in _SCAN_TOKEN.finditer(text) if not used[m.start()]]
+        for match in tokens:
+            value = match.group()
+            if value in closers:
+                stack.append(match.start())
+            elif value in ")]":
+                if stack and closers[text[stack[-1]]] == value:
+                    pairs[stack.pop()] = match.start()
+            elif value[0] == "\n":
+                stack = []
+        stack, groups = [], {}
+        for match in tokens:
+            value = match.group()
+            if value in closers:
+                if match.start() in pairs:
+                    stack.append(match.start())
+            elif value in ")]":
+                if stack and pairs[stack[-1]] == match.start():
+                    stack.pop()
+            elif value[0] != "\n" and stack:
+                self._year(match, stack, groups)
+        for opener, found in groups.items():
+            self._emit_group(opener, pairs[opener], found)
+
+    def _year(self, match, stack, groups):
+        text = self.text
+        opener = stack[-1]
+        found = groups.setdefault(opener, [])
+        start, end = match.span()
+        if re.match(r"\s?[\u2013-]\s?[0-9]{2,4}(?![0-9])", text[end:end + 8]):
+            return  # a span of years
+        years = [value.casefold().replace(" ", "") for value in
+                 (match.group("second"), match.group("first"), match.group("undated")) if value]
+        inside = text[opener + 1:start]
+        if found and re.fullmatch(r"\s*(?:[,;&]|,?\s*and\s)\s*", text[found[-1]["end"]:start]):
+            left_end, narrative = found[-1]["left_end"], found[-1]["narrative"]
+            follows = True
+        else:
+            follows = False
+            narrative = not inside.strip()
+            left_end = opener if narrative else start
+        if follows and not found[-1]["narrative"]:
+            floor = opener + 1
+        elif narrative:
+            floor = stack[-2] + 1 if len(stack) > 1 else 0
+        else:
+            floor = opener + 1
+        floor = max(floor, left_end - 250, self.corridor(left_end)["start"])
+        blocked = self.used.rfind(1, floor, left_end)
+        floor = max(floor, blocked + 1)
+        while 0 < floor < left_end and text[floor - 1].isalnum() and text[floor].isalnum():
+            floor += 1  # never start inside a word
+        left = text[floor:left_end]
+        if left.rstrip()[-1:] in (";", ":"):
+            return
+        tokens = _name_tokens(left, floor)
+        name_start, options, author = self._match(tokens, years)
+        if name_start is None:
+            rest = text[end:end + 1]
+            if rest not in (",", ";", ":", ")", "]"):
+                return
+            name_start, author = self._looks_named(tokens, left, floor, narrative)
+            if name_start is None:
+                return
+        found.append({"start": name_start, "end": end, "left_end": left_end,
+                      "year_start": start, "narrative": narrative, "follows": follows,
+                      "options": options, "author": author, "year": _year_value(years[-1])})
+
+    def _match(self, tokens, years):
+        """The longest run of names, ending at the year, that a reference uses."""
+        for year in years:
+            names = self.by_name.get(year)
+            if not names:
+                continue
+            for index in range(max(0, len(tokens) - 40), len(tokens)):
+                key = tokens[index][0]
+                if key in (",", "&", "et al"):
                     continue
-        if _bare_prefix(text, pos):
-            end = pos
-            while end < size and not text[end].isspace() and text[end] not in _BARE_STOP:
-                end += 1
-            token = _trim_bare(text[pos:end])
-            emission_end = pos + len(token)
-            boundary = (pos == 0 or not (text[pos - 1].isalnum()
-                        or text[pos - 1] in "_/" or _escaped(text, pos)))
-            normalized = _locator(token) if boundary else None
-            record = None
-            if (normalized is not None and emission_end > pos
-                    and not (1 in base_mask[pos:emission_end]
-                             or 1 in bracket_mask[pos:emission_end]
-                             or 1 in quote_mask[pos:emission_end])):
-                kind = "url" if normalized["url"] is not None else "doi"
-                line_index = bisect_right(paragraph_starts, pos) - 1
-                record = _new_record(
-                    text, kind, pos, emission_end, normalized,
-                    corridor=paragraph_by_line[line_index])
-            surfaces.append((pos, max(emission_end, pos + 1), record))
-            pos = max(end, pos + 1)
+                options = names.get(_key(tokens[index:]))
+                if not options or self._more_names_before(tokens, index):
+                    continue
+                return tokens[index][2], options, options[0]["author"]
+        return None, [], None
+
+    @staticmethod
+    def _more_names_before(tokens, index):
+        """Whether the text names someone the candidate reference does not."""
+        if not index:
+            return False
+
+        def named(token):
+            return token[1][0].isupper() and token[0] not in _NOT_NAMES
+
+        previous = tokens[index - 1]
+        if previous[0] in _PARTICLES and not previous[1][0].isupper():
+            return True
+        if index < 2 or not named(tokens[index - 2]):
+            return False
+        joined = any(token[0] in ("&", "et al") for token in tokens[index:])
+        return previous[0] == "&" or (previous[0] == "," and joined)
+
+    @staticmethod
+    def _looks_named(tokens, left, floor, narrative):
+        """Start and literal name of a citation-like run, or (None, None)."""
+        if not narrative and re.search(r"[\"\u201d*_]\s*,?\s*$", left):
+            return floor, None  # cited by title
+        if not tokens:
+            return None, None
+        index = len(tokens)
+        listed = False
+        while index:
+            key, original, _, _ = tokens[index - 1]
+            if key in ("&", "et al"):
+                listed = True
+            elif key == ",":
+                if not listed:
+                    break
+            elif original[0].isupper():
+                if key in _NOT_NAMES:
+                    break
+            elif not (index < len(tokens) and (key in _PARTICLES or (
+                    key in _JOINERS and index > 1 and tokens[index - 2][1][0].isupper()))):
+                break
+            index -= 1
+        run = tokens[index:]
+        while run and (run[0][0] in (",", "&", "et al") or (
+                run[0][0] in _JOINERS and run[0][0] not in _PARTICLES)):
+            run = run[1:]
+        if not any(token[1][0].isupper() for token in run):
+            # `(hooks, 1994)`: an uncapitalized name counts only when it stands alone.
+            whole = [token for token in tokens if token[0] != ","]
+            if (narrative or len(whole) != 1 or whole[0][0] in _NOT_NAMES
+                    or not left.rstrip().endswith(",")):
+                return None, None
+            run = whole
+        name = []
+        for token in run:
+            if token[0] in (",", "&", "et al"):
+                break
+            name.append(re.sub("['\u2019]s?$", "", token[1]))
+        return run[0][2], " ".join(name)[:200]
+
+    def _emit_group(self, opener, closer, found):
+        text = self.text
+        for index, item in enumerate(found):
+            start = item["year_start"] if item["follows"] else item["start"]
+            end = item["end"]
+            if len(found) == 1:
+                tail = text[end:closer]
+                clean = (_AFTER_YEAR.fullmatch(tail) and not _BARE_START.search(tail)
+                         and 1 not in self.used[end:closer + 1])
+                if item["narrative"]:
+                    if clean:
+                        end = closer + 1
+                elif clean and _SIGNAL.fullmatch(text[opener + 1:start]):
+                    start, end = opener, closer + 1
+            if 1 in self.used[start:end]:
+                # Nested inside an outer citation that was already recorded.
+                start = item["year_start"]
+                if 1 in self.used[start:end]:
+                    continue
+            literal = _empty_normalized()
+            literal["author"], literal["year"] = item["author"], item["year"]
+            self.defined("author_year", start, end, item["options"], literal=literal)
+
+    # --- Entries no citation reached -----------------------------------------
+
+    def unclaimed(self):
+        notes = [entry for options in self.footnotes.values() for entry in options
+                 if entry["whole"]]
+        for entry in self.entries + notes:
+            if entry["claimed"]:
+                continue
+            start, end = entry["span"]
+            normalized = entry["normalized"]
+            self.surfaces.append((start, end, _new_record(
+                self.text, "reference", start, end,
+                normalized.copy() if normalized else None,
+                reason=None if normalized else "unsupported_definition")))
+
+
+def _quotes(text, lines, used):
+    """Paired quotation marks within one paragraph, as (start, end, close end)."""
+    quotes = []
+    opened = None
+    for start, end, _ in lines:
+        if not text[start:end].strip(" \t"):
+            opened = None
             continue
-        pos += 1
+        for match in re.finditer("[\"\u201c\u201d]", text[start:end]):
+            pos = start + match.start()
+            if used[pos] or _escaped(text, pos):
+                continue
+            ch = match.group()
+            if ch == "\u201c" and (opened is None or text[opened] == ch):
+                opened = pos
+            elif opened is not None and ch == {'"': '"', "\u201c": "\u201d"}[text[opened]]:
+                if pos > opened + 1:
+                    quotes.append((opened + 1, pos, pos + 1))
+                opened = None
+            elif opened is None and ch == '"' and not (pos and text[pos - 1].isdigit()):
+                opened = pos
+    return quotes
 
 
 def _associate_quotes(text, surfaces, quotes):
@@ -596,7 +1205,7 @@ def _associate_quotes(text, surfaces, quotes):
 
 
 def extract_citations(text: str, *, media_type: str = "text/markdown") -> dict:
-    """Return admitted citation surfaces and syntactically associated quote spans."""
+    """Return recognized and unread citation surfaces with associated quote spans."""
     if not isinstance(text, str):
         raise TypeError("text must be str")
     if not isinstance(media_type, str):
@@ -605,7 +1214,7 @@ def extract_citations(text: str, *, media_type: str = "text/markdown") -> dict:
         raise CitationExtractionError("text exceeds extraction limit")
     if "\r" in text or any(0xD800 <= ord(ch) <= 0xDFFF for ch in text):
         raise CitationExtractionError("text must be LF-normalized Unicode scalar content")
-    result = {"schema_version": 1, "grammar": "m1-local-v1",
+    result = {"schema_version": 2, "grammar": GRAMMAR,
               "status": "no_matches", "coverage": "admitted_syntax_only",
               "citations": []}
     if media_type not in ("text/plain", "text/markdown"):
@@ -613,18 +1222,13 @@ def extract_citations(text: str, *, media_type: str = "text/markdown") -> dict:
         return result
     if not text:
         return result
-    lines = _lines(text)
-    base_mask = _code_mask(text, lines)
-    references, footnotes = _references_and_definitions(text, lines, base_mask)
-    paragraph_starts, paragraph_by_line = _paragraphs(text, lines)
-    bracket_mask, surfaces = _brackets(
-        text, lines, base_mask, paragraph_starts, paragraph_by_line, footnotes)
-    quote_mask, quotes = _quotes(text, lines, base_mask, bracket_mask)
-    surfaces = [surface for surface in surfaces
-                if 1 not in quote_mask[surface[0]:surface[1]]]
-    _surface_scan(text, base_mask, bracket_mask, quote_mask, references,
-                  paragraph_starts, paragraph_by_line, surfaces)
-    result["citations"] = _associate_quotes(text, surfaces, quotes)
+    scan = _Scan(text)
+    quotes = _quotes(text, scan.lines, scan.used)
+    scan.brackets()
+    scan.locators()
+    scan.author_years()
+    scan.unclaimed()
+    result["citations"] = _associate_quotes(text, scan.surfaces, quotes)
     if result["citations"]:
         result["status"] = "recognized_surfaces"
     return result

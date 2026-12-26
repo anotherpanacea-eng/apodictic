@@ -12,6 +12,7 @@ Thresholds:
 """
 
 import re
+import unicodedata
 from difflib import SequenceMatcher
 
 
@@ -52,10 +53,31 @@ def _author_match(query_author: str, candidate_authors: list[str]) -> bool:
     if not query_author:
         return True  # No author constraint
     q_surname = _extract_surname(query_author)
+    q_words = _name_words(query_author.split(",")[0])
     for ca in candidate_authors:
         if _extract_surname(ca) == q_surname:
             return True
+        # Providers disagree about particles, accents and double surnames, so
+        # `van der Berg` must still meet `Jan van der Berg` and `Berg, J.`. An
+        # organization is compared whole, since its last word is not a surname.
+        c_words = _name_words(ca.split(",")[0])
+        if q_words and c_words and (
+                c_words[-len(q_words):] == q_words
+                or (len(q_words) > 1 and set(q_words[:-len(c_words)]) <= _PARTICLES
+                    and q_words[-len(c_words):] == c_words)):
+            return True
     return False
+
+
+_PARTICLES = {'van', 'von', 'de', 'del', 'della', 'der', 'den', 'di', 'da', 'dos',
+              'du', 'la', 'le', 'el', 'al', 'ter', 'ten', 'zu'}
+
+
+def _name_words(name: str) -> list[str]:
+    """Lowercase words of a name without accents or punctuation."""
+    plain = "".join(ch for ch in unicodedata.normalize("NFKD", name)
+                    if not unicodedata.combining(ch))
+    return re.sub(r"[^\w\s]", " ", plain.replace("'", "").replace("\u2019", "")).casefold().split()
 
 
 def _year_match(query_year: str, candidate_year: str, tolerance: int = 1) -> bool:
@@ -78,6 +100,8 @@ def _extract_metadata_crossref(item: dict) -> dict:
     authors = []
     for a in item.get("author", []):
         family = a.get("family", "")
+        if not family and isinstance(a.get("name"), str):
+            family = a["name"]  # an organization
         given = a.get("given", "")
         authors.append(f"{family}, {given}" if given else family)
 
@@ -140,7 +164,19 @@ def _extract_metadata_openalex(work: dict) -> dict:
     }
 
 
+def _extract_metadata_core(hit: dict) -> dict:
+    """Extract normalized metadata from a CORE result."""
+    return {
+        "title": hit.get("title", ""),
+        "authors": [a.get("name", "") for a in hit.get("authors", [])],
+        "year": str(hit.get("yearPublished", "") or ""),
+        "doi": hit.get("doi") if isinstance(hit.get("doi"), str) else "",
+        "abstract": hit.get("abstract", ""),
+    }
+
+
 EXTRACTORS = {
+    "core": _extract_metadata_core,
     "crossref": _extract_metadata_crossref,
     "s2": _extract_metadata_s2,
     "openalex": _extract_metadata_openalex,

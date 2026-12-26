@@ -26,7 +26,7 @@ NORMAL_KEYS = {"doi", "url", "title", "author", "year"}
 
 
 def result(records, status=None):
-    return {"schema_version": 1, "grammar": "m1-local-v1",
+    return {"schema_version": 2, "grammar": "m1-local-v2",
             "status": status or ("recognized_surfaces" if records else "no_matches"),
             "coverage": "admitted_syntax_only", "citations": records}
 
@@ -46,6 +46,167 @@ def record(kind, text, start, end, *, doi=None, url=None, title=None,
         "claim_corridor_span": span(corridor),
         "attachment_method": "paragraph" if corridor else "none",
     }
+
+
+def readings(text):
+    return [(row["kind"], row["reason"], row["raw_citation_text"])
+            for row in api.extract_citations(text)["citations"]]
+
+
+REFERENCES = """
+References
+
+Smith, A. (2020). Alpha beta: A story (2nd ed.). Oxford University Press.
+Smith, A. B., & Jones, C. (2020). Who decides? Journal of Y, 4(2), 10-19. https://doi.org/10.1234/beta.
+Lee, A., Kim, B., & Park, C. (2019). Gamma delta. *Journal of Z, 1*(1), 1-2.
+van der Berg, J. (2018a). One thing. J, 1, 2.
+van der Berg, J. (2018b). Another thing. J, 1, 2.
+World Health Organization. (2021). Global report. https://example.org/report
+"""
+
+
+class CitationFormTests(unittest.TestCase):
+    """Every citation is either tied to its own reference or listed as unread."""
+
+    def titles(self, sentence):
+        rows = api.extract_citations(sentence + "\n" + REFERENCES)["citations"]
+        return [(row["raw_citation_text"], row["normalized_citation"]["title"])
+                for row in rows if row["kind"] != "reference"]
+
+    def test_common_author_year_forms_reach_their_own_reference(self):
+        cases = {
+            "As Smith (2020) argues": [("Smith (2020)", "Alpha beta: A story")],
+            "in Smith's (2020) view": [("Smith's (2020)", "Alpha beta: A story")],
+            "x (Smith, 2020, p. 4)": [("(Smith, 2020, p. 4)", "Alpha beta: A story")],
+            "x (Smith 2020, 45)": [("(Smith 2020, 45)", "Alpha beta: A story")],
+            "x (see, e.g., Smith, 2020)": [("(see, e.g., Smith, 2020)", "Alpha beta: A story")],
+            "x (Smith & Jones, 2020)": [("(Smith & Jones, 2020)", "Who decides?")],
+            "Smith and Jones (2020, p. 9) say": [("Smith and Jones (2020, p. 9)", "Who decides?")],
+            "x (Lee et al., 2019)": [("(Lee et al., 2019)", "Gamma delta")],
+            "Lee, Kim, and Park (2019) say": [("Lee, Kim, and Park (2019)", "Gamma delta")],
+            "However, Lee and colleagues (2019)": [("Lee and colleagues (2019)", "Gamma delta")],
+            "x (World Health Organization, 2021)":
+                [("(World Health Organization, 2021)", "Global report")],
+            "x (Smith, 2020; Lee et al., 2019)":
+                [("Smith, 2020", "Alpha beta: A story"), ("Lee et al., 2019", "Gamma delta")],
+            "x (van der Berg, 2018a, 2018b)":
+                [("van der Berg, 2018a", "One thing"), ("2018b", "Another thing")],
+            "x Smith\n(2020) wraps": [("Smith\n(2020)", "Alpha beta: A story")],
+        }
+        for sentence, expected in cases.items():
+            with self.subTest(sentence=sentence):
+                self.assertEqual(self.titles(sentence), expected)
+
+    def test_a_citation_never_borrows_a_different_author_list(self):
+        for sentence, raw in (
+            ("Adams and Smith (2020) say", "Adams and Smith (2020)"),
+            ("x (Adams, Smith, & Jones, 2020)", "(Adams, Smith, & Jones, 2020)"),
+            ("x (Berg, 2018a)", "(Berg, 2018a)"),
+            ("x (Smith, 2020a)", "(Smith, 2020a)"),
+            ("x (Lee, 2019)", "(Lee, 2019)"),
+        ):
+            with self.subTest(sentence=sentence):
+                rows = readings(sentence + "\n" + REFERENCES)
+                self.assertEqual(rows[0], ("author_year", "missing_definition", raw))
+
+    def test_dates_and_plain_prose_are_not_citations(self):
+        for text in ("In Paris (March 2020) we met.", "World War II (1939\u20131945) ended.",
+                     "It rose (in 2020) again.", "In (2020) it fell.", "Since 2020 it fell.",
+                     "(3 May 2020)", "It fell (by 2020 it was gone)."):
+            with self.subTest(text=text):
+                self.assertEqual(readings(text), [])
+
+    def test_unreadable_forms_are_listed(self):
+        for text, kind in (("x [@doe99, p. 3]", "citekey"), ("@smith2020 says", "citekey"),
+                           ("x \\citep[3]{foo2020}", "citekey"), ("x [1-3]", "numeric"),
+                           ('x ("Climate change," 2020)', "author_year"),
+                           ("x (hooks, 1994)", "author_year")):
+            with self.subTest(text=text):
+                rows = readings(text)
+                self.assertEqual([row[0] for row in rows], [kind])
+                self.assertIsNotNone(rows[0][1])
+
+    def test_every_reference_entry_is_accounted_for(self):
+        text = "Only (Smith, 2020).\n" + REFERENCES + "Homer. The Iliad.\n"
+        rows = api.extract_citations(text)["citations"]
+        self.assertEqual([row["kind"] for row in rows], ["author_year"] + ["reference"] * 6)
+        self.assertEqual([row["normalized_citation"]["title"] for row in rows[1:]],
+                         ["Who decides?", "Gamma delta", "One thing", "Another thing",
+                          "Global report", None])
+        self.assertEqual(rows[-1]["reason"], "unsupported_definition")
+
+    def test_numbered_lists_in_other_styles(self):
+        text = ("x [1], [2, 3], [9]\n\nREFERENCES\n"
+                '[1] J. Smith and K. Jones, "Deep things," J. Sea, vol. 3, pp. 1-9, 2018.\n'
+                "[2] Miller J, Park SK. Vaccine outcomes. N Engl J Med. 2019;12(3):1-20.\n"
+                '[3] Brown, Tom. "On Method." Mind, vol. 12, 2001, pp. 1-9.\n')
+        rows = api.extract_citations(text)["citations"]
+        self.assertEqual([(row["raw_citation_text"], row["reason"],
+                           *(row["normalized_citation"][key] for key in ("title", "author", "year")))
+                          for row in rows],
+                         [("[1]", None, "Deep things", "Smith", "2018"),
+                          ("2", None, "Vaccine outcomes", "Miller", "2019"),
+                          ("3", None, "On Method", "Brown", "2001"),
+                          ("[9]", "missing_definition", None, None, None)])
+
+    def test_given_name_first_and_alphabetic_labels(self):
+        text = ("x [LS+15, Cho16], Lin et al. (2017)\n\nReferences\n"
+                "[Cho16] Ada Chollet. Deep nets. arXiv preprint\narXiv:1610.02357, 2016.\n"
+                "[LS+15] Minh Luong, Quoc V. Le, and Ana van Dyck. Long titles that\n"
+                "wrap. In Proceedings of X, pages 1-9, 2015.\n"
+                "[LFS17] Zhou Lin, Mo Feng, and Cy Santos. A sentence. J. Y, 1:2, 2017.\n")
+        rows = api.extract_citations(text)["citations"]
+        self.assertEqual([(row["raw_citation_text"], *(row["normalized_citation"][key]
+                                                      for key in ("title", "author", "year")))
+                          for row in rows],
+                         [("LS+15", "Long titles that wrap", "Luong", "2015"),
+                          ("Cho16", "Deep nets", "Ada Chollet", "2016"),
+                          ("Lin et al. (2017)", "A sentence", "Lin", "2017")])
+
+    def test_a_doubtful_title_is_unread_rather_than_looked_up(self):
+        for entry in ("Khan, Saif, and Cal Flynn.Keeping Up. Center for Security, 2020.",
+                      "Shapiro, Jacob N. Measuring Effects. Some Press, 2021.",
+                      "Doe, A. (2020). In Proceedings of the Fifth Meeting. ACM.",
+                      "Doe, A. (2020). https://example.org/a https://example.org/b."):
+            with self.subTest(entry=entry):
+                self.assertEqual(readings("\n\nReferences\n" + entry + "\n"),
+                                 [("reference", "unsupported_definition", entry)])
+
+    def test_a_doi_cut_by_a_line_break_is_not_looked_up(self):
+        text = ("(Smith, 2020)\n\nReferences\nSmith, A. (2020). A long title that\n"
+                "wraps here. Journal, 3, 1-9. https://doi.org/10.1234/ab-\ncd.5\n"
+                "Lee, B. (2019). Next. J, 1, 2.\n")
+        rows = api.extract_citations(text)["citations"]
+        self.assertEqual(rows[0]["normalized_citation"],
+                         {"doi": None, "url": None, "title": "A long title that wraps here",
+                          "author": "Smith", "year": "2020"})
+        self.assertEqual([row["normalized_citation"]["title"] for row in rows[1:]], ["Next"])
+
+    def test_text_around_the_reference_list_is_still_read(self):
+        text = ("Contents\nReferences\nBody\n\nx (Lee, 2019)\n\n## References\n\n"
+                "Lee, B. (2019). Next. J, 1, 2.\n\n## Appendix\n\nLate (Doe, 2001).\n")
+        self.assertEqual(readings(text), [
+            ("author_year", None, "(Lee, 2019)"),
+            ("author_year", "missing_definition", "(Doe, 2001)")])
+
+    def test_notes_with_prose_keep_their_own_citations(self):
+        text = ("x[^a]\n\n[^a]: See Doe (2004), but compare doi:10.1234/zz.\n"
+                "[^b]: Smith, A., & Doe, B. (2001). A title. Journal, 3, 4.\n")
+        rows = api.extract_citations(text)["citations"]
+        self.assertEqual([(row["kind"], row["reason"]) for row in rows],
+                         [("footnote", None), ("author_year", "missing_definition"),
+                          ("reference", None)])
+        self.assertEqual(rows[0]["normalized_citation"],
+                         {"doi": "10.1234/zz", "url": None, "title": None,
+                          "author": None, "year": None})
+        self.assertEqual(rows[2]["normalized_citation"]["title"], "A title")
+
+    def test_quotes_that_wrap_or_contain_citations(self):
+        text = '"A quote that\nwraps" (Smith, 2020). "Inside (Lee, 2019)" too.'
+        rows = api.extract_citations(text + "\n" + REFERENCES)["citations"]
+        self.assertEqual([row["raw_citation_text"] for row in rows[:2]],
+                         ["(Smith, 2020)", "(Lee, 2019)"])
+        self.assertEqual(rows[0]["quote_span"], {"start": 1, "end": 19})
 
 
 class CitationExtractionTests(unittest.TestCase):
@@ -77,7 +238,7 @@ class CitationExtractionTests(unittest.TestCase):
         author = ("A result (Smith, 2020).\n\nReferences\n"
                   "Smith, A. (2020). Alpha. doi:10.1234/alpha\n")
         link = "“A result” [study](https://example.org/a).\n"
-        none = "In the discussion (Smith, 2020), the date is mentioned.\n"
+        unlisted = "In the discussion (Smith, 2020), the date is mentioned.\n"
         expectations = (
             (footnote, result([record("footnote", footnote, 9, 13,
                                       doi="10.1234/alpha", definition=(15, 38))])),
@@ -88,7 +249,9 @@ class CitationExtractionTests(unittest.TestCase):
             (link, result([record("markdown_link", link, 11, 41,
                                   url="https://example.org/a", quote=(1, 9),
                                   corridor=(0, 42))])),
-            (none, result([])),
+            (unlisted, result([record("author_year", unlisted, 18, 31, author="Smith",
+                                      year="2020", status="ambiguous",
+                                      reason="missing_definition")])),
         )
         for text, expected in expectations:
             with self.subTest(text=text):
@@ -145,14 +308,15 @@ class CitationExtractionTests(unittest.TestCase):
             ("x [^n]", "missing_definition"),
             ("x [^n]\n\n[^n]: doi:10.1234/a\n[^n]: doi:10.1234/a",
              "multiple_definitions"),
-            ("x [^n]\n\n[^n]:  doi:10.1234/a", "unsupported_definition"),
-            ("x [^n]\n\n[^n]: doi:10.1234/a\n    continuation",
+            ("x [^n]\n\n[^n]: A remark without a source.",
              "unsupported_definition"),
         ]
         for text, reason in cases:
             with self.subTest(reason=reason):
                 rows = api.extract_citations(text)["citations"]
-                self.assertEqual(len(rows), 1)
+                # Rival definitions are each listed, since either may be the source.
+                self.assertEqual([row["kind"] for row in rows[1:]],
+                                 ["reference"] * (2 if reason == "multiple_definitions" else 0))
                 self.assertEqual(rows[0]["reason"], reason)
                 self.assertEqual(rows[0]["status"], "ambiguous")
                 self.assertEqual(rows[0]["normalized_citation"],
@@ -162,12 +326,10 @@ class CitationExtractionTests(unittest.TestCase):
                 self.assertIsNone(rows[0]["claim_corridor_span"])
                 self.assertEqual(rows[0]["attachment_method"], "none")
         for text in ("[^bad label]: https://example.org/a",
-                     "[^" + "a" * 33 + "]: https://example.org/a",
-                     " [^n]: https://example.org/a",
                      "[ref]: https://example.org/a",
                      "[ref]:\n    https://example.org/a"):
             with self.subTest(definition=text):
-                self.assertEqual(api.extract_citations(text)["citations"], [])
+                self.assertEqual(readings(text), [("url", None, "https://example.org/a")])
         text = "x [^a][^b]\n\n[^a]: 10.1234/a\n[^b]: 10.1234/b"
         rows = api.extract_citations(text)["citations"]
         self.assertEqual([r["raw_citation_text"] for r in rows], ["[^a]", "[^b]"])
@@ -178,7 +340,7 @@ class CitationExtractionTests(unittest.TestCase):
         text = ("(Émile, 2020a) (Émile, 2020)\n\nReferences\n"
                 "Émile, A. (2020a). A. complex title. 10.1234/A\n")
         rows = api.extract_citations(text)["citations"]
-        self.assertEqual(len(rows), 1)
+        self.assertEqual([row["reason"] for row in rows], [None, "missing_definition"])
         self.assertEqual(rows[0]["normalized_citation"],
                          {"doi": "10.1234/a", "url": None,
                           "title": "A. complex title", "author": "Émile",
@@ -197,57 +359,41 @@ class CitationExtractionTests(unittest.TestCase):
                               "author": "Smith", "year": "2020"})
             self.assertIsNone(row["definition_span"])
             self.assertIsNone(row["claim_corridor_span"])
-        for text in ("(Smith, 2020)", "Smith (2020)",
-                     "(Smith, 2020a)\n\nReferences\nSmith, A. (2020). X. 10.1234/a",
-                     "(smith, 2020)\n\nReferences\nSmith, A. (2020). X. 10.1234/a",
-                     "(Smith, 2020)\n\n## Bibliography\nSmith, A. (2020). X."):
-            self.assertEqual(api.extract_citations(text)["citations"], [])
 
-    def test_code_brackets_and_opaque_fallback(self):
-        malformed = (
-            "[x](bad(inner) https://example.org/a)",
-            "[[x]text](https://example.org/a)",
-            "[broken https://example.org/x",
-            "[LABEL][ID https://example.org/x",
-            "[x](https://example.org/a\\) https://example.org/b)",
-            "\\[study](https://example.org/a)",
-            "\\doi:10.1234/a;https://example.org/x",
-            "![x](https://example.org/a)",
-            "[x](https://example.org/a https://example.org/b)",
-            "[x](https://example.org/a",
-            "[x](https://example.org/a(b))",
-            "[x](https://user:pass@example.org/a)",
-            "[x](https://example.org:/a)",
-            "[x](https://example.org/a')",
-            "http://example.org/a[broken]",
-            "10.1234/a%2Fb",
-            "https://example.org/a{bad}",
-            "10.1234/a(b",
-            "10.1234/a(((b)))",
-        )
-        for text in malformed:
-            with self.subTest(text=text):
-                self.assertEqual(api.extract_citations(text)["citations"], [])
+    def test_code_and_images_are_not_citations(self):
         for text in ("\x60\x60\x60\n10.1234/a\n\x60\x60\x60",
                      "~~~ title\nhttps://example.org/a\n~~~",
                      "  \x60\x60\x60\x60\n10.1234/a\n  \x60\x60\x60",
                      "before \x60code 10.1234/a\x60 after",
-                     "before \x60\x60code 10.1234/a\x60 after",
-                     "before \x60unclosed 10.1234/a"):
-            with self.subTest(code=text):
-                self.assertEqual(api.extract_citations(text)["citations"], [])
-        self.assertEqual(len(api.extract_citations(
-            "\\\\10.1234/a")["citations"]), 1)
+                     "\x60(Smith, 2020)\x60",
+                     "![x](https://example.org/a)",
+                     '<img src="https://example.org/a.png">'):
+            with self.subTest(text=text):
+                self.assertEqual(readings(text), [])
+
+    def test_malformed_locators_are_listed_as_unread(self):
+        for text in ("10.1234/a%2Fb", "https://example.org/a{bad}", "10.1234/a(b",
+                     "10.1234/a(((b)))", "https://example.org/a(b)",
+                     "https://doi.org:443/10.1234/a(b)", "\\doi:10.1234/a",
+                     "[x](https://example.org/a(b))",
+                     "[x](https://user:pass@example.org/a)"):
+            with self.subTest(text=text):
+                rows = readings(text)
+                self.assertEqual([row[1] for row in rows], ["unsupported_syntax"])
+
+    def test_stray_punctuation_does_not_hide_the_rest_of_the_line(self):
+        for lead in ("a [stray bracket ", "a [nested [x] text] ", "a \x60 stray tick ",
+                     'a 5" stray quote ', "a \u201cunclosed quote ", "a (stray paren "):
+            with self.subTest(lead=lead):
+                self.assertEqual(readings(lead + "(Smith, 2020) https://example.org/a"),
+                                 [("author_year", "missing_definition", "(Smith, 2020)"),
+                                  ("url", None, "https://example.org/a")])
 
     def test_code_masked_bracket_closer_cannot_expose_destination(self):
         later = "https://example.org/b"
-        for earlier in ("[x `]`](https://example.org/a)",
-                        "[x `foo`](https://example.org/a)",
-                        "[x](https://example.org/`)`)"):
+        for earlier in ("[x `]`](local.md)", "[x `foo`](local.md)", "[x](local`)`)"):
             with self.subTest(earlier=earlier):
-                text = earlier + " " + later
-                self.assertEqual([row["raw_citation_text"] for row in
-                                  api.extract_citations(text)["citations"]], [later])
+                self.assertEqual(readings(earlier + " " + later), [("url", None, later)])
 
     def test_doi_parentheses_and_whole_locator_rules(self):
         doi = "10.1016/s0140-6736(97)11096-0"
@@ -269,17 +415,12 @@ class CitationExtractionTests(unittest.TestCase):
         self.assertEqual([r["raw_citation_text"] for r in
                           api.extract_citations(text)["citations"]],
                          ["10.1234/a", "https://example.org/a"])
-        for text in ("10.1234/a(b(c(d)e)f)", "10.1234/a(b",
-                     "[x](https://doi.org/10.1234/a(b)",
-                     "https://example.org/a(b)",
-                     "https://doi.org:443/10.1234/a(b)"):
-            with self.subTest(invalid=text):
-                self.assertEqual(api.extract_citations(text)["citations"], [])
-        unsupported = api.extract_citations(
-            "[^n]\n\n[^n]: 10.1234/a)")["citations"]
-        self.assertEqual(len(unsupported), 1)
-        self.assertEqual((unsupported[0]["status"], unsupported[0]["reason"]),
-                         ("ambiguous", "unsupported_definition"))
+        # Trailing punctuation belongs to the sentence, not to the DOI.
+        for body in ("10.1234/a.", "10.1234/a)", "https://doi.org/10.1234/a.",
+                     "doi: 10.1234/a.", "<https://doi.org/10.1234/a>"):
+            with self.subTest(body=body):
+                row = api.extract_citations("x [^n]\n\n[^n]: " + body)["citations"][0]
+                self.assertEqual(row["normalized_citation"]["doi"], "10.1234/a")
 
     def test_quote_association_and_clusters(self):
         for text, expected in (
@@ -304,8 +445,7 @@ class CitationExtractionTests(unittest.TestCase):
                      '"" 10.1234/a'):
             rows = api.extract_citations(text)["citations"]
             self.assertTrue(all(r["quote_span"] is None for r in rows))
-            if text.startswith(('"10.', '“10.')):
-                self.assertEqual(rows, [])
+            self.assertEqual(len(rows), 1)
         text = '"q"\n[a](https://a.example)'
         self.assertIsNone(api.extract_citations(text)["citations"][0]["quote_span"])
         text = '"q" [^a]\n\n[^a]: 10.1234/a'
@@ -347,10 +487,15 @@ class CitationExtractionTests(unittest.TestCase):
                 self.assert_spans(text, output)
 
     def test_dense_delimiters_and_long_input(self):
-        for text in ("[" * 100_000 + " https://example.org/x",
-                     "[x](" * 20_000 + " https://example.org/x",
-                     "\x60\x60\x60\n" + "x" * 100_000 + " 10.1234/a"):
-            self.assertEqual(api.extract_citations(text)["citations"], [])
+        url = "https://example.org/x"
+        for text, expected in (
+            ("[" * 100_000 + " " + url, [url]),
+            ("[x](" * 20_000 + " " + url, [url]),
+            ("(" * 100_000 + " " + url, [url]),
+            ("References\n" * 20_000 + url, [url]),
+            ("\x60\x60\x60\n" + "x" * 100_000 + " 10.1234/a", []),
+        ):
+            self.assertEqual([row[2] for row in readings(text)], expected)
         text = ("[x](bad) " * 10_000) + "https://example.org/ok"
         rows = api.extract_citations(text)["citations"]
         self.assertEqual([row["raw_citation_text"] for row in rows],

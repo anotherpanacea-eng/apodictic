@@ -3,7 +3,7 @@
 **Status:** Built — a finite, standalone citation-surface producer. It is not a complete citation checker or a promise that every citation in a document was found.
 <!-- built-when: plugins/apodictic/skills/research-verification/scripts/citation_extract.py -->
 
-`citation_extract.py` recognizes selected citation syntax and immediately associated
+`citation_extract.py` recognizes selected citation syntax, lists citation-like surfaces it cannot read, and immediately associated
 quote spans in text supplied by its caller. It uses only the Python 3.10+ standard
 library and works from a bare plugin-directory copy under `python -S`. It has no
 CLI, file acquisition, network/provider/model call, source resolution, source-text
@@ -41,8 +41,8 @@ The producer does not emit byte offsets, files, hashes, IDs, or timestamps.
 
 ## Closed result
 
-The top-level keys are exactly `schema_version` (integer `1`),
-`grammar` (`m1-local-v1`), `status`, `coverage` (`admitted_syntax_only`),
+The top-level keys are exactly `schema_version` (integer `2`),
+`grammar` (`m1-local-v2`), `status`, `coverage` (`admitted_syntax_only`),
 and `citations` (list). `status` is `recognized_surfaces` if records
 exist, `no_matches` for supported text with none, and `unsupported_format`
 for another string media type. `no_matches` means no surface matched this
@@ -51,130 +51,102 @@ limited grammar; it is not a zero-citation or full-coverage assertion.
 Each record has exactly `kind`, `status`, `reason`, `span`,
 `raw_citation_text`, `normalized_citation`, `definition_span`,
 `quote_span`, `claim_corridor_span`, and `attachment_method`.
-`kind` is `footnote | author_year | markdown_link | url | doi`.
+`kind` is `footnote | author_year | numeric | markdown_link | url | doi | citekey |
+reference`.
 Record `status` is `extracted | ambiguous`; an ambiguous `reason` is
-`missing_definition | multiple_definitions | unsupported_definition`,
+`missing_definition | multiple_definitions | unsupported_definition |
+unsupported_syntax`,
 and an extracted record has null reason. `normalized_citation` always has
 `doi,url,title,author,year`, each string or null. Unknown values remain null:
-a Markdown label is not a title. Non-null spans have only integer `start,end`
+a Markdown label is not a title. An extracted record has at least one of DOI, URL
+and title; an ambiguous one has none, and only `author_year` may keep its literal
+author and year. Non-null spans have only integer `start,end`
 with `0 <= start < end <= len(text)`. `definition_span` is the whole
-single-line definition excluding LF; it is auxiliary syntax provenance, not
+definition excluding its last LF, set for extracted `footnote`, `author_year` and
+`numeric` records; it is auxiliary syntax provenance, not
 proof of a source. Records are sorted by occurrence span, repeated occurrences
-are retained, and a consumed surface never yields nested locator records.
+are retained, and spans never overlap.
 Calls return fresh JSON-compatible containers.
 
-## Admitted syntax and exclusions
+## What is read, and what is listed as unread
 
-This is a deliberately finite grammar, not a Markdown, APA, BibTeX, HTML, or
-general prose parser. All literal spaces in the formats below mean one ASCII
-space. Exact reference keys are case-sensitive; no Unicode normalization is
-performed.
+The rule behind this grammar: **a citation is either tied to its own source
+details or listed as ambiguous.** A caller can then show every gap. This is a
+finite grammar, not a Markdown, APA, BibTeX or general prose parser, so
+[some forms](#known-limits) still pass without a record.
 
-- A surname is 1–64 codepoints, alphabetic at both ends, with only alphabetic
-  characters, ASCII hyphen/apostrophe, or U+2019 inside. An initial is one
-  capital ASCII letter. A year is `1000`–`2999` as four ASCII digits with an
-  optional lowercase ASCII suffix letter.
-- A DOI is optional ASCII case-insensitive `doi:`, then `10.`, 4–9 ASCII
-  digits, `/`, and a 1–256-character suffix. The suffix starts with an ASCII
-  alphanumeric and thereafter uses ASCII alphanumerics or `._;/:+-()`.
-  Parentheses balance left-to-right at depth at most two. The returned DOI
-  drops `doi:` and lowercases ASCII letters. Thus
-  `10.1016/s0140-6736(97)11096-0` is admitted.
-- An HTTP(S) URL has at most 2,048 ASCII characters, a nonempty hostname,
-  no userinfo, and any explicit port in `0..65535` and nonempty. Whitespace,
-  controls, backslash, quotes, backticks, angle/square/curly brackets are
-  unsupported. The URL is returned byte-for-character as supplied without
-  canonicalizing case, escapes, or paths. Literal parentheses are admitted
-  only in a `doi.org` or `dx.doi.org` DOI URL whose complete path is a
-  valid DOI, without explicit port, query, or fragment. Such a URL also
-  returns its normalized DOI. Other valid DOI-host URLs may return a URL
-  with a null DOI. These syntax rules do not authorize any request to a host.
+**In-text author-year.** A year (`1000` to `2999`, optional letter, or `n.d.`,
+`in press`, `forthcoming`) inside round or square brackets, with names before the
+bracket (`Smith (2020)`, `Smith's (2020, p. 4)`) or inside it (`(Smith, 2020)`,
+`(Smith & Jones 2020, 45)`, `(see Lee et al., 2019; Doe, 2001a, 2001b)`). The names
+must equal a reference's own author list: one author, all authors, or the first
+plus `et al.` when there are several. Case, initials, apostrophe style and `and`
+versus `&` do not matter. The year letter does. A citation that names different
+authors is `missing_definition`; it never borrows a near match. Without a
+matching reference, a capitalized name beside the year is still listed. Month
+names, year ranges and words such as `In` or `Table` are not names. The span covers
+the whole bracket when it holds one citation, otherwise the citation's own part.
 
-Bare DOI/URL candidates start outside consumed regions and cannot immediately
-follow a Unicode alphanumeric, underscore, slash, or escaping backslash.
-Their maximal token stops at whitespace or an angle bracket, quote, backtick,
-or backslash. Terminal `.,;:!?` and unmatched terminal `)]}` are removed
-iteratively; balanced DOI parentheses remain. The entire remaining token
-must validate. A failed larger candidate is consumed opaquely; no valid
-prefix or interior URL is recovered. Whole locators in links or definitions
-receive no terminal-punctuation removal.
+**Numbers and letter keys.** `[4]` and `[2, 5]` point to entries labelled `[4]`, `4.`
+or `4)`, and `[RWC+19]` to an entry with that label.
+A range such as `[2-5]` is `unsupported_syntax`.
 
-Fenced code starts on a line with 0–3 spaces and at least three backticks or
-tildes. It closes only on a line with 0–3 spaces, the same marker repeated at
-least as many times, and then only spaces/tabs. An unclosed fence excludes
-the rest of the text. Outside fences, an unescaped inline backtick run closes
-at the next same-length run on that line; an unclosed run excludes the line
-remainder. Code, definitions, the reference section, quoted content, and
-atomic bracket ranges do not yield nested citation tokens. An odd run of
-backslashes escapes a citation/quote/link opener; an even run does not.
+**Reference list.** A line reading `References`, `Reference list`, `Works Cited`,
+`Literature Cited`, `Bibliography` or `Sources Cited`, optionally as a heading, bold,
+numbered or in capitals. A Markdown section ends at the next heading of its level;
+a bare heading must be followed by entries or dated lines (a contents page is not a list) and
+ends at a heading or a line such as `Appendix` or `Notes`. Each entry is one line,
+plus wrapped lines: a line joins the previous one when indented, or when the
+previous line looks unfinished and this one does not start an entry. In a labelled
+list, lines without a label belong to the entry above.
 
-A column-zero footnote definition has `[^LABEL]:` with an ASCII
-`[A-Za-z0-9_-]{1,32}` label. It needs exactly one space after the colon
-and a whole DOI/URL or the complete bibliography entry below. A continuation
-line beginning with a tab or at least four spaces makes that definition
-unsupported. Duplicate definitions remain ambiguous, including identical
-copies. Broader definition-like lines, including ordinary `[LABEL]:`
-references, malformed labels and their continuations, are consumed without
-emitting interior locators. An occurrence `[^LABEL]` has
-`missing_definition`, `multiple_definitions`, or
-`unsupported_definition` when appropriate. Only a unique supported
-definition supplies normalized fields and a definition span.
+Entries in APA, Harvard and Chicago author-date order give authors, year and title.
+Vancouver entries, entries with a quoted title (MLA, IEEE) and undated-lead entries
+(`Ada Lovelace and Jan van Dyck. A title. Venue, 2016.`) give a title and usually a
+first author and year. A title that is doubtful, for example because the authors end
+in an initial, is left unread: a wrong title would report a real source as missing. Any other entry is usable only through
+a single locator. An entry with two different locators, or with neither a
+locator nor a title, is unread. A locator that touches a line break inside an entry
+is ignored, because half a DOI would look like a missing source.
 
-The first non-code line exactly `References` or `## References` begins
-a reference section through EOF. Candidate entries start at column zero
-with `SURNAME, INITIAL. (YEAR).`; even an unsupported body registers the
-exact surname/year key. A supported whole entry is
-`SURNAME, INITIAL. (YEAR). TITLE. LOCATOR`, with a 1–512-character
-non-control title and no leading/trailing whitespace. The final `. `
-before the whole locator separates the title; interior title periods remain.
-An unescaped `(SURNAME, YEAR)` before that section emits only when the
-exact key has at least one candidate. One supported candidate is extracted;
-duplicates or one unsupported candidate are ambiguous. Ambiguous author-year
-records keep only literal surname/year, with null DOI/URL/title and spans
-other than the occurrence. Unmatched parenthetical prose remains outside
-the grammar, although it can block unique quote association.
+**Entries no citation reached** are listed themselves with kind `reference`, so an
+uncited entry, or one cited in a form that was not matched, is not lost. Rival
+entries behind a `multiple_definitions` record are listed too.
 
-A one-line `[LABEL](URL)` admits a nonempty, at most 200-character label
-without square/round brackets, backslash, backtick, LF, or leading/trailing
-spaces/tabs. Its destination is one whole admitted URL, with no title or
-padding. A DOI URL with balanced suffix parentheses is allowed. A bracket
-range consumes atomically from its first `[`. Code-masked delimiters do
-not close its bracket bodies or destination. A nested, escaped, or unclosed
-first/second bracket body consumes the rest of that line opaquely. In a
-destination, a backslash, square bracket, parenthesis nesting beyond three
-including the outer pair, or no matching outer `)` also consumes the line
-tail. A balanced, structurally closed destination within that depth is
-consumed only through its outer `)` even when its whole URL is invalid
-(for example `[x](bad)` or `[x](bad(inner))`), so a later bare locator
-on the line can still be recognized. A closed but unsupported link,
-an image `![...](...)`, an escaped link, or a reference-style
-`[LABEL][ID]` likewise yields no citation or interior fallback. Two adjacent
-exact footnotes `[^a][^b]` remain two occurrences. The scanner advances
-past each entire consumed range.
+**Footnotes.** `[^LABEL]` with one definition, whose body (including indented
+continuation lines) is parsed as a reference entry or must hold exactly one distinct
+locator. Citations inside a prose note are read as well.
+
+**Locators.** The DOI and URL rules are unchanged: a DOI is `10.`, 4 to 9 digits,
+`/` and up to 256 ASCII characters from `A-Za-z0-9._;/:+-()` with balanced
+parentheses, returned in lowercase; a URL is at most 2,048 ASCII characters with a
+host and no userinfo, and may contain parentheses only when it is a plain DOI URL.
+Trailing `.,;:!?*` and unmatched closing brackets are removed first, in definitions
+too. A DOI or URL that fails these rules is `unsupported_syntax`, never a valid
+prefix. `[label](URL)` accepts an optional quoted title. These syntax rules do not
+authorize any request.
+
+**Other keys.** `[@key]`, `@key2020` and `\cite{key}` are `unsupported_syntax`.
+
+**Skipped on purpose.** Fenced code, closed inline code spans, images, `src=`
+addresses and links to local files. A stray backtick, bracket, parenthesis or
+quotation mark is ordinary text and hides nothing after it.
 
 ## Location and small quote association
 
-A non-ambiguous author-year, link, URL, or DOI record attaches to its
-containing paragraph, a maximal run of nonblank lines. A blank line has
-only spaces/tabs. The corridor includes the first line's leading whitespace
-and interior LF, ending before its last terminating LF. This is a location,
-not a proposition; `attachment_method` is `paragraph`. Footnotes and
-ambiguous records have null corridor and `none` attachment.
+An extracted record other than a footnote or reference attaches to its containing
+paragraph, a maximal run of nonblank lines. The corridor includes the first line's
+leading whitespace and interior LF, ending before its last terminating LF. This is a
+location, not a proposition; `attachment_method` is `paragraph`. Other records have a
+null corridor and `none`.
 
-Simple nonempty same-line ASCII `"…"` and curly `“…”` pairs provide
-quote-content spans without delimiters. Delimiters inside atomic brackets
-or code do not open/close a quote. Escaped, unclosed, or mixed-style
-quote-like remainders are excluded conservatively; empty pairs produce
-no quote span. Citation-looking content inside a valid quote is excluded
-from citation recognition. A non-ambiguous citation receives a preceding
-valid quote span only if the quote closes on the same line, the gap is
-spaces/tabs only, and it is the sole citation-like surface in its
-comma/semicolon/space/tab cluster. Unsupported brackets, failed locator
-tokens, and unmatched exact author-year markers also block uniqueness,
-without appearing as records. No source-text authentication or semantic
-quote attribution is implied.
+Paired `"…"` and `“…”` within one paragraph, across line wraps, provide quote-content
+spans without delimiters. An unclosed mark gives no span. An extracted citation
+receives a preceding quote span only if the gap is spaces or tabs on one line and it
+is the sole citation-like surface in its comma/semicolon/space/tab cluster. No
+source-text authentication or semantic quote attribution is implied.
 
-## Synthetic examples and limits
+## Synthetic examples
 
 ```python
 extract_citations("A result.[^n]\n\n[^n]: doi:10.1234/alpha\n")
@@ -190,9 +162,12 @@ extract_citations("“A result” [study](https://example.org/a).\n")
 # paragraph [0,42); label "study" is not a title
 ```
 
-No multi-author or `et al.` group, narrative `Smith (2020)`, page
-locator, numeric endnote, HTML anchor, reference-style Markdown link,
-multiline entry, arbitrary DOI suffix, or general direct-quote detection is
-supported. A no-match result never proves absence, and this API emits no
-recall estimate, confidence, eligible-document denominator, claim judgment,
-source-health/access result, or citation-integrity rating.
+## Known limits
+
+These pass without a record at the citation itself: author-page citations (`(Smith 45)`),
+superscript numbers, years outside any bracket (`Smith 2020`), an uncapitalized
+narrative name with no matching reference, `(2020a, b)` after the first letter, and
+legal citations. The matching reference entry, when the document has a recognized list,
+is still listed. A no-match result never proves absence, and this API emits no
+recall estimate, confidence, claim judgment, source-health or access result, or
+citation-integrity rating.
