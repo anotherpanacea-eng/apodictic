@@ -1,0 +1,23 @@
+# Letter from Eastwick Falls
+
+Eastwick Falls should keep its transfer station open when working people can get to it. The town is producing a good part of its roadside mess itself, because the gate is closed whenever most residents could use it. Longer hours would be fairer to the people who pay for the station, would cut the dumping that all of us pay to clean up, and would cost less than many people assume.
+
+The current hours are unfair because they shut out people with ordinary jobs. The gate is open from eight to three on Tuesdays and Thursdays and from eight to noon on Saturdays, eighteen hours in all. A nurse's aide on day shift cannot get there on a Tuesday or a Thursday, and a line cook who goes in at ten can do it only by loading the car before breakfast. Anyone who works weekdays and Saturday mornings too, as many roofers and cashiers do, has no day at all, even though each of them pays the same forty dollars for a yearly sticker.
+
+The select board should therefore open the station on Sundays from nine to one. Sunday is the day most people with weekday or Saturday jobs have free, and four hours would be enough for a household to load up, drive over and unload. A morning opening would also leave the attendants most of their afternoon.
+
+Short hours also cost the town money, because what can't be brought through the gate turns up outside it. The town road department made sixty-one pickups of dumped furniture and appliances last year, and twenty-two of them were at the station gate or in the gravel turnout next to it. With overtime, truck time and disposal, the department puts the year's bill at about $27,000. All of us pay that, sticker or no sticker.
+
+The board should also keep the gate open until seven on Thursdays. An evening opening would give people who work days a chance to bring a sofa or a mattress straight from home after their shift, before it ends up in the turnout. It would also serve people who work on Sundays, whom a weekend opening alone would miss.
+
+Residents have few alternatives, which makes the station's hours matter more. The private hauler charges thirty-eight dollars a month and doesn't take furniture, so a household that subscribes still has to get an old sofa to the station. The fees themselves are reasonable, at fifteen dollars for a sofa and twenty for a mattress. For many people the obstacle is the schedule, because a fair price is no help when the gate is chained.
+
+Longer hours have also been followed by less dumping nearby, which suggests they could work here. Corbin Ferry, twenty minutes downriver, opened its station on Sundays two years ago. In the year before the change its crews made forty-eight pickups, and in the year after they made nineteen. One town over one year isn't proof, and Corbin Ferry put up two new warning signs that same spring. Still, signs had gone up there before without much effect, and the station manager says his Sunday line is mostly pickup trucks with furniture in them.
+
+The strongest objection is that people who dump are dodging the fee. On this view they would dodge it on a Sunday too, and the town would be paying two attendants to watch an empty road. If that is right, new hours would add to the budget and leave the roadsides as they are.
+
+That objection is only partly right, because the pickup log points to a different cause for many cases. Some people surely are dodging the fee, and no schedule will reach the man who tips a refrigerator down the bank on Dunning Road at midnight. But somebody trying to avoid the station doesn't usually drive to it, and twenty-two loads were left at or beside the gate. The likelier explanation is that a person loaded up, arrived, and found the chain on.
+
+The cost is also manageable, because part of it can be recovered. Eight more hours a week, with two attendants at twenty-four dollars an hour, comes to about $20,000 a year. The attendants say Tuesdays after one are so slow that they sweep the lot twice, and dropping those two hours would save about $5,000 of it. If we did as well as Corbin Ferry, the drop in pickups would cover the remaining $15,000. If we did half as well, we would be out about $7,000 a year, before counting any new fees.
+
+The select board should close the station at one on Tuesdays to help pay for the change, and adopt the full schedule for a one-year trial when it takes up the budget on January 14. The road department already keeps the log, so next winter the board can count the pickups again and decide whether to go on. A station that residents can actually reach would be fairer to them and better for the roads.
