@@ -254,7 +254,7 @@ IF no → O8
 
 **Look past the sample.** The later line can be anywhere in the manuscript, so search the rest of it before saying nothing uses the unit. If you cannot, write "not checked beyond the sample" and raise no finding about later use.
 
-**Results.** If the unit changes nothing and nothing later uses it, list it as a finding at Should-Fix or higher: O8, or U0 for a vignette. If it may be a deliberate interlude, say so inside the finding and ask the writer; do not lower the severity or drop it unless the writer has already said so. If the unit changes something but, after that search, nothing later uses it, list it at Could-Fix (H1) and name the unused change. A quiet unit whose small change is used later passes.
+**Results.** If the unit changes nothing and nothing later uses it, list it as a finding at Should-Fix or higher: O8, or U0 for a vignette. If it may be a deliberate interlude, say so inside the finding and ask the writer; do not lower the severity or drop it unless the writer has already said so. If a unit other than the manuscript's last changes something but, after that search, nothing later uses it, list it at Could-Fix as "unused change", with no code, and name the change. The H-codes do not fit here: H1 is for a link that exists but is hard to see. The last unit passes when its ending settles or changes something. A quiet unit whose small change is used later passes.
 
 **Disaster Pressure Test (high-signal):** Does the outcome create a new problem or sharper constraint? If the ending increases urgency, risk, cost, or uncertainty, it's generating disaster pressure. If not, track: consecutive units without disaster pressure almost always produce momentum stalls.
 

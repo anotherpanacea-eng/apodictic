@@ -28,7 +28,8 @@ gap in the text.
 
 Round 3 only checks that the rewording broke nothing, because it reuses the round 2 passages. The old
 text was not rerun. The scene-sample, unused-change and later-cause rules were not tested, since no passage exercises
-them.
+them. On 2026-12-26 the unused-change rule got its own label in place of code H1 and stopped applying to the last unit. That
+edit was not rerun either.
 
 ## Earlier wording (round 2, six runs per cell)
 
