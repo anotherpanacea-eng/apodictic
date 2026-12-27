@@ -158,47 +158,50 @@ class CommandTests(LogCase):
         self.assertEqual(self.entries()[0]["validator"], "argument-aif-export")
         self.assertNotIn("Zyxxy", self.log.read_text(encoding="utf-8"))
 
-    def test_export_destination_does_not_decide_where_a_failure_is_logged(self):
-        """An existing --out file is not the source, whichever workspace it is in."""
+    def other_workspace(self):
+        other = self.workspace.parent / (self.workspace.name + "-other")
+        self.addCleanup(shutil.rmtree, other)
+        (other / ".apodictic").mkdir(parents=True)
+        (other / "book").mkdir()
+        (other / "book/Diagnostic_State.md").write_text("x\n", encoding="utf-8")
+        return other
+
+    def test_run_is_found_when_the_destination_is_named_last(self):
         state = self.run_folder / "Zyxxy_Argument_State.md"
         shutil.copy(EXPORT_SOURCE, state)
-        other = self.workspace / "elsewhere"
-        (other / ".apodictic").mkdir(parents=True)
-        (other / "book").mkdir()
-        (other / "book/Diagnostic_State.md").write_text("x\n", encoding="utf-8")
-        destinations = [self.project / "Argument_AIF.json", other / "book/Argument_AIF.json"]
-        for option, out in zip(("--out", "--ou"), destinations):
-            out.write_text("{}\n", encoding="utf-8")
-            self.assertEqual(self.run_and_log("argument-aif-export", str(state), "--state-schema", "0.4.0",
-                                              option, str(out), "--strict"), (1, True))
-        self.assertEqual([bool(entry["run"]) for entry in self.entries()], [True, True])
-        (self.workspace / ".apodictic/validator-log-off").touch()
+        out = self.project / "Argument_AIF.json"
+        out.write_text("{}\n", encoding="utf-8")
         self.assertEqual(self.run_and_log("argument-aif-export", str(state), "--state-schema", "0.4.0",
-                                          "--out", str(destinations[1]), "--strict"), (1, False))
-        self.assertEqual(len(self.entries()), 2)
-        self.assertEqual(list((other / ".apodictic").iterdir()), [])
+                                          "--strict", "--out", str(out)), (1, True))
+        self.assertTrue(self.entries()[0]["run"])
 
-    def test_every_spelling_of_the_source_respects_its_workspace(self):
-        """The artifact is in one workspace and its source in another."""
+    def test_two_projects_in_one_command_are_not_logged(self):
         source = self.run_folder / "Zyxxy_Argument_State.md"
         shutil.copy(EXPORT_SOURCE, source)
-        other = self.workspace / "elsewhere"
-        (other / ".apodictic").mkdir(parents=True)
-        (other / "book").mkdir()
-        (other / "book/Diagnostic_State.md").write_text("x\n", encoding="utf-8")
+        other = self.other_workspace()
         artifact = other / "book/Argument_AIF.json"
         artifact.write_text("{}\n", encoding="utf-8")
-        calls = [[str(artifact), "--source", str(source)], [str(artifact), "--s", str(source)],
-                 [str(artifact), "--source=" + str(source)], [str(artifact), "--so=" + str(source)],
-                 ["--source", str(source), str(artifact)],
-                 ["--source", str(source), "--", str(artifact)]]
-        for number, call in enumerate(calls, 1):
-            self.assertEqual(self.run_and_log("argument-aif-check", *call), (1, True), call)
-            self.assertEqual(len(self.entries()), number, call)
-        (self.workspace / ".apodictic/validator-log-off").touch()
-        for call in calls:
-            self.assertEqual(self.run_and_log("argument-aif-check", *call), (1, False), call)
+        self.assertEqual(self.run_and_log("argument-aif-check", str(artifact), "--source", str(source)),
+                         (1, False))
+        self.assertFalse(self.log.exists())
         self.assertEqual(list((other / ".apodictic").iterdir()), [])
+
+    def test_an_input_from_an_opted_out_workspace_stops_the_log(self):
+        """However the option is spelled, and though the input is in no project."""
+        other = self.other_workspace()
+        judgment = other / "j.json"
+        judgment.write_text("not json\n", encoding="utf-8")
+        options = ("--record-gate", "--expected-count", "0", "--expected-hash", "0" * 64)
+        spellings = [["--judgment", str(judgment)], ["--judgment=" + str(judgment)],
+                     ["--ju", str(judgment)], ["--ju=" + str(judgment)]]
+        for spelling in spellings:
+            call = ("argument-reconstruction-draft", str(self.project), *options, *spelling)
+            self.assertEqual(self.run_and_log(*call), (1, True), spelling)
+        (other / ".apodictic/validator-log-off").touch()
+        for spelling in spellings:
+            call = ("argument-reconstruction-draft", str(self.project), *options, *spelling)
+            self.assertEqual(self.run_and_log(*call), (1, False), spelling)
+        self.assertEqual(len(self.entries()), len(spellings))
 
     def test_a_file_name_after_the_end_of_options_is_found(self):
         (self.run_folder / "--draft.json").write_text("not json\n", encoding="utf-8")
@@ -208,13 +211,6 @@ class CommandTests(LogCase):
             self.assertEqual(self.run_and_log("argument-aif-check", "--", "--draft.json"), (1, True))
         finally:
             os.chdir(before)
-
-    def test_option_lists_match_the_commands(self):
-        for validator, options in validator_log._OPTIONS.items():
-            with self.subTest(validator=validator):
-                script = (SCRIPTS / validate.ROUTES[validator].helper).read_text(encoding="utf-8")
-                for option in options:
-                    self.assertRegex(script, "add_argument\\(['\"]%s['\"]" % option)
 
 
 class NeverFailTests(LogCase):

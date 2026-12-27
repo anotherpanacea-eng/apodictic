@@ -178,65 +178,38 @@ def _is_project(folder):
                for name in ("Diagnostic_State.meta.json", "Diagnostic_State.md"))
 
 
-# Commands that read their options with argparse, which also takes `--out=FILE`, a
-# shortened `--ou FILE`, and `--` before a file name. For each option: does it name a
-# file being checked ("source"), take some other value ("value"), or take none ("flag")?
-# In every other command an option is a whole word, and the paths stand on their own.
-_OPTIONS = {
-    "argument-aif-export": {"--state-schema": "value", "--out": "value", "--strict": "flag"},
-    "argument-aif-check": {"--source": "source"},
-    "argument-reconstruction-draft": {
-        **dict.fromkeys(("--packet", "--emit", "--record-gate", "--record-relaxation",
-                         "--self-test"), "flag"),
-        **dict.fromkeys(("--draft-file", "--map-file", "--expected-count", "--expected-hash",
-                         "--expected-packet-sha256", "--judgment", "--reason"), "value"),
-    },
-}
-
-
-def _checked_files(validator, args):
-    """The arguments that may name a file being checked, the deciding one last."""
-    if validator not in _OPTIONS:
-        return [arg for arg in args if not arg.startswith("--")]
-    options = _OPTIONS[validator]
-    files, sources, rest = [], [], list(args)
-    while rest:
-        arg = rest.pop(0)
-        if arg == "--":
-            return files + rest + sources
-        if not arg.startswith("--"):
-            files.append(arg)
-            continue
-        name, attached, value = arg.partition("=")
-        kinds = [options[name]] if name in options else [
-            kind for option, kind in options.items() if option.startswith(name)]
-        if len(kinds) != 1 or kinds[0] == "flag":
-            continue  # a flag, or a name that the command itself refuses
-        if not attached:
-            value = rest.pop(0) if rest else ""
-        if kinds[0] == "source":
-            sources.append(value)
-    return files + sources
-
-
-def _find_runs(validator, args):
-    """(project_root, run_folder or None) for each path being checked in a project."""
+def _named_paths(args):
+    """Every argument, or value in `--option=value`, that names something on disk. No
+    command's options are read: a path may be an input, a destination or neither."""
     found = []
-    for arg in _checked_files(validator, args):
-        try:
-            path = Path(arg).resolve()
-            if not arg or not path.exists():
-                continue
-        except (OSError, ValueError):
-            continue
+    for arg in args:
+        for text in (arg, arg.partition("=")[2] if arg.startswith("--") else ""):
+            try:
+                path = Path(text).resolve()
+                if text and path.exists():
+                    found.append(path)
+            except (OSError, ValueError):
+                pass
+    return found
+
+
+def _find_run(paths):
+    """(project_root, run_folder or None) for the project that holds the paths, or
+    (None, None) if they are in no project or in more than one."""
+    projects, runs = set(), []
+    for path in paths:
         chain = [path, *path.parents]
         run = next((folder for folder in chain
                     if folder.parent.name == "runs" and folder.is_dir() and (
                         _RUN_NAME.fullmatch(folder.name) or _is_project(folder.parent.parent))), None)
         project = run.parent.parent if run else next(filter(_is_project, chain), None)
         if project is not None:
-            found.append((project, run))
-    return found
+            projects.add(project)
+        if run is not None:
+            runs.append(run)
+    if len(projects) != 1:
+        return None, None
+    return projects.pop(), runs[-1] if runs else None
 
 
 def _run_id(folder):
@@ -256,17 +229,11 @@ def _find_workspace(start):
     return None
 
 
-def _workspace_of(project):
-    """The workspace that holds a project. The search starts above the project (above the
-    outermost one, if nested), so the log is never kept with the manuscript."""
-    outermost = [folder for folder in (project, *project.parents) if _is_project(folder)]
-    return _find_workspace((outermost or [project])[-1].parent)
-
-
-def _opted_out(workspace=None):
+def _opted_out(paths=()):
     if os.environ.get(OFF_VAR, "").strip().lower() in ("0", "off", "false", "no"):
         return True
-    return workspace is not None and (workspace / WORKSPACE_DIR / OFF_NAME).exists()
+    return any((folder / WORKSPACE_DIR / OFF_NAME).exists()
+               for path in paths for folder in (path, *path.parents))
 
 
 # ---------------------------------------------------------------- public API
@@ -290,19 +257,21 @@ def log_failure(validator, args, output=""):
 
     validator: command name as in validate.py. args: its command-line arguments, used
     only to find the run. output: what it printed, used only to pick a source template.
-    Does nothing outside a project or run folder. Never raises.
+    Does nothing unless every project file named is in the same project. Never raises.
     """
     try:
-        if _opted_out() or validator in NOT_LOGGED:
+        if validator in NOT_LOGGED:
             return False
-        runs = _find_runs(validator, [str(arg) for arg in args])
-        # A check that reads two projects is logged only if neither has opted out.
-        if not runs or any(_opted_out(_workspace_of(project)) for project, _ in runs):
+        paths = _named_paths([str(arg) for arg in args])
+        # One opted-out workspace among the paths is enough to log nothing.
+        if _opted_out(paths):
             return False
-        project, run = runs[-1]
-        if project.parent == project:
+        project, run = _find_run(paths)
+        if project is None or project.parent == project:
             return False
-        workspace = _workspace_of(project)
+        # Start above the project: the log is never kept with the manuscript.
+        outermost = [folder for folder in (project, *project.parents) if _is_project(folder)]
+        workspace = _find_workspace((outermost or [project])[-1].parent)
         if workspace is None:
             _report_once("no .apodictic workspace folder above the project")
             return False

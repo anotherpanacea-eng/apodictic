@@ -12,6 +12,8 @@ Most validators have no recorded catch, and we cannot tell whether that is becau
 
 Only failures inside a project are logged: a validator that exits with code 1 on a file or folder that is in a run folder under `runs/`, or has `Diagnostic_State.md` or its sidecar in a folder at or above it. Usage errors and warnings that exit 0 are not logged. Neither are self-tests and CI, which work outside any project workspace. A failure that is run again is logged again, and a gate that blocks is logged alongside the validator that blocked it.
 
+A command that names files in more than one project is not logged, because the logger does not work out which one the failure belongs to. Every path on the command line counts, including a destination that already exists.
+
 ## Fields
 
 One JSON object per line:
@@ -49,6 +51,8 @@ Either:
 
 - create an empty file named `validator-log-off` in the workspace's `.apodictic/` folder, or
 - set the environment variable `APODICTIC_VALIDATOR_LOG=off`.
+
+A command that names any existing file or folder in a workspace turned off this way, or in a folder below one, is not logged anywhere, even if its project is in another workspace.
 
 Deleting `validator-failures.jsonl` erases the log. It is safe to do at any time.
 
