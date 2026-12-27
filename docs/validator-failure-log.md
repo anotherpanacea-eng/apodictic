@@ -22,7 +22,7 @@ One JSON object per line:
 |---|---|
 | `time` | UTC time, to the second |
 | `validator` | The command name, which must be one `validate.py` knows. Two commands that print something and check nothing are left out: `contract-hash` and `state-lines` |
-| `run` | The run folder's date and run type plus a short hash of its name, or empty if the file was not in a run folder |
+| `run` | The run folder's date and run type plus a short hash of its name, or empty if the files were in no run folder or in more than one |
 | `project` | A short hash of the project's folder path within the workspace, never its name |
 | `result` | `fail`, or `false alarm` once the writer marks it so |
 | `reason` | Fixed wording from the validator's source, at most 160 characters |

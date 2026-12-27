@@ -175,6 +175,17 @@ class CommandTests(LogCase):
                                           "--strict", "--out", str(out)), (1, True))
         self.assertTrue(self.entries()[0]["run"])
 
+    def test_two_runs_in_one_command_leave_the_run_empty(self):
+        state = self.run_folder / "Zyxxy_Argument_State.md"
+        shutil.copy(EXPORT_SOURCE, state)
+        out = self.project / "runs/2026-02-03_zyxxytag_audit/Argument_AIF.json"
+        out.parent.mkdir()
+        out.write_text("{}\n", encoding="utf-8")
+        options = ("--state-schema", "0.4.0", "--strict")
+        for order in ((str(state), "--out", str(out)), ("--out", str(out), str(state))):
+            self.assertEqual(self.run_and_log("argument-aif-export", *order, *options), (1, True))
+        self.assertEqual([entry["run"] for entry in self.entries()], ["", ""])
+
     def test_two_projects_in_one_command_are_not_logged(self):
         source = self.run_folder / "Zyxxy_Argument_State.md"
         shutil.copy(EXPORT_SOURCE, source)
@@ -247,7 +258,11 @@ class NeverFailTests(LogCase):
 class OptOutTests(LogCase):
     def test_environment_variable(self):
         os.environ["APODICTIC_VALIDATOR_LOG"] = "off"
-        self.assertFalse(self.write())
+        # Looking a path up could reach for a network share.
+        with mock.patch.object(Path, "resolve") as resolve, mock.patch.object(Path, "exists") as exists:
+            self.assertFalse(self.write())
+        resolve.assert_not_called()
+        exists.assert_not_called()
         self.assertFalse(self.log.exists())
 
     def test_file(self):

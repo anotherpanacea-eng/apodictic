@@ -194,9 +194,9 @@ def _named_paths(args):
 
 
 def _find_run(paths):
-    """(project_root, run_folder or None) for the project that holds the paths, or
-    (None, None) if they are in no project or in more than one."""
-    projects, runs = set(), []
+    """(project_root, run_folder) for the project that holds the paths, or (None, None)
+    if they are in no project or in more than one. No run or several: run_folder is None."""
+    projects, runs = set(), set()
     for path in paths:
         chain = [path, *path.parents]
         run = next((folder for folder in chain
@@ -206,10 +206,10 @@ def _find_run(paths):
         if project is not None:
             projects.add(project)
         if run is not None:
-            runs.append(run)
+            runs.add(run)
     if len(projects) != 1:
         return None, None
-    return projects.pop(), runs[-1] if runs else None
+    return projects.pop(), runs.pop() if len(runs) == 1 else None
 
 
 def _run_id(folder):
@@ -229,9 +229,11 @@ def _find_workspace(start):
     return None
 
 
-def _opted_out(paths=()):
-    if os.environ.get(OFF_VAR, "").strip().lower() in ("0", "off", "false", "no"):
-        return True
+def _switched_off():
+    return os.environ.get(OFF_VAR, "").strip().lower() in ("0", "off", "false", "no")
+
+
+def _opted_out(paths):
     return any((folder / WORKSPACE_DIR / OFF_NAME).exists()
                for path in paths for folder in (path, *path.parents))
 
@@ -260,7 +262,7 @@ def log_failure(validator, args, output=""):
     Does nothing unless every project file named is in the same project. Never raises.
     """
     try:
-        if validator in NOT_LOGGED:
+        if _switched_off() or validator in NOT_LOGGED:  # before any path is looked up
             return False
         paths = _named_paths([str(arg) for arg in args])
         # One opted-out workspace among the paths is enough to log nothing.
