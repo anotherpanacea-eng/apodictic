@@ -178,10 +178,16 @@ def _is_project(folder):
                for name in ("Diagnostic_State.meta.json", "Diagnostic_State.md"))
 
 
+# Options whose value is not a file being checked: where to write, and a version.
+_NOT_A_SOURCE = ("--out", "--state-schema")
+
+
 def _find_run(args):
-    """(project_root, run_folder or None) for the last path argument in a project."""
-    for arg in reversed(args):
-        if arg.startswith("--"):
+    """(project_root, run_folder or None) for the last path being checked in a project."""
+    for before, arg in reversed(list(zip(["", *args], args))):
+        # argparse also takes a shortened option name, such as `--ou`.
+        if arg.startswith("--") or (
+                len(before) > 2 and any(name.startswith(before) for name in _NOT_A_SOURCE)):
             continue
         try:
             path = Path(arg).resolve()

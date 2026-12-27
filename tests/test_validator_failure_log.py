@@ -157,6 +157,26 @@ class CommandTests(LogCase):
         self.assertEqual(self.entries()[0]["validator"], "argument-aif-export")
         self.assertNotIn("Zyxxy", self.log.read_text(encoding="utf-8"))
 
+    def test_export_destination_does_not_decide_where_a_failure_is_logged(self):
+        """An existing --out file is not the source, whichever workspace it is in."""
+        state = self.run_folder / "Zyxxy_Argument_State.md"
+        shutil.copy(EXPORT_SOURCE, state)
+        other = self.workspace / "elsewhere"
+        (other / ".apodictic").mkdir(parents=True)
+        (other / "book").mkdir()
+        (other / "book/Diagnostic_State.md").write_text("x\n", encoding="utf-8")
+        destinations = [self.project / "Argument_AIF.json", other / "book/Argument_AIF.json"]
+        for option, out in zip(("--out", "--ou"), destinations):
+            out.write_text("{}\n", encoding="utf-8")
+            self.assertEqual(self.run_and_log("argument-aif-export", str(state), "--state-schema", "0.4.0",
+                                              option, str(out), "--strict"), (1, True))
+        self.assertEqual([bool(entry["run"]) for entry in self.entries()], [True, True])
+        (self.workspace / ".apodictic/validator-log-off").touch()
+        self.assertEqual(self.run_and_log("argument-aif-export", str(state), "--state-schema", "0.4.0",
+                                          "--out", str(destinations[1]), "--strict"), (1, False))
+        self.assertEqual(len(self.entries()), 2)
+        self.assertEqual(list((other / ".apodictic").iterdir()), [])
+
 
 class NeverFailTests(LogCase):
     def test_write_error_is_swallowed_and_reported_once(self):

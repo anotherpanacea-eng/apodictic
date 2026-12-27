@@ -165,7 +165,7 @@ GOAL: [draft / repair / submit / coach]
 EXECUTION MODE: [single-agent / sequential / hybrid / swarm]
 ```
 
-The router's Table A (`core-editor/references/intake-router-runtime.md` §6) decides which goals fit the draft in hand. Leave `EXECUTION MODE` out to get the standard read, which is single-agent on large-context hosts and sequential on standard-context hosts.
+The router's Table A (`core-editor/references/intake-router-runtime.md` §6) decides which goals fit the draft in hand. Leave `EXECUTION MODE` out to use the router's default for the stated goal, subject to its manuscript-fit and quality-risk rules (§§2b, 8).
 
 ### 2. Audit Activation (Pre-Pass)
 
