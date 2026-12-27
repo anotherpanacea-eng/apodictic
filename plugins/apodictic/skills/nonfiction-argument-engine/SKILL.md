@@ -161,9 +161,11 @@ DRAFT STAGE:
 A supplied answers file may also carry the two run settings below. They set up the run and are not contract fields, so note them in the contract's intake record, marked author-supplied or inferred like the rest. Leave them out of the interactive block: the router asks for both.
 
 ```
-GOAL: [repair / submit / coach]
-EXECUTION MODE: [standard read (single-agent) / sequential / hybrid / swarm]
+GOAL: [draft / repair / submit / coach]
+EXECUTION MODE: [single-agent / sequential / hybrid / swarm]
 ```
+
+The router's Table A (`core-editor/references/intake-router-runtime.md` §6) decides which goals fit the draft in hand. Leave `EXECUTION MODE` out to get the standard read, which is single-agent on large-context hosts and sequential on standard-context hosts.
 
 ### 2. Audit Activation (Pre-Pass)
 

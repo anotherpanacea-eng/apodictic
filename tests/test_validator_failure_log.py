@@ -4,6 +4,7 @@ import io
 import json
 import os
 from pathlib import Path
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -14,6 +15,7 @@ SCRIPTS = Path(__file__).resolve().parents[1] / "plugins/apodictic/scripts"
 sys.path.insert(0, str(SCRIPTS))
 import validator_log  # noqa: E402
 
+EXPORT_SOURCE = (SCRIPTS.parent / "skills/core-editor/references/example-argument-aif-state.md")
 SECRET = "Zyxxy Qwertson"
 RUN = "2026-01-02_zyxxytag_core-de"
 
@@ -137,10 +139,23 @@ class CommandTests(LogCase):
         self.assertNotIn("Zyxxy", self.log.read_text(encoding="utf-8"))
 
     def test_commands_that_check_nothing_are_left_out(self):
-        for command in ("contract-hash", "state-lines", "argument-aif-export"):
-            self.assertFalse(self.write("Error: File not found: x", command))
-        self.assertEqual(self.stderr, "")
+        def check():
+            for command in ("contract-hash", "state-lines"):
+                self.assertFalse(self.write("Error: File not found: x", command))
+                self.assertEqual(self.stderr, "")
+        check()
         self.assertFalse(self.log.exists())
+        (self.workspace / ".apodictic").rmdir()
+        check()
+
+    def test_strict_export_failure_is_logged(self):
+        state = self.run_folder / "Zyxxy_Argument_State.md"
+        shutil.copy(EXPORT_SOURCE, state)
+        args = ("argument-aif-export", str(state), "--state-schema", "0.4.0")
+        self.assertEqual(self.run_and_log(*args), (0, False))
+        self.assertEqual(self.run_and_log(*args, "--strict"), (1, True))
+        self.assertEqual(self.entries()[0]["validator"], "argument-aif-export")
+        self.assertNotIn("Zyxxy", self.log.read_text(encoding="utf-8"))
 
 
 class NeverFailTests(LogCase):
