@@ -4,6 +4,7 @@ import io
 import json
 import os
 from pathlib import Path
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -112,6 +113,34 @@ class NoTextTests(LogCase):
         self.assertFalse(self.write(validator=SECRET))
         self.assertFalse(self.log.exists())
         self.assertNotIn("Zyxxy", self.stderr)
+
+
+class CommandTests(LogCase):
+    def run_and_log(self, command, *args):
+        """Run the real command, then log a failure the way the documented hook does."""
+        result = subprocess.run([sys.executable, str(SCRIPTS / "validate.py"), command, *args],
+                                capture_output=True, encoding="utf-8")
+        written = result.returncode == 1 and self.write(
+            result.stdout + "\n" + result.stderr, command, list(args))
+        return result.returncode, written
+
+    def test_strict_replacement_prose_failure_is_logged(self):
+        # Not in the aggregate self-test list, but a real validator.
+        letter = self.run_folder / "Zyxxy_Editorial_Letter.md"
+        letter.write_text("## Must-Fix\n\nReplace the line with \"%s went to the shop and "
+                          "bought seven blue widgets for the office.\"\n" % SECRET, encoding="utf-8")
+        self.assertEqual(self.run_and_log("replacement-prose", str(letter)), (0, False))
+        self.assertEqual(self.run_and_log("replacement-prose", str(letter), "--strict"), (1, True))
+        entry, = self.entries()
+        self.assertEqual(entry["validator"], "replacement-prose")
+        self.assertNotEqual(entry["reason"], validator_log.WITHHELD)
+        self.assertNotIn("Zyxxy", self.log.read_text(encoding="utf-8"))
+
+    def test_commands_that_check_nothing_are_left_out(self):
+        for command in ("contract-hash", "state-lines", "argument-aif-export"):
+            self.assertFalse(self.write("Error: File not found: x", command))
+        self.assertEqual(self.stderr, "")
+        self.assertFalse(self.log.exists())
 
 
 class NeverFailTests(LogCase):

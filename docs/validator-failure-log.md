@@ -19,7 +19,7 @@ One JSON object per line:
 | Field | Content |
 |---|---|
 | `time` | UTC time, to the second |
-| `validator` | The command name, which must be one `validate.py` knows |
+| `validator` | The command name, which must be one `validate.py` knows. Three commands that only print or export are left out: `contract-hash`, `state-lines` and `argument-aif-export` |
 | `run` | The run folder's date and run type plus a short hash of its name, or empty if the file was not in a run folder |
 | `project` | A short hash of the project's folder path within the workspace, never its name |
 | `result` | `fail`, or `false alarm` once the writer marks it so |

@@ -35,6 +35,8 @@ WORKSPACE_DIR = ".apodictic"
 LOG_NAME = "validator-failures.jsonl"
 OFF_NAME = "validator-log-off"
 OFF_VAR = "APODICTIC_VALIDATOR_LOG"
+# Commands that print or export something and check nothing. Every other command is logged.
+NOT_LOGGED = ("contract-hash", "state-lines", "argument-aif-export")
 ACTIONS = ("fixed", "false alarm", "ignored")
 MAX_REASON = 160
 WITHHELD = "reason withheld (message not recognised)"
@@ -260,8 +262,10 @@ def log_failure(validator, args, output=""):
             return False
         if str(HERE) not in sys.path:
             sys.path.insert(0, str(HERE))
-        from validate import AGG_VALIDATORS, ROUTES
-        if validator not in AGG_VALIDATORS:
+        from validate import ROUTES
+        if validator in NOT_LOGGED:
+            return False
+        if validator not in ROUTES:
             _report_once("unknown validator")
             return False
         try:
