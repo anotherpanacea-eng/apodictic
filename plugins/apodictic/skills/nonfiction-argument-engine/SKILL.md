@@ -158,6 +158,13 @@ DRAFT STAGE:
 
 `PURPOSE` and `REGISTER` are where the existing confirmations above are recorded.
 
+A supplied answers file may also carry the two run settings below. They set up the run and are not contract fields, so note them in the contract's intake record, marked author-supplied or inferred like the rest. Leave them out of the interactive block: the router asks for both.
+
+```
+GOAL: [repair / submit / coach]
+EXECUTION MODE: [standard read (single-agent) / sequential / hybrid / swarm]
+```
+
 ### 2. Audit Activation (Pre-Pass)
 
 Load `core-editor/references/argument-audits-routing.md` to resolve which argument-cluster
