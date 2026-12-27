@@ -13,6 +13,7 @@ from unittest import mock
 
 SCRIPTS = Path(__file__).resolve().parents[1] / "plugins/apodictic/scripts"
 sys.path.insert(0, str(SCRIPTS))
+import validate  # noqa: E402
 import validator_log  # noqa: E402
 
 EXPORT_SOURCE = (SCRIPTS.parent / "skills/core-editor/references/example-argument-aif-state.md")
@@ -176,6 +177,44 @@ class CommandTests(LogCase):
                                           "--out", str(destinations[1]), "--strict"), (1, False))
         self.assertEqual(len(self.entries()), 2)
         self.assertEqual(list((other / ".apodictic").iterdir()), [])
+
+    def test_every_spelling_of_the_source_respects_its_workspace(self):
+        """The artifact is in one workspace and its source in another."""
+        source = self.run_folder / "Zyxxy_Argument_State.md"
+        shutil.copy(EXPORT_SOURCE, source)
+        other = self.workspace / "elsewhere"
+        (other / ".apodictic").mkdir(parents=True)
+        (other / "book").mkdir()
+        (other / "book/Diagnostic_State.md").write_text("x\n", encoding="utf-8")
+        artifact = other / "book/Argument_AIF.json"
+        artifact.write_text("{}\n", encoding="utf-8")
+        calls = [[str(artifact), "--source", str(source)], [str(artifact), "--s", str(source)],
+                 [str(artifact), "--source=" + str(source)], [str(artifact), "--so=" + str(source)],
+                 ["--source", str(source), str(artifact)],
+                 ["--source", str(source), "--", str(artifact)]]
+        for number, call in enumerate(calls, 1):
+            self.assertEqual(self.run_and_log("argument-aif-check", *call), (1, True), call)
+            self.assertEqual(len(self.entries()), number, call)
+        (self.workspace / ".apodictic/validator-log-off").touch()
+        for call in calls:
+            self.assertEqual(self.run_and_log("argument-aif-check", *call), (1, False), call)
+        self.assertEqual(list((other / ".apodictic").iterdir()), [])
+
+    def test_a_file_name_after_the_end_of_options_is_found(self):
+        (self.run_folder / "--draft.json").write_text("not json\n", encoding="utf-8")
+        before = os.getcwd()
+        os.chdir(self.run_folder)
+        try:
+            self.assertEqual(self.run_and_log("argument-aif-check", "--", "--draft.json"), (1, True))
+        finally:
+            os.chdir(before)
+
+    def test_option_lists_match_the_commands(self):
+        for validator, options in validator_log._OPTIONS.items():
+            with self.subTest(validator=validator):
+                script = (SCRIPTS / validate.ROUTES[validator].helper).read_text(encoding="utf-8")
+                for option in options:
+                    self.assertRegex(script, "add_argument\\(['\"]%s['\"]" % option)
 
 
 class NeverFailTests(LogCase):
