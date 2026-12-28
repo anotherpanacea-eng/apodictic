@@ -197,6 +197,12 @@ the fragments into a dated `## vX.Y.Z` section at release time (and deletes them
 - **Codex 5.5 is the standing PR reviewer; don't merge out from under it.** Make
   the obvious fixes, then let its pass run. If only one agent has reviewed or a
   comment is unresolved, hold.
+- **Monday train (trial through 2027-01-18).** While the owner's approval is active,
+  small changes may land on a weekly train without a further ask if they meet every
+  condition in fleet-coordination `PATTERNS.md` §5 "The Monday train", including two
+  independent reviews and a posted rider list. That section also says what goes to the
+  owner and when the train is paused. If you cannot read it, or the trial has ended
+  without renewal, do not land one. Every other train needs the owner's ask or yes.
 - **`gh` OAuth workflow-scope merge block (public repo).** A PR that touches
   `.github/workflows/` can't be merged with the `gh` OAuth token (403 "refusing to
   allow an OAuth App to create or update workflow"). Use GitHub's merge button or
@@ -212,7 +218,7 @@ the fragments into a dated `## vX.Y.Z` section at release time (and deletes them
 ### Standalone exception
 
 A change that cannot wait for the next train may be marked ready on its own after
-both reviews and local validation; CI then runs on it like a train.
+both reviews, local validation and the owner's yes; CI then runs on it like a train.
 
 ## CI
 

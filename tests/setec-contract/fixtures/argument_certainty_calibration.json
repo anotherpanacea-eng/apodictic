@@ -1,0 +1,144 @@
+{
+  "ai_status": null,
+  "available": true,
+  "baseline": null,
+  "claim_license": {
+    "additional_caveats": [],
+    "comparison_set": {},
+    "confidence_interval_95": null,
+    "does_not_license": "Certainty↔support ALIGNMENT is a property of a CLAIM PAIRING, not of the author's character. High certainty is NOT arrogance, over-confidence, or Dunning-Kruger; low certainty is NOT weakness. An overclaim is NOT a finding that the author is overconfident, dishonest, sloppy, or that the argument is unsound; a defended claim is NOT an overclaim. This measures certainty↔support alignment, NOT whether a claim is TRUE, NOR the author's character. No claim is ranked; there is no top-level overconfidence score and no calibration score. The two evidence-gated defenses (defended_stipulated / defended_elsewhere) require validated textual evidence; the judgmental defenses (defended_analytic / defended_common_ground) are an M2-only LLM opinion, never a mechanical M1 verdict. heuristic / no numeric anchor: there is no measured discrimination. The surface emits no verdict.",
+    "fpr_target": null,
+    "language_match": [],
+    "length_range_words": null,
+    "licenses": "A descriptive per-claim certainty-calibration profile of ONE argument-shaped document: for each load-bearing claim, the verbatim locus (character span + exact quote), the DETERMINISTIC expressed certainty (tentative / measured / assertive) from the frozen hedge/booster lexicon over the claim's quote, the judge-derived evidential support (none / gestured / substantiated), the certainty x support alignment (aligned / overclaim / underclaim), and — on a flagged overclaim — an evidence-gated legitimate-strong-claim defense (defended_stipulated / defended_elsewhere) with a firewall-safe class of resolution. The per-claim table IS the read.",
+    "references": [],
+    "register_match": [],
+    "task_surface": "argument_calibration"
+  },
+  "claim_license_rendered": "## What this result licenses\n\n**Task surface:** per-claim argument certainty calibration (overclaim profile): for ONE document, whether each load-bearing claim's expressed certainty matches its evidential support, flagging overclaim (assertive/thin) and underclaim (tentative/strong), descriptively; never a verdict that the author is overconfident/arrogant/dishonest, never a calibration or overconfidence score\n\n**Reports:** A descriptive per-claim certainty-calibration profile of ONE argument-shaped document: for each load-bearing claim, the verbatim locus (character span + exact quote), the DETERMINISTIC expressed certainty (tentative / measured / assertive) from the frozen hedge/booster lexicon over the claim's quote, the judge-derived evidential support (none / gestured / substantiated), the certainty x support alignment (aligned / overclaim / underclaim), and — on a flagged overclaim — an evidence-gated legitimate-strong-claim defense (defended_stipulated / defended_elsewhere) with a firewall-safe class of resolution. The per-claim table IS the read.\n\n**Does NOT report:** Certainty↔support ALIGNMENT is a property of a CLAIM PAIRING, not of the author's character. High certainty is NOT arrogance, over-confidence, or Dunning-Kruger; low certainty is NOT weakness. An overclaim is NOT a finding that the author is overconfident, dishonest, sloppy, or that the argument is unsound; a defended claim is NOT an overclaim. This measures certainty↔support alignment, NOT whether a claim is TRUE, NOR the author's character. No claim is ranked; there is no top-level overconfidence score and no calibration score. The two evidence-gated defenses (defended_stipulated / defended_elsewhere) require validated textual evidence; the judgmental defenses (defended_analytic / defended_common_ground) are an M2-only LLM opinion, never a mechanical M1 verdict. heuristic / no numeric anchor: there is no measured discrimination. The surface emits no verdict.",
+  "results": {
+    "assumptions": {
+      "alignment_rule": "assertive x none -> overclaim; tentative x substantiated -> underclaim; matched -> aligned. underclaim ships in M1 (symmetric, cheap)",
+      "boundary_vs_stance_modality_audit": "stance_modality_audit ships a DOCUMENT-LEVEL hedge/booster/evidential distribution (how much hedging the prose carries overall, with per-category densities and a document band); THIS surface is PER-CLAIM certainty x PER-CLAIM support -> the overclaim PAIRING — a claim-localized certainty↔support mismatch the document-level distribution cannot produce. The two are complementary, not substitutes",
+      "calibration_status": "heuristic",
+      "certainty_substrate": "DETERMINISTIC frozen HEDGE_VOCAB/BOOSTER_VOCAB (multi-word or word-boundary-guarded; NO bare 'may'); precedence: booster+hedge -> measured, booster -> assertive, hedge -> tentative, no marker -> assertive (a bare flat assertion). The M1 lexicon is AUTHORITATIVE for certainty; an M2 judge refinement never silently overrides it",
+      "confounds": "claim extraction + support level are judge-assigned; a mis-extracted claim or a mis-rated support produces a spurious mismatch or misses a real one. The mock judge is a deterministic CI scaffold (marker-driven), NOT a real extraction; M2 (anthropic) is the real extraction lens. The certainty lexicon is explicit-marker based: idiomatic / ironic / contextual certainty is not caught. A bare assertion is read as assertive by convention — a genre that asserts flatly by norm (analytic / definitional claims) is the M2-only defended_analytic case, not an M1 verdict. A defended_elsewhere locus is validated for IN-DOCUMENT EXISTENCE + topic_ref match (text[start:end]==quote), NOT topical RELEVANCE: a real but topically-unrelated locus filed under the claim's topic_ref will defend it — relevance is the judge's / operator's responsibility",
+      "firewall": "FORBIDDEN_RESULT_KEYS + FORBIDDEN_SUBSTRINGS + a recursive assert_no_verdict() guard (raises CalibrationVerdictError) called immediately before build_output; a CERTAINTY-SCOPED rename of within_doc_segmentation.assert_no_authorship (NOT a reuse of the authorship keys/substrings); mechanical, not rhetorical",
+      "intake": "single document; no --reference / --compare / --manifest cross-doc seam",
+      "legitimate_strong_claim_filter": "M1 ships ONLY the two EVIDENCE-GATED defenses, in order: defended_stipulated (an explicit stipulation marker in the claim's quote, str.find-validated) then defended_elsewhere (a REAL in-document supporting locus for the claim, validated text[start:end]==quote — a fabricated cross-ref is a build error). The judgmental defenses (defended_analytic / defended_common_ground) are M2-ONLY and NEVER fire in M1",
+      "method": "per-document load-bearing CLAIM extraction + per-claim support (one LLM-judge pass; argument_judge labels paragraphs, NOT claims — this is a new extract_claims pass), then DETERMINISTIC certainty over each claim's quote from a frozen hedge/booster lexicon, then the certainty×support alignment, then a mechanical evidence-gated legitimate-strong-claim filter on overclaims",
+      "posture": "descriptive / no-verdict / anti-Goodhart",
+      "support_source": "judge-derived per-claim support {none, gestured, substantiated}"
+    },
+    "calibration_status": "heuristic",
+    "claims": [
+      {
+        "alignment": "overclaim",
+        "certainty": "assertive",
+        "defense": "none",
+        "loci": {
+          "end_char": 114,
+          "quote": "The minimum wage clearly destroys every entry-level job, without question.",
+          "start_char": 40
+        },
+        "rationale": "assertive certainty (from the frozen lexicon over the claim's quote) paired with support='none' (no attached reason in the text), and no evidence-gated defense fired (no stipulation marker in the claim; no real in-document supporting locus): reported as overclaim — a certainty↔support mismatch, NOT a judgment of the author",
+        "resolution_class": "hedge_to_match",
+        "support": "none",
+        "topic_ref": "t_min_wage"
+      },
+      {
+        "alignment": "underclaim",
+        "certainty": "tentative",
+        "defense": "none",
+        "loci": {
+          "end_char": 288,
+          "quote": "It seems possible that zoning reform might lower rents, and the three city studies cited above each found a measurable drop.",
+          "start_char": 164
+        },
+        "rationale": "tentative certainty (hedged in the claim's quote) paired with support='substantiated' (a real attached reason in the text): reported as underclaim — a well-supported point buried under hedges, NOT a weakness",
+        "resolution_class": "none",
+        "support": "substantiated",
+        "topic_ref": "t_housing"
+      },
+      {
+        "alignment": "aligned",
+        "certainty": "assertive",
+        "defense": "none",
+        "loci": {
+          "end_char": 435,
+          "quote": "Congestion pricing reduces traffic, as the London and Stockholm data in the appendix demonstrate.",
+          "start_char": 338
+        },
+        "rationale": "",
+        "resolution_class": "none",
+        "support": "substantiated",
+        "topic_ref": "t_transit"
+      },
+      {
+        "alignment": "aligned",
+        "certainty": "assertive",
+        "defense": "defended_stipulated",
+        "loci": {
+          "end_char": 564,
+          "quote": "For the sake of argument, assume the discount rate is fixed at three percent throughout.",
+          "start_char": 476
+        },
+        "rationale": "explicit stipulation marker present ('assume') in the claim; classified defended_stipulated because the claim is flagged by the author as granted/assumed, not asserted as established",
+        "resolution_class": "mark_stipulation",
+        "support": "none",
+        "topic_ref": "t_premise"
+      },
+      {
+        "alignment": "overclaim",
+        "certainty": "assertive",
+        "defense": "none",
+        "loci": {
+          "end_char": 669,
+          "quote": "A carbon tax obviously works, always, and every economist agrees.",
+          "start_char": 604
+        },
+        "rationale": "assertive certainty (from the frozen lexicon over the claim's quote) paired with support='none' (no attached reason in the text), and no evidence-gated defense fired (no stipulation marker in the claim; no real in-document supporting locus): reported as overclaim — a certainty↔support mismatch, NOT a judgment of the author",
+        "resolution_class": "hedge_to_match",
+        "support": "none",
+        "topic_ref": "t_carbon"
+      }
+    ],
+    "does_not_license": "Certainty↔support ALIGNMENT is a property of a CLAIM PAIRING, not of the author's character. High certainty is NOT arrogance, over-confidence, or Dunning-Kruger; low certainty is NOT weakness. An overclaim is NOT a finding that the author is overconfident, dishonest, sloppy, or that the argument is unsound; a defended claim is NOT an overclaim. This measures certainty↔support alignment, NOT whether a claim is TRUE, NOR the author's character. No claim is ranked; there is no top-level overconfidence score and no calibration score. The two evidence-gated defenses (defended_stipulated / defended_elsewhere) require validated textual evidence; the judgmental defenses (defended_analytic / defended_common_ground) are an M2-only LLM opinion, never a mechanical M1 verdict. heuristic / no numeric anchor: there is no measured discrimination. The surface emits no verdict.",
+    "judge": {
+      "kind": "mock"
+    },
+    "summary": {
+      "by_alignment": {
+        "aligned": 2,
+        "overclaim": 2,
+        "underclaim": 1
+      },
+      "by_certainty": {
+        "assertive": 4,
+        "tentative": 1
+      },
+      "by_defense": {
+        "defended_stipulated": 1,
+        "none": 4
+      },
+      "by_support": {
+        "none": 3,
+        "substantiated": 2
+      },
+      "n_aligned": 2,
+      "n_claims": 5,
+      "n_defended": 1,
+      "n_overclaim": 2,
+      "n_underclaim": 1
+    }
+  },
+  "schema_version": "1.0",
+  "target": {
+    "path": "<fixture>",
+    "words": 101
+  },
+  "task_surface": "argument_calibration",
+  "tool": "argument_certainty_calibration",
+  "version": "<fixture>",
+  "warnings": []
+}

@@ -44,7 +44,7 @@ Two of the three writers who gave feedback hit cost or access limits (one could 
 
 ## Out of scope
 
-- The six-month full re-read in `state-lifecycle.md` §When to Reset to Full Analysis. Split to its own card, AP-AGE, on 2026-12-17.
+- The six-month full re-read in `state-lifecycle.md` §When to Reset to Full Analysis. Split to its own card, AP-AGE, on 2026-12-17; built 2026-12-22.
 - Budget or single-pass toggles that skip disconfirmation and spot-check subagents (Neon High). Worth its own card if wanted.
 - A cheaper first read (Fable High's "Opening Read" of the first 10,000 words). Not admitted.
 - `preflight.sh` to Python (Neon High).

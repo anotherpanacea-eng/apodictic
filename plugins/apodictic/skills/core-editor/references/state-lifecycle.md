@@ -58,6 +58,7 @@ When gardening is required (or when the user accepts the advisory):
 - The full Author Decisions section (always active — these are live revision commitments)
 - **Active finding dispositions** — the declined/deferred markers and their reason lines (§Finding Dispositions): load-bearing state, never archived — they are what prevents re-flagging (same class as the Author Decisions section)
 - All coaching log entries (append-only, not compressed — the revision coach depends on the full log; the disposition markers ride along)
+- Every `returning-check` line, and the newest "Returning check still open" entry for each diagnosis, kept whole (§Returning-Writer Check)
 - The current Mode section
 
 ### What Gardening Compresses
@@ -85,19 +86,19 @@ When re-analyzing a manuscript after author revision, use this protocol instead 
 
 ### Revision Round Intake
 
-Before running passes, gather:
+Run §Returning-Writer Check first, unless it is what sent the writer here. Then, before running passes, gather:
 
 1. **What changed?** — List major revisions since last analysis (structural changes, added/cut scenes, character modifications)
 2. **Which flags were addressed?** — Mark which previous flags the author attempted to fix
-3. **Which flags were declined or deferred?** — Read the engine record first: `execution.finding_dispositions` + the pinned disposition markers (§Finding Dispositions below) carry the prior rounds' set-aside decisions with reasons and triggers. Ask the author only about gaps (a set-aside they mention that was never recorded), and record any new answer as a disposition, not a prose-only note
+3. **Which flags were declined or deferred?** — Read the engine record first: the earlier draft's dispositions in `execution.finding_marks` + the pinned disposition markers (§Finding Dispositions below) carry its set-aside decisions with reasons and triggers. They are about that draft's findings; the new draft's ledger numbers its own, so nothing there is set aside until the author says so for this draft. Ask the author only about gaps (a set-aside they mention that was never recorded), and record any new answer as a disposition, not a prose-only note
 4. **New concerns?** — What does the author now suspect isn't working?
-5. **Revision memory (when the project has one).** After this run's ledger and snapshot are filed under `runs/`, run `python scripts/validate.py revision-memory match <project_root> <run> --write` to grade each remembered decision against the new draft, then `revision-memory <project_root>` to check it. Matching only reads the ledger and snapshot; the letter shows the result through its "Decided earlier" subsection (`run-synthesis.md` §4). Only the author records decisions, with `revision-memory --record <project_root> <run>` in their own terminal (`docs/revision-memory-across-drafts.md`); the same step takes their "keep" or "reopen" on a revisit offer and their "same problem" or "different problem" on a match. `revision-memory view <project_root>` shows the writer everything memory holds. How the coach and `/start` use memory (revisit offers, the author's own route, what never to write): `revision-memory-protocol.md`.
+5. **Revision memory (when the project has one).** After this run's ledger and snapshot are filed under `runs/`, run `python scripts/validate.py revision-memory match <project_root> <run> --write` to grade each remembered decision against the new draft, then `revision-memory <project_root>` to check it. Matching only reads the ledger and snapshot; the letter shows the result through its "Decided earlier" subsection (`run-synthesis.md` §4). Only the author records decisions, with `revision-memory --record <project_root> <run>` in their own terminal (`docs/revision-memory-across-drafts.md`); the same step takes their "keep" or "reopen" on a revisit offer (or, with an `RM-NN` at the end, on any one decision) and their "same problem" or "different problem" on a match. `revision-memory view <project_root>` shows the writer everything memory holds. How the coach and `/start` use memory (revisit offers, the author's own route, what never to write): `revision-memory-protocol.md`.
 
 ### Revision Round Constraints
 
 **DO NOT:**
-- Re-flag issues the author explicitly declined to address (respect their choices — the declined set is the engine record, `execution.finding_dispositions` + its markers, §Finding Dispositions below; this constraint is applied by the round *workflow* when composing the report — `regression-diff` stays evidence-only)
-- Run full fresh analysis unless structural changes exceed 40% of manuscript
+- Re-flag issues the author explicitly declined to address (respect their choices — the declined set is the engine record, this draft's dispositions in `execution.finding_marks` + the markers that name this draft, §Finding Dispositions below. A finding in a new draft that looks like one they declined in an earlier draft is reported, with a line saying so and asking whether the decision still stands; this constraint is applied by the round *workflow* when composing the report — `regression-diff` stays evidence-only)
+- Run full fresh analysis unless §When to Reset to Full Analysis calls for it
 - Apply stricter standards to revised sections than to original analysis
 
 **DO:**
@@ -124,36 +125,48 @@ Before running passes, gather:
 - Ripple effects detected: [list with severity]
 - Next priority: [single most important remaining issue]
 
-**Lifecycle advance.** For each finding the round confirms **resolved** (the *Flags resolved* list — **not** *Flags still present*), mark it resolved in the Revision Report with an explicit marker `<!-- resolved: <id> -->`, then advance its **Finding Lifecycle ID** to `revised` (the third lifecycle state, `locked → delivered → revised`) by **one of two writers**, depending on whether the project is runner-governed:
+If the returning-writer check led to this round, settle it once the report is filed (§Returning-Writer Check, "Once per return").
 
-- **Runner-governed project** (the sidecar carries an `execution.gate_events` log): clear the round through the gate — `python scripts/validate.py gate revision_round <run_folder>` then `python scripts/validate.py gate --attest revision_round <run_folder>`. The gate folds the resolved-marker ids into `execution.finding_states[<id>] = "revised"`. Writing the field by hand is **forbidden** for these projects — it would drift from the gate fold and fail `gate --check-state`'s `pointer == fold` invariant.
-- **Non-runner-governed project** (no `gate_events`): write `execution.finding_states[<id>] = "revised"` **directly**, as before — there is no gate log to fold and no `pointer == fold` invariant, so the direct write is correct and remains the path for the common case.
+**Lifecycle advance.** For each finding the round confirms **resolved** (the *Flags resolved* list — **not** *Flags still present*), mark it resolved in the Revision Report with an explicit marker `<!-- resolved: <id> in: runs/<folder> -->`, where `<folder>` is the run folder whose ledger holds the finding (the marker counts for no other draft, and one without `in:` counts for none), then advance its **Finding Lifecycle ID** to `revised` (the third lifecycle state, `locked → delivered → revised`) by **one of two writers**, depending on whether the project is runner-governed:
+
+- **Runner-governed project** (the sidecar carries an `execution.gate_events` log): clear the round through the gate — `python scripts/validate.py gate revision_round <run_folder>` then `python scripts/validate.py gate --attest revision_round <run_folder>`. The gate folds the resolved markers that name its own run folder into that draft's `execution.finding_marks["runs/<folder>"].states[<id>] = "revised"`, and lists every marker it left out with the reason: pass those lines on to the author. Writing the field by hand is **forbidden** for these projects — it would drift from the gate fold and fail `gate --check-state`'s `pointer == fold` invariant.
+- **Non-runner-governed project** (no `gate_events`): write `execution.finding_marks["runs/<folder>"].states[<id>] = "revised"` **directly**, under the same draft the marker names — there is no gate log to fold and no `pointer == fold` invariant, so the direct write is correct and remains the path for the common case.
 
 A finding under *Flags still present* / *New issues introduced* is named (bare) but carries **no** resolved marker, so it correctly stays `delivered`. A finding that **regresses** in a later round is **not** demoted in place (`revised` is terminal per ledger id; the fold is forward-only) — re-diagnosis (the `revision_round` gate's `allowed_next` is `run_synthesis`) gives it a fresh `F-…` id. `python scripts/validate.py finding-trace <run_folder>` then audits completion by ID — a finding marked resolved but left below `revised` in the sidecar is W3 (advisory; ERROR under `--strict`), and a finding the report **mentions as unresolved** while the sidecar marks it `revised` is E5. See `docs/finding-lifecycle-ids.md` §Increment 3 and `docs/revision-round-gate.md`.
 
 ### Finding Dispositions (`declined` / `deferred`) — the engine-level set-aside record
 
-A finding the author deliberately sets aside is recorded as a **finding disposition** (`docs/finding-dispositions.md`) — an **overlay** on the lifecycle, never a fourth lifecycle state: `execution.finding_states` stays exactly `locked → delivered → revised`, and the disposition lives beside it in `execution.finding_dispositions` (a map `F-id → apodictic.finding_disposition.v1` record). A declined Must-Fix **remains** `delivered` — the diagnostic truth is untouched; only the author's decision about it is recorded.
+A finding the author deliberately sets aside is recorded as a **finding disposition** (`docs/finding-dispositions.md`) — an **overlay** on the lifecycle, never a fourth lifecycle state: a finding's state stays exactly `locked → delivered → revised`, and the disposition lives beside it. Both are kept **per draft**, in `execution.finding_marks["runs/<folder>"]`: `states` maps `F-id → state`, and `dispositions` maps `F-id → apodictic.finding_disposition.v1` record. Finding numbers restart with each draft, so a mark counts only for the same number on the same draft; a mark that names another draft, or no draft, counts for nothing and the finding stays open. A declined Must-Fix **remains** `delivered` — the diagnostic truth is untouched; only the author's decision about it is recorded.
 
-**Durable markers (the canonical source; pinned grammar, sibling of `<!-- resolved: F-… -->`):**
+**Durable markers (the canonical source; pinned grammar, sibling of `<!-- resolved: F-… in: runs/<folder> -->`):**
 
 ```
-<!-- declined: F-P5-01 — <one-line reason> -->
-<!-- deferred: F-P5-01 until: <trigger> — <one-line reason> -->
+<!-- declined: F-P5-01 in: runs/<folder> — <one-line reason> -->
+<!-- deferred: F-P5-01 in: runs/<folder> until: <trigger> — <one-line reason> -->
 ```
+
+`in:` names the run folder whose Findings Ledger holds that number. Copy the folder's name from disk, and check that its ledger has the finding, before you write the marker: `disposition-check` reports a name with no ledger (DP2.7).
 
 Marker homes (the home determines the record's `source`): the Coaching Log section of `Diagnostic_State.md` and the Revision Report → `source: author`; a triage-written marker homes in the `*_Feedback_Triage_*.md` artifact itself → `source: triage`. As with `revised`, the markers are canonical and the sidecar map is the mechanical mirror — consumers read the map when present and fall back to the markers.
 
 **Two writers — the same dual-writer rule as `revised` above, exactly:**
 
-- **Runner-governed project** (the sidecar carries `execution.gate_events`): hand-writing the fold-owned map is **forbidden**. Dispositions ride the gate log — the `revision_round` clear scans the run's disposition markers (Revision Report, `*_Feedback_Triage_*.md`, the project Coaching Log) and freezes each **full record** (reason, source, session, ts, trigger) into the clearing event's `disposition_deltas`, so `execution.finding_dispositions` is fold-derived (last-event-wins per id) and `pointer == fold` holds by construction. Sidecar lag between a marker write and the next round clear is acceptable — consumers fall back to the markers.
-- **Non-governed project** (no `gate_events` — the common case): the coach / triage workflow writes `execution.finding_dispositions[<id>] = {record}` **directly**, alongside the marker, exactly as the direct `finding_states[<id>] = "revised"` write works. **Validate before writing:** the record must satisfy `apodictic.finding_disposition.v1` (closed-key) **plus** the trigger-iff-deferred conditional and a non-empty reason — the same record-shape gate the governed path gets from `gate --check-state`.
+- **Runner-governed project** (the sidecar carries `execution.gate_events`): hand-writing the fold-owned map is **forbidden**. Dispositions ride the gate log — the `revision_round` clear scans the run's disposition markers (Revision Report, `*_Feedback_Triage_*.md`, the project Coaching Log) and freezes each **full record** (reason, source, session, ts, trigger) into the clearing event's `disposition_deltas`, only from markers that name the run folder being cleared, so `execution.finding_marks` is fold-derived (last-event-wins per id) and `pointer == fold` holds by construction. Sidecar lag between a marker write and the next round clear is acceptable — consumers fall back to the markers.
+- **Non-governed project** (no `gate_events` — the common case): the coach / triage workflow writes `execution.finding_marks["runs/<folder>"].dispositions[<id>] = {record}` **directly**, alongside the marker and under the draft the marker names, exactly as the direct `revised` write works. **Validate before writing:** the record must satisfy `apodictic.finding_disposition.v1` (closed-key) **plus** the trigger-iff-deferred conditional and a non-empty reason — the same record-shape gate the governed path gets from `gate --check-state`.
 
-**Write preconditions (both writers):** a disposition may only be recorded for a finding whose lifecycle state is `delivered` (or `locked` on a non-governed project that never gated — degrade honestly). Declining a finding that was never delivered is synthesis-softening, not an author decision. A disposition on a `revised` id is a no-op-with-warning (supersedence). **Never machine-proposed:** a disposition is an author decision the engine records — nothing auto-declines or auto-defers (the Firewall; the round-trip resume proposes `resolved` candidates only).
+**Write preconditions (both writers):** a disposition may only be recorded for a finding whose lifecycle state is `delivered` (or `locked` on a non-governed project that never gated — degrade honestly). A finding in this draft's ledger with **no recorded state** under this draft, as in an older project, is open: read it as `delivered` when this draft's letter covers it, and as `locked` when it doesn't, so an author's yes to "does this still stand?" can be recorded. A runner-governed project records the state first: clear the `run_spot_check` gate for that run folder. Declining a finding that was never delivered is synthesis-softening, not an author decision. A disposition on a `revised` id is a no-op-with-warning (supersedence). **Never machine-proposed:** a disposition is an author decision the engine records — nothing auto-declines or auto-defers (the Firewall; the round-trip resume proposes `resolved` candidates only).
 
-**Supersedence (normative):** `finding_states[<id>] == "revised"` supersedes any disposition for that id. The record is **kept** (history); every consumer checks `finding_states` first. There is no deletion channel — a disposition is superseded by `revised` or overwritten by a newer disposition (last-write-wins per id), never removed. **Corroboration amendment (2026-07-02):** mechanically, a `revised` state supersedes only when a `<!-- resolved: F-<id> -->` marker corroborates it in a reachable completion artifact — `disposition-check` recomputes the exemption rather than trusting the sidecar field, and surfaces an uncorroborated `revised` as DP2.6 (`docs/disposition-supersedence-recompute.md`).
+**Supersedence (normative):** a `revised` state supersedes a disposition of the same finding on the same draft. The record is **kept** (history); every consumer checks the state first. There is no deletion channel — a disposition is superseded by `revised` or overwritten by a newer disposition (last-write-wins per id), never removed. **Corroboration amendment (2026-07-02):** mechanically, a `revised` state supersedes only when a `<!-- resolved: F-<id> in: runs/<folder> -->` marker naming that draft corroborates it in a reachable completion artifact — `disposition-check` recomputes the exemption rather than trusting the sidecar field, and surfaces an uncorroborated `revised` as DP2.6 (`docs/disposition-supersedence-recompute.md`).
 
 **What reads dispositions:** the coach's Loop Dispatch (skip declined / trigger-review deferred; `revision-coach/SKILL.md`), Revision Round Intake (above), `/ready`'s verdict caveat (`submission-readiness.md`), and the `disposition-check` validator (`python scripts/validate.py disposition-check <run_folder|sidecar> [assessment] [--strict]` — DP0 record shape, DP1 the declined/deferred-Must-Fix readiness caveat, DP2 no-laundering incl. the bidirectional marker/sidecar sync). **What deliberately does not:** every honesty gate — `softness-check`, `deficit-lock`, `severity-floor`, `structured-findings`, `finding-trace` E1–E3/W1, `regression-diff` — reads dispositions **nowhere**. A disposition is not an override marker (`<!-- override: softness-downgrade … -->` remains the only severity-relief channel), grants no relief in any honesty gate, and never decrements a count.
+
+### Marks from before drafts were named
+
+Older projects hold marks that say which number was fixed or set aside, but not on which draft: `execution.finding_states`, `execution.finding_dispositions`, and markers with no `in:`. Leave them where they are, never write to those two maps, and never decide anything from them. Every such finding is **open**, even in a project with only one draft.
+
+`disposition-check <run_folder>` lists the ones whose number is in this draft's ledger. The first time you work with that draft, **ask the author once**, in one message: show each finding in its own words from **this** ledger (never the number alone), with what the old mark says and its reason, and ask which still stand for this draft. For each yes, write the mark again with its draft, by the ordinary path (§Finding Dispositions for declined or deferred; for "already fixed", the §Revision Round Output confirmation, never the old mark alone). A no, or no answer, leaves the finding open. Record in the Coaching Log that you asked and what they said, and don't ask again about that draft. Never carry a mark over on your own judgment, however alike two findings look.
+
+`/ready` counts these findings as open: an old decline neither excuses a Must-Fix nor belongs on the declined line until the author renews it for this draft.
 
 ### Cross-Round Regression Check (on re-diagnosis)
 
@@ -168,6 +181,8 @@ It heuristically matches this round's findings against the prior round's (same o
 ### Round-Trip Re-Anchoring (carry last round's margin notes onto the revised draft)
 
 `regression-diff` works at the **finding** level. The complementary move at the **anchor/text** level — when the prior round produced an annotated copy (`*_Annotated_Manuscript_*` + its `*_Annotation_Manifest_*`, the Annotated-Manuscript deliverable) — is to **carry those margin notes onto the revised draft** *before* a re-diagnosis exists, so the writer opens their new draft already marked with which of last round's notes still apply, which moved, and which point at prose that's now gone. This is the round-trip the deliverable's one-run snapshot otherwise can't do; it makes the annotated copy revision-aware. Run it at **Revision Round Intake** (it needs only the prior run's manifest + the new draft — no new ledger), then cross-reference it against the regression diff at round-close. `/start` now surfaces this flow as the **round-trip resume offer** at the bound-project `revising` and `diagnosed` nodes (`commands/start.md` — the conditional-offer note; eligibility is the prior-manifest glob + `python3`, no new `next_action`).
+
+Run §Returning-Writer Check first, unless it is what sent the writer here.
 
 **The flow (four steps; pure projection — the model never re-authors a comment, and it proposes; the operator disposes):**
 
@@ -201,13 +216,13 @@ It heuristically matches this round's findings against the prior round's (same o
    <!-- disposition: <finding_id> anchor=<held|moved|vanished|ambiguous|not-re-anchorable> regression=<persisted|resolved-and-held|recurrence-candidate|unexplained-drop|new|new-in-quiet-chapter|none> decision=<confirm-resolved|keep-open|needs-placement|declined|pending> -->
    ```
 
-   The `compares: <prior runlabel> → <this runlabel>` header is **derived from the input paths, never hand-typed** (the validator recomputes it). **The confirmation token is hard-sequenced:** write `<!-- disposition-confirmed: operator <ISO-8601, minutes, hyphenated> -->` (e.g. `operator 2026-07-01T14-30`) **only after every row has been presented to the operator and confirmed — never alongside the table, never before it, never on a partially reviewed table.** This is a sequencing rule, not a soft checkpoint: no decision other than `pending` may exist on the record without the token (RT2). Then write `<!-- resolved: <id> -->` markers into the Revision Report **for `confirm-resolved` rows only** — a resolved marker for any other row is the vanished-anchor auto-close the gate exists to prevent (RT3) — and gate the record:
+   The `compares: <prior runlabel> → <this runlabel>` header is **derived from the input paths, never hand-typed** (the validator recomputes it). **The confirmation token is hard-sequenced:** write `<!-- disposition-confirmed: operator <ISO-8601, minutes, hyphenated> -->` (e.g. `operator 2026-07-01T14-30`) **only after every row has been presented to the operator and confirmed — never alongside the table, never before it, never on a partially reviewed table.** This is a sequencing rule, not a soft checkpoint: no decision other than `pending` may exist on the record without the token (RT2). Then write `<!-- resolved: <id> in: runs/<prior run folder> -->` markers into the Revision Report **for `confirm-resolved` rows only** (these ids are the **prior** draft's, so the marker names that draft; the new draft's ledger may use the same number for another finding) — a resolved marker for any other row is the vanished-anchor auto-close the gate exists to prevent (RT3) — and gate the record:
 
    ```
    python scripts/validate.py roundtrip-disposition <prior_run_folder> <new_snapshot> <this_run_folder>
    ```
 
-   RT1 recompute alignment / RT2 confirmation record present / RT3 confirmed-writes-only are hard; RT4 partition coverage (every recomputed prior finding must have a disposition row — a missing row is a finding silently omitted from round-close review, named by id) and W1 (rows still `pending`, or `confirm-resolved` rows not yet reflected as markers — work legitimately stages across sessions) are advisory, ERROR under `--strict` at round close. Lifecycle advancement then goes through the **existing two writers unchanged** (§Revision Round Output above): the `revision_round` gate (`gate` → `gate --attest`, where the operator personally attests **rev-a4** — every disposition was confirmed, no vanished-anchor auto-close) for runner-governed projects, the scoped direct `finding_states[<id>] = "revised"` write for non-governed. This step adds **no third writer** — only a confirmation precondition upstream of both. **The model's proposed disposition is never `declined` (or a deferral)** — proposals draw on `confirm-resolved` / `keep-open` / `needs-placement` / `pending` only; `decision=declined` is an operator choice (author-initiated, the Firewall). When the operator chooses it, record the durable **engine disposition** (§Finding Dispositions above — the pinned marker + the dual-writer record); the roundtrip row is the per-round audit trail, the finding disposition is the cross-round record the coach and `/ready` read. `revised` stays terminal-per-id — a regressed finding gets a fresh id via re-diagnosis, never a demotion.
+   RT1 recompute alignment / RT2 confirmation record present / RT3 confirmed-writes-only are hard; RT4 partition coverage (every recomputed prior finding must have a disposition row — a missing row is a finding silently omitted from round-close review, named by id) and W1 (rows still `pending`, or `confirm-resolved` rows not yet reflected as markers — work legitimately stages across sessions) are advisory, ERROR under `--strict` at round close. Lifecycle advancement then goes through the **existing two writers unchanged** (§Revision Round Output above): the `revision_round` gate (`gate` → `gate --attest`, where the operator personally attests **rev-a4** — every disposition was confirmed, no vanished-anchor auto-close) for runner-governed projects, the scoped direct write to the prior draft's `finding_marks` states for non-governed. The new run's gate leaves markers about the prior draft out of its own record and says so; that is right, because they stand as that draft's history and say nothing about the new ledger. This step adds **no third writer** — only a confirmation precondition upstream of both. **The model's proposed disposition is never `declined` (or a deferral)** — proposals draw on `confirm-resolved` / `keep-open` / `needs-placement` / `pending` only; `decision=declined` is an operator choice (author-initiated, the Firewall). When the operator chooses it, record the durable **engine disposition** (§Finding Dispositions above — the pinned marker + the dual-writer record); the roundtrip row is the per-round audit trail, the finding disposition is the cross-round record the coach and `/ready` read. `revised` stays terminal-per-id — a regressed finding gets a fresh id via re-diagnosis, never a demotion.
 
 A `--check-all` chain gate (`round-trip glue chain`) exercises emit → A-gate the emitted copy → crossref end-to-end on the canonical fixture, and a sibling step gates the canonical disposition record (RT1–RT4, plus hostile token-stripped / unconfirmed-marker / omitted-row arms), so the flow is proven to compose, not just the individual validators. See `docs/annotated-manuscript-reanchoring.md`.
 
@@ -218,4 +233,66 @@ Abandon Revision Round Protocol and run fresh full analysis when:
 - POV, tense, or timeline has changed
 - Core contract has shifted
 - Author reports "I basically rewrote it"
-- Previous diagnostic is >6 months old
+
+As soon as the writer says any of these, record the old diagnosis as outgrown, however recent it is and whether or not they want the new analysis now (§Returning-Writer Check, "Outgrown"). Nothing is planned from it after that.
+
+**Age alone is never a reason to reset.** An old diagnosis gets the returning-writer check instead.
+
+### Returning-Writer Check
+
+This is the one check for every way back into a project whose finished diagnosis is more than 6 months old. Anything about to rely on that diagnosis runs this step first:
+
+```
+python scripts/validate.py lifecycle-node <project_root> [run_folder]
+```
+
+Give the run folder when the work rests on one particular diagnosis: the writer chose it, or it is the coach's diagnostic basis. Without one, the command takes the newest. If the choice changes, run it again. Read its `returning-writer check` line. It works with or without a sidecar, and it is the only place that decides:
+
+- **not needed**: carry on.
+- **DUE**: ask the questions below. Use only the run folder it names, with that folder's own contract and snapshot. When it says **outgrown**, don't ask them: see "Outgrown" below.
+- **WHICH RUN**: the folder given was not found, or holds no letter. Nothing has been checked yet. Run it again with the right folder, or with none for the newest diagnosis.
+- **ASK WHEN**: the diagnosis has no date. Look in Session History for the session that produced the letter and use its date. If none says so, ask the writer roughly when the letter was made. Never use a later date: not the last session's, a coaching session's, or the state file's own. If the answer is 6 months or less, record the line below with the letter's date in place of today's, and carry on. Otherwise, or if the writer doesn't know, ask the questions below.
+
+With no Python, work out the same answer by hand, and still do it before relying on the diagnosis: the chosen folder, or the newest one under `runs/` that holds an editorial letter or synthesis (a synthesis read manifest is neither), dated by the folder's name; then any `returning-check` line about it in `Diagnostic_State.md`.
+
+**A run still underway.** When a run has begun and has no letter yet, `lifecycle-node` says `diagnosing`, and `/start` goes to its interrupted-run handling. Finishing that run doesn't rest on the older diagnosis, so it needs no check. Coaching or anything else that does use the older letter checks that letter as usual.
+
+**The ways back in, and where each one runs this:**
+
+| Way back | Where it runs |
+|---|---|
+| `/start`, whether or not the project is bound or has a sidecar | `/start` step 2c, or its resume gate |
+| `/coach`, `/triage-feedback`, `/reader-questions`, or asking for coaching in plain words | `revision-coach/SKILL.md` §Before Using a Diagnosis |
+| "Back to editor", "check this fix", or `/start`'s "Check the fix" | `handoff-protocol.md` §5b |
+| Asking for a revision round or the round-trip directly | §Revision Round Intake and §Round-Trip Re-Anchoring here |
+| `/ready`, a new audit, or a new full run | Not needed: the writer has asked for a new read, and it reads the current draft |
+
+A pending gate is still resolved first. A writer in execution mode who only wants to keep working on a scene is not stopped; the check runs when they go back to the editor.
+
+**Once per return.** The `<!-- returning-check: ... -->` line means that this diagnosis needs no check for 6 months from its date, by any way back in. Write the one the command prints below the table in the Coaching Log of `Diagnostic_State.md`, but only:
+
+- when the check ends in **Resume**
+- when a revision round's report is filed, unless the round ended in a full analysis
+- for a letter that turns out to be 6 months old or less, as under **ASK WHEN** above
+
+**Outgrown.** When the goals have shifted or a reset trigger fires, add `<!-- returning-check: <run folder or SYNTHESIS.md> outgrown <today> -->` in the same place, even when the check wasn't due, and even when the writer declines the full analysis or stops there. It outranks the letter's age and any other line about that letter, and has no end date; a new letter takes over once it exists. On a later visit, say what the writer told you and ask in one question whether it is still so. If it is, the next step is the full analysis; a writer who doesn't want one yet can still update the contract. Delete the line, and run the command again, only when nothing that made the letter outgrown is still true: the goals are the old ones again and no reset trigger applies to the draft. If the writer has gone back on only one of them, keep it.
+
+**When it ends any other way,** write no such dated line (an outgrown letter still gets its own): the writer stops early, declines the next step, or takes only the marked-up copy. Write an entry under Session History that starts "Returning check still open", with the diagnosis the command named (its run folder, or `SYNTHESIS.md`), the date, the writer's answers (including roughly when the letter was made, if they said), any question not yet answered, any step they agreed to, and how much of it is done. The check is still due next time. Use the newest such entry then if it names the same diagnosis, is newer than any line about it, and is no more than 6 months old: don't ask again what they answered. Compare the draft again, say what they answered, ask in one question whether it still holds, and ask about whatever has changed since or was never answered. Choose a row of the table only when both the draft and the goals are answered. Then go on from what is left of its next step: a writer who already has the marked-up copy is offered the rest of the round, not another copy.
+
+**Declining the revision round.** When the draft changed, no trigger fired and the goals are still right, the writer can work from the old letter without the round. If they ask to, say in one line what may no longer fit, then go on as for **Resume** for this session. Leave the line out and add the choice to the entry. An outgrown letter can't be used this way.
+
+1. **The draft.** Compare the draft with the snapshot the command names, built and compared as in `/start` step 2b (b). When they match, say so and ask only whether that file is the writer's latest draft. When they differ, say where. When there is no draft, or no snapshot in that folder, say in one line that the draft was not checked. Unless the match settled it, ask the writer: "Has the draft changed since that letter: not at all, in places, or mostly rewritten?" Never claim a comparison that did not run. If the draft changed in places, also ask what the triggers above need and the comparison can't show: whether the point of view, tense or timeline changed, and whether more than about 40% of the structure did.
+2. **The goals.** Show that run's contract in a line or two: its goal and promise, and its intended reader if it names one. Ask: "It's been a while. Is this still what you want the book to do?" With no contract on file, ask what the book is meant to do now and whether that has changed.
+
+| Draft | Goals | What happens next |
+|---|---|---|
+| Unchanged | Still right | **Resume** on the existing diagnosis, from the prompt this check interrupted. No pass runs again: for this return, leave out the round-trip and revision-round offers, and where the stored next step is `revision_round`, offer `coaching` instead. A project already at submission goes to the assessment on file, as below. |
+| Changed, no trigger above fires | Still right | **Revision round**: the round-trip chain when the project is eligible for it, otherwise Revision Round Intake. |
+| Changed, and a trigger above fires | Still right | **Full analysis** in a new run folder. |
+| Any | Shifted | Update the contract with the writer, then **full analysis** in a new run folder. |
+
+Only the first row goes back to the resume prompt. The others end it: name the row's next step, get the writer's yes, and start there, without offering "Resume" or "Continue" on the old diagnosis. A draft "mostly rewritten" is the "I basically rewrote it" trigger.
+
+**Unchanged, at submission.** Show the readiness assessment on file: its verdict, its date, and what it left open. Pick up from there, with coaching on an open item, or the query and synopsis checks. Do not start the Submission Readiness Workflow, whose Phase 2 reads the whole draft again. If the writer wants a new assessment, say that it means a new full read and get a separate yes first. If the assessment itself can't be found, say so, and ask the same question.
+
+Say when the diagnosis was made, and let the writer ask for a fresh full read if they want one. Never start one because of the date.

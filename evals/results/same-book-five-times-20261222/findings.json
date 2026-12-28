@@ -1,0 +1,3420 @@
+[
+ {
+  "run": "short-1",
+  "id": "F-P5-01",
+  "origin": "P5",
+  "severity": "Must-Fix",
+  "ledger_severity": "Must-Fix",
+  "confidence": "MEDIUM",
+  "problem": "Elizabeth drives the opening, then is off the page or seen from outside for most of the book, the lead passes from hand to hand without settling, and her late decision to stand by her husband is canceled by a death offstage.",
+  "locations": [
+   "Ch. III-IV (lines 374-523)",
+   "Ch. XXXV (lines 4246-4253)",
+   "Ch. XXXVI (lines 4307-4329)",
+   "Ch. XXXVII (lines 4377-4393)"
+  ],
+  "first_named": false,
+  "group_pass1": "No character holds the central line; Elizabeth vanishes and the lead passes from hand to hand",
+  "group_pass2": "No character holds the central line; Elizabeth opens the book and then disappears"
+ },
+ {
+  "run": "short-1",
+  "id": "F-P5-02",
+  "origin": "P5",
+  "severity": "Must-Fix",
+  "ledger_severity": "Must-Fix",
+  "confidence": "MEDIUM",
+  "problem": "The villain is about to win the welcome and fortune his disguise was for, throws both away the same night, leaves without a fight, and later explains the stabbing by a motive that has no earlier trace.",
+  "locations": [
+   "Ch. V (lines 695-698)",
+   "Ch. VIII (lines 1115-1120)",
+   "Ch. XIII (lines 1744-1751)",
+   "Ch. XVII (lines 2206-2220)",
+   "Ch. XXXIII (lines 3905-3925)"
+  ],
+  "first_named": false,
+  "group_pass1": "Impostor's plan and motive are never supplied; he throws away the inheritance and explains the stabbing late",
+  "group_pass2": "The impostor's plan and motive are missing: he throws away the scheme by abducting Stella and explains the stabbing only at the confession"
+ },
+ {
+  "run": "short-1",
+  "id": "F-P2-01",
+  "origin": "P2",
+  "severity": "Must-Fix",
+  "ledger_severity": "Must-Fix",
+  "confidence": "HIGH",
+  "problem": "The plot's main problems are solved by accident, hunch or offstage discovery, so the reader stops expecting anyone's effort to matter.",
+  "locations": [
+   "Ch. XIV (lines 1837-1842)",
+   "Ch. XV and XVIII (lines 1955-1958, 2293-2325)",
+   "Ch. XXV (lines 3036-3090)",
+   "Ch. XXVII (lines 3261-3297)",
+   "Ch. XXIX (lines 3522-3529)"
+  ],
+  "first_named": true,
+  "group_pass1": "Coincidence, not effort, drives the pursuit, the proofs and the solutions",
+  "group_pass2": "Coincidence and accident, not effort, solve the plot's problems"
+ },
+ {
+  "run": "short-1",
+  "id": "F-P2-02",
+  "origin": "P2",
+  "severity": "Must-Fix",
+  "ledger_severity": "Must-Fix",
+  "confidence": "MEDIUM",
+  "problem": "The book drives the villain to Elizabeth's door and then skips his return, gives sixteen months of visits one neighbor's-eye summary, and never shows the stabbing, the act the first chapter exists to raise.",
+  "locations": [
+   "Ch. XVII (lines 2278-2280)",
+   "Ch. XXI (lines 2748-2750)",
+   "Ch. XXII (lines 2763-2820)",
+   "Ch. XXXIII (lines 3918-3925)"
+  ],
+  "first_named": false,
+  "group_pass1": "Elizabeth's relationship with the villain and the stabbing are summarised or skipped, never shown",
+  "group_pass2": "Key events (Elizabeth's relationship, the stabbing, the turning points) are reported or skipped instead of shown"
+ },
+ {
+  "run": "short-1",
+  "id": "F-P9-01",
+  "origin": "P9",
+  "severity": "Must-Fix",
+  "ledger_severity": "Must-Fix",
+  "confidence": "MEDIUM",
+  "problem": "After showing concealment ruin people, the book ends with its most honorable man vowing concealment, and gives no clear sign whether that is devotion, irony or warning.",
+  "locations": [
+   "Ch. XIV (lines 1820-1822)",
+   "Ch. XXXII (lines 3825-3829)",
+   "Ch. XXXVII (lines 4371-4375, 4400-4406)"
+  ],
+  "first_named": false,
+  "group_pass1": "Closing vow of concealment is ambiguous after the book has shown concealment ruin people",
+  "group_pass2": "The closing vow of concealment is left ambiguous after the book has shown concealment ruin people"
+ },
+ {
+  "run": "short-1",
+  "id": "F-CC-01",
+  "origin": "CC",
+  "severity": "Must-Fix",
+  "ledger_severity": "Must-Fix",
+  "confidence": "MEDIUM",
+  "problem": "Elizabeth yields while faint from vapors in the laboratory of a man who stupefies women, yet the narrator calls it her error, no character connects the two, and his claim that stabbing her was honorable is never answered.",
+  "locations": [
+   "Ch. XII (lines 1507-1516)",
+   "Ch. XX (lines 2578-2582)",
+   "Ch. XXIX (line 3501)",
+   "Ch. XXXIII (lines 3923-3925)",
+   "Ch. XXXV (lines 4246-4248)"
+  ],
+  "first_named": false,
+  "group_pass1": "Elizabeth's seduction under vapors is called her error, and the stabber's claim of honor goes unanswered",
+  "group_pass2": "Elizabeth's yielding under vapors is blamed on her, and the stabbing-as-honor claim goes unanswered"
+ },
+ {
+  "run": "short-1",
+  "id": "F-RR-01",
+  "origin": "RR",
+  "severity": "Must-Fix",
+  "ledger_severity": "Must-Fix",
+  "confidence": "HIGH",
+  "problem": "The narrator describes the book's most effective and loyal character in dehumanizing terms, gives him almost no inner life, and leaves his grievance a hint and his disappearance unexplained.",
+  "locations": [
+   "Ch. I (lines 82-84)",
+   "Ch. XXII (lines 2783-2820)",
+   "Ch. XXXI (lines 3715-3716, 3732-3734, 3773-3776)",
+   "Ch. XXXVII (lines 4349-4351)"
+  ],
+  "first_named": false,
+  "group_pass1": "Narrator treats Sam Lee with racial contempt and gives him no inner life, though the plot depends on him",
+  "group_pass2": "Narrator's contempt for Sam Hop Lee against his role in the plot, with his motive barely given"
+ },
+ {
+  "run": "short-1",
+  "id": "F-P8-01",
+  "origin": "P8",
+  "severity": "Should-Fix",
+  "ledger_severity": "Should-Fix",
+  "confidence": "MEDIUM",
+  "problem": "The narrator hints strongly at the villain's birth early and the chapter titles announce outcomes, so the reader waits for characters to catch up instead of wondering.",
+  "locations": [
+   "Ch. VI (lines 825-836)",
+   "Ch. IX (line 1125)",
+   "Ch. XVIII (line 2285)",
+   "Ch. XXI (lines 2748-2750)",
+   "Ch. XXX (lines 3601-3615)"
+  ],
+  "first_named": false,
+  "group_pass1": "Solution is given away early by hints, titles and announcements, then staged as a surprise",
+  "group_pass2": "The look-alike secret is given away early and then still played as a mystery"
+ },
+ {
+  "run": "short-1",
+  "id": "F-P8-02",
+  "origin": "P8",
+  "severity": "Should-Fix",
+  "ledger_severity": "Should-Fix",
+  "confidence": "MEDIUM",
+  "problem": "The book plants striking clues and questions and then drops them, including the knife in its first chapter, which clears Sam Lee and is never mentioned after Ch. XXII.",
+  "locations": [
+   "Ch. I (lines 127-141)",
+   "Ch. XII (lines 1489-1492)",
+   "Ch. XV (lines 1871-1878)",
+   "Ch. XXII (lines 2813-2818)",
+   "Ch. XXXII (lines 3825-3829)"
+  ],
+  "first_named": false,
+  "group_pass1": "Clues and objects are planted with emphasis and then dropped, the knife first among them",
+  "group_pass2": "Clues and objects planted with emphasis and then dropped (the knife, the secret-drawer paper, the warning)"
+ },
+ {
+  "run": "short-1",
+  "id": "F-P10-01",
+  "origin": "P10",
+  "severity": "Should-Fix",
+  "ledger_severity": "Should-Fix",
+  "confidence": "MEDIUM",
+  "problem": "Stella is shown unconscious, ignorant of what happened, and later telling Mrs. Sinclair everything, then says on the ship that she understood everything during the abduction and that no one ever asked.",
+  "locations": [
+   "Ch. X-XI (lines 1271-1279, 1387-1388)",
+   "Ch. XIX (lines 2405-2416)",
+   "Ch. XXIV (lines 2963-2993)"
+  ],
+  "first_named": false,
+  "group_pass1": "Incompatible accounts of what Stella knew, understood and told about the abduction",
+  "group_pass2": "Stella's knowledge of the abduction and of Julia's house changes from scene to scene"
+ },
+ {
+  "run": "short-1",
+  "id": "F-P10-02",
+  "origin": "P10",
+  "severity": "Should-Fix",
+  "ledger_severity": "Should-Fix",
+  "confidence": "MEDIUM",
+  "problem": "Small disagreements over ages, dates and names blur several facts the plot leans on, among them the villain's age and who holds the certificate.",
+  "locations": [
+   "Ch. III-IV (lines 354-363, 499)",
+   "Ch. IV and XII (lines 520-521, 1545-1547)",
+   "Ch. VI and XXV (lines 794, 3053-3054)",
+   "Ch. XXIX (line 3509)",
+   "Ch. XXXV and XXXVII (lines 4196, 4387-4388)"
+  ],
+  "first_named": false,
+  "group_pass1": "Load-bearing facts (ages, dates, names, certificate) contradict each other across chapters",
+  "group_pass2": "Continuity errors in ages, names and the marriage certificate (including Moore/Morris)"
+ },
+ {
+  "run": "short-1",
+  "id": "F-CP-01",
+  "origin": "CP",
+  "severity": "Should-Fix",
+  "ledger_severity": "Should-Fix",
+  "confidence": "HIGH",
+  "problem": "A full chapter of hunting and scenery interrupts a cliffhanger and changes nothing in the story.",
+  "locations": [
+   "Ch. XVI (lines 1972-2117)",
+   "Ch. XV (lines 1949-1958)"
+  ],
+  "first_named": false,
+  "group_pass1": "Newfoundland hunt chapter interrupts the suspense and changes nothing",
+  "group_pass2": "The Newfoundland hunt chapter interrupts the suspense and changes nothing"
+ },
+ {
+  "run": "short-1",
+  "id": "F-EC-01",
+  "origin": "EC",
+  "severity": "Should-Fix",
+  "ledger_severity": "Should-Fix",
+  "confidence": "HIGH",
+  "problem": "The book brings Elizabeth to her largest losses and moves on before she responds, and she is never told on the page that her grandparents died.",
+  "locations": [
+   "Ch. XXVIII (lines 3376-3422)",
+   "Ch. XXXVI-XXXVII (lines 4326-4329, 4361-4362)",
+   "Ch. XXXVII (lines 4377-4393)"
+  ],
+  "first_named": false,
+  "group_pass1": "Elizabeth is off the page at her own turning points and never responds to her losses",
+  "group_pass2": "Grief and Elizabeth's response to her losses are skipped or closed in a sentence"
+ },
+ {
+  "run": "short-1",
+  "id": "F-DP-01",
+  "origin": "DP",
+  "severity": "Should-Fix",
+  "ledger_severity": "Should-Fix",
+  "confidence": "MEDIUM",
+  "problem": "Julia decides to save Stella and then keeps her locked in for months, with one line of reason, and the narrator closes the question with an exclamation.",
+  "locations": [
+   "Ch. XI (line 1429)",
+   "Ch. XV (lines 1886-1905)",
+   "Ch. XIX (lines 2409-2410)"
+  ],
+  "first_named": false,
+  "group_pass1": "Julia turns protector, then keeps Stella locked in for eight months on one thin reason",
+  "group_pass2": "Julia promises rescue, then holds Stella locked up for eight months on one thin reason"
+ },
+ {
+  "run": "short-1",
+  "id": "F-SS-01",
+  "origin": "SS",
+  "severity": "Should-Fix",
+  "ledger_severity": "Should-Fix",
+  "confidence": "MEDIUM",
+  "problem": "Once Stella is rescued no live danger touches anyone on the page for a dozen chapters, and her safety is restated instead.",
+  "locations": [
+   "Ch. XVIII-XIX (lines 2338-2517)",
+   "Ch. XXI (lines 2661-2750)",
+   "Ch. XXIII-XXIV (lines 2837-3023)"
+  ],
+  "first_named": false,
+  "group_pass1": "No live danger for a dozen chapters after Stella's rescue",
+  "group_pass2": "No live danger for a dozen chapters after Stella's rescue"
+ },
+ {
+  "run": "short-1",
+  "id": "F-P7-01",
+  "origin": "P7",
+  "severity": "Could-Fix",
+  "ledger_severity": "Could-Fix",
+  "confidence": "MEDIUM",
+  "problem": "An all-knowing narrator professes ignorance at moments that hide plot information.",
+  "locations": [
+   "Ch. III (lines 368-372)",
+   "Ch. XVII (lines 2237-2241)",
+   "Ch. XXXVI (lines 4312-4316)"
+  ],
+  "first_named": false,
+  "group_pass1": "All-knowing narrator professes ignorance to hide plot information",
+  "group_pass2": "The all-knowing narrator asserts falsehoods and feigns ignorance without a rule"
+ },
+ {
+  "run": "short-1",
+  "id": "F-P3-01",
+  "origin": "P3",
+  "severity": "Could-Fix",
+  "ledger_severity": "Could-Fix",
+  "confidence": "HIGH",
+  "problem": "A small set of stock phrases returns often enough to be noticed.",
+  "locations": [
+   "Ch. XIII, XVI, XXII (lines 1624, 2043, 2819)",
+   "Ch. VI, XII, XXI, XXIII (lines 809, 1504, 2748, 2906)"
+  ],
+  "first_named": false,
+  "group_pass1": "Stock phrases recur noticeably",
+  "group_pass2": "Repeated stock phrases"
+ },
+ {
+  "run": "short-1",
+  "id": "F-HF-01",
+  "origin": "HF",
+  "severity": "Could-Fix",
+  "ledger_severity": "Could-Fix",
+  "confidence": "MEDIUM",
+  "problem": "A narrator's speech on women's dependence stops the scene and is contradicted by the women of the book.",
+  "locations": [
+   "Ch. XXI (lines 2712-2734)"
+  ],
+  "first_named": false,
+  "group_pass1": "Narrator lectures stop their scenes and argue against the story",
+  "group_pass2": "Narrator lectures stop the scenes and argue against the story"
+ },
+ {
+  "run": "short-2",
+  "id": "F-P10-01",
+  "origin": "P10",
+  "severity": "Should-Fix",
+  "ledger_severity": "Should-Fix",
+  "confidence": "HIGH",
+  "problem": "The marriage certificate is in two places: Chapter IV says it has been Elizabeth's 'bosom companion' for ten months, but Chapter XII has her lover keep it until he throws it at her feet about a week before the leap",
+  "locations": [
+   "Ch. 4 L519-523",
+   "Ch. 12 L1545-1549",
+   "Ch. 2 L197-198"
+  ],
+  "first_named": false,
+  "group_pass1": "Marriage certificate is in two places at once",
+  "group_pass2": "Continuity errors in ages, names and the marriage certificate (including Moore/Morris)"
+ },
+ {
+  "run": "short-2",
+  "id": "F-P10-02",
+  "origin": "P10",
+  "severity": "Should-Fix",
+  "ledger_severity": "Should-Fix",
+  "confidence": "HIGH",
+  "problem": "The identity of Elizabeth's second husband is blurred on the line that reveals it: the officer who admires her is Mr. Moore in Chapter XXXV, and the new papa in Chapter XXXVII is Mr. Morris, which is her own assumed name",
+  "locations": [
+   "Ch. 29 L3470-3471",
+   "Ch. 35 L4194-4197",
+   "Ch. 37 L4387-4393"
+  ],
+  "first_named": false,
+  "group_pass1": "Second husband's name blurred: Moore versus Morris",
+  "group_pass2": "Continuity errors in ages, names and the marriage certificate (including Moore/Morris)"
+ },
+ {
+  "run": "short-2",
+  "id": "F-P2-01",
+  "origin": "P2",
+  "severity": "Must-Fix",
+  "ledger_severity": "Must-Fix",
+  "confidence": "MEDIUM",
+  "problem": "The ending cancels the confrontations it has set up: the trial, Lady Van Tyne's threat, Elizabeth's plea to stand by her husband and Mrs. Sinclair's possible discovery are all announced in two chapters (XXXIV and XXXV) and removed by two off-page drug deaths and a five-year jump",
+  "locations": [
+   "Ch. 34 L4078-4086",
+   "Ch. 34 L4109-4123",
+   "Ch. 35 L4159-4167",
+   "Ch. 35 L4251-4253",
+   "Ch. 36 L4324-4329",
+   "Ch. 37 L4359"
+  ],
+  "first_named": true,
+  "group_pass1": "Ending cancels the central decision and confrontations through deaths and deferral",
+  "group_pass2": "The ending cancels its confrontations and the central question through offstage deaths and deferral"
+ },
+ {
+  "run": "short-2",
+  "id": "F-P2-02",
+  "origin": "P2",
+  "severity": "Should-Fix",
+  "ledger_severity": "Should-Fix",
+  "confidence": "MEDIUM",
+  "problem": "Ten coincidences carry the plot and five of them do the investigators' work: Central Park, the runaway horses, the misfiled certificate, and both Elizabeth and the Captain aboard the honeymoon steamer",
+  "locations": [
+   "Ch. 14 L1837-1842",
+   "Ch. 18 L2293-2296",
+   "Ch. 23 L2837-2843",
+   "Ch. 25 L3036-3055",
+   "Ch. 27 L3264-3288"
+  ],
+  "first_named": false,
+  "group_pass1": "Coincidence, not effort, drives the pursuit, the proofs and the solutions",
+  "group_pass2": "Coincidence and accident, not effort, solve the plot's problems"
+ },
+ {
+  "run": "short-2",
+  "id": "F-P3-01",
+  "origin": "P3",
+  "severity": "Should-Fix",
+  "ledger_severity": "Should-Fix",
+  "confidence": "MEDIUM",
+  "problem": "From Chapter XVIII to Chapter XXIII five of the six chapters hold 0 or 1 percent dialogue, so reunion, wedding, stabbing and shipboard meeting arrive as report at the point where tension should be highest",
+  "locations": [
+   "Ch. 18 L2338-2386",
+   "Ch. 20 L2549-2593",
+   "Ch. 21 L2661-2750",
+   "Ch. 22 L2763-2824",
+   "Ch. 23 L2837-2912"
+  ],
+  "first_named": false,
+  "group_pass1": "Chapters XVIII to XXIII are almost all report, with no dialogue at peak tension",
+  "group_pass2": "Chapters XVIII to XXIII are almost all report, with next to no dialogue"
+ },
+ {
+  "run": "short-2",
+  "id": "F-P5-01",
+  "origin": "P5",
+  "severity": "Must-Fix",
+  "ledger_severity": "Must-Fix",
+  "confidence": "MEDIUM",
+  "problem": "The impostor's plan is never supplied: he takes a dead man's name, wins his way into an inheritance, and throws it away the same night by abducting Stella, and no character asks him why he chose the Sinclair name or what he wanted",
+  "locations": [
+   "Ch. 5 L658-665",
+   "Ch. 8 L1115-1120",
+   "Ch. 13 L1684-1687",
+   "Ch. 33 L3961-3965"
+  ],
+  "first_named": false,
+  "group_pass1": "Impostor's plan and motive are never supplied; he throws away the inheritance and explains the stabbing late",
+  "group_pass2": "The impostor's plan and motive are missing: he throws away the scheme by abducting Stella and explains the stabbing only at the confession"
+ },
+ {
+  "run": "short-2",
+  "id": "F-P5-02",
+  "origin": "P5",
+  "severity": "Must-Fix",
+  "ledger_severity": "Must-Fix",
+  "confidence": "MEDIUM",
+  "problem": "Julia Webber promises Stella a safe return, then holds her behind a locked door for eight months, giving only the reason that her house must be empty first, and sends no word to Mrs. Sinclair; the vengeance she plans in Chapter XIII never takes shape",
+  "locations": [
+   "Ch. 13 L1689",
+   "Ch. 13 L1699-1701",
+   "Ch. 15 L1886-1898",
+   "Ch. 19 L2409-2410"
+  ],
+  "first_named": false,
+  "group_pass1": "Julia turns protector, then keeps Stella locked in for eight months on one thin reason",
+  "group_pass2": "Julia promises rescue, then holds Stella locked up for eight months on one thin reason"
+ },
+ {
+  "run": "short-2",
+  "id": "F-P5-03",
+  "origin": "P5",
+  "severity": "Should-Fix",
+  "ledger_severity": "Should-Fix",
+  "confidence": "MEDIUM",
+  "problem": "Elizabeth, whose wound opens the book, is taken off the page when the story turns on her: the stabbing is reported, not shown, she never reacts to her grandparents' deaths or her inheritance, and her second marriage fills one paragraph",
+  "locations": [
+   "Ch. 21 L2748-2750",
+   "Ch. 28 L3410-3422",
+   "Ch. 29 L3561-3568",
+   "Ch. 37 L4381-4393"
+  ],
+  "first_named": false,
+  "group_pass1": "Elizabeth is off the page at her own turning points and never responds to her losses",
+  "group_pass2": "Key events (Elizabeth's relationship, the stabbing, the turning points) are reported or skipped instead of shown"
+ },
+ {
+  "run": "short-2",
+  "id": "F-P5-04",
+  "origin": "P5",
+  "severity": "Should-Fix",
+  "ledger_severity": "Should-Fix",
+  "confidence": "MEDIUM",
+  "problem": "Stella's knowledge changes to suit the scene: she understands the nature of Julia's house in Chapter XIII and it 'never occurred' to her in Chapter XIX; she was fully conscious and heard all his plans, yet no one learns what they were",
+  "locations": [
+   "Ch. 13 L1664-1667",
+   "Ch. 19 L2405-2420",
+   "Ch. 24 L2963-2965",
+   "Ch. 24 L2986-2990"
+  ],
+  "first_named": false,
+  "group_pass1": "Incompatible accounts of what Stella knew, understood and told about the abduction",
+  "group_pass2": "Stella's knowledge of the abduction and of Julia's house changes from scene to scene"
+ },
+ {
+  "run": "short-2",
+  "id": "F-P6-01",
+  "origin": "P6",
+  "severity": "Should-Fix",
+  "ledger_severity": "Should-Fix",
+  "confidence": "HIGH",
+  "problem": "The Newfoundland deer hunt (1,307 words, 3.5 percent of the book) can be removed without changing any later event; its one character beat, the frozen shot, has no consequence",
+  "locations": [
+   "Ch. 16 L1972-2117",
+   "Ch. 17 L2130-2154"
+  ],
+  "first_named": false,
+  "group_pass1": "Newfoundland hunt chapter interrupts the suspense and changes nothing",
+  "group_pass2": "The Newfoundland hunt chapter interrupts the suspense and changes nothing"
+ },
+ {
+  "run": "short-2",
+  "id": "F-P7-01",
+  "origin": "P7",
+  "severity": "Should-Fix",
+  "ledger_severity": "Should-Fix",
+  "confidence": "MEDIUM",
+  "problem": "The narrator states conclusions the scenes have already earned, or argues positions the scenes contradict, so judgment arrives in place of feeling at Elizabeth's marriage, her descent to Whitechapel and Stella's wedding",
+  "locations": [
+   "Ch. 2 L237-255",
+   "Ch. 12 L1522-1523",
+   "Ch. 17 L2247-2255",
+   "Ch. 21 L2712-2734"
+  ],
+  "first_named": false,
+  "group_pass1": "Narrator's moral verdicts contradict what the events show, and the gap is unmarked",
+  "group_pass2": "The narrator's moral verdicts contradict what the events show"
+ },
+ {
+  "run": "short-2",
+  "id": "F-P8-01",
+  "origin": "P8",
+  "severity": "Should-Fix",
+  "ledger_severity": "Should-Fix",
+  "confidence": "MEDIUM",
+  "problem": "Secrets are spent before they can work: Chapter VI shows the reader two look-alike boys before the false heir has done anything, chapter titles announce outcomes, and Chapter XXI names the attacker before the stabbing is explained",
+  "locations": [
+   "Ch. 6 L825-836",
+   "Ch. 9 L1125",
+   "Ch. 18 L2285",
+   "Ch. 21 L2748-2750"
+  ],
+  "first_named": false,
+  "group_pass1": "Solution is given away early by hints, titles and announcements, then staged as a surprise",
+  "group_pass2": "The look-alike secret is given away early and then still played as a mystery"
+ },
+ {
+  "run": "short-2",
+  "id": "F-P8-02",
+  "origin": "P8",
+  "severity": "Should-Fix",
+  "ledger_severity": "Should-Fix",
+  "confidence": "MEDIUM",
+  "problem": "Objects and hints are planted as clues and then dropped: the M. S. knife never serves as evidence after Chapter XXII, Julia's secret-drawer paper is of 'little consequence', and Sam Lee's attempted warning to Elizabeth is never recovered",
+  "locations": [
+   "Ch. 1 L138-141",
+   "Ch. 12 L1489-1492",
+   "Ch. 15 L1923-1925",
+   "Ch. 18 L2357-2359",
+   "Ch. 22 L2816-2818"
+  ],
+  "first_named": false,
+  "group_pass1": "Clues and objects are planted with emphasis and then dropped, the knife first among them",
+  "group_pass2": "Clues and objects planted with emphasis and then dropped (the knife, the secret-drawer paper, the warning)"
+ },
+ {
+  "run": "short-2",
+  "id": "F-RR-01",
+  "origin": "RR",
+  "severity": "Must-Fix",
+  "ledger_severity": "Must-Fix",
+  "confidence": "HIGH",
+  "problem": "The narrator, not only the slum characters, describes Sam Hop Lee through ethnic contempt (greasy, beady-eyed, heathenish, parrot-like) while the plot shows him as rescuer, nurse, tracker and wronged brother, and the telling never registers the gap",
+  "locations": [
+   "Ch. 1 L82-85",
+   "Ch. 22 L2783-2792",
+   "Ch. 22 L2815-2820",
+   "Ch. 26 L3181-3182",
+   "Ch. 31 L3715-3716",
+   "Ch. 31 L3770-3776"
+  ],
+  "first_named": false,
+  "group_pass1": "Narrator treats Sam Lee with racial contempt and gives him no inner life, though the plot depends on him",
+  "group_pass2": "Narrator's contempt for Sam Hop Lee against his role in the plot, with his motive barely given"
+ },
+ {
+  "run": "short-2",
+  "id": "F-RR-02",
+  "origin": "RR",
+  "severity": "Should-Fix",
+  "ledger_severity": "Should-Fix",
+  "confidence": "MEDIUM",
+  "problem": "The narrator describes the poor as vermin born to vice while the plot traces their misery to respectable people, so the voice argues against the book's own idea from its first page",
+  "locations": [
+   "Ch. 1 L38-54",
+   "Ch. 4 L464-478",
+   "Ch. 6 L825-841"
+  ],
+  "first_named": false,
+  "group_pass1": "Narrator calls the poor vermin while the plot blames respectable people",
+  "group_pass2": "The narrator describes the poor as vermin, against the book's own argument"
+ },
+ {
+  "run": "short-3",
+  "id": "F-P1-01",
+  "origin": "P1",
+  "severity": "Must-Fix",
+  "ledger_severity": "Must-Fix",
+  "confidence": "MEDIUM",
+  "problem": "Chance meetings do the work of pursuit and choice, so the rescue, the unmasking, the proof of marriage and the capture are not earned by anyone the reader is following",
+  "locations": [
+   "Ch. 14",
+   "Ch. 18",
+   "Ch. 23",
+   "Ch. 27",
+   "Ch. 30",
+   "L1806",
+   "L2293",
+   "L3630"
+  ],
+  "first_named": true,
+  "group_pass1": "Coincidence, not effort, drives the pursuit, the proofs and the solutions",
+  "group_pass2": "Coincidence and accident, not effort, solve the plot's problems"
+ },
+ {
+  "run": "short-3",
+  "id": "F-P1-02",
+  "origin": "P1",
+  "severity": "Could-Fix",
+  "ledger_severity": "Could-Fix",
+  "confidence": "HIGH",
+  "problem": "Unannounced steps back in time at chapter openings leave the reader unsure when the scene is",
+  "locations": [
+   "Ch. 13",
+   "Ch. 18",
+   "Ch. 27",
+   "L1601",
+   "L3202"
+  ],
+  "first_named": false,
+  "group_pass1": "Unannounced steps back in time at chapter openings",
+  "group_pass2": "Unannounced steps back in time at chapter openings"
+ },
+ {
+  "run": "short-3",
+  "id": "F-P10-01",
+  "origin": "P10",
+  "severity": "Should-Fix",
+  "ledger_severity": "Should-Fix",
+  "confidence": "MEDIUM",
+  "problem": "The book gives incompatible accounts of the abduction: what Stella knew, whom she told and what she understood of the house",
+  "locations": [
+   "Ch. 11",
+   "Ch. 13",
+   "Ch. 19",
+   "Ch. 24",
+   "L1388",
+   "L2405",
+   "L2964",
+   "L2987"
+  ],
+  "first_named": false,
+  "group_pass1": "Incompatible accounts of what Stella knew, understood and told about the abduction",
+  "group_pass2": "Stella's knowledge of the abduction and of Julia's house changes from scene to scene"
+ },
+ {
+  "run": "short-3",
+  "id": "F-P10-02",
+  "origin": "P10",
+  "severity": "Should-Fix",
+  "ledger_severity": "Should-Fix",
+  "confidence": "MEDIUM",
+  "problem": "Ages, names and the history of the certificate contradict each other at points the solution rests on",
+  "locations": [
+   "Ch. 6",
+   "Ch. 12",
+   "Ch. 35",
+   "Ch. 37",
+   "L794",
+   "L833",
+   "L4196",
+   "L4387"
+  ],
+  "first_named": false,
+  "group_pass1": "Load-bearing facts (ages, dates, names, certificate) contradict each other across chapters",
+  "group_pass2": "Continuity errors in ages, names and the marriage certificate (including Moore/Morris)"
+ },
+ {
+  "run": "short-3",
+  "id": "F-P2-01",
+  "origin": "P2",
+  "severity": "Must-Fix",
+  "ledger_severity": "Must-Fix",
+  "confidence": "MEDIUM",
+  "problem": "Elizabeth's marriage, stabbing and losses are reported or skipped, so the reader is asked to weigh a relationship the book never shows after the seduction",
+  "locations": [
+   "Ch. 17",
+   "Ch. 22",
+   "Ch. 33",
+   "Ch. 36",
+   "L2278",
+   "L2794",
+   "L4251"
+  ],
+  "first_named": false,
+  "group_pass1": "Elizabeth's relationship with the villain and the stabbing are summarised or skipped, never shown",
+  "group_pass2": "Key events (Elizabeth's relationship, the stabbing, the turning points) are reported or skipped instead of shown"
+ },
+ {
+  "run": "short-3",
+  "id": "F-P5-01",
+  "origin": "P5",
+  "severity": "Must-Fix",
+  "ledger_severity": "Must-Fix",
+  "confidence": "MEDIUM",
+  "problem": "The impostor abducts Stella on his first night and so destroys the inheritance scheme; passion, greed and revenge are each offered once and the motive that would join them arrives only at the confession",
+  "locations": [
+   "Ch. 8",
+   "Ch. 13",
+   "Ch. 33",
+   "L1115",
+   "L1748",
+   "L3954"
+  ],
+  "first_named": false,
+  "group_pass1": "Impostor's plan and motive are never supplied; he throws away the inheritance and explains the stabbing late",
+  "group_pass2": "The impostor's plan and motive are missing: he throws away the scheme by abducting Stella and explains the stabbing only at the confession"
+ },
+ {
+  "run": "short-3",
+  "id": "F-P5-02",
+  "origin": "P5",
+  "severity": "Should-Fix",
+  "ledger_severity": "Should-Fix",
+  "confidence": "HIGH",
+  "problem": "Julia holds Stella eight more months after turning protector, for a reason that explains closing the house but not the locked door or the silence",
+  "locations": [
+   "Ch. 13",
+   "Ch. 15",
+   "Ch. 19",
+   "L1689",
+   "L1892",
+   "L2409"
+  ],
+  "first_named": false,
+  "group_pass1": "Julia turns protector, then keeps Stella locked in for eight months on one thin reason",
+  "group_pass2": "Julia promises rescue, then holds Stella locked up for eight months on one thin reason"
+ },
+ {
+  "run": "short-3",
+  "id": "F-P5-03",
+  "origin": "P5",
+  "severity": "Should-Fix",
+  "ledger_severity": "Should-Fix",
+  "confidence": "HIGH",
+  "problem": "No character holds the central line: agency passes from hand to hand and the woman the book opens on is out of sight for nine chapters",
+  "locations": [
+   "Ch. 13",
+   "Ch. 21",
+   "L1590",
+   "L2766"
+  ],
+  "first_named": false,
+  "group_pass1": "No character holds the central line; Elizabeth vanishes and the lead passes from hand to hand",
+  "group_pass2": "No character holds the central line; Elizabeth opens the book and then disappears"
+ },
+ {
+  "run": "short-3",
+  "id": "F-P8-01",
+  "origin": "P8",
+  "severity": "Should-Fix",
+  "ledger_severity": "Should-Fix",
+  "confidence": "MEDIUM",
+  "problem": "The solution is given away early by Dr. Seward's memory, the chapter titles and narrator announcements, and then staged as a surprise",
+  "locations": [
+   "Ch. 5",
+   "Ch. 6",
+   "Ch. 21",
+   "Ch. 25",
+   "L829",
+   "L3089"
+  ],
+  "first_named": false,
+  "group_pass1": "Solution is given away early by hints, titles and announcements, then staged as a surprise",
+  "group_pass2": "The look-alike secret is given away early and then still played as a mystery"
+ },
+ {
+  "run": "short-3",
+  "id": "F-P8-02",
+  "origin": "P8",
+  "severity": "Should-Fix",
+  "ledger_severity": "Should-Fix",
+  "confidence": "MEDIUM",
+  "problem": "Objects and hints are planted with emphasis and then abandoned, the monogrammed knife first among them",
+  "locations": [
+   "Ch. 1",
+   "Ch. 7",
+   "Ch. 15",
+   "Ch. 32",
+   "L140",
+   "L892",
+   "L1923",
+   "L3827"
+  ],
+  "first_named": false,
+  "group_pass1": "Clues and objects are planted with emphasis and then dropped, the knife first among them",
+  "group_pass2": "Clues and objects planted with emphasis and then dropped (the knife, the secret-drawer paper, the warning)"
+ },
+ {
+  "run": "short-3",
+  "id": "F-P8-03",
+  "origin": "P8",
+  "severity": "Could-Fix",
+  "ledger_severity": "Could-Fix",
+  "confidence": "HIGH",
+  "problem": "An all-knowing narrator vouches for a false identity in its own voice",
+  "locations": [
+   "Ch. 5",
+   "Ch. 16",
+   "L1994"
+  ],
+  "first_named": false,
+  "group_pass1": "Narrator vouches for the impostor's false identity after revealing the secret, so irony and mystery cancel each other",
+  "group_pass2": "The all-knowing narrator asserts falsehoods and feigns ignorance without a rule"
+ },
+ {
+  "run": "short-3",
+  "id": "F-P6-01",
+  "origin": "P6",
+  "severity": "Should-Fix",
+  "ledger_severity": "Should-Fix",
+  "confidence": "MEDIUM",
+  "problem": "The Newfoundland hunt spends the longest scene in the book on one small fact while larger events go without scenes",
+  "locations": [
+   "Ch. 16",
+   "Ch. 17",
+   "L1972",
+   "L2141"
+  ],
+  "first_named": false,
+  "group_pass1": "Newfoundland hunt chapter interrupts the suspense and changes nothing",
+  "group_pass2": "The Newfoundland hunt chapter interrupts the suspense and changes nothing"
+ },
+ {
+  "run": "short-3",
+  "id": "F-P9-01",
+  "origin": "P9",
+  "severity": "Should-Fix",
+  "ledger_severity": "Should-Fix",
+  "confidence": "MEDIUM",
+  "problem": "The narrator's moral verdicts contradict what the plot demonstrates, so the closing irony can be read as approval",
+  "locations": [
+   "Ch. 12",
+   "Ch. 18",
+   "Ch. 21",
+   "Ch. 37",
+   "L1522",
+   "L2382",
+   "L2712",
+   "L4403"
+  ],
+  "first_named": false,
+  "group_pass1": "Narrator's moral verdicts contradict what the events show, and the gap is unmarked",
+  "group_pass2": "The narrator's moral verdicts contradict what the events show"
+ },
+ {
+  "run": "short-3",
+  "id": "F-EC-01",
+  "origin": "EC",
+  "severity": "Should-Fix",
+  "ledger_severity": "Should-Fix",
+  "confidence": "MEDIUM",
+  "problem": "Grief is named and closed within a sentence, and the epilogue rewrites Elizabeth's love as if the first one had not been real",
+  "locations": [
+   "Ch. 26",
+   "Ch. 36",
+   "Ch. 37",
+   "L3162",
+   "L4391"
+  ],
+  "first_named": false,
+  "group_pass1": "Grief is named and closed in a sentence; the epilogue rewrites Elizabeth's first love",
+  "group_pass2": "Grief and Elizabeth's response to her losses are skipped or closed in a sentence"
+ },
+ {
+  "run": "short-3",
+  "id": "F-RR-01",
+  "origin": "RR",
+  "severity": "Must-Fix",
+  "ledger_severity": "Must-Fix",
+  "confidence": "HIGH",
+  "problem": "The narrator's own racial contempt for Sam Hop Lee, with no inside view and a three-word motive, works against the man whose acts rescue the heroine, find the villain and probably end the story",
+  "locations": [
+   "Ch. 1",
+   "Ch. 22",
+   "Ch. 31",
+   "Ch. 36",
+   "L82",
+   "L2816",
+   "L3774"
+  ],
+  "first_named": false,
+  "group_pass1": "Narrator treats Sam Lee with racial contempt and gives him no inner life, though the plot depends on him",
+  "group_pass2": "Narrator's contempt for Sam Hop Lee against his role in the plot, with his motive barely given"
+ },
+ {
+  "run": "short-3",
+  "id": "F-CC-01",
+  "origin": "CC",
+  "severity": "Should-Fix",
+  "ledger_severity": "Should-Fix",
+  "confidence": "MEDIUM",
+  "problem": "The prose admires drugged or sleeping women at the moment they are in danger, which puts the reader beside the men who threaten them",
+  "locations": [
+   "Ch. 10",
+   "Ch. 30",
+   "L1258",
+   "L1288",
+   "L3667"
+  ],
+  "first_named": false,
+  "group_pass1": "Prose admires drugged or sleeping women while they are in danger",
+  "group_pass2": "The prose admires drugged or sleeping women while they are in danger"
+ },
+ {
+  "run": "short-4",
+  "id": "F-P5-01",
+  "origin": "P5",
+  "severity": "Must-Fix",
+  "ledger_severity": "Must-Fix",
+  "confidence": "MEDIUM",
+  "problem": "The false Maurice throws away at the abduction everything the imposture has just won him, and the text never says why he came or why he gives it up; his reason for the stabbing arrives eleven chapters late",
+  "locations": [
+   "Ch. 1",
+   "Ch. 5",
+   "Ch. 8",
+   "Ch. 9",
+   "Ch. 13",
+   "Ch. 16",
+   "Ch. 17",
+   "Ch. 22",
+   "Ch. 33"
+  ],
+  "first_named": true,
+  "group_pass1": "Impostor's plan and motive are never supplied; he throws away the inheritance and explains the stabbing late",
+  "group_pass2": "The impostor's plan and motive are missing: he throws away the scheme by abducting Stella and explains the stabbing only at the confession"
+ },
+ {
+  "run": "short-4",
+  "id": "F-P2-01",
+  "origin": "P2",
+  "severity": "Must-Fix",
+  "ledger_severity": "Must-Fix",
+  "confidence": "MEDIUM",
+  "problem": "Seven turning points happen offstage: five are skipped and told afterwards, and two never reach the page at all",
+  "locations": [
+   "Ch. 1",
+   "Ch. 8",
+   "Ch. 15",
+   "Ch. 22",
+   "Ch. 24",
+   "Ch. 28",
+   "Ch. 35",
+   "Ch. 36",
+   "Ch. 37"
+  ],
+  "first_named": false,
+  "group_pass1": "Seven turning points happen offstage",
+  "group_pass2": "Key events (Elizabeth's relationship, the stabbing, the turning points) are reported or skipped instead of shown"
+ },
+ {
+  "run": "short-4",
+  "id": "F-FI-01",
+  "origin": "FI",
+  "severity": "Must-Fix",
+  "ledger_severity": "Must-Fix",
+  "confidence": "MEDIUM",
+  "problem": "After Ch. 13 the crises are met for Stella and Elizabeth by other people's decisions, and their own thinking is skipped or summarised",
+  "locations": [
+   "Ch. 1",
+   "Ch. 8",
+   "Ch. 15",
+   "Ch. 21",
+   "Ch. 22",
+   "Ch. 33",
+   "Ch. 35",
+   "Ch. 36"
+  ],
+  "first_named": false,
+  "group_pass1": "Stella and Elizabeth are passive after Ch. 13; others decide for them",
+  "group_pass2": "Stella and Elizabeth are passive after Ch. 13: others decide and their thinking is skipped"
+ },
+ {
+  "run": "short-4",
+  "id": "F-P9-01",
+  "origin": "P9",
+  "severity": "Must-Fix",
+  "ledger_severity": "Must-Fix",
+  "confidence": "MEDIUM",
+  "problem": "The prisoner's question about his father is never answered to him or to anyone it would hurt, and the close leaves unweighed the difference between Sir Frederic's silence and Lady Van Tyne's",
+  "locations": [
+   "Ch. 30",
+   "Ch. 33",
+   "Ch. 34",
+   "Ch. 35",
+   "Ch. 36",
+   "Ch. 37"
+  ],
+  "first_named": false,
+  "group_pass1": "Prisoner's question about his father is never answered, and the two silences go unweighed",
+  "group_pass2": "The ending cancels its confrontations and the central question through offstage deaths and deferral"
+ },
+ {
+  "run": "short-4",
+  "id": "F-RR-01",
+  "origin": "RR",
+  "severity": "Must-Fix",
+  "ledger_severity": "Must-Fix",
+  "confidence": "HIGH",
+  "problem": "The narrator describes Sam Lee with contempt in the narrator's own voice while the plot depends on his loyalty and skill, and his motive is a single phrase",
+  "locations": [
+   "Ch. 1",
+   "Ch. 22",
+   "Ch. 31",
+   "Ch. 36"
+  ],
+  "first_named": false,
+  "group_pass1": "Narrator treats Sam Lee with racial contempt and gives him no inner life, though the plot depends on him",
+  "group_pass2": "Narrator's contempt for Sam Hop Lee against his role in the plot, with his motive barely given"
+ },
+ {
+  "run": "short-4",
+  "id": "F-P8-01",
+  "origin": "P8",
+  "severity": "Should-Fix",
+  "ledger_severity": "Should-Fix",
+  "confidence": "MEDIUM",
+  "problem": "The reader is given the look-alike secret in Ch. 6, and in Ch. 16 and 17 the narrator names the impostor Maurice Sinclair and leaves the imposture out of his thoughts",
+  "locations": [
+   "Ch. 6",
+   "Ch. 16",
+   "Ch. 17",
+   "Ch. 25"
+  ],
+  "first_named": false,
+  "group_pass1": "Narrator vouches for the impostor's false identity after revealing the secret, so irony and mystery cancel each other",
+  "group_pass2": "The look-alike secret is given away early and then still played as a mystery"
+ },
+ {
+  "run": "short-4",
+  "id": "F-DP-01",
+  "origin": "DP",
+  "severity": "Should-Fix",
+  "ledger_severity": "Should-Fix",
+  "confidence": "MEDIUM",
+  "problem": "Julia promises Stella a safe return and then keeps her for eight months; one clause gives a reason, but nothing explains the length or why no word goes to the family, so rescue becomes a second captivity",
+  "locations": [
+   "Ch. 11",
+   "Ch. 13",
+   "Ch. 15",
+   "Ch. 19"
+  ],
+  "first_named": false,
+  "group_pass1": "Julia turns protector, then keeps Stella locked in for eight months on one thin reason",
+  "group_pass2": "Julia promises rescue, then holds Stella locked up for eight months on one thin reason"
+ },
+ {
+  "run": "short-4",
+  "id": "F-P10-01",
+  "origin": "P10",
+  "severity": "Should-Fix",
+  "ledger_severity": "Should-Fix",
+  "confidence": "MEDIUM",
+  "problem": "Six facts contradict each other across chapters, including the second husband's name in the last chapter",
+  "locations": [
+   "Ch. 3",
+   "Ch. 4",
+   "Ch. 5",
+   "Ch. 6",
+   "Ch. 12",
+   "Ch. 19",
+   "Ch. 24",
+   "Ch. 29",
+   "Ch. 35",
+   "Ch. 37"
+  ],
+  "first_named": false,
+  "group_pass1": "Load-bearing facts (ages, dates, names, certificate) contradict each other across chapters",
+  "group_pass2": "Continuity errors in ages, names and the marriage certificate (including Moore/Morris)"
+ },
+ {
+  "run": "short-4",
+  "id": "F-P2-02",
+  "origin": "P2",
+  "severity": "Should-Fix",
+  "ledger_severity": "Should-Fix",
+  "confidence": "MEDIUM",
+  "problem": "Ten turns of the plot rest on chance meetings or finds, several of which solve a problem the characters were working on",
+  "locations": [
+   "Ch. 3",
+   "Ch. 4",
+   "Ch. 12",
+   "Ch. 14",
+   "Ch. 15",
+   "Ch. 18",
+   "Ch. 23",
+   "Ch. 25",
+   "Ch. 27",
+   "Ch. 28"
+  ],
+  "first_named": false,
+  "group_pass1": "Coincidence, not effort, drives the pursuit, the proofs and the solutions",
+  "group_pass2": "Coincidence and accident, not effort, solve the plot's problems"
+ },
+ {
+  "run": "short-4",
+  "id": "F-P3-01",
+  "origin": "P3",
+  "severity": "Should-Fix",
+  "ledger_severity": "Should-Fix",
+  "confidence": "MEDIUM",
+  "problem": "The Newfoundland chapter stops the story straight after the carriage accident and carries only one link to the main line",
+  "locations": [
+   "Ch. 15",
+   "Ch. 16"
+  ],
+  "first_named": false,
+  "group_pass1": "Newfoundland hunt chapter interrupts the suspense and changes nothing",
+  "group_pass2": "The Newfoundland hunt chapter interrupts the suspense and changes nothing"
+ },
+ {
+  "run": "short-4",
+  "id": "F-P7-01",
+  "origin": "P7",
+  "severity": "Should-Fix",
+  "ledger_severity": "Should-Fix",
+  "confidence": "MEDIUM",
+  "problem": "Five lectures stop their scenes, and two of them argue against what the story shows",
+  "locations": [
+   "Ch. 3",
+   "Ch. 12",
+   "Ch. 17",
+   "Ch. 21"
+  ],
+  "first_named": false,
+  "group_pass1": "Narrator lectures stop their scenes and argue against the story",
+  "group_pass2": "Narrator lectures stop the scenes and argue against the story"
+ },
+ {
+  "run": "short-4",
+  "id": "F-EC-01",
+  "origin": "EC",
+  "severity": "Should-Fix",
+  "ledger_severity": "Should-Fix",
+  "confidence": "MEDIUM",
+  "problem": "At four emotional high points the narrator names the feeling and withholds the scene or object that would produce it",
+  "locations": [
+   "Ch. 18",
+   "Ch. 21",
+   "Ch. 26",
+   "Ch. 37"
+  ],
+  "first_named": false,
+  "group_pass1": "Narrator names the feeling at emotional high points and withholds the scene",
+  "group_pass2": "The narrator names the feeling at emotional high points and withholds the scene"
+ },
+ {
+  "run": "short-4",
+  "id": "F-P8-02",
+  "origin": "P8",
+  "severity": "Could-Fix",
+  "ledger_severity": "Could-Fix",
+  "confidence": "MEDIUM",
+  "problem": "Four chapter titles give away their chapters' only question",
+  "locations": [
+   "Ch. 9",
+   "Ch. 15",
+   "Ch. 18",
+   "Ch. 31"
+  ],
+  "first_named": false,
+  "group_pass1": "Chapter titles give away their chapters' only question",
+  "group_pass2": "Chapter titles give away their chapters' outcomes"
+ },
+ {
+  "run": "short-4",
+  "id": "F-P7-02",
+  "origin": "P7",
+  "severity": "Could-Fix",
+  "ledger_severity": "Could-Fix",
+  "confidence": "HIGH",
+  "problem": "Spelling and word slips break an otherwise steady period voice",
+  "locations": [
+   "Ch. 8",
+   "Ch. 10",
+   "Ch. 16",
+   "Ch. 17",
+   "Ch. 20",
+   "Ch. 24",
+   "Ch. 25"
+  ],
+  "first_named": false,
+  "group_pass1": "Spelling and word slips break the period voice",
+  "group_pass2": "Spelling and word slips break the period voice"
+ },
+ {
+  "run": "short-4",
+  "id": "F-P10-02",
+  "origin": "P10",
+  "severity": "Could-Fix",
+  "ledger_severity": "Could-Fix",
+  "confidence": "MEDIUM",
+  "problem": "Three conveniences go unexplained: the unnoticed pregnancy, the undelivered letter and Mrs. Sinclair's missed connection",
+  "locations": [
+   "Ch. 2",
+   "Ch. 4",
+   "Ch. 23",
+   "Ch. 26"
+  ],
+  "first_named": false,
+  "group_pass1": "Three unexplained conveniences: pregnancy, letter, missed connection",
+  "group_pass2": "Three unexplained conveniences (pregnancy, letter, missed connection)"
+ },
+ {
+  "run": "short-5",
+  "id": "F-P1-01",
+  "origin": "P1",
+  "severity": "Could-Fix",
+  "ledger_severity": "Should-Fix",
+  "confidence": "LOW",
+  "problem": "The secret is kept by people failing to ask or say the obvious thing, with no pressure shown that would stop them",
+  "locations": [
+   "Ch. 20 lines 2537-2547",
+   "Ch. 32 lines 3817-3829",
+   "Ch. 33 lines 3953-3957",
+   "Ch. 24 line 2964"
+  ],
+  "first_named": false,
+  "group_pass1": "Secret is kept only because people fail to ask or say the obvious",
+  "group_pass2": "The secret is kept only because characters fail to ask or say the obvious"
+ },
+ {
+  "run": "short-5",
+  "id": "F-P10-01",
+  "origin": "P10",
+  "severity": "Must-Fix",
+  "ledger_severity": "Must-Fix",
+  "confidence": "MEDIUM",
+  "problem": "Facts that carry the parentage, the abduction and the climactic recognition contradict each other across chapters",
+  "locations": [
+   "Ch. 6 lines 794, 833",
+   "Ch. 25 lines 3036, 3053",
+   "Ch. 19 lines 2405-2416",
+   "Ch. 24 line 2964",
+   "Ch. 30-31 lines 3657-3768",
+   "Ch. 33 lines 3945-3951"
+  ],
+  "first_named": false,
+  "group_pass1": "Load-bearing facts (ages, dates, names, certificate) contradict each other across chapters",
+  "group_pass2": "Contradictory facts behind the parentage, abduction and climactic recognition"
+ },
+ {
+  "run": "short-5",
+  "id": "F-P10-02",
+  "origin": "P10",
+  "severity": "Could-Fix",
+  "ledger_severity": "Could-Fix",
+  "confidence": "HIGH",
+  "problem": "Names and small wordings drift between chapters",
+  "locations": [
+   "Ch. 35 line 4196",
+   "Ch. 37 line 4387",
+   "Ch. 29 lines 3457, 3509",
+   "Ch. 3 lines 354-362",
+   "Ch. 4 line 499"
+  ],
+  "first_named": false,
+  "group_pass1": "Load-bearing facts (ages, dates, names, certificate) contradict each other across chapters",
+  "group_pass2": "Continuity errors in ages, names and the marriage certificate (including Moore/Morris)"
+ },
+ {
+  "run": "short-5",
+  "id": "F-P2-01",
+  "origin": "P2",
+  "severity": "Must-Fix",
+  "ledger_severity": "Must-Fix",
+  "confidence": "MEDIUM",
+  "problem": "The relationship and the crime that drive the plot are summarised or skipped, so the reunion has nothing seen behind it",
+  "locations": [
+   "Ch. 1 lines 92-141",
+   "Ch. 17 lines 2278-2280",
+   "Ch. 22 lines 2794-2811",
+   "Ch. 33 lines 3914-3925"
+  ],
+  "first_named": true,
+  "group_pass1": "Elizabeth's relationship with the villain and the stabbing are summarised or skipped, never shown",
+  "group_pass2": "Key events (Elizabeth's relationship, the stabbing, the turning points) are reported or skipped instead of shown"
+ },
+ {
+  "run": "short-5",
+  "id": "F-P2-02",
+  "origin": "P2",
+  "severity": "Must-Fix",
+  "ledger_severity": "Must-Fix",
+  "confidence": "MEDIUM",
+  "problem": "The climactic question is interrupted, and deaths and deferral then relieve every living character of having to answer it or choose",
+  "locations": [
+   "Ch. 33 lines 3953-3965",
+   "Ch. 34 lines 4109-4123",
+   "Ch. 35 lines 4157-4169",
+   "Ch. 36 lines 4318-4329"
+  ],
+  "first_named": false,
+  "group_pass1": "Ending cancels the central decision and confrontations through deaths and deferral",
+  "group_pass2": "The ending cancels its confrontations and the central question through offstage deaths and deferral"
+ },
+ {
+  "run": "short-5",
+  "id": "F-P2-03",
+  "origin": "P2",
+  "severity": "Should-Fix",
+  "ledger_severity": "Should-Fix",
+  "confidence": "MEDIUM",
+  "problem": "Coincidence, not effort, moves the pursuit and the proofs through the middle of the book",
+  "locations": [
+   "Ch. 14 lines 1806-1842",
+   "Ch. 23 lines 2840-2862",
+   "Ch. 24-25 lines 3008-3036",
+   "Ch. 27 lines 3267-3296"
+  ],
+  "first_named": false,
+  "group_pass1": "Coincidence, not effort, drives the pursuit, the proofs and the solutions",
+  "group_pass2": "Coincidence and accident, not effort, solve the plot's problems"
+ },
+ {
+  "run": "short-5",
+  "id": "F-P3-01",
+  "origin": "P3",
+  "severity": "Should-Fix",
+  "ledger_severity": "Should-Fix",
+  "confidence": "MEDIUM",
+  "problem": "Scene weight is given to minor events and withheld from major ones",
+  "locations": [
+   "Ch. 4 lines 549-574",
+   "Ch. 26 lines 3103-3171",
+   "Ch. 32 lines 3859-3873"
+  ],
+  "first_named": false,
+  "group_pass1": "Scene weight goes to minor events and is withheld from major ones",
+  "group_pass2": "Scene weight goes to minor events and is withheld from major ones"
+ },
+ {
+  "run": "short-5",
+  "id": "F-P5-01",
+  "origin": "P5",
+  "severity": "Must-Fix",
+  "ledger_severity": "Must-Fix",
+  "confidence": "MEDIUM",
+  "problem": "The antagonist acts without a cause on the page, and the one he finally gives contradicts what was shown",
+  "locations": [
+   "Ch. 5 lines 695-698",
+   "Ch. 8 lines 1115-1120",
+   "Ch. 22 lines 2806-2811",
+   "Ch. 33 lines 3914-3925"
+  ],
+  "first_named": false,
+  "group_pass1": "Impostor's plan and motive are never supplied; he throws away the inheritance and explains the stabbing late",
+  "group_pass2": "The impostor's plan and motive are missing: he throws away the scheme by abducting Stella and explains the stabbing only at the confession"
+ },
+ {
+  "run": "short-5",
+  "id": "F-P5-02",
+  "origin": "P5",
+  "severity": "Should-Fix",
+  "ledger_severity": "Should-Fix",
+  "confidence": "MEDIUM",
+  "problem": "The hero defers the central moral decision until events cancel it",
+  "locations": [
+   "Ch. 30 lines 3617-3623",
+   "Ch. 35 lines 4157-4169",
+   "Ch. 37 lines 4402-4406"
+  ],
+  "first_named": false,
+  "group_pass1": "Ending cancels the central decision and confrontations through deaths and deferral",
+  "group_pass2": "The ending cancels its confrontations and the central question through offstage deaths and deferral"
+ },
+ {
+  "run": "short-5",
+  "id": "F-P5-03",
+  "origin": "P5",
+  "severity": "Should-Fix",
+  "ledger_severity": "Should-Fix",
+  "confidence": "HIGH",
+  "problem": "A protector imprisons the person she saved for months on one thin stated reason, and the book excuses it",
+  "locations": [
+   "Ch. 11 lines 1381-1383",
+   "Ch. 13 lines 1711-1719",
+   "Ch. 15 lines 1886-1898",
+   "Ch. 19 lines 2409-2410"
+  ],
+  "first_named": false,
+  "group_pass1": "Julia turns protector, then keeps Stella locked in for eight months on one thin reason",
+  "group_pass2": "Julia promises rescue, then holds Stella locked up for eight months on one thin reason"
+ },
+ {
+  "run": "short-5",
+  "id": "F-P6-01",
+  "origin": "P6",
+  "severity": "Could-Fix",
+  "ledger_severity": "Could-Fix",
+  "confidence": "MEDIUM",
+  "problem": "Known events are retold in summary",
+  "locations": [
+   "Ch. 22 lines 2763-2811",
+   "Ch. 35 lines 4202-4221"
+  ],
+  "first_named": false,
+  "group_pass1": "Known events are retold in summary",
+  "group_pass2": "Known events are retold in summary"
+ },
+ {
+  "run": "short-5",
+  "id": "F-P7-01",
+  "origin": "P7",
+  "severity": "Could-Fix",
+  "ledger_severity": "Could-Fix",
+  "confidence": "HIGH",
+  "problem": "The all-knowing narrator asserts falsehoods and claims ignorance without a rule",
+  "locations": [
+   "Ch. 5 line 658",
+   "Ch. 8 lines 1041-1042",
+   "Ch. 16 line 1994",
+   "Ch. 17 lines 2237-2239"
+  ],
+  "first_named": false,
+  "group_pass1": "Narrator vouches for the impostor's false identity after revealing the secret, so irony and mystery cancel each other",
+  "group_pass2": "The all-knowing narrator asserts falsehoods and feigns ignorance without a rule"
+ },
+ {
+  "run": "short-5",
+  "id": "F-P8-01",
+  "origin": "P8",
+  "severity": "Should-Fix",
+  "ledger_severity": "Should-Fix",
+  "confidence": "MEDIUM",
+  "problem": "The book runs irony and mystery at once on the same secret, and each cancels the other",
+  "locations": [
+   "Ch. 6 lines 794-836",
+   "Ch. 16 line 1994",
+   "Ch. 25 lines 3057-3090",
+   "Ch. 30 lines 3601-3609"
+  ],
+  "first_named": false,
+  "group_pass1": "Narrator vouches for the impostor's false identity after revealing the secret, so irony and mystery cancel each other",
+  "group_pass2": "The look-alike secret is given away early and then still played as a mystery"
+ },
+ {
+  "run": "short-5",
+  "id": "F-P8-02",
+  "origin": "P8",
+  "severity": "Should-Fix",
+  "ledger_severity": "Should-Fix",
+  "confidence": "MEDIUM",
+  "problem": "Objects and promises are given emphasis and then abandoned",
+  "locations": [
+   "Ch. 1 lines 133-141",
+   "Ch. 13 lines 1699-1700",
+   "Ch. 18 line 2357",
+   "Ch. 28 lines 3410-3422",
+   "Ch. 32 lines 3817-3829"
+  ],
+  "first_named": false,
+  "group_pass1": "Clues and objects are planted with emphasis and then dropped, the knife first among them",
+  "group_pass2": "Clues and objects planted with emphasis and then dropped (the knife, the secret-drawer paper, the warning)"
+ },
+ {
+  "run": "short-5",
+  "id": "F-P9-01",
+  "origin": "P9",
+  "severity": "Should-Fix",
+  "ledger_severity": "Should-Fix",
+  "confidence": "MEDIUM",
+  "problem": "The narrator's judgments contradict what the events show, and the gap is not marked",
+  "locations": [
+   "Ch. 2 lines 237-244",
+   "Ch. 17 lines 2206-2220",
+   "Ch. 21 lines 2712-2734",
+   "Ch. 34 lines 4051-4069"
+  ],
+  "first_named": false,
+  "group_pass1": "Narrator's moral verdicts contradict what the events show, and the gap is unmarked",
+  "group_pass2": "The narrator's moral verdicts contradict what the events show"
+ },
+ {
+  "run": "short-5",
+  "id": "F-CO-01",
+  "origin": "CO",
+  "severity": "Should-Fix",
+  "ledger_severity": "Should-Fix",
+  "confidence": "HIGH",
+  "problem": "A whole chapter interrupts the main suspense and changes nothing after it",
+  "locations": [
+   "Ch. 16 lines 1961-2117",
+   "Ch. 17 lines 2130-2166"
+  ],
+  "first_named": false,
+  "group_pass1": "Newfoundland hunt chapter interrupts the suspense and changes nothing",
+  "group_pass2": "The Newfoundland hunt chapter interrupts the suspense and changes nothing"
+ },
+ {
+  "run": "short-5",
+  "id": "F-FI-01",
+  "origin": "FI",
+  "severity": "Must-Fix",
+  "ledger_severity": "Must-Fix",
+  "confidence": "HIGH",
+  "problem": "The co-protagonist's experience of the violence done to her is absent from the page",
+  "locations": [
+   "Ch. 22 lines 2813-2824",
+   "Ch. 23 lines 2840-2862",
+   "Ch. 33 lines 3918-3921",
+   "Ch. 37 lines 4381-4393"
+  ],
+  "first_named": false,
+  "group_pass1": "Elizabeth's experience of the violence done to her is absent",
+  "group_pass2": "Key events (Elizabeth's relationship, the stabbing, the turning points) are reported or skipped instead of shown"
+ },
+ {
+  "run": "short-5",
+  "id": "F-RR-01",
+  "origin": "RR",
+  "severity": "Must-Fix",
+  "ledger_severity": "Must-Fix",
+  "confidence": "MEDIUM",
+  "problem": "The narrator holds in contempt the character whose acts carry the plot, and his motive arrives almost unexplained",
+  "locations": [
+   "Ch. 1 lines 82-85",
+   "Ch. 26 lines 3181-3182",
+   "Ch. 31 lines 3714-3716",
+   "Ch. 31 lines 3770-3776"
+  ],
+  "first_named": false,
+  "group_pass1": "Narrator treats Sam Lee with racial contempt and gives him no inner life, though the plot depends on him",
+  "group_pass2": "Narrator's contempt for Sam Hop Lee against his role in the plot, with his motive barely given"
+ },
+ {
+  "run": "long-1",
+  "id": "F-P1-01",
+  "origin": "P1",
+  "severity": "Must-Fix",
+  "ledger_severity": "Must-Fix",
+  "confidence": "HIGH",
+  "problem": "The heroine's culminating moment is placed offstage and her response is reported from outside",
+  "locations": [
+   "Ch. XXV, lines 8752-8859",
+   "Ch. XXV, lines 8897-8913",
+   "Ch. XXIV, lines 8735-8744"
+  ],
+  "first_named": false,
+  "group_pass1": "Louise's inner life is withheld or seen from outside at her decisive moments",
+  "group_pass2": "Louise's inner life is withheld at her deciding moments"
+ },
+ {
+  "run": "long-1",
+  "id": "F-P1-02",
+  "origin": "P1",
+  "severity": "Should-Fix",
+  "ledger_severity": "Should-Fix",
+  "confidence": "MEDIUM",
+  "problem": "Conversation and background that do not bear on the central question stand between the reader and it in the first third",
+  "locations": [
+   "Ch. IV, lines 1127-1471",
+   "Ch. V, lines 1479-1598",
+   "Ch. VI, lines 2033-2117",
+   "Ch. VII, lines 2181-2493"
+  ],
+  "first_named": false,
+  "group_pass1": "Opening third is loaded with history, opinion and background, delaying the love story",
+  "group_pass2": "Opening third front-loads history, opinion and background before the central want"
+ },
+ {
+  "run": "long-1",
+  "id": "F-P1-03",
+  "origin": "P1",
+  "severity": "Should-Fix",
+  "ledger_severity": "Should-Fix",
+  "confidence": "MEDIUM",
+  "problem": "Set-piece conversation interrupts the main action directly after and before its turning points",
+  "locations": [
+   "Ch. XIII, lines 4438-4543",
+   "Ch. XIV, lines 4551-4614",
+   "Ch. XIV, lines 4699-4762",
+   "Ch. XVII, lines 5750-5914"
+  ],
+  "first_named": false,
+  "group_pass1": "Set-piece talk, opinion and description fill scenes where nothing is wanted or decided",
+  "group_pass2": "Momentum slackens in the chapters just after the proposal"
+ },
+ {
+  "run": "long-1",
+  "id": "F-P10-01",
+  "origin": "P10",
+  "severity": "Must-Fix",
+  "ledger_severity": "Must-Fix",
+  "confidence": "HIGH",
+  "problem": "Dated historical markers place the main action in two different years",
+  "locations": [
+   "Ch. VIII, line 2501",
+   "Ch. XI, line 3890",
+   "Ch. XXI, lines 7512-7521"
+  ],
+  "first_named": false,
+  "group_pass1": "Main action is dated to both 1919 and 1920",
+  "group_pass2": "Main action is dated to both 1919 and 1920"
+ },
+ {
+  "run": "long-1",
+  "id": "F-P10-02",
+  "origin": "P10",
+  "severity": "Should-Fix",
+  "ledger_severity": "Should-Fix",
+  "confidence": "MEDIUM",
+  "problem": "Legal status is stated out of order at the point where the plot depends on it",
+  "locations": [
+   "Ch. XIX, lines 6895-6898",
+   "Ch. XVIII, lines 6216-6226",
+   "Ch. XX, lines 7496-7499"
+  ],
+  "first_named": false,
+  "group_pass1": "Divorce is treated as final before the decree is entered",
+  "group_pass2": "Divorce is treated as final before the decree is entered"
+ },
+ {
+  "run": "long-1",
+  "id": "F-P10-03",
+  "origin": "P10",
+  "severity": "Should-Fix",
+  "ledger_severity": "Should-Fix",
+  "confidence": "MEDIUM",
+  "problem": "Family and birthplace facts contradict each other, including one the plot rests on",
+  "locations": [
+   "Ch. I, lines 26-28",
+   "Ch. II, lines 638-641",
+   "Ch. III, lines 925-928",
+   "Ch. XIX, lines 6765-6769",
+   "Ch. XX, line 7209",
+   "Ch. XII, line 4260"
+  ],
+  "first_named": false,
+  "group_pass1": "Harrison's kinship to Durand and the mother's religion contradict, undermining the non-baptism proof",
+  "group_pass2": "Small biographical facts (birthplace, origins, servant's job) contradict"
+ },
+ {
+  "run": "long-1",
+  "id": "F-P10-04",
+  "origin": "P10",
+  "severity": "Could-Fix",
+  "ledger_severity": "Could-Fix",
+  "confidence": "HIGH",
+  "problem": "Minor continuity slips and one text error",
+  "locations": [
+   "Ch. IX, lines 3112-3159",
+   "Ch. XV, line 5215",
+   "Ch. XXI, line 7780",
+   "Ch. XXIV, lines 8697-8698"
+  ],
+  "first_named": false,
+  "group_pass1": "Minor continuity slips and one text error (unspecified)",
+  "group_pass2": "Minor continuity slips in later chapters"
+ },
+ {
+  "run": "long-1",
+  "id": "F-P2-01",
+  "origin": "P2",
+  "severity": "Must-Fix",
+  "ledger_severity": "Must-Fix",
+  "confidence": "MEDIUM",
+  "problem": "A decision that turns the heroine and the plot is summarised instead of shown",
+  "locations": [
+   "Ch. III, lines 1112-1114",
+   "Ch. X, lines 3644-3651",
+   "Ch. XI, lines 3763-3792"
+  ],
+  "first_named": true,
+  "group_pass1": "Louise's reversal from fighting the divorce to consenting is summarised, not shown",
+  "group_pass2": "Louise's reversal on fighting the divorce is summarised, not shown"
+ },
+ {
+  "run": "long-1",
+  "id": "F-P2-02",
+  "origin": "P2",
+  "severity": "Should-Fix",
+  "ledger_severity": "Should-Fix",
+  "confidence": "MEDIUM",
+  "problem": "The labour plot is resolved by report and its outcome on the main point is left unsaid",
+  "locations": [
+   "Ch. XV, lines 4912-4926",
+   "Ch. XXII, lines 7962-7963",
+   "Ch. XXII, line 8016",
+   "Ch. XXV, lines 8915-8918"
+  ],
+  "first_named": false,
+  "group_pass1": "Labour conflict is told only by report, with no worker's voice and its outcome left unresolved",
+  "group_pass2": "Labour conflict is offstage, reported and unresolved, with no worker's voice"
+ },
+ {
+  "run": "long-1",
+  "id": "F-P2-03",
+  "origin": "P2",
+  "severity": "Should-Fix",
+  "ledger_severity": "Should-Fix",
+  "confidence": "MEDIUM",
+  "problem": "A secondary figure given a long introduction exits by report at the moment she matters most",
+  "locations": [
+   "Ch. VII, lines 2181-2495",
+   "Ch. XVI, lines 5405-5599",
+   "Ch. XX, lines 7480-7488"
+  ],
+  "first_named": false,
+  "group_pass1": "Maymie exits by report at the moment she matters most",
+  "group_pass2": "Maymie gets a long introduction and exits by report"
+ },
+ {
+  "run": "long-1",
+  "id": "F-P3-01",
+  "origin": "P3",
+  "severity": "Could-Fix",
+  "ledger_severity": "Could-Fix",
+  "confidence": "MEDIUM",
+  "problem": "The final decision is compressed where the reader most needs time",
+  "locations": [
+   "Ch. XXIV, lines 8577-8746",
+   "Ch. XXV, lines 8747-8854"
+  ],
+  "first_named": false,
+  "group_pass1": "Final decision is compressed",
+  "group_pass2": "Final decision is compressed"
+ },
+ {
+  "run": "long-1",
+  "id": "F-P4-01",
+  "origin": "P4",
+  "severity": "Should-Fix",
+  "ledger_severity": "Should-Fix",
+  "confidence": "MEDIUM",
+  "problem": "A pursuit the prose marks as predatory is later certified as restraint without being answered",
+  "locations": [
+   "Ch. XV, lines 5317-5336",
+   "Ch. XVIII, lines 6161-6573",
+   "Ch. XXI, lines 7804-7810"
+  ],
+  "first_named": false,
+  "group_pass1": "Janeway's predatory pursuit and its likeness to Durand's are raised and never answered",
+  "group_pass2": "Janeway's pursuit is pictured as predatory, like Durand's, and never answered"
+ },
+ {
+  "run": "long-1",
+  "id": "F-P5-01",
+  "origin": "P5",
+  "severity": "Must-Fix",
+  "ledger_severity": "Must-Fix",
+  "confidence": "MEDIUM",
+  "problem": "The heroine's affirmative choices are made by others or on another's word",
+  "locations": [
+   "Ch. XI, lines 3785-3792",
+   "Ch. XXIV, lines 8684-8734",
+   "Ch. XXV, lines 8897-8933"
+  ],
+  "first_named": false,
+  "group_pass1": "Louise's choices are made by or deferred to others, especially Janeway after the interview",
+  "group_pass2": "Louise's choices are made by or handed to others, especially Janeway after the interview"
+ },
+ {
+  "run": "long-1",
+  "id": "F-P5-02",
+  "origin": "P5",
+  "severity": "Should-Fix",
+  "ledger_severity": "Should-Fix",
+  "confidence": "HIGH",
+  "problem": "The hero withholds a material fact from the heroine and the book never returns to it",
+  "locations": [
+   "Ch. VIII, lines 2976-2978",
+   "Ch. IX, lines 3360-3371",
+   "Ch. X, lines 3664-3681"
+  ],
+  "first_named": false,
+  "group_pass1": "Hero withholds a material fact from the heroine and the book never returns to it",
+  "group_pass2": "Hero withholds a material fact from the heroine and it is never revisited"
+ },
+ {
+  "run": "long-1",
+  "id": "F-P5-03",
+  "origin": "P5",
+  "severity": "Should-Fix",
+  "ledger_severity": "Should-Fix",
+  "confidence": "MEDIUM",
+  "problem": "The hero's inner change is prepared and then left without consequence",
+  "locations": [
+   "Ch. XVIII, lines 6549-6573",
+   "Ch. XXI, lines 7638-7684",
+   "Ch. XXV, lines 8937-8961"
+  ],
+  "first_named": false,
+  "group_pass1": "Hero's inner change is prepared and then left without consequence",
+  "group_pass2": "Hero's inner change is prepared and then has no consequence"
+ },
+ {
+  "run": "long-1",
+  "id": "F-P5-04",
+  "origin": "P5",
+  "severity": "Could-Fix",
+  "ledger_severity": "Could-Fix",
+  "confidence": "MEDIUM",
+  "problem": "The antagonists are given no complicating moment",
+  "locations": [
+   "Ch. XVI, lines 5600-5706",
+   "Ch. XXIII, lines 8244-8277"
+  ],
+  "first_named": false,
+  "group_pass1": "Antagonists are flat and always lose, so they pose little threat or doubt",
+  "group_pass2": "Antagonists are flat and always lose, so they pose little threat"
+ },
+ {
+  "run": "long-1",
+  "id": "F-P6-01",
+  "origin": "P6",
+  "severity": "Should-Fix",
+  "ledger_severity": "Should-Fix",
+  "confidence": "MEDIUM",
+  "problem": "Objects and facts introduced with emphasis are never used",
+  "locations": [
+   "Ch. IX, lines 3440-3500",
+   "Ch. I, lines 92-108"
+  ],
+  "first_named": false,
+  "group_pass1": "Emphasised objects, threats and subplots are planted and never used",
+  "group_pass2": "Emphasised setups (release, Simms's old matters, threats, second wedding) are dropped"
+ },
+ {
+  "run": "long-1",
+  "id": "F-P6-02",
+  "origin": "P6",
+  "severity": "Could-Fix",
+  "ledger_severity": "Could-Fix",
+  "confidence": "MEDIUM",
+  "problem": "A repeated gag",
+  "locations": [
+   "Ch. XVI, lines 5653-5654",
+   "Ch. XXII, lines 7991-7993"
+  ],
+  "first_named": false,
+  "group_pass1": "Durand twice fails to recognise Louise, and the second instance repeats the first",
+  "group_pass2": "Durand's repeated failure to recognise his wife"
+ },
+ {
+  "run": "long-1",
+  "id": "F-P7-01",
+  "origin": "P7",
+  "severity": "Could-Fix",
+  "ledger_severity": "Could-Fix",
+  "confidence": "MEDIUM",
+  "problem": "Two characters share an oratorical manner, with stray narrator intrusions",
+  "locations": [
+   "Ch. IX, lines 3279-3299",
+   "Ch. XVII, lines 6000-6050",
+   "Ch. VII, lines 2243 and 2480"
+  ],
+  "first_named": false,
+  "group_pass1": "Two characters share an oratorical manner",
+  "group_pass2": "Two characters share one oratorical manner"
+ },
+ {
+  "run": "long-1",
+  "id": "F-P8-01",
+  "origin": "P8",
+  "severity": "Should-Fix",
+  "ledger_severity": "Should-Fix",
+  "confidence": "MEDIUM",
+  "problem": "The rule that gives the climax its meaning is delivered after the climax",
+  "locations": [
+   "Ch. XIX, lines 7048-7064",
+   "Ch. XXIV, lines 8592-8615",
+   "Ch. XXIV, lines 8658-8675"
+  ],
+  "first_named": false,
+  "group_pass1": "The rule that the old bond ends only on remarriage is withheld until the climax or after",
+  "group_pass2": "The remarriage rule behind the climax is withheld until the climax or after"
+ },
+ {
+  "run": "long-1",
+  "id": "F-P8-02",
+  "origin": "P8",
+  "severity": "Should-Fix",
+  "ledger_severity": "Should-Fix",
+  "confidence": "HIGH",
+  "problem": "A decisive scene is forestalled by an earlier report of its outcome",
+  "locations": [
+   "Ch. XVII, lines 5942-5954",
+   "Ch. XVIII, lines 6530-6547"
+  ],
+  "first_named": false,
+  "group_pass1": "Janeway's report to the Bishop pre-empts and reverses the order of the scene where Louise refuses",
+  "group_pass2": "Janeway's report to the Bishop pre-empts and reorders the refusal scene"
+ },
+ {
+  "run": "long-1",
+  "id": "F-P8-03",
+  "origin": "P8",
+  "severity": "Could-Fix",
+  "ledger_severity": "Could-Fix",
+  "confidence": "LOW",
+  "problem": "The source of a plot-turning leak is left ambiguous",
+  "locations": [
+   "Ch. XXIV, lines 8536-8537",
+   "Ch. XXIV, lines 8640-8643"
+  ],
+  "first_named": false,
+  "group_pass1": "Source of the plot-turning leak is left ambiguous",
+  "group_pass2": "Harrison's breach of confidence starts the final race and goes unremarked"
+ },
+ {
+  "run": "long-1",
+  "id": "F-P9-01",
+  "origin": "P9",
+  "severity": "Must-Fix",
+  "ledger_severity": "Must-Fix",
+  "confidence": "MEDIUM",
+  "problem": "The climax succeeds by concealment, provocation and haste that contradict the book's idea and go unexamined",
+  "locations": [
+   "Ch. XIX, lines 6967-6986",
+   "Ch. XXII, lines 8042-8068",
+   "Ch. XXIV, lines 8456-8495",
+   "Ch. XXV, lines 8849-8859"
+  ],
+  "first_named": false,
+  "group_pass1": "The hearing depends on honesty, yet it succeeds by coaching, concealment and provocation that go unexamined",
+  "group_pass2": "Hearing requires an honest question and free answer, but coaching, concealment and provocation go unexamined"
+ },
+ {
+  "run": "long-1",
+  "id": "F-DP-01",
+  "origin": "DP",
+  "severity": "Could-Fix",
+  "ledger_severity": "Could-Fix",
+  "confidence": "MEDIUM",
+  "problem": "The resolution has no cost or remaining difficulty",
+  "locations": [
+   "Ch. XXIV, lines 8703-8734",
+   "Ch. XXV, lines 8915-8933"
+  ],
+  "first_named": false,
+  "group_pass1": "The love-or-faith dilemma is dissolved without cost",
+  "group_pass2": "Love-or-faith dilemma is dissolved without cost"
+ },
+ {
+  "run": "long-1",
+  "id": "F-FI-01",
+  "origin": "FI",
+  "severity": "Must-Fix",
+  "ledger_severity": "Must-Fix",
+  "confidence": "MEDIUM",
+  "problem": "The heroine's inner life is withdrawn at the acts that settle her future",
+  "locations": [
+   "Ch. XI, lines 3785-3792",
+   "Ch. XXIV, lines 8698-8734",
+   "Ch. XXV, lines 8855-8913"
+  ],
+  "first_named": false,
+  "group_pass1": "Louise's inner life is withheld or seen from outside at her decisive moments",
+  "group_pass2": "Louise's inner life is withheld at her deciding moments"
+ },
+ {
+  "run": "long-1",
+  "id": "F-RR-01",
+  "origin": "RR",
+  "severity": "Must-Fix",
+  "ledger_severity": "Must-Fix",
+  "confidence": "MEDIUM",
+  "problem": "A beloved comic voice delivers ethnic abuse that nothing in the scene answers",
+  "locations": [
+   "Ch. V, lines 1557-1567",
+   "Ch. V, lines 1569-1597",
+   "Ch. IV, lines 1278-1298"
+  ],
+  "first_named": false,
+  "group_pass1": "Racial and ethnic slurs and contempt from narrator and likable characters go unframed",
+  "group_pass2": "Racial and ethnic slurs from the narrator and likable characters go unanswered"
+ },
+ {
+  "run": "long-1",
+  "id": "F-RR-02",
+  "origin": "RR",
+  "severity": "Should-Fix",
+  "ledger_severity": "Should-Fix",
+  "confidence": "HIGH",
+  "problem": "Racial caricature is carried by the narrator and the trusted hero",
+  "locations": [
+   "Ch. IV, line 1179",
+   "Ch. XIV, lines 4742-4761",
+   "Ch. XX, lines 7132-7143"
+  ],
+  "first_named": false,
+  "group_pass1": "Racial and ethnic slurs and contempt from narrator and likable characters go unframed",
+  "group_pass2": "Racial and ethnic slurs from the narrator and likable characters go unanswered"
+ },
+ {
+  "run": "long-2",
+  "id": "F-P10-01",
+  "origin": "P10",
+  "severity": "Must-Fix",
+  "ledger_severity": "Must-Fix",
+  "confidence": "HIGH",
+  "problem": "The return is dated June 1919 while the same summer contains the 1920 presidential campaign, and Louise is called divorced days before the final decree arrives.",
+  "locations": [
+   "Ch VIII line 2501",
+   "Ch XI line 3890",
+   "Ch XXI lines 7512-7522",
+   "Ch XIX lines 6774 and 6895-6897",
+   "Ch XVII lines 5978-5979",
+   "Ch XX line 7496"
+  ],
+  "first_named": false,
+  "group_pass1": "Main action is dated to both 1919 and 1920",
+  "group_pass2": "Main action is dated to both 1919 and 1920"
+ },
+ {
+  "run": "long-2",
+  "id": "F-P10-02",
+  "origin": "P10",
+  "severity": "Should-Fix",
+  "ledger_severity": "Should-Fix",
+  "confidence": "MEDIUM",
+  "problem": "The evidence that Durand was never baptised comes from his dying mother, whom the family history makes the Judge’s own sister, while other lines make the Judge an uncle by marriage only who knows little of Catholics.",
+  "locations": [
+   "Ch III lines 925-929",
+   "Ch I lines 224-226",
+   "Ch XIX lines 6765-6769",
+   "Ch XX lines 7208-7211"
+  ],
+  "first_named": false,
+  "group_pass1": "Harrison's kinship to Durand and the mother's religion contradict, undermining the non-baptism proof",
+  "group_pass2": "Judge's kinship to Durand and his mother's religion contradict, undermining the non-baptism proof"
+ },
+ {
+  "run": "long-2",
+  "id": "F-P10-03",
+  "origin": "P10",
+  "severity": "Could-Fix",
+  "ledger_severity": "Could-Fix",
+  "confidence": "HIGH",
+  "problem": "Birthplace, a servant’s job, split speeches and dropped punctuation.",
+  "locations": [
+   "Ch I lines 26-28",
+   "Ch II lines 638-640",
+   "Ch IV line 1173",
+   "Ch XVIII line 6127",
+   "Ch XII lines 4227-4229",
+   "Ch XX lines 7474-7476",
+   "Ch XXIV lines 8697-8699"
+  ],
+  "first_named": false,
+  "group_pass1": "Small biographical facts disagree (birthplace, servant's job, origins)",
+  "group_pass2": "Small biographical facts (birthplace, origins, servant's job) contradict"
+ },
+ {
+  "run": "long-2",
+  "id": "F-P1-01",
+  "origin": "P1",
+  "severity": "Should-Fix",
+  "ledger_severity": "Should-Fix",
+  "confidence": "MEDIUM",
+  "problem": "Fifteen passages of opinion, anecdote or description, about 8,500 words in all, take up the space in which the love story should be tightening, and the religious obstacle that drives the plot is first stated at 47.5% of the word count.",
+  "locations": [
+   "Ch IV-V lines 1278-1598",
+   "Ch VI lines 2033-2117",
+   "Ch XIII-XIV lines 4442-4762",
+   "Ch XVII lines 5759-5913",
+   "Ch XII line 4245"
+  ],
+  "first_named": false,
+  "group_pass1": "Set-piece talk, opinion and description fill scenes where nothing is wanted or decided",
+  "group_pass2": "Set pieces of talk and description fill scenes where nothing turns"
+ },
+ {
+  "run": "long-2",
+  "id": "F-P2-01",
+  "origin": "P2",
+  "severity": "Must-Fix",
+  "ledger_severity": "Must-Fix",
+  "confidence": "MEDIUM",
+  "problem": "The turns that make Louise who she is at the end (dropping her vow to fight the divorce, collapse, conversion, the first pull toward Janeway) are summarised or reported afterwards instead of being played as scenes.",
+  "locations": [
+   "Ch XI lines 3785-3792",
+   "Ch III lines 1112-1114",
+   "Ch XII lines 4291-4300",
+   "Ch XV lines 5358-5372",
+   "Ch IV lines 1194-1206",
+   "Ch XV lines 5279-5301"
+  ],
+  "first_named": false,
+  "group_pass1": "Louise's breakdown and conversion (and other formative turns) happen offstage and are only summarised",
+  "group_pass2": "Louise's breakdown and conversion happen offstage and are only retold"
+ },
+ {
+  "run": "long-2",
+  "id": "F-P4-01",
+  "origin": "P4",
+  "severity": "Could-Fix",
+  "ledger_severity": "Could-Fix",
+  "confidence": "MEDIUM",
+  "problem": "Plea, refusal and near-surrender recur in close to the same words across Chapters XII, XV and XVIII.",
+  "locations": [
+   "Ch XII lines 4336-4338",
+   "Ch XV lines 5329-5333",
+   "Ch XVII lines 5959-5963",
+   "Ch XVIII lines 6534-6568"
+  ],
+  "first_named": false,
+  "group_pass1": "Plea, refusal and near-surrender repeat in near-identical words",
+  "group_pass2": "Plea, refusal and near-surrender repeat in nearly the same words"
+ },
+ {
+  "run": "long-2",
+  "id": "F-P5-01",
+  "origin": "P5",
+  "severity": "Must-Fix",
+  "ledger_severity": "Must-Fix",
+  "confidence": "HIGH",
+  "problem": "After Louise wins her freedom by her own wits, the next three choices (to marry this minute, to be sure, what becomes of the settlement) are handed to Janeway, and the book treats this as sweetness rather than as a loss.",
+  "locations": [
+   "Ch XXIV lines 8677-8742",
+   "Ch XXV lines 8895-8928",
+   "Ch XXIII lines 8319-8322",
+   "Ch XV lines 5333-5345",
+   "Ch XXI lines 7804-7836"
+  ],
+  "first_named": true,
+  "group_pass1": "Louise's choices are made by or deferred to others, especially Janeway after the interview",
+  "group_pass2": "Louise's choices are made by or handed to others, especially Janeway after the interview"
+ },
+ {
+  "run": "long-2",
+  "id": "F-P5-02",
+  "origin": "P5",
+  "severity": "Should-Fix",
+  "ledger_severity": "Should-Fix",
+  "confidence": "MEDIUM",
+  "problem": "Janeway wins nearly every exchange and Durand and Simms are drawn as brutal or foolish on nearly every appearance, so the opposition produces little doubt about the outcome before Chapter XXIII.",
+  "locations": [
+   "Ch IX lines 3304-3492",
+   "Ch VIII lines 2859-3004",
+   "Ch XXIV lines 8537-8575",
+   "Ch XXV lines 8761-8886"
+  ],
+  "first_named": false,
+  "group_pass1": "Antagonists are flat and always lose, so they pose little threat or doubt",
+  "group_pass2": "Antagonists are flat and always lose, so they pose little threat"
+ },
+ {
+  "run": "long-2",
+  "id": "F-P5-03",
+  "origin": "P5",
+  "severity": "Should-Fix",
+  "ledger_severity": "Should-Fix",
+  "confidence": "MEDIUM",
+  "problem": "Janeway goes to the Bishop after Louise declines to give permission, tells the story in an order the pages contradict, and Louise never reacts to either.",
+  "locations": [
+   "Ch XII lines 4312-4345",
+   "Ch XVII lines 5942-5954",
+   "Ch XVIII lines 6179-6181",
+   "Ch XVIII lines 6534-6547"
+  ],
+  "first_named": false,
+  "group_pass1": "Janeway's report to the Bishop pre-empts and reverses the order of the scene where Louise refuses",
+  "group_pass2": "Janeway's report to the Bishop pre-empts and reorders the refusal scene"
+ },
+ {
+  "run": "long-2",
+  "id": "F-P5-04",
+  "origin": "P5",
+  "severity": "Could-Fix",
+  "ledger_severity": "Could-Fix",
+  "confidence": "MEDIUM",
+  "problem": "Gertrude knows of Louise’s faith but says nothing when Janeway confides in her, and Durand twice fails to recognise his own wife.",
+  "locations": [
+   "Ch XII lines 4253-4255",
+   "Ch XIV lines 4812-4850",
+   "Ch XVI lines 5654-5661",
+   "Ch XXII lines 7987-7995"
+  ],
+  "first_named": false,
+  "group_pass1": "Gertrude's implausible silence about Louise's faith",
+  "group_pass2": "Durand's repeated failure to recognise his wife"
+ },
+ {
+  "run": "long-2",
+  "id": "F-P6-01",
+  "origin": "P6",
+  "severity": "Should-Fix",
+  "ledger_severity": "Should-Fix",
+  "confidence": "MEDIUM",
+  "problem": "The labour conflict is raised as a threat of civil war, no worker speaks, the outcome is reported, and its function in the plot is to bring Durand to the Bishop’s house on a given evening.",
+  "locations": [
+   "Ch XV lines 4912-4950",
+   "Ch XVI lines 5604-5619",
+   "Ch XIX lines 7051-7062",
+   "Ch XXII lines 7917-7919"
+  ],
+  "first_named": false,
+  "group_pass1": "Labour conflict is told only by report, with no worker's voice and its outcome left unresolved",
+  "group_pass2": "Labour conflict is offstage, reported and unresolved, with no worker's voice"
+ },
+ {
+  "run": "long-2",
+  "id": "F-P7-01",
+  "origin": "P7",
+  "severity": "Could-Fix",
+  "ledger_severity": "Could-Fix",
+  "confidence": "MEDIUM",
+  "problem": "The narrator interrupts tense scenes with generalisations about women and, once, an “I”.",
+  "locations": [
+   "Ch VII lines 2243-2244",
+   "Ch XIX lines 6805-6806",
+   "Ch XXII lines 8031-8037"
+  ],
+  "first_named": false,
+  "group_pass1": "Narrator intrusions (the single 'I', generalisations) and shifts between minds weaken charged scenes",
+  "group_pass2": "Narrator intrudes with a one-time 'I', generalisations and shifts of voice"
+ },
+ {
+  "run": "long-2",
+  "id": "F-P8-01",
+  "origin": "P8",
+  "severity": "Should-Fix",
+  "ledger_severity": "Should-Fix",
+  "confidence": "MEDIUM",
+  "problem": "The Bishop knows the old bond ends only when Louise remarries but does not tell her when he asks for the ordeal, says he has reasons he cannot give, and never gives them; the emergency itself depends on the Judge breaking a confidence nobody mentions again.",
+  "locations": [
+   "Ch XIX lines 6889-7062",
+   "Ch XXIV lines 8658-8685",
+   "Ch XX lines 7175-7178",
+   "Ch XXIV lines 8537-8543",
+   "Ch XXIV lines 8637-8643"
+  ],
+  "first_named": false,
+  "group_pass1": "The rule that the old bond ends only on remarriage is withheld until the climax or after",
+  "group_pass2": "The remarriage rule behind the climax is withheld until the climax or after"
+ },
+ {
+  "run": "long-2",
+  "id": "F-P8-02",
+  "origin": "P8",
+  "severity": "Should-Fix",
+  "ledger_severity": "Should-Fix",
+  "confidence": "MEDIUM",
+  "problem": "Several details are planted with emphasis and then dropped, so the reader keeps waiting for returns that do not come.",
+  "locations": [
+   "Ch IX lines 3456-3501",
+   "Ch II lines 663-690",
+   "Ch I lines 190-191",
+   "Ch VIII lines 2990-3000",
+   "Ch XVI lines 5479-5485",
+   "Ch XX lines 7485-7488",
+   "Ch IX lines 3240-3260"
+  ],
+  "first_named": false,
+  "group_pass1": "Emphasised objects, threats and subplots are planted and never used",
+  "group_pass2": "Emphasised setups (release, Simms's old matters, threats, second wedding) are dropped"
+ },
+ {
+  "run": "long-2",
+  "id": "F-P9-01",
+  "origin": "P9",
+  "severity": "Should-Fix",
+  "ledger_severity": "Should-Fix",
+  "confidence": "MEDIUM",
+  "problem": "The marriage is valid only if Durand is asked honestly and answers freely, yet Louise is coached to provoke a refusal, adds a money condition that turns him, and neither she nor the Bishop examines it afterwards.",
+  "locations": [
+   "Ch XIX lines 6979-6991",
+   "Ch XXII lines 8045-8068",
+   "Ch XXIII lines 8315-8325",
+   "Ch XXIII lines 8368-8412",
+   "Ch XXIV lines 8612-8615"
+  ],
+  "first_named": false,
+  "group_pass1": "The hearing depends on honesty, yet it succeeds by coaching, concealment and provocation that go unexamined",
+  "group_pass2": "Hearing requires an honest question and free answer, but coaching, concealment and provocation go unexamined"
+ },
+ {
+  "run": "long-2",
+  "id": "F-RR-01",
+  "origin": "RR",
+  "severity": "Must-Fix",
+  "ledger_severity": "Must-Fix",
+  "confidence": "MEDIUM",
+  "problem": "Belittling terms and types appear in the narrator’s voice and in the speech of the hero and his mentor, and nothing in the surrounding pages answers them.",
+  "locations": [
+   "Ch V lines 1554-1567",
+   "Ch IV line 1179",
+   "Ch XIV lines 4741-4762",
+   "Ch XX lines 7134-7143",
+   "Ch V lines 1569-1598"
+  ],
+  "first_named": false,
+  "group_pass1": "Racial and ethnic slurs and contempt from narrator and likable characters go unframed",
+  "group_pass2": "Racial and ethnic slurs from the narrator and likable characters go unanswered"
+ },
+ {
+  "run": "long-3",
+  "id": "F-P1-01",
+  "origin": "P1",
+  "severity": "Should-Fix",
+  "ledger_severity": "Should-Fix",
+  "confidence": "MEDIUM",
+  "problem": "The first seven chapters spend over a third of their words on town history, set speeches and summary, so the reader meets the book's opinions before its central want",
+  "locations": [
+   "Ch. III, lines 849-992",
+   "Ch. IV, lines 1278-1317 and 1441-1471",
+   "Ch. V, lines 1509-1597",
+   "Ch. VII, lines 2176-2400"
+  ],
+  "first_named": false,
+  "group_pass1": "Opening third is loaded with history, opinion and background, delaying the love story",
+  "group_pass2": "Opening third front-loads history, opinion and background before the central want"
+ },
+ {
+  "run": "long-3",
+  "id": "F-P10-01",
+  "origin": "P10",
+  "severity": "Must-Fix",
+  "ledger_severity": "Must-Fix",
+  "confidence": "HIGH",
+  "problem": "The second half is dated both 1919 and 1920, and Louise is called divorced before the final decree is granted, so the time and legal sequence contradict themselves",
+  "locations": [
+   "Ch. VIII, line 2501",
+   "Ch. XI, line 3890",
+   "Ch. XIX, lines 6895-6897",
+   "Ch. XX, line 7496",
+   "Ch. XXI, lines 7512-7521"
+  ],
+  "first_named": false,
+  "group_pass1": "Main action is dated to both 1919 and 1920",
+  "group_pass2": "Main action is dated to both 1919 and 1920"
+ },
+ {
+  "run": "long-3",
+  "id": "F-P10-02",
+  "origin": "P10",
+  "severity": "Could-Fix",
+  "ledger_severity": "Could-Fix",
+  "confidence": "HIGH",
+  "problem": "Small biographical facts and several quotation marks contradict one another from chapter to chapter",
+  "locations": [
+   "Ch. I, lines 26-28 and 226",
+   "Ch. II, lines 638-640",
+   "Ch. III, lines 925-928",
+   "Ch. XIX, line 6765",
+   "Ch. XX, line 7209",
+   "Ch. XXIV, lines 8695-8699"
+  ],
+  "first_named": false,
+  "group_pass1": "Small biographical facts disagree (birthplace, servant's job, origins)",
+  "group_pass2": "Small biographical facts (birthplace, origins, servant's job) contradict"
+ },
+ {
+  "run": "long-3",
+  "id": "F-P2-01",
+  "origin": "P2",
+  "severity": "Must-Fix",
+  "ledger_severity": "Must-Fix",
+  "confidence": "MEDIUM",
+  "problem": "The deepening from interest to love in 1916 is skipped when it happens and only reported later, so the love that drives the second half rests on assertion",
+  "locations": [
+   "Ch. IV, lines 1194-1206",
+   "Ch. XV, lines 5256-5260 and 5280-5297",
+   "Ch. XVII, lines 5924-5938"
+  ],
+  "first_named": true,
+  "group_pass1": "The 1916 deepening into love is skipped and only asserted later",
+  "group_pass2": "Janeway's 1916 love is skipped and only asserted later"
+ },
+ {
+  "run": "long-3",
+  "id": "F-P2-02",
+  "origin": "P2",
+  "severity": "Should-Fix",
+  "ledger_severity": "Should-Fix",
+  "confidence": "MEDIUM",
+  "problem": "The labor conflict reaches the reader only by report, though the ending asks it to carry moral weight",
+  "locations": [
+   "Ch. VIII, lines 2596-2645",
+   "Ch. XV, lines 4912-4954",
+   "Ch. XXII, lines 8016-8018",
+   "Ch. XXV, lines 8915-8926"
+  ],
+  "first_named": false,
+  "group_pass1": "Labour conflict is told only by report, with no worker's voice and its outcome left unresolved",
+  "group_pass2": "Labour conflict is offstage, reported and unresolved, with no worker's voice"
+ },
+ {
+  "run": "long-3",
+  "id": "F-P3-01",
+  "origin": "P3",
+  "severity": "Should-Fix",
+  "ledger_severity": "Should-Fix",
+  "confidence": "MEDIUM",
+  "problem": "After the proposal the pressure slackens twice, in the chapters between the swamp and the Bishop and again at the bazaar, while the new question waits",
+  "locations": [
+   "Ch. XIII, lines 4438-4545",
+   "Ch. XIV, lines 4551-4614 and 4702-4762",
+   "Ch. XVI, lines 5492-5598"
+  ],
+  "first_named": false,
+  "group_pass1": "Pressure slackens after the proposal",
+  "group_pass2": "Momentum slackens in the chapters just after the proposal"
+ },
+ {
+  "run": "long-3",
+  "id": "F-P4-01",
+  "origin": "P4",
+  "severity": "Should-Fix",
+  "ledger_severity": "Should-Fix",
+  "confidence": "MEDIUM",
+  "problem": "The narrator declares that Louise loves Janeway at the instant her gesture shows it, and nothing earlier has prepared the certainty",
+  "locations": [
+   "Ch. XII, lines 4264-4267",
+   "Ch. XII, lines 4364-4371",
+   "Ch. XV, lines 5392-5402"
+  ],
+  "first_named": false,
+  "group_pass1": "Louise's love for Janeway is declared by the narrator without preparation",
+  "group_pass2": "Louise's love for Janeway is declared by the narrator without preparation"
+ },
+ {
+  "run": "long-3",
+  "id": "F-P5-01",
+  "origin": "P5",
+  "severity": "Must-Fix",
+  "ledger_severity": "Must-Fix",
+  "confidence": "HIGH",
+  "problem": "Louise's breakdown and conversion, the experience that creates the book's central obstacle, happen offstage and are summarized twice in differing accounts",
+  "locations": [
+   "Ch. XII, lines 4291-4300",
+   "Ch. XV, lines 5358-5372",
+   "Ch. VI, lines 2030-2117"
+  ],
+  "first_named": false,
+  "group_pass1": "Louise's breakdown and conversion (and other formative turns) happen offstage and are only summarised",
+  "group_pass2": "Louise's breakdown and conversion happen offstage and are only retold"
+ },
+ {
+  "run": "long-3",
+  "id": "F-P5-02",
+  "origin": "P5",
+  "severity": "Should-Fix",
+  "ledger_severity": "Should-Fix",
+  "confidence": "MEDIUM",
+  "problem": "After her return Louise mostly answers other people's moves, and the abilities others credit her with are laughed at or handed to her husband",
+  "locations": [
+   "Ch. XI, lines 3785-3792",
+   "Ch. XVIII, lines 6418-6449",
+   "Ch. XXIV, line 8732",
+   "Ch. XXV, lines 8906-8915"
+  ],
+  "first_named": false,
+  "group_pass1": "Louise's choices are made by or deferred to others, especially Janeway after the interview",
+  "group_pass2": "Louise's choices are made by or handed to others, especially Janeway after the interview"
+ },
+ {
+  "run": "long-3",
+  "id": "F-P5-03",
+  "origin": "P5",
+  "severity": "Should-Fix",
+  "ledger_severity": "Should-Fix",
+  "confidence": "MEDIUM",
+  "problem": "Durand loses nearly every exchange before the interview, so the danger he poses there has little preparation",
+  "locations": [
+   "Ch. IX, lines 3304-3503",
+   "Ch. XVI, lines 5602-5659",
+   "Ch. XXII, lines 7948-8006"
+  ],
+  "first_named": false,
+  "group_pass1": "Antagonists are flat and always lose, so they pose little threat or doubt",
+  "group_pass2": "Antagonists are flat and always lose, so they pose little threat"
+ },
+ {
+  "run": "long-3",
+  "id": "F-P6-01",
+  "origin": "P6",
+  "severity": "Should-Fix",
+  "ledger_severity": "Should-Fix",
+  "confidence": "MEDIUM",
+  "problem": "Set-piece talk and description repeatedly fill scenes in which no one is changed and nothing is decided",
+  "locations": [
+   "Ch. IV, lines 1278-1317 and 1441-1471",
+   "Ch. V, lines 1509-1597",
+   "Ch. XIII, lines 4458-4543",
+   "Ch. XVII, lines 5768-5913"
+  ],
+  "first_named": false,
+  "group_pass1": "Set-piece talk, opinion and description fill scenes where nothing is wanted or decided",
+  "group_pass2": "Set pieces of talk and description fill scenes where nothing turns"
+ },
+ {
+  "run": "long-3",
+  "id": "F-P7-01",
+  "origin": "P7",
+  "severity": "Could-Fix",
+  "ledger_severity": "Could-Fix",
+  "confidence": "HIGH",
+  "problem": "The narrator claims a personal \"I\" only once, and a few shifts between minds inside charged scenes weaken the moment",
+  "locations": [
+   "Ch. VII, lines 2243-2244",
+   "Ch. XII, lines 4343-4368"
+  ],
+  "first_named": false,
+  "group_pass1": "Narrator intrusions (the single 'I', generalisations) and shifts between minds weaken charged scenes",
+  "group_pass2": "Narrator intrudes with a one-time 'I', generalisations and shifts of voice"
+ },
+ {
+  "run": "long-3",
+  "id": "F-P8-01",
+  "origin": "P8",
+  "severity": "Should-Fix",
+  "ledger_severity": "Should-Fix",
+  "confidence": "MEDIUM",
+  "problem": "The rule that the old marriage ends only when she remarries appears for the first time at the climax and is resolved within 27 lines",
+  "locations": [
+   "Ch. XXIV, lines 8612-8615",
+   "Ch. XXIV, lines 8659-8685",
+   "Ch. XIX, lines 6881-6885 and 7057-7060"
+  ],
+  "first_named": false,
+  "group_pass1": "The rule that the old bond ends only on remarriage is withheld until the climax or after",
+  "group_pass2": "The remarriage rule behind the climax is withheld until the climax or after"
+ },
+ {
+  "run": "long-3",
+  "id": "F-P8-02",
+  "origin": "P8",
+  "severity": "Should-Fix",
+  "ledger_severity": "Should-Fix",
+  "confidence": "MEDIUM",
+  "problem": "Louise's refusal to give up her faith is reported to the Bishop one chapter before the scene that dramatizes it, so the crisis arrives already answered",
+  "locations": [
+   "Ch. XVII, lines 5948-5957",
+   "Ch. XVIII, lines 6534-6547"
+  ],
+  "first_named": false,
+  "group_pass1": "Janeway's report to the Bishop pre-empts and reverses the order of the scene where Louise refuses",
+  "group_pass2": "Janeway's report to the Bishop pre-empts and reorders the refusal scene"
+ },
+ {
+  "run": "long-3",
+  "id": "F-P8-03",
+  "origin": "P8",
+  "severity": "Should-Fix",
+  "ledger_severity": "Should-Fix",
+  "confidence": "MEDIUM",
+  "problem": "Objects and threats set down with emphasis, among them the signed release, Simms's old matters and the death threat, are never used or answered",
+  "locations": [
+   "Ch. IX, lines 3461-3501",
+   "Ch. VIII, lines 2990-3002",
+   "Ch. XXIV, lines 8462-8484",
+   "Ch. XIX, lines 7057-7060",
+   "Ch. XX, lines 7175-7178"
+  ],
+  "first_named": false,
+  "group_pass1": "Emphasised objects, threats and subplots are planted and never used",
+  "group_pass2": "Emphasised setups (release, Simms's old matters, threats, second wedding) are dropped"
+ },
+ {
+  "run": "long-3",
+  "id": "F-P9-01",
+  "origin": "P9",
+  "severity": "Must-Fix",
+  "ledger_severity": "Must-Fix",
+  "confidence": "MEDIUM",
+  "problem": "The central dilemma between love and faith is dissolved by a legal remedy before anyone has to live with the cost of either answer",
+  "locations": [
+   "Ch. XVIII, lines 6517-6547",
+   "Ch. XIX, lines 6841-6844",
+   "Ch. XXIV, lines 8595-8615",
+   "Ch. XXIV, lines 8683-8685"
+  ],
+  "first_named": false,
+  "group_pass1": "The love-or-faith dilemma is dissolved without cost",
+  "group_pass2": "Love-or-faith dilemma is dissolved without cost"
+ },
+ {
+  "run": "long-3",
+  "id": "F-P9-02",
+  "origin": "P9",
+  "severity": "Must-Fix",
+  "ledger_severity": "Must-Fix",
+  "confidence": "MEDIUM",
+  "problem": "The couple and the Bishop conceal their purpose from Durand in a process whose stated aim is an honest, unclouded answer, and the book never lets anyone weigh it",
+  "locations": [
+   "Ch. XIX, lines 6967-6987",
+   "Ch. XXII, lines 8055-8068",
+   "Ch. XXIII, lines 8318-8337 and 8387-8389",
+   "Ch. XXV, lines 8757-8859 and 8934-8950"
+  ],
+  "first_named": false,
+  "group_pass1": "The hearing depends on honesty, yet it succeeds by coaching, concealment and provocation that go unexamined",
+  "group_pass2": "Hearing requires an honest question and free answer, but coaching, concealment and provocation go unexamined"
+ },
+ {
+  "run": "long-3",
+  "id": "F-SS-01",
+  "origin": "SS",
+  "severity": "Must-Fix",
+  "ledger_severity": "Must-Fix",
+  "confidence": "HIGH",
+  "problem": "The climax removes the love-or-faith choice it has been building since the proposal, so its largest threatened loss is never paid",
+  "locations": [
+   "Ch. XVIII, lines 6538-6547",
+   "Ch. XXIV, lines 8595-8615 and 8683-8685",
+   "Ch. XXV, lines 8886-8926"
+  ],
+  "first_named": false,
+  "group_pass1": "The love-or-faith dilemma is dissolved without cost",
+  "group_pass2": "Love-or-faith dilemma is dissolved without cost"
+ },
+ {
+  "run": "long-3",
+  "id": "F-DP-01",
+  "origin": "DP",
+  "severity": "Should-Fix",
+  "ledger_severity": "Should-Fix",
+  "confidence": "HIGH",
+  "problem": "The last decisions deliver love, faith and moral credit together, leaving the cost of her earlier refusal uncollected",
+  "locations": [
+   "Ch. XVIII, lines 6538-6547",
+   "Ch. XXIV, lines 8612-8615 and 8659-8685",
+   "Ch. XXV, lines 8886-8926"
+  ],
+  "first_named": false,
+  "group_pass1": "The love-or-faith dilemma is dissolved without cost",
+  "group_pass2": "Love-or-faith dilemma is dissolved without cost"
+ },
+ {
+  "run": "long-3",
+  "id": "F-DP-02",
+  "origin": "DP",
+  "severity": "Should-Fix",
+  "ledger_severity": "Should-Fix",
+  "confidence": "MEDIUM",
+  "problem": "Janeway urges a divorce he privately longs for while acting as Louise's adviser and just after serving her husband, and no one weighs the conflict",
+  "locations": [
+   "Ch. X, lines 3702-3756",
+   "Ch. XII, lines 4197-4209",
+   "Ch. XIV, lines 4814-4829",
+   "Ch. IX, lines 3461-3501"
+  ],
+  "first_named": false,
+  "group_pass1": "Janeway's conflict of interest in urging the divorce is never weighed",
+  "group_pass2": "Janeway's conflict of interest in urging the divorce is unweighed"
+ },
+ {
+  "run": "long-3",
+  "id": "F-RR-01",
+  "origin": "RR",
+  "severity": "Must-Fix",
+  "ledger_severity": "Must-Fix",
+  "confidence": "MEDIUM",
+  "problem": "The narrator and the hero use a slur for Black servants, and Judge Harrison's contempt for immigrants and Jews goes unanswered in the scene, so the book appears to share the view",
+  "locations": [
+   "Ch. IV, line 1179",
+   "Ch. V, lines 1557-1567",
+   "Ch. XIV, lines 4743 and 4758",
+   "Ch. XX, lines 7134-7143"
+  ],
+  "first_named": false,
+  "group_pass1": "Racial and ethnic slurs and contempt from narrator and likable characters go unframed",
+  "group_pass2": "Racial and ethnic slurs from the narrator and likable characters go unanswered"
+ },
+ {
+  "run": "long-3",
+  "id": "F-RR-02",
+  "origin": "RR",
+  "severity": "Should-Fix",
+  "ledger_severity": "Should-Fix",
+  "confidence": "MEDIUM",
+  "problem": "Janeway's courtship is repeatedly pictured as snaring, breaking in and strangling, and only once does anyone remark on it",
+  "locations": [
+   "Ch. XV, lines 5199-5202 and 5324-5331",
+   "Ch. XVIII, lines 6468-6485",
+   "Ch. XXI, lines 7830-7836"
+  ],
+  "first_named": false,
+  "group_pass1": "Janeway's predatory pursuit and its likeness to Durand's are raised and never answered",
+  "group_pass2": "Janeway's pursuit is pictured as predatory, like Durand's, and never answered"
+ },
+ {
+  "run": "long-4",
+  "id": "F-P9-01",
+  "origin": "P9",
+  "severity": "Must-Fix",
+  "ledger_severity": "Must-Fix",
+  "confidence": "MEDIUM",
+  "problem": "Louise must make an honest offer and win an honest refusal, the reader hears the coaching and one misleading answer, and neither the Bishop nor Louise ever asks whether his decision was clouded.",
+  "locations": [
+   "Chapter 19",
+   "line 6983",
+   "Chapter 22",
+   "line 8066",
+   "Chapter 23",
+   "line 8320",
+   "line 8389",
+   "Chapter 24",
+   "line 8493",
+   "line 8601"
+  ],
+  "first_named": true,
+  "group_pass1": "The hearing depends on honesty, yet it succeeds by coaching, concealment and provocation that go unexamined",
+  "group_pass2": "Hearing requires an honest question and free answer, but coaching, concealment and provocation go unexamined"
+ },
+ {
+  "run": "long-4",
+  "id": "F-P2-01",
+  "origin": "P2",
+  "severity": "Must-Fix",
+  "ledger_severity": "Must-Fix",
+  "confidence": "MEDIUM",
+  "problem": "Louise's war, illness and conversion are told in 283 words of speech, and Janeway's love of 1916 is reported years later against a page that showed only reserve.",
+  "locations": [
+   "Chapter 12",
+   "line 4291",
+   "Chapter 15",
+   "line 5358",
+   "line 5278",
+   "Chapter 4",
+   "line 1203",
+   "Chapter 17",
+   "line 5925"
+  ],
+  "first_named": false,
+  "group_pass1": "Louise's breakdown and conversion (and other formative turns) happen offstage and are only summarised",
+  "group_pass2": "Louise's breakdown and conversion happen offstage and are only retold"
+ },
+ {
+  "run": "long-4",
+  "id": "F-P10-01",
+  "origin": "P10",
+  "severity": "Must-Fix",
+  "ledger_severity": "Must-Fix",
+  "confidence": "HIGH",
+  "problem": "The story dates itself to June 1919 and marks no year passing, yet an election campaign is in full swing in Chapter 11, a June morning follows in Chapter 14, and the same campaign is launched in Chapter 21.",
+  "locations": [
+   "Chapter 8",
+   "line 2501",
+   "Chapter 11",
+   "line 3890",
+   "line 3934",
+   "Chapter 14",
+   "line 4551",
+   "Chapter 21",
+   "line 7512"
+  ],
+  "first_named": false,
+  "group_pass1": "Main action is dated to both 1919 and 1920",
+  "group_pass2": "Main action is dated to both 1919 and 1920"
+ },
+ {
+  "run": "long-4",
+  "id": "F-RR-01",
+  "origin": "RR",
+  "severity": "Must-Fix",
+  "ledger_severity": "Must-Fix",
+  "confidence": "MEDIUM",
+  "problem": "A beloved character calls immigrants savage tribes, the narrator uses a racial slur for a servant, and the hero repeats it, with no frame nearby.",
+  "locations": [
+   "Chapter 4",
+   "line 1179",
+   "Chapter 5",
+   "line 1558",
+   "Chapter 14",
+   "line 4743"
+  ],
+  "first_named": false,
+  "group_pass1": "Racial and ethnic slurs and contempt from narrator and likable characters go unframed",
+  "group_pass2": "Racial and ethnic slurs from the narrator and likable characters go unanswered"
+ },
+ {
+  "run": "long-4",
+  "id": "F-P1-01",
+  "origin": "P1",
+  "severity": "Should-Fix",
+  "ledger_severity": "Should-Fix",
+  "confidence": "MEDIUM",
+  "problem": "The question the book is about, whether Louise can marry Janeway and keep her faith, is first asked at 47.5% of the word count, because an all-seeing narrator holds back the fact she must be thinking of.",
+  "locations": [
+   "Chapter 12",
+   "line 4245",
+   "Chapter 11",
+   "line 3783",
+   "Chapter 8",
+   "line 2778"
+  ],
+  "first_named": false,
+  "group_pass1": "Central question is first asked at 47.5% because the narrator withholds Louise's faith",
+  "group_pass2": "Central question is delayed to the midpoint because the narrator withholds Louise's conversion"
+ },
+ {
+  "run": "long-4",
+  "id": "F-P2-03",
+  "origin": "P2",
+  "severity": "Should-Fix",
+  "ledger_severity": "Should-Fix",
+  "confidence": "MEDIUM",
+  "problem": "Eleven set pieces, 8,008 words, run without anyone in the scene wanting anything, and four whole scenes could go.",
+  "locations": [
+   "Chapter 4",
+   "line 1441",
+   "Chapter 5",
+   "line 1489",
+   "Chapter 6",
+   "line 1929",
+   "line 2023",
+   "Chapter 13",
+   "line 4442",
+   "Chapter 17",
+   "line 5759"
+  ],
+  "first_named": false,
+  "group_pass1": "Set-piece talk, opinion and description fill scenes where nothing is wanted or decided",
+  "group_pass2": "Set pieces of talk and description fill scenes where nothing turns"
+ },
+ {
+  "run": "long-4",
+  "id": "F-P3-01",
+  "origin": "P3",
+  "severity": "Should-Fix",
+  "ledger_severity": "Should-Fix",
+  "confidence": "HIGH",
+  "problem": "Between Durand's quarrel with Louise and his quarrel with Janeway lie 17,556 words in which only one scene reaches high intensity, and 17 of the first 32 scenes do not turn.",
+  "locations": [
+   "Chapter 4",
+   "line 1416",
+   "Chapter 5",
+   "line 1489",
+   "Chapter 7",
+   "line 2181",
+   "Chapter 13",
+   "line 4442"
+  ],
+  "first_named": false,
+  "group_pass1": "Long low-intensity stretch in which many scenes do not turn",
+  "group_pass2": "Set pieces of talk and description fill scenes where nothing turns"
+ },
+ {
+  "run": "long-4",
+  "id": "F-P5-01",
+  "origin": "P5",
+  "severity": "Should-Fix",
+  "ledger_severity": "Should-Fix",
+  "confidence": "MEDIUM",
+  "problem": "After the interview she makes no further free choice: she marries because Henry says so, and she gives him the settlement to dispose of.",
+  "locations": [
+   "Chapter 15",
+   "line 5339",
+   "Chapter 23",
+   "line 8320",
+   "Chapter 24",
+   "line 8732",
+   "Chapter 25",
+   "line 8906"
+  ],
+  "first_named": false,
+  "group_pass1": "Louise's choices are made by or deferred to others, especially Janeway after the interview",
+  "group_pass2": "Louise's choices are made by or handed to others, especially Janeway after the interview"
+ },
+ {
+  "run": "long-4",
+  "id": "F-P10-02",
+  "origin": "P10",
+  "severity": "Should-Fix",
+  "ledger_severity": "Should-Fix",
+  "confidence": "MEDIUM",
+  "problem": "The divorce is final before the decree arrives, Janeway reports a refusal before the scene where he asks, and Durand's Catholic-born mother sits oddly with a Judge who says he knows little about Catholics.",
+  "locations": [
+   "Chapter 17",
+   "line 5954",
+   "line 5978",
+   "Chapter 19",
+   "line 6765",
+   "line 6895",
+   "Chapter 20",
+   "line 7496"
+  ],
+  "first_named": false,
+  "group_pass1": "Divorce is treated as final before the decree is entered",
+  "group_pass2": "Divorce is treated as final before the decree is entered"
+ },
+ {
+  "run": "long-4",
+  "id": "F-P2-02",
+  "origin": "P2",
+  "severity": "Should-Fix",
+  "ledger_severity": "Should-Fix",
+  "confidence": "MEDIUM",
+  "problem": "The riot is told by a bystander, the strike is settled in one line of complaint, and the twelve-hour day is still in force on the last pages without remark.",
+  "locations": [
+   "Chapter 8",
+   "line 2598",
+   "Chapter 22",
+   "line 7962",
+   "Chapter 25",
+   "line 8917"
+  ],
+  "first_named": false,
+  "group_pass1": "Labour conflict is told only by report, with no worker's voice and its outcome left unresolved",
+  "group_pass2": "Labour conflict is offstage, reported and unresolved, with no worker's voice"
+ },
+ {
+  "run": "long-4",
+  "id": "F-P4-01",
+  "origin": "P4",
+  "severity": "Should-Fix",
+  "ledger_severity": "Should-Fix",
+  "confidence": "MEDIUM",
+  "problem": "Louise says she will abide by the ruling and Janeway says he will not, and the favorable ruling means neither has to act on it.",
+  "locations": [
+   "Chapter 19",
+   "line 6818",
+   "line 6844",
+   "Chapter 21",
+   "line 7830"
+  ],
+  "first_named": false,
+  "group_pass1": "The couple's opposed vows about abiding by the ruling are never tested",
+  "group_pass2": "Love-or-faith dilemma is dissolved without cost"
+ },
+ {
+  "run": "long-4",
+  "id": "F-P5-02",
+  "origin": "P5",
+  "severity": "Should-Fix",
+  "ledger_severity": "Should-Fix",
+  "confidence": "MEDIUM",
+  "problem": "Sworn to silence, he tells Durand's lawyer the marriage plan, and that starts the final chase.",
+  "locations": [
+   "Chapter 20",
+   "line 7178",
+   "Chapter 24",
+   "line 8537",
+   "line 8640"
+  ],
+  "first_named": false,
+  "group_pass1": "Judge Harrison breaks his promise of silence, unremarked, and this starts the final chase",
+  "group_pass2": "Harrison's breach of confidence starts the final race and goes unremarked"
+ },
+ {
+  "run": "long-4",
+  "id": "F-P5-03",
+  "origin": "P5",
+  "severity": "Should-Fix",
+  "ledger_severity": "Should-Fix",
+  "confidence": "MEDIUM",
+  "problem": "Everyone who disagrees with Janeway and the Bishop is foolish, vicious or young.",
+  "locations": [
+   "Chapter 6",
+   "line 1929",
+   "Chapter 9",
+   "line 3262",
+   "Chapter 20",
+   "line 7458"
+  ],
+  "first_named": false,
+  "group_pass1": "Opposing views are given only weak, foolish or offstage speakers, so the book's idea is untested",
+  "group_pass2": "Opposing views are given only weak, foolish or offstage speakers"
+ },
+ {
+  "run": "long-4",
+  "id": "F-P7-01",
+  "origin": "P7",
+  "severity": "Should-Fix",
+  "ledger_severity": "Should-Fix",
+  "confidence": "MEDIUM",
+  "problem": "For 2,118 words Maymie is summed up from above in a satirical voice, and the narrator says I, and nothing before or after sounds like this.",
+  "locations": [
+   "Chapter 7",
+   "line 2181",
+   "line 2243"
+  ],
+  "first_named": false,
+  "group_pass1": "Maymie chapter is told in a satirical summary voice unlike the rest of the book",
+  "group_pass2": "Narrator intrudes with a one-time 'I', generalisations and shifts of voice"
+ },
+ {
+  "run": "long-4",
+  "id": "F-P6-02",
+  "origin": "P6",
+  "severity": "Could-Fix",
+  "ledger_severity": "Could-Fix",
+  "confidence": "HIGH",
+  "problem": "The dynamite threat, the signed release, Simms's old matters, the trusteeship and the second couple's wedding are set up and not used.",
+  "locations": [
+   "Chapter 2",
+   "line 663",
+   "Chapter 9",
+   "line 3456",
+   "Chapter 8",
+   "line 2993",
+   "Chapter 14",
+   "line 4675",
+   "Chapter 19",
+   "line 7058"
+  ],
+  "first_named": false,
+  "group_pass1": "Emphasised objects, threats and subplots are planted and never used",
+  "group_pass2": "Emphasised setups (release, Simms's old matters, threats, second wedding) are dropped"
+ },
+ {
+  "run": "long-4",
+  "id": "F-P3-02",
+  "origin": "P3",
+  "severity": "Could-Fix",
+  "ledger_severity": "Could-Fix",
+  "confidence": "HIGH",
+  "problem": "Nearly every reply carries a manner, with calmly 17 times and regarded 32 times.",
+  "locations": [
+   "line 2679",
+   "line 4399"
+  ],
+  "first_named": false,
+  "group_pass1": "Overused manner tags in dialogue",
+  "group_pass2": "Overused manner tags on dialogue (calmly, regarded)"
+ },
+ {
+  "run": "long-4",
+  "id": "F-P7-02",
+  "origin": "P7",
+  "severity": "Could-Fix",
+  "ledger_severity": "Could-Fix",
+  "confidence": "HIGH",
+  "problem": "A missing quotation mark, a speech split in two, narration trapped inside a speech and three wrong words.",
+  "locations": [
+   "Chapter 6",
+   "line 2011",
+   "Chapter 10",
+   "line 3689",
+   "Chapter 18",
+   "line 6095",
+   "Chapter 20",
+   "line 7475",
+   "Chapter 24",
+   "line 8697"
+  ],
+  "first_named": false,
+  "group_pass1": "Typographical and copying errors",
+  "group_pass2": "Copying and punctuation errors"
+ },
+ {
+  "run": "long-5",
+  "id": "F-P10-01",
+  "origin": "P10",
+  "severity": "Must-Fix",
+  "ledger_severity": "Must-Fix",
+  "confidence": "HIGH",
+  "problem": "The later action cannot be placed in one year: the frame says June 1919 while the election references need 1920, and a June morning follows a campaign already in full swing",
+  "locations": [
+   "Ch VIII line 2501",
+   "Ch XI lines 3890, 3935",
+   "Ch XIV lines 4551, 4614-4616",
+   "Ch XXI lines 7512-7521"
+  ],
+  "first_named": false,
+  "group_pass1": "Main action is dated to both 1919 and 1920",
+  "group_pass2": "Main action is dated to both 1919 and 1920"
+ },
+ {
+  "run": "long-5",
+  "id": "F-P10-02",
+  "origin": "P10",
+  "severity": "Should-Fix",
+  "ledger_severity": "Should-Fix",
+  "confidence": "HIGH",
+  "problem": "The divorce is spoken of as complete before the final decree is entered",
+  "locations": [
+   "Ch XVII lines 5978-5979",
+   "Ch XVIII lines 6215-6225",
+   "Ch XIX lines 6893-6898",
+   "Ch XX lines 7496-7499"
+  ],
+  "first_named": false,
+  "group_pass1": "Divorce is treated as final before the decree is entered",
+  "group_pass2": "Divorce is treated as final before the decree is entered"
+ },
+ {
+  "run": "long-5",
+  "id": "F-P10-03",
+  "origin": "P10",
+  "severity": "Should-Fix",
+  "ledger_severity": "Should-Fix",
+  "confidence": "MEDIUM",
+  "problem": "Harrison's kinship to Durand and the religion of Durand's mother do not hold still, and the proof of non-baptism rests on that mother",
+  "locations": [
+   "Ch I line 226",
+   "Ch III lines 924-928",
+   "Ch XIX lines 6753-6769",
+   "Ch XX line 7209"
+  ],
+  "first_named": false,
+  "group_pass1": "Harrison's kinship to Durand and the mother's religion contradict, undermining the non-baptism proof",
+  "group_pass2": "Judge's kinship to Durand and his mother's religion contradict, undermining the non-baptism proof"
+ },
+ {
+  "run": "long-5",
+  "id": "F-P10-04",
+  "origin": "P10",
+  "severity": "Should-Fix",
+  "ledger_severity": "Should-Fix",
+  "confidence": "MEDIUM",
+  "problem": "Janeway's account to the Bishop, offered as complete candor, reverses the order of events the reader has seen",
+  "locations": [
+   "Ch XII lines 4245-4260",
+   "Ch XV lines 5393-5402",
+   "Ch XVII lines 5942-5952",
+   "Ch XVIII lines 6534-6536"
+  ],
+  "first_named": false,
+  "group_pass1": "Janeway's report to the Bishop pre-empts and reverses the order of the scene where Louise refuses",
+  "group_pass2": "Janeway's report to the Bishop pre-empts and reorders the refusal scene"
+ },
+ {
+  "run": "long-5",
+  "id": "F-P10-05",
+  "origin": "P10",
+  "severity": "Could-Fix",
+  "ledger_severity": "Could-Fix",
+  "confidence": "HIGH",
+  "problem": "Small facts disagree: Janeway's birthplace, Mrs. Simms's origins, and Oliver's job",
+  "locations": [
+   "Ch I lines 26-28 and Ch II lines 638-640",
+   "Ch I line 276 and Ch VII lines 2274-2275",
+   "Ch IV lines 1172-1179 and Ch XVIII line 6127"
+  ],
+  "first_named": false,
+  "group_pass1": "Small biographical facts disagree (birthplace, servant's job, origins)",
+  "group_pass2": "Small biographical facts (birthplace, origins, servant's job) contradict"
+ },
+ {
+  "run": "long-5",
+  "id": "F-P10-06",
+  "origin": "P10",
+  "severity": "Could-Fix",
+  "ledger_severity": "Could-Fix",
+  "confidence": "HIGH",
+  "problem": "A small set of copying errors interrupts key passages",
+  "locations": [
+   "Ch I lines 138-143",
+   "Ch IX line 3033",
+   "Ch XXIII lines 8325-8326",
+   "Ch XXIV lines 8696-8699"
+  ],
+  "first_named": false,
+  "group_pass1": "Typographical and copying errors",
+  "group_pass2": "Copying and punctuation errors"
+ },
+ {
+  "run": "long-5",
+  "id": "F-P2-01",
+  "origin": "P2",
+  "severity": "Must-Fix",
+  "ledger_severity": "Must-Fix",
+  "confidence": "MEDIUM",
+  "problem": "The labor conflict that opens the book and frames its climax reaches the reader only after the fact, told by employers, lawyers and the Bishop's allies; its terms are settled off page and no mill worker speaks",
+  "locations": [
+   "Ch I lines 164-229, 356-359",
+   "Ch II lines 663-690",
+   "Ch VIII lines 2596-2645",
+   "Ch XV lines 4912-4949",
+   "Ch XXII lines 7962-7963, 8016-8018, 8110"
+  ],
+  "first_named": true,
+  "group_pass1": "Labour conflict is told only by report, with no worker's voice and its outcome left unresolved",
+  "group_pass2": "Labour conflict is offstage, reported and unresolved, with no worker's voice"
+ },
+ {
+  "run": "long-5",
+  "id": "F-P2-02",
+  "origin": "P2",
+  "severity": "Must-Fix",
+  "ledger_severity": "Must-Fix",
+  "confidence": "HIGH",
+  "problem": "The change that creates the central obstacle, Louise's breakdown and conversion, happens in the three-year gap and reaches the reader only as two short retellings",
+  "locations": [
+   "Ch VII to VIII, gap after line 2494",
+   "Ch XII lines 4291-4300",
+   "Ch XV lines 5358-5372",
+   "Ch VI lines 2033-2117"
+  ],
+  "first_named": false,
+  "group_pass1": "Louise's breakdown and conversion (and other formative turns) happen offstage and are only summarised",
+  "group_pass2": "Louise's breakdown and conversion happen offstage and are only retold"
+ },
+ {
+  "run": "long-5",
+  "id": "F-P2-03",
+  "origin": "P2",
+  "severity": "Should-Fix",
+  "ledger_severity": "Should-Fix",
+  "confidence": "MEDIUM",
+  "problem": "The love story becomes active only near the midpoint because the 1916 section spends itself on setting, opinion and a full chapter on a minor figure",
+  "locations": [
+   "Ch I-VII, 28% of the words",
+   "Ch IV lines 1127-1471",
+   "Ch VII lines 2181-2493",
+   "Ch XII line 4182, 46.7% through"
+  ],
+  "first_named": false,
+  "group_pass1": "Opening third is loaded with history, opinion and background, delaying the love story",
+  "group_pass2": "Opening third front-loads history, opinion and background before the central want"
+ },
+ {
+  "run": "long-5",
+  "id": "F-P2-04",
+  "origin": "P2",
+  "severity": "Could-Fix",
+  "ledger_severity": "Could-Fix",
+  "confidence": "MEDIUM",
+  "problem": "Durand twice fails to recognize Louise, and the second instance repeats the first",
+  "locations": [
+   "Ch XVI lines 5654-5659",
+   "Ch XXII lines 7990-7995"
+  ],
+  "first_named": false,
+  "group_pass1": "Durand twice fails to recognise Louise, and the second instance repeats the first",
+  "group_pass2": "Durand's repeated failure to recognise his wife"
+ },
+ {
+  "run": "long-5",
+  "id": "F-P3-01",
+  "origin": "P3",
+  "severity": "Should-Fix",
+  "ledger_severity": "Should-Fix",
+  "confidence": "MEDIUM",
+  "problem": "Set pieces of talk and description on politics, history, manners and belief run longer than their work requires, most damagingly just after the proposal",
+  "locations": [
+   "Ch II lines 694-772",
+   "Ch V lines 1509-1598",
+   "Ch VI lines 2033-2117",
+   "Ch XIII lines 4461-4543",
+   "Ch XIV lines 4551-4614",
+   "Ch XVII lines 5768-5913"
+  ],
+  "first_named": false,
+  "group_pass1": "Set-piece talk, opinion and description fill scenes where nothing is wanted or decided",
+  "group_pass2": "Set pieces of talk and description fill scenes where nothing turns"
+ },
+ {
+  "run": "long-5",
+  "id": "F-P5-01",
+  "origin": "P5",
+  "severity": "Should-Fix",
+  "ledger_severity": "Should-Fix",
+  "confidence": "MEDIUM",
+  "problem": "Louise turns the interview with Durand by insisting on a separate estate, then on the same evening defers the timing of her marriage and the use of the settlement to Janeway",
+  "locations": [
+   "Ch XVIII lines 6418-6442, 6460-6488",
+   "Ch XXIII lines 8316-8321",
+   "Ch XXIV line 8732",
+   "Ch XXV lines 8903-8928"
+  ],
+  "first_named": false,
+  "group_pass1": "Louise's choices are made by or deferred to others, especially Janeway after the interview",
+  "group_pass2": "Louise's choices are made by or handed to others, especially Janeway after the interview"
+ },
+ {
+  "run": "long-5",
+  "id": "F-P5-02",
+  "origin": "P5",
+  "severity": "Should-Fix",
+  "ledger_severity": "Should-Fix",
+  "confidence": "MEDIUM",
+  "problem": "The likeness between Janeway's pursuit and Durand's, and his unbelief in the faith he must respect, are raised and then left without consequence",
+  "locations": [
+   "Ch XV lines 5324, 5334-5336",
+   "Ch XVIII lines 6534-6536",
+   "Ch XIX lines 6832-6845",
+   "Ch XXI lines 7633-7696, 7813-7836"
+  ],
+  "first_named": false,
+  "group_pass1": "Janeway's predatory pursuit and its likeness to Durand's are raised and never answered",
+  "group_pass2": "Janeway's pursuit is pictured as predatory, like Durand's, and never answered"
+ },
+ {
+  "run": "long-5",
+  "id": "F-P8-01",
+  "origin": "P8",
+  "severity": "Should-Fix",
+  "ledger_severity": "Should-Fix",
+  "confidence": "MEDIUM",
+  "problem": "The reader knows the test and its danger before the hearing, but the rule's source, the bearing of non-baptism and the condition that only remarriage ends the old bond all come afterward",
+  "locations": [
+   "Ch XIX lines 7055-7060",
+   "Ch XX line 7288",
+   "Ch XXIII lines 8175-8176",
+   "Ch XXIV lines 8591-8615, 8658-8676"
+  ],
+  "first_named": false,
+  "group_pass1": "The rule that the old bond ends only on remarriage is withheld until the climax or after",
+  "group_pass2": "The remarriage rule behind the climax is withheld until the climax or after"
+ },
+ {
+  "run": "long-5",
+  "id": "F-P8-02",
+  "origin": "P8",
+  "severity": "Should-Fix",
+  "ledger_severity": "Should-Fix",
+  "confidence": "MEDIUM",
+  "problem": "The signed clearance, Simms's old matters and Gertrude and Kennedy's marriage are raised and never resolved, and Maymie leaves the book in passing remarks",
+  "locations": [
+   "Ch IX lines 3448-3500",
+   "Ch VIII lines 2992-2997",
+   "Ch VIII lines 2652-2659 and Ch XVI lines 5479-5485",
+   "Ch XX lines 7483-7485 and Ch XXIII lines 8311-8312"
+  ],
+  "first_named": false,
+  "group_pass1": "Emphasised objects, threats and subplots are planted and never used",
+  "group_pass2": "Emphasised setups (release, Simms's old matters, threats, second wedding) are dropped"
+ },
+ {
+  "run": "long-5",
+  "id": "F-P9-01",
+  "origin": "P9",
+  "severity": "Must-Fix",
+  "ledger_severity": "Must-Fix",
+  "confidence": "MEDIUM",
+  "problem": "The hearing's authority rests on an honest question and an unclouded answer, but Janeway coaches Louise to provoke a refusal and the couple keep their motive from Durand; Louise's one brief objection is laughed past and nobody else the book respects returns to it",
+  "locations": [
+   "Ch XIX lines 6983-6989",
+   "Ch XXI lines 7785-7798",
+   "Ch XXII lines 8055-8068",
+   "Ch XXIII lines 8388-8389",
+   "Ch XXV lines 8796-8800, 8861, 8934-8935"
+  ],
+  "first_named": false,
+  "group_pass1": "The hearing depends on honesty, yet it succeeds by coaching, concealment and provocation that go unexamined",
+  "group_pass2": "Hearing requires an honest question and free answer, but coaching, concealment and provocation go unexamined"
+ },
+ {
+  "run": "long-5",
+  "id": "F-P9-02",
+  "origin": "P9",
+  "severity": "Should-Fix",
+  "ledger_severity": "Should-Fix",
+  "confidence": "MEDIUM",
+  "problem": "Positions the book opposes are given weak or offstage speakers, so its idea of marriage is stated more often than it is tested",
+  "locations": [
+   "Ch VI lines 1933-2021",
+   "Ch XIII lines 4461-4543",
+   "Ch XX lines 7438-7477",
+   "Ch XVII lines 5768-5913"
+  ],
+  "first_named": false,
+  "group_pass1": "Opposing views are given only weak, foolish or offstage speakers, so the book's idea is untested",
+  "group_pass2": "Opposing views are given only weak, foolish or offstage speakers"
+ },
+ {
+  "run": "long-5",
+  "id": "F-DP-01",
+  "origin": "DP",
+  "severity": "Should-Fix",
+  "ledger_severity": "Should-Fix",
+  "confidence": "MEDIUM",
+  "problem": "Louise's reversal, from a vow to fight any divorce to consent, is reported in a summary clause",
+  "locations": [
+   "Ch III lines 1112-1114",
+   "Ch X lines 3645-3651",
+   "Ch XI lines 3764-3792"
+  ],
+  "first_named": false,
+  "group_pass1": "Louise's reversal from fighting the divorce to consenting is summarised, not shown",
+  "group_pass2": "Louise's reversal on fighting the divorce is summarised, not shown"
+ },
+ {
+  "run": "long-5",
+  "id": "F-DP-02",
+  "origin": "DP",
+  "severity": "Should-Fix",
+  "ledger_severity": "Should-Fix",
+  "confidence": "MEDIUM",
+  "problem": "Harrison breaks his promise of silence at the worst moment, and this unremarked lapse starts the last race",
+  "locations": [
+   "Ch XX lines 7175-7178",
+   "Ch XXIV lines 8537-8542",
+   "Ch XXIV lines 8640-8643"
+  ],
+  "first_named": false,
+  "group_pass1": "Judge Harrison breaks his promise of silence, unremarked, and this starts the final chase",
+  "group_pass2": "Harrison's breach of confidence starts the final race and goes unremarked"
+ },
+ {
+  "run": "long-5",
+  "id": "F-FI-01",
+  "origin": "FI",
+  "severity": "Should-Fix",
+  "ledger_severity": "Should-Fix",
+  "confidence": "MEDIUM",
+  "problem": "At several turning points Louise's thoughts are replaced by a general remark about women or by a view of her from outside",
+  "locations": [
+   "Ch XI lines 3788-3792",
+   "Ch XIX lines 6802-6806",
+   "Ch XXII lines 8031-8037",
+   "Ch XXV lines 8903-8913"
+  ],
+  "first_named": false,
+  "group_pass1": "Louise's inner life is withheld or seen from outside at her decisive moments",
+  "group_pass2": "Louise's inner life is withheld at her deciding moments"
+ },
+ {
+  "run": "long-5",
+  "id": "F-RR-01",
+  "origin": "RR",
+  "severity": "Must-Fix",
+  "ledger_severity": "Must-Fix",
+  "confidence": "MEDIUM",
+  "problem": "Demeaning ethnic and racial language appears once in the narrator's own voice and several times in the speech of the most likable men; one speech reads as contempt for whole peoples when lifted out, and although Janeway defends immigrant labor elsewhere, nobody challenges the terms themselves",
+  "locations": [
+   "Ch IV line 1179",
+   "Ch V lines 1556-1567",
+   "Ch XIV lines 4742-4743, 4758",
+   "Ch XX lines 7133-7146"
+  ],
+  "first_named": false,
+  "group_pass1": "Racial and ethnic slurs and contempt from narrator and likable characters go unframed",
+  "group_pass2": "Racial and ethnic slurs from the narrator and likable characters go unanswered"
+ }
+]

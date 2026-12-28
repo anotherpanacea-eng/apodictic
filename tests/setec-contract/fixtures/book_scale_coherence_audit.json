@@ -1,0 +1,430 @@
+{
+  "ai_status": null,
+  "available": true,
+  "baseline": null,
+  "claim_license": {
+    "additional_caveats": [
+      "The source study (arXiv 2612.06971) used one generator (a 7B instruct model from 2024) at high sampling temperature, one self-conditioning framework, and Project Gutenberg as the only natural reference (public-domain, one language, underrepresenting contemporary prose), with no frontier, human-edited or collaboratively written texts in the comparison; the separating descriptors and their size may move with generator, decoding and editing. The default wordpunct-v1 tokenizer deviates from the paper's cl100k subword tokens."
+    ],
+    "comparison_set": {
+      "kind": "operator_reference_truncated_to_target_tokens",
+      "n_skipped_short": 0,
+      "n_used": 20,
+      "provenance": "operator-supplied; not shipped with the kit",
+      "tokenizer": "wordpunct-v1",
+      "truncation_tokens": 2648
+    },
+    "confidence_interval_95": null,
+    "does_not_license": "This does NOT say a text is machine-written or human-written, and it does not judge quality, factual accuracy or comprehension. It refuses per-passage reads below 750 words and does not license reading pseudo-books concatenated from unrelated passages (each new passage adds vocabulary and topic-switch gaps by construction). Values from different tokenizers are not comparable. No single descriptor is a quality verdict, and no cut-off is calibrated. A reference position compares the whole target with prefixes of longer references, which is this kit's own method: the source study measured natural books whole within length bins, so positions here are not comparable with its published IQR offsets.",
+    "fpr_target": null,
+    "language_match": [],
+    "length_range_words": null,
+    "licenses": "Descriptive measurement, at the stated scale band, of vocabulary growth (Heaps), the token inventory (vocabulary size, type-token ratio, hapax shares, Zipf), token recurrence (repeat gaps, burstiness) and local predictability (plug-in conditional entropies of order 0 to 4), and, with an operator-supplied reference truncated to the same token count, the target's position among those references. The measures are descriptive; any downstream use is outside this license. The scale floors still bind.",
+    "references": [
+      "Nhek, Biancolillo and Defenu, Natural in form, artificial in meaning: AI writing at book scale, arXiv 2612.06971 (2026)"
+    ],
+    "register_match": [],
+    "task_surface": "smoothing_diagnosis"
+  },
+  "claim_license_rendered": "## What this result licenses\n\n**Task surface:** AI-prose smoothing diagnosis\n\n**Reports:** Descriptive measurement, at the stated scale band, of vocabulary growth (Heaps), the token inventory (vocabulary size, type-token ratio, hapax shares, Zipf), token recurrence (repeat gaps, burstiness) and local predictability (plug-in conditional entropies of order 0 to 4), and, with an operator-supplied reference truncated to the same token count, the target's position among those references. The measures are descriptive; any downstream use is outside this license. The scale floors still bind.\n\n**Does NOT report:** This does NOT say a text is machine-written or human-written, and it does not judge quality, factual accuracy or comprehension. It refuses per-passage reads below 750 words and does not license reading pseudo-books concatenated from unrelated passages (each new passage adds vocabulary and topic-switch gaps by construction). Values from different tokenizers are not comparable. No single descriptor is a quality verdict, and no cut-off is calibrated. A reference position compares the whole target with prefixes of longer references, which is this kit's own method: the source study measured natural books whole within length bins, so positions here are not comparable with its published IQR offsets.\n\n### Comparison context\n\n- **kind:** operator_reference_truncated_to_target_tokens\n- **n skipped short:** 0\n- **n used:** 20\n- **provenance:** operator-supplied; not shipped with the kit\n- **tokenizer:** wordpunct-v1\n- **truncation tokens:** 2648\n\n### Caveats\n\n- The source study (arXiv 2612.06971) used one generator (a 7B instruct model from 2024) at high sampling temperature, one self-conditioning framework, and Project Gutenberg as the only natural reference (public-domain, one language, underrepresenting contemporary prose), with no frontier, human-edited or collaboratively written texts in the comparison; the separating descriptors and their size may move with generator, decoding and editing. The default wordpunct-v1 tokenizer deviates from the paper's cl100k subword tokens.\n\n### References\n\n- Nhek, Biancolillo and Defenu, Natural in form, artificial in meaning: AI writing at book scale, arXiv 2612.06971 (2026)",
+  "results": {
+    "normalization": "nfkc+ws-collapse",
+    "reference": {
+      "descriptors": {
+        "distribution.hapax_token_share": {
+          "iqr": 0.006042296072,
+          "median": 0.05494712991,
+          "n": 20,
+          "percentile": 0.0,
+          "position": -1.156250000041,
+          "status": "ok"
+        },
+        "distribution.hapax_type_share": {
+          "iqr": 0.023072228355,
+          "median": 0.36218544423,
+          "n": 20,
+          "percentile": 0.0,
+          "position": -1.727202862104,
+          "status": "ok"
+        },
+        "distribution.heaps_exponent": {
+          "iqr": 0.045323813857,
+          "median": 0.458840110138,
+          "n": 20,
+          "percentile": 35.0,
+          "position": -0.595154852438,
+          "status": "ok"
+        },
+        "distribution.top10_token_share": {
+          "iqr": 0.012745468278,
+          "median": 0.437877643504,
+          "n": 20,
+          "percentile": 55.0,
+          "position": 0.251851851849,
+          "status": "ok"
+        },
+        "distribution.top1_token_share": {
+          "iqr": 0.007364048338,
+          "median": 0.135574018127,
+          "n": 20,
+          "percentile": 27.5,
+          "position": -0.410256410229,
+          "status": "ok"
+        },
+        "distribution.type_token_ratio": {
+          "iqr": 0.005947885196,
+          "median": 0.153700906344,
+          "n": 20,
+          "percentile": 22.5,
+          "position": -0.825396825394,
+          "status": "ok"
+        },
+        "distribution.vocabulary_size": {
+          "iqr": 15.75,
+          "median": 407.0,
+          "n": 20,
+          "percentile": 22.5,
+          "position": -0.825396825397,
+          "status": "ok"
+        },
+        "distribution.zipf_exponent": {
+          "iqr": 0.015248506742,
+          "median": 0.970269712242,
+          "n": 20,
+          "percentile": 15.0,
+          "position": -0.860804018411,
+          "status": "ok"
+        },
+        "predictability.entropy_slope_per_order_delta": {
+          "iqr": 0.019015191748,
+          "median": -1.70333197432,
+          "n": 20,
+          "percentile": 70.0,
+          "position": 0.323662709291,
+          "status": "ok"
+        },
+        "predictability.order0.conditional_entropy_bits": {
+          "iqr": 0.097181103126,
+          "median": 6.691349157553,
+          "n": 20,
+          "percentile": 40.0,
+          "position": -0.07986499917,
+          "status": "ok"
+        },
+        "predictability.order1.conditional_entropy_bits": {
+          "iqr": 0.042175215196,
+          "median": 3.732973949795,
+          "n": 20,
+          "percentile": 25.0,
+          "position": -0.585933259158,
+          "status": "ok"
+        },
+        "predictability.order1.entropy_gain_diff_bits": {
+          "iqr": 0.112031398008,
+          "median": 2.963474299097,
+          "n": 20,
+          "percentile": 55.0,
+          "position": 0.105786426374,
+          "status": "ok"
+        },
+        "predictability.order1.redundancy": {
+          "iqr": 0.012891460423,
+          "median": 0.442228355116,
+          "n": 20,
+          "percentile": 55.0,
+          "position": 0.228103421331,
+          "status": "ok"
+        },
+        "predictability.order2.conditional_entropy_bits": {
+          "iqr": 0.062025312749,
+          "median": 0.858746164908,
+          "n": 20,
+          "percentile": 65.0,
+          "position": 0.320816720216,
+          "status": "ok"
+        },
+        "predictability.order2.entropy_gain_diff_bits": {
+          "iqr": 0.181059027417,
+          "median": 5.840727951726,
+          "n": 20,
+          "percentile": 45.0,
+          "position": -0.197643198014,
+          "status": "ok"
+        },
+        "predictability.order2.redundancy": {
+          "iqr": 0.011988248767,
+          "median": 0.871986172327,
+          "n": 20,
+          "percentile": 35.0,
+          "position": -0.287718027811,
+          "status": "ok"
+        },
+        "predictability.order3.conditional_entropy_bits": {
+          "iqr": 0.016554303428,
+          "median": 0.078116581385,
+          "n": 20,
+          "percentile": 80.0,
+          "position": 0.903475722115,
+          "status": "ok"
+        },
+        "predictability.order3.entropy_gain_diff_bits": {
+          "iqr": 0.096382098068,
+          "median": 6.611088474366,
+          "n": 20,
+          "percentile": 25.0,
+          "position": -0.213459538379,
+          "status": "ok"
+        },
+        "predictability.order3.redundancy": {
+          "iqr": 0.002483844815,
+          "median": 0.988352111214,
+          "n": 20,
+          "percentile": 20.0,
+          "position": -0.917011630599,
+          "status": "ok"
+        },
+        "predictability.order4.conditional_entropy_bits": {
+          "iqr": 0.001701966718,
+          "median": 0.00378214826,
+          "n": 20,
+          "percentile": 80.0,
+          "position": 0.888888888497,
+          "status": "ok"
+        },
+        "predictability.order4.entropy_gain_diff_bits": {
+          "iqr": 0.098908094664,
+          "median": 6.687802469296,
+          "n": 20,
+          "percentile": 40.0,
+          "position": -0.096146711347,
+          "status": "ok"
+        },
+        "predictability.order4.redundancy": {
+          "iqr": 0.000258105916,
+          "median": 0.999434088525,
+          "n": 20,
+          "percentile": 20.0,
+          "position": -0.876883503902,
+          "status": "ok"
+        },
+        "recurrence.burstiness": {
+          "iqr": 0.015809196284,
+          "median": 0.303550464278,
+          "n": 20,
+          "percentile": 60.0,
+          "position": 0.288857036945,
+          "status": "ok"
+        },
+        "recurrence.gap_cv": {
+          "iqr": 0.065260904631,
+          "median": 1.871727563754,
+          "n": 20,
+          "percentile": 60.0,
+          "position": 0.290140695759,
+          "status": "ok"
+        },
+        "recurrence.log_bin_entropy_bits": {
+          "iqr": 0.016810616071,
+          "median": 3.347849279992,
+          "n": 20,
+          "percentile": 60.0,
+          "position": 0.131572859209,
+          "status": "ok"
+        },
+        "recurrence.mean_gap": {
+          "iqr": 6.520734050219,
+          "median": 171.294510738623,
+          "n": 20,
+          "percentile": 70.0,
+          "position": 0.628407919889,
+          "status": "ok"
+        },
+        "recurrence.mean_log2_gap": {
+          "iqr": 0.076873293833,
+          "median": 5.332791792657,
+          "n": 20,
+          "percentile": 65.0,
+          "position": 0.24475048449,
+          "status": "ok"
+        },
+        "recurrence.median_log2_gap": {
+          "iqr": 0.125530882084,
+          "median": 5.129283016945,
+          "n": 20,
+          "percentile": 57.5,
+          "position": 0.0,
+          "status": "ok"
+        }
+      },
+      "n_skipped_duplicate": 0,
+      "n_skipped_short": 0,
+      "n_skipped_target_copy": 0,
+      "n_used": 20,
+      "status": "ok"
+    },
+    "scale_band": "short",
+    "tokens": {
+      "distribution": {
+        "hapax_token_share": {
+          "status": "ok",
+          "value": 0.047960725076
+        },
+        "hapax_type_share": {
+          "status": "ok",
+          "value": 0.322335025381
+        },
+        "heaps_exponent": {
+          "fit_points": 32,
+          "r_squared": 0.98088144395,
+          "status": "short_range",
+          "value": 0.43186542239
+        },
+        "top10_token_share": {
+          "status": "ok",
+          "value": 0.441087613293
+        },
+        "top1_token_share": {
+          "status": "ok",
+          "value": 0.132552870091
+        },
+        "type_token_ratio": {
+          "status": "ok",
+          "value": 0.148791540785
+        },
+        "vocabulary_size": {
+          "status": "ok",
+          "value": 394
+        },
+        "zipf_exponent": {
+          "fit_points": 267,
+          "r_squared": 0.988235205368,
+          "status": "ok",
+          "value": 0.957143736364
+        }
+      },
+      "predictability": {
+        "entropy_slope_per_order_delta": {
+          "status": "ok",
+          "value": -1.697177465841
+        },
+        "orders": [
+          {
+            "conditional_entropy_bits": {
+              "status": "ok",
+              "value": 6.683587788833
+            },
+            "occurrences_per_context": 2648.0,
+            "order": 0
+          },
+          {
+            "conditional_entropy_bits": {
+              "status": "ok",
+              "value": 3.708262088499
+            },
+            "entropy_gain_diff_bits": {
+              "status": "ok",
+              "value": 2.975325700334
+            },
+            "occurrences_per_context": 6.718274111675,
+            "order": 1,
+            "redundancy": {
+              "status": "ok",
+              "value": 0.445168941344
+            }
+          },
+          {
+            "conditional_entropy_bits": {
+              "status": "plug_in_undersampled",
+              "value": 0.878644922315
+            },
+            "entropy_gain_diff_bits": {
+              "status": "ok",
+              "value": 5.804942866518
+            },
+            "occurrences_per_context": 1.415730337079,
+            "order": 2,
+            "redundancy": {
+              "status": "ok",
+              "value": 0.868536937035
+            }
+          },
+          {
+            "conditional_entropy_bits": {
+              "status": "plug_in_undersampled",
+              "value": 0.093072992629
+            },
+            "entropy_gain_diff_bits": {
+              "status": "ok",
+              "value": 6.590514796204
+            },
+            "occurrences_per_context": 1.043392504931,
+            "order": 3,
+            "redundancy": {
+              "status": "ok",
+              "value": 0.986074396631
+            }
+          },
+          {
+            "conditional_entropy_bits": {
+              "status": "plug_in_undersampled",
+              "value": 0.005295007564
+            },
+            "entropy_gain_diff_bits": {
+              "status": "ok",
+              "value": 6.678292781269
+            },
+            "occurrences_per_context": 1.002654531665,
+            "order": 4,
+            "redundancy": {
+              "status": "ok",
+              "value": 0.999207759705
+            }
+          }
+        ]
+      },
+      "recurrence": {
+        "burstiness": {
+          "status": "ok",
+          "value": 0.308117061873
+        },
+        "gap_count": 2254,
+        "gap_cv": {
+          "status": "ok",
+          "value": 1.89066240803
+        },
+        "log_bin_entropy_bits": {
+          "status": "ok",
+          "value": 3.350061100814
+        },
+        "mean_gap": {
+          "status": "ok",
+          "value": 175.392191659272
+        },
+        "mean_log2_gap": {
+          "status": "ok",
+          "value": 5.351606568567
+        },
+        "median_log2_gap": {
+          "status": "ok",
+          "value": 5.129283016945
+        }
+      },
+      "token_count": 2648,
+      "tokenizer": "wordpunct-v1"
+    },
+    "word_count": 2505
+  },
+  "schema_version": "1.0",
+  "target": {
+    "path": "<fixture>",
+    "words": 2505
+  },
+  "task_surface": "smoothing_diagnosis",
+  "tool": "book_scale_coherence_audit",
+  "version": "<fixture>",
+  "warnings": [
+    "short band: outside the paper's validated range (75,000 words or more); length-dependent descriptors compare only against a same-length reference",
+    "Heaps fit spans under a decade of prefixes (under 10,000 tokens)",
+    "plug-in conditional entropy undersampled at order(s) 2, 3, 4 (under 2 occurrences per context)"
+  ]
+}
