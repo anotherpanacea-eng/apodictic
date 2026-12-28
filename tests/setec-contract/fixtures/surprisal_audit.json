@@ -1,0 +1,96 @@
+{
+  "ai_status": null,
+  "available": true,
+  "baseline": null,
+  "claim_license": {
+    "additional_caveats": [
+      "Bands are PROVISIONAL: thresholds are fixture-derived heuristics, not anchored to any labeled corpus. calibration_anchor: user-baseline-required. Users wanting load-bearing thresholds run the §6.4 fixture suite against their own baseline.",
+      "Surprisal values depend on tokenizer choice and model checkpoint. Comparisons across runs require the same model + revision; the backend identifier block records both for reproducibility.",
+      "The model's training data may have been contaminated by AI-generated web content (especially modern LMs). Older / smaller candidates (gpt2, tinyllama) are less likely to be contaminated; the operator chooses the trade-off via --model."
+    ],
+    "comparison_set": {
+      "band": "smoothed",
+      "model": "TinyLlama/TinyLlama-1.1B-intermediate-step-1431k-3T",
+      "n_tokens_scored": 6,
+      "revision": "<fixture>",
+      "series_length": 5
+    },
+    "confidence_interval_95": null,
+    "does_not_license": "An AI-provenance verdict. Predictability uniformity is one signal among many; AI-edited prose, institutional-voice prose, and formulaic genres all produce comparable patterns. The audit does NOT license a claim that a draft is AI-generated based on surprisal stats alone.",
+    "fpr_target": null,
+    "language_match": [],
+    "length_range_words": null,
+    "licenses": "Per-token surprisal series of the input against a causal language model, summarised as mean / SD / autocorrelation / skew / kurtosis / top-k surprising tokens. Surfaces *predictability uniformity*: how evenly the LM's surprise is distributed across the draft.",
+    "references": [],
+    "register_match": [],
+    "task_surface": "smoothing_diagnosis"
+  },
+  "claim_license_rendered": "## What this result licenses\n\n**Task surface:** AI-prose smoothing diagnosis\n\n**Reports:** Per-token surprisal series of the input against a causal language model, summarised as mean / SD / autocorrelation / skew / kurtosis / top-k surprising tokens. Surfaces *predictability uniformity*: how evenly the LM's surprise is distributed across the draft.\n\n**Does NOT report:** An AI-provenance verdict. Predictability uniformity is one signal among many; AI-edited prose, institutional-voice prose, and formulaic genres all produce comparable patterns. The audit does NOT license a claim that a draft is AI-generated based on surprisal stats alone.\n\n### Comparison context\n\n- **band:** smoothed\n- **model:** TinyLlama/TinyLlama-1.1B-intermediate-step-1431k-3T\n- **n tokens scored:** 6\n- **revision:** <fixture>\n- **series length:** 5\n\n### Caveats\n\n- Bands are PROVISIONAL: thresholds are fixture-derived heuristics, not anchored to any labeled corpus. calibration_anchor: user-baseline-required. Users wanting load-bearing thresholds run the §6.4 fixture suite against their own baseline.\n- Surprisal values depend on tokenizer choice and model checkpoint. Comparisons across runs require the same model + revision; the backend identifier block records both for reproducibility.\n- The model's training data may have been contaminated by AI-generated web content (especially modern LMs). Older / smaller candidates (gpt2, tinyllama) are less likely to be contaminated; the operator chooses the trade-off via --model.",
+  "results": {
+    "backend": {
+      "alias": "tinyllama",
+      "deterministic_mode": true,
+      "dtype_loaded": null,
+      "dtype_requested": "auto",
+      "id": "TinyLlama/TinyLlama-1.1B-intermediate-step-1431k-3T",
+      "method": "transformers-causal-lm",
+      "revision": "<fixture>"
+    },
+    "band": {
+      "band": "smoothed",
+      "calibration_anchor": "user-baseline-required",
+      "flags": [
+        "mean_surprisal_low",
+        "sd_surprisal_low"
+      ],
+      "provisional": true,
+      "thresholds_used": {
+        "acf_lag1": {
+          "smoothed_above": 0.3,
+          "typical_below": 0.1
+        },
+        "mean_surprisal_bits": {
+          "flat_below": 3.5,
+          "typical_above": 5.0
+        },
+        "sd_surprisal_bits": {
+          "flat_below": 1.5,
+          "typical_above": 2.5
+        }
+      }
+    },
+    "n_tokens_scored": 6,
+    "series_length": 5,
+    "sliding_window": {
+      "enabled": false
+    },
+    "summary": {
+      "autocorrelation": {
+        "lag_1": null,
+        "lag_10": null,
+        "lag_2": null,
+        "lag_3": null,
+        "lag_5": null
+      },
+      "excess_kurtosis": -2.2,
+      "max": 4.0,
+      "mean_surprisal_bits": 3.0,
+      "min": 2.0,
+      "position_of_max": 1,
+      "sd_surprisal_bits": 1.0,
+      "series_too_short_for_acf": true,
+      "skew": 0.0,
+      "variance_surprisal_bits": 1.0
+    },
+    "top_k_tokens": []
+  },
+  "schema_version": "1.0",
+  "target": {
+    "path": "<fixture>",
+    "words": 4
+  },
+  "task_surface": "smoothing_diagnosis",
+  "tool": "surprisal_audit",
+  "version": "<fixture>",
+  "warnings": []
+}
