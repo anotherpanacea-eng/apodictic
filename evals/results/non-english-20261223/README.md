@@ -109,11 +109,20 @@ What remains is mostly the coverage note the validators require. The seven lette
 
 Misreadings remain. A second reader (Sonnet 5.6) judged the three Should-Fix findings as two arguable and one wrong, and the first letter called the narrator's jury role a mere pretext without noticing that the baron brings it up at line 87. The rewritten letter caught that. The corrected wording has had one letter in one language, with no full edit.
 
+**An outside reader.** Gemini Neon High read the rewritten letter against the story, without knowing what the other readers had said. It would not send the letter to an Italian author.
+
+- **Italian:** clean grammar and no invented words, with about a dozen calques from English ("Una prudenza", "la mia certezza è scesa", "il barone porta numeri").
+- **English:** the coverage note the validators require is "opaque" to an author even with the Italian beside it. English names of passes and tables ("Reader Experience", "Beat map", "§Belief Failures") also leaked into cross-references. The word count above doesn't catch these.
+- **Main findings:** the ending is arguable. The early answer at line 77 is wrong, as the first reader also said of the same finding. The finding about the son is wrong too, because the ending asks for pity for the father; the first reader had called that one arguable.
+- **Main cause:** the letter holds a late nineteenth-century narrator to modern rules about showing before judging.
+
+These are faults in the edit's judgement more than in the language rule, and the rule doesn't address them.
+
 ## Two sentences for the README
 
 `README.md` is held by draft PR 513, so these are not in this change:
 
-> APODICTIC has been tested on short pieces in Italian, Spanish, French and German: it writes back in your language and nearly always quotes the text exactly (two German quotations had a wrong word), though some headings stay in English and you should double-check any advice about grammar. Its automatic prose measurements are built for English, so ignore those scores in other languages.
+> APODICTIC has been tested on short pieces in Italian, Spanish, French and German: it writes back in your language and nearly always quotes the text exactly (two German quotations had a wrong word), though some headings stay in English and you should double-check its advice on grammar and on older styles. Its automatic prose measurements are built for English, so ignore those scores in other languages.
 
 ## Left for later
 
@@ -129,7 +138,7 @@ Misreadings remain. A second reader (Sonnet 5.6) judged the three Should-Fix fin
 - One run per piece, Opus 5.6, fresh context, supplied intake, standard mode, no web. Seven writers wrote in their own language; the German essay's
   writer wrote in English. The refutation and spot-check steps ran inline, not in a separate context.
 - The texts are 18th to early 20th century, from Project Gutenberg, with author names removed. The models probably know some of them. Modern prose might fare differently.
-- The second reader is also a Claude model, and some of its "arguable" calls are themselves arguable. No native speaker has read the letters.
+- The second reader is also a Claude model, and some of its "arguable" calls are themselves arguable. No native speaker has read the letters; one was read by Gemini.
 - There was no English control, so misreadings can't be blamed on language alone. The before-and-after comparison is one run each.
 - The percentage of English words comes from a short word list, so read it as a trend.
 
