@@ -134,7 +134,6 @@ def t1_floor_resolution_from_vendored_manifest() -> None:
 
     # Every shim surface resolves to a floor, and the known floors match.
     shim_surfaces = discover_shim_surfaces(SHIM_DIR)
-    check(len(shim_surfaces) == 12, f"12 shim surfaces discovered (got {len(shim_surfaces)})")
     expected = {
         "variance_audit": "1.86.0",
         "manuscript_audit": "1.86.0",
@@ -153,7 +152,10 @@ def t1_floor_resolution_from_vendored_manifest() -> None:
         # fragment ships `consumers: [apodictic]` from birth, so the projection sees it the moment
         # the tag lands). Floor = 1.124.0.
         "agd_move_scan": "1.124.0",
+        "book_scale_coherence_audit": "2.1.0",
     }
+    check(set(shim_surfaces) == set(expected),
+          f"shim surfaces == expected floors (got {sorted(shim_surfaces)})")
     for surface in shim_surfaces:
         cap = manifest.surfaces.get(surface)
         check(cap is not None, f"{surface} resolves in vendored manifest")
@@ -163,6 +165,25 @@ def t1_floor_resolution_from_vendored_manifest() -> None:
                 f"{surface} floor == {expected.get(surface)} "
                 f"(got {cap.min_setec_version_str})",
             )
+    # The book-scale appendix (ai-prose-calibration.md) reads these golden fields by name.
+    book = json.loads((VENDORED_FIXTURES / "book_scale_coherence_audit.json").read_text(encoding="utf-8"))
+    res = book["results"]
+    ref = res["reference"]
+    check("scale_band" in res and "warnings" in book, "book-scale golden carries scale_band and warnings")
+    check({"status", "n_used", "n_skipped_short", "n_skipped_duplicate", "n_skipped_target_copy"} <= set(ref),
+          "book-scale golden reference carries status and skip counts")
+    names = ("distribution.heaps_exponent", "recurrence.burstiness",
+             "predictability.order1.conditional_entropy_bits", "predictability.order2.conditional_entropy_bits")
+    check(all(0 <= ref["descriptors"][n]["percentile"] <= 100 and "status" in ref["descriptors"][n] for n in names),
+          "book-scale golden descriptors carry a 0-100 percentile and a status")
+    orders = {row["order"]: row for row in res["tokens"]["predictability"]["orders"]}
+    check("status" in res["tokens"]["distribution"]["heaps_exponent"]
+          and "status" in res["tokens"]["recurrence"]["burstiness"]
+          and all("status" in orders[o]["conditional_entropy_bits"] for o in (1, 2)),
+          "book-scale golden measured values carry a status on each field")
+    book_entry = next(e for e in payload["entries"] if e["id"] == "book_scale_coherence_audit")
+    book_flags = {i["flag"] for i in book_entry.get("inputs", [])}
+    check({"--reference-dir", "--json"} <= book_flags, "book-scale manifest inputs carry --reference-dir and --json")
     # narrative_decision_audit's floor is the manifest's, NOT a hardcoded const.
     check(
         manifest.surfaces["narrative_decision_audit"].min_setec_version == (1, 107, 0),
