@@ -92,7 +92,22 @@ The Italian story (with its paragraphs repaired) and the Spanish essay were reru
 | Clear misreadings of the text | several | still at least one in each |
 
 In these two reruns the rule cut the stray English and did not stop misreadings. Two pieces, run once each, on an earlier wording, can't show more than that. Much of what is left in English is text the validators
-require. The Italian rerun also hit the crash in the table above by translating a pinned phrase, so the rule now names that phrase. A review after the reruns found two more spots where a translation would fail a validator, the Synthesis Coverage table and the Results Guide questions. The rule now names those too. A later review found that translating an audit name, an audit signal or a verdict band makes `audit-signal-propagation` or `severity-floor` pass without checking, and that `riga 120` or `Capitolo 2` does not count as a locator; a translated `Severity:` label skips the evidence check, even when the translation only sits between the word and its colon. All were reproduced, and the rule now covers them. A review on 2026-12-28 found more of the same kind: English-only checks the rule didn't list (`underdiagnosis-triggers`, hedging, `calibration-honesty`, `editor-scaffolding`), a table cell where an explained `Must-Fix` hides the row, and translated headings or labels in the ledger, contract and pass files. These were reproduced too. The rule now covers them, with a hand check where the scripts can't help. None of this later wording has been rerun on a manuscript.
+require. The Italian rerun also hit the crash in the table above by translating a pinned phrase, so the rule now names that phrase. A review after the reruns found two more spots where a translation would fail a validator, the Synthesis Coverage table and the Results Guide questions. The rule now names those too. A later review found that translating an audit name, an audit signal or a verdict band makes `audit-signal-propagation` or `severity-floor` pass without checking, and that `riga 120` or `Capitolo 2` does not count as a locator; a translated `Severity:` label skips the evidence check, even when the translation only sits between the word and its colon. All were reproduced, and the rule now covers them. A review on 2026-12-28 found more of the same kind: English-only checks the rule didn't list (`underdiagnosis-triggers`, hedging, `calibration-honesty`, `editor-scaffolding`), a table cell where an explained `Must-Fix` hides the row, and translated headings or labels in the ledger, contract and pass files. These were reproduced too. The rule now covers them, with a hand check where the scripts can't help. 
+
+### Retest of the final wording, 2026-12-28
+
+The Italian story was edited again from scratch on the reviewed wording. Both gates cleared, the manuscript copy was intact, every quotation in the letter was exact, the working files kept their English templates, SETEC was left out, and the editor did the English-only checks by hand. That hand check found two severity triggers the script had passed.
+
+It also showed a mistake in the rule. Stray English rose to 3.1%, because one clause told the editor to keep "any other label", so the stress test and effort levels stayed in English. The clause was narrowed, and only the letter was rewritten from the same diagnosis:
+
+| Italian story | First run | First rule | Reviewed rule | Corrected rule |
+| --- | --- | --- | --- | --- |
+| English words left in the letter | 2.2% | 1.7% | 3.1% | 1.0% |
+| Of those, outside the Synthesis Coverage note | 15 | 2 | 52 | 4 |
+
+What remains is mostly the coverage note the validators require. The seven letter checks passed.
+
+Misreadings remain. A second reader (Sonnet 5.6) judged the three Should-Fix findings as two arguable and one wrong, and the first letter said the narrator's jury role never returns, though the baron mentions it at line 87. The rewritten letter caught that. The corrected wording has had one letter in one language, with no full edit.
 
 ## Two sentences for the README
 
