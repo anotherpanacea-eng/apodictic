@@ -1,0 +1,118 @@
+{
+  "ai_status": null,
+  "available": true,
+  "baseline": {
+    "n_files": 2,
+    "words": 240
+  },
+  "claim_license": {
+    "additional_caveats": [],
+    "comparison_set": {},
+    "confidence_interval_95": null,
+    "does_not_license": "Consistency is a property of a TEXT PAIR, not of the author's character, honesty, or good faith. A tension is NOT a finding of hypocrisy, dishonesty, bad faith, or self-contradiction; a defended tension is NOT an inconsistency; the surface picks NO 'winning' document and renders NO determination of which document is correct. The severity ordinal (Salient/Notable/Minor) measures how load-bearing a tension is to each text's spine — it is descriptive, NOT a rank to sort the author on and NOT a judgment of the author. There is no top-level consistency score and no author score. heuristic / no numeric anchor: there is no measured discrimination. The surface emits no verdict.",
+    "fpr_target": null,
+    "language_match": [],
+    "length_range_words": null,
+    "licenses": "A descriptive cross-document map of where an argument corpus's load-bearing commitments are in tension: per tension, the two verbatim loci (doc + character span + quote), the aligned topic_ref, the apparent relation (tension / direct_conflict), the legitimate-variation verdict (genuine or defended_<reason> with a named defense), a descriptive severity ordinal, and a firewall-safe class of resolution. The tensions are the read.",
+    "references": [],
+    "register_match": [],
+    "task_surface": "argument_consistency"
+  },
+  "claim_license_rendered": "## What this result licenses\n\n**Task surface:** cross-document argument-consistency map (where an argument corpus's load-bearing commitments are in tension, descriptively); never a verdict on the author's honesty/hypocrisy, never a \"winning document\"\n\n**Reports:** A descriptive cross-document map of where an argument corpus's load-bearing commitments are in tension: per tension, the two verbatim loci (doc + character span + quote), the aligned topic_ref, the apparent relation (tension / direct_conflict), the legitimate-variation verdict (genuine or defended_<reason> with a named defense), a descriptive severity ordinal, and a firewall-safe class of resolution. The tensions are the read.\n\n**Does NOT report:** Consistency is a property of a TEXT PAIR, not of the author's character, honesty, or good faith. A tension is NOT a finding of hypocrisy, dishonesty, bad faith, or self-contradiction; a defended tension is NOT an inconsistency; the surface picks NO 'winning' document and renders NO determination of which document is correct. The severity ordinal (Salient/Notable/Minor) measures how load-bearing a tension is to each text's spine — it is descriptive, NOT a rank to sort the author on and NOT a judgment of the author. There is no top-level consistency score and no author score. heuristic / no numeric anchor: there is no measured discrimination. The surface emits no verdict.",
+  "results": {
+    "assumptions": {
+      "calibration_status": "heuristic",
+      "confounds": "topic_ref alignment is judge-assigned; a mis-aligned pair can produce a spurious tension or miss a real one. The mock judge is a deterministic CI scaffold (marker-driven), NOT a real extraction; M2 (anthropic) is the real extraction lens. The legitimate-variation filter is keyword-evidence based; absence of a marker is not proof a variation is genuine",
+      "firewall": "FORBIDDEN_RESULT_KEYS + FORBIDDEN_SUBSTRINGS + a recursive assert_no_verdict() guard (raises ConsistencyVerdictError) called immediately before build_output; mechanical, not rhetorical",
+      "intake": "focal document vs the rest of the supplied pool (O(N) alignments; N capped for M1)",
+      "legitimate_variation_note": "the first defense whose REQUIRED textual evidence is present in the aligned loci fires (defended_<that>); none firing -> genuine. Defended tensions are SHOWN in the ledger, marked defended_*, with the defense named",
+      "legitimate_variation_order": [
+        "retraction",
+        "time",
+        "scope",
+        "audience",
+        "genre"
+      ],
+      "method": "per-document load-bearing commitment extraction (LLM judge), cross-document alignment by shared topic_ref, deterministic relation classification, then a mechanical legitimate-variation filter (retraction -> time -> scope -> audience -> genre)",
+      "posture": "descriptive / no-verdict / anti-Goodhart",
+      "severity_note": "Salient/Notable/Minor is a DESCRIPTIVE ordinal of how load-bearing the tension is to each text's spine; it is NOT a judgment of the author and NOT a rank to sort on (does_not_license forbids ranking the author on it)"
+    },
+    "calibration_status": "heuristic",
+    "does_not_license": "Consistency is a property of a TEXT PAIR, not of the author's character, honesty, or good faith. A tension is NOT a finding of hypocrisy, dishonesty, bad faith, or self-contradiction; a defended tension is NOT an inconsistency; the surface picks NO 'winning' document and renders NO determination of which document is correct. The severity ordinal (Salient/Notable/Minor) measures how load-bearing a tension is to each text's spine — it is descriptive, NOT a rank to sort the author on and NOT a judgment of the author. There is no top-level consistency score and no author score. heuristic / no numeric anchor: there is no measured discrimination. The surface emits no verdict.",
+    "focal_doc": "focal.txt",
+    "judge": {
+      "kind": "mock"
+    },
+    "n_docs": 3,
+    "summary": {
+      "by_legitimate_variation": {
+        "defended_time": 1,
+        "genuine": 1
+      },
+      "by_relation": {
+        "direct_conflict": 2
+      },
+      "by_severity_ordinal": {
+        "Salient": 2
+      },
+      "n_defended": 1,
+      "n_genuine": 1,
+      "n_tensions": 2
+    },
+    "tensions": [
+      {
+        "legitimate_variation": "defended_time",
+        "loci": [
+          {
+            "doc": "focal.txt",
+            "end_char": 745,
+            "quote": "A carbon tax is the right instrument for emissions: it is transparent, it is hard to game, and it puts the price signal where the externality actually is.\n\nThese two commitments together form the spine of the fiscal argument I want to defend across my work.",
+            "start_char": 488
+          },
+          {
+            "doc": "pool_defended_time",
+            "end_char": 754,
+            "quote": "A carbon tax is the wrong instrument for emissions, because in 2014 the available models showed that a flat per-ton price would fall hardest on rural households who had no substitute for fuel, and at the time no rebate design had been shown to repair that.\n\nI now know that the rebate-and-dividend designs developed since then dissolve most of the regressivity objection. Subsequent evidence, which I could not have had earlier, is what changed my mind.",
+            "start_char": 301
+          }
+        ],
+        "rationale": "temporal/hindsight marker present ('since then'); classified defended_time because the required evidence is present: a dated or temporal marker on at least one locus, or an explicit appeal to later/earlier evidence the author could not have had before (the hindsight rule: 'in 2019', 'at the time', 'since then', 'we now know')",
+        "relation": "direct_conflict",
+        "resolution_class": "date both commitments so the evolution is legible",
+        "severity": "Salient",
+        "topic_ref": "t_carbon_tax"
+      },
+      {
+        "legitimate_variation": "genuine",
+        "loci": [
+          {
+            "doc": "focal.txt",
+            "end_char": 441,
+            "quote": "Public transit must be subsidized by the state because mobility is a precondition of equal civic participation, and a market-priced system prices out exactly the citizens whose participation we most need to protect.",
+            "start_char": 226
+          },
+          {
+            "doc": "pool_genuine",
+            "end_char": 687,
+            "quote": "Public transit must not be subsidized by the state, because a permanent subsidy detaches the service from any discipline of demand and converts a public good into a standing claim on the treasury that no later legislature can dislodge.\n\nThere is no hedge here and no narrowing of terms. I mean the claim flatly, for every transit system, at every fare level, as a general principle of fiscal design.",
+            "start_char": 288
+          }
+        ],
+        "rationale": "no legitimate-variation defense fired: none of retraction / time / scope / audience / genre evidence is present in the aligned loci, so the tension is reported as genuine (a surface tension, not an author judgment)",
+        "relation": "direct_conflict",
+        "resolution_class": "distinguish the two senses, or re-scope one claim, so both can hold",
+        "severity": "Salient",
+        "topic_ref": "t_transit_subsidy"
+      }
+    ]
+  },
+  "schema_version": "1.0",
+  "target": {
+    "path": "<fixture>",
+    "words": 126
+  },
+  "task_surface": "argument_consistency",
+  "tool": "cross_doc_argument_consistency",
+  "version": "<fixture>",
+  "warnings": []
+}

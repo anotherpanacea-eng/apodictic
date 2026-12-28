@@ -1,6 +1,6 @@
 # Supplied intake for blind and batch runs — spec (apodictic)
 
-**Status:** **Built 2026-12-14; acceptance run 2026-12-15 with caveats** (three cases on the policy-brief fixture, Opus 5.5 seat. Open: the argument block has no heading for goal or execution mode. Fiction residue in run-core questions 22-25 and the pass headers was fixed the same day; re-check pending) Card AP-BLIND.
+**Status:** **Built 2026-12-14. Acceptance passed 2026-12-27** (three cases on the policy-brief fixture, worked through to the contract by an Opus 5.6 seat; no diagnosis passes run). The two caveats of the 2026-12-15 run are closed: an answers file can now carry GOAL and EXECUTION MODE, and the fiction residue in run-core questions 22-25 and the pass headers is gone. Card AP-BLIND.
 **Estimate:** one prose PR, about 40 lines across five files. No validator, schema or new artifact type; the answers file reuses the contract's own headings.
 **Provenance:** an author's report of 2026-12-11 after a 2.16.0 run on a book-length argument (private email; summarized here, not quoted), plus defect 2 of the AP-ANP acceptance run of 2026-12-10 (intake and contract still fiction-only). Line references are to `main` at `2cb03a7`.
 

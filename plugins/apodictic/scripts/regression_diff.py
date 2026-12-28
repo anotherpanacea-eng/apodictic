@@ -150,9 +150,13 @@ def findings_of(ledger_text):
     return out
 
 
-def _resolved_ids(text):
+def _resolved_ids(text, draft=None):
+    """Ids marked resolved. With draft, a marker that names another draft is left out: a round-trip
+    report also closes the findings of the draft before it, under numbers this ledger may reuse. One
+    that names no draft still counts here. This only sorts the earlier round's findings into classes;
+    it never sets a finding of the current draft aside."""
     if ft is not None:
-        return ft.resolved_cited_ids(text or "")
+        return ft.resolved_cited_ids(text or "", draft, unlabelled=True)
     ids = set()
     for body in _RESOLVED_RE.findall(text or ""):
         ids.update(_ID_RE.findall(body))
@@ -303,8 +307,10 @@ def _resolved_and_cleared(folder_or_file, want_resolved):
     """(resolved_ids, cleared_chapters) gathered from a round's artifacts. A dir scans its ledger AND
     revision artifacts (so a `<!-- resolved -->` / `regression-cleared` marker is found whether it lives
     inline in the ledger or in the Revision Report); resolved_ids computed only when want_resolved."""
-    texts = []
+    texts, draft = [], None
     if os.path.isdir(folder_or_file):
+        if art is not None and ft is not None:
+            draft = art.draft_key(folder_or_file, ft._walk_up_sidecar(folder_or_file))
         paths = list(glob.glob(os.path.join(folder_or_file, _LEDGER_GLOB)))
         for g in _REVISION_GLOBS:
             paths += glob.glob(os.path.join(folder_or_file, g))
@@ -317,7 +323,7 @@ def _resolved_and_cleared(folder_or_file, want_resolved):
         if t:
             texts.append(t)
     joined = "\n".join(texts)
-    return (_resolved_ids(joined) if want_resolved else set()), _cleared_chapters(joined)
+    return (_resolved_ids(joined, draft) if want_resolved else set()), _cleared_chapters(joined)
 
 
 def resolve(paths):
@@ -538,6 +544,17 @@ def run_self_test():
         chk("run_override_in_revision_report_clears_w2",
             not any("W2 quiet-chapter breakage" in x for x in l3)
             and any("new-in-quiet-chapter (cleared)" in x for x in l3))
+
+        # A round-trip report in the prior folder closes ITS earlier draft's F-P5-01, not this one's.
+        dr = os.path.join(d, "runs", "rt")
+        os.makedirs(dr)
+        with open(os.path.join(dr, "P_Findings_Ledger_2026-01-01_m.md"), "w", encoding="utf-8", newline="") as fh:
+            fh.write(r1)
+        for named, want in (("in: runs/older ", "persisted"), ("in: runs/rt ", "recurrence-candidate"),
+                            ("", "recurrence-candidate")):
+            with open(os.path.join(dr, "P_Revision_Report_2026-01-02_m.md"), "w", encoding="utf-8", newline="") as fh:
+                fh.write("# Revision Report\n<!-- resolved: F-P5-01 %s-->\n" % named)
+            chk("resolved_marker_draft[%s]" % named.strip(), crossref_classes(dr, d2).get("F-P5-01") == want)
 
         # crossref_classes: the prior-keyed class map the reanchor crossref glue joins against by id.
         # In d1->d2: F-P5-01 was resolved in d1 and recurs in d2 (recurrence-candidate); F-RR-01 has no

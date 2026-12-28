@@ -83,7 +83,7 @@ One **`apodictic.revision_arc.v1`** block per manuscript — the machine-checkab
    {"phase_label":"Polish",
     "findings":["F-LN-04"],
     "rationale":"Could-Fix line-level work, no upstream dependency, sequenced last."}],
- "adaptation_note":"Stateless re-plan: regenerated each run from current finding_states."}
+ "adaptation_note":"Stateless re-plan: regenerated each run from this draft's current finding states."}
 -->
 ```
 
@@ -109,7 +109,8 @@ Field set canonical in `schemas/apodictic.revision_arc.v1.schema.json`. Worked e
 
 The arc is a **live plan tied to loop position**, **not** a frozen document and **not** a persisted,
 versioned, diffed artifact. Like Loop Dispatch, **it is regenerated each run from the current
-`execution.finding_states`** and **overwrites** the prior arc artifact at the project root. There is
+states of this draft's findings** (`execution.finding_marks["runs/<folder>"].states`, never the older
+`execution.finding_states`, which names no draft) and **overwrites** the prior arc artifact at the project root. There is
 **no round/version field** — re-running re-reads the state and re-phases:
 
 - A finding in **`revised`** state has dropped out (it's resolved). `delivered`/`locked` findings
@@ -123,7 +124,7 @@ re-diagnose; Phase 2 may change** (settling a root cause can retire or reshape i
 
 ## Protocol
 
-1. **Read the diagnostic state.** `finding_states` (which findings are `locked`/`delivered`/
+1. **Read the diagnostic state.** This draft's `finding_marks` states (which findings are `locked`/`delivered`/
    `revised`), `severity` per finding, the **Root-Cause map**, `triage_summary`, `revision_progress`
    — all already on disk (`Diagnostic_State.meta.json` + the Findings Ledger). Do **not** re-diagnose
    or invent findings; the arc consumes the diagnosis (the Delegation Principle).
@@ -150,7 +151,7 @@ re-diagnose; Phase 2 may change** (settling a root cause can retire or reshape i
 - **Arc Planning** (this mode) = the multi-week **calendar**: which findings, which phase, what order.
   It runs *once* over the full Ledger and is regenerated as phases close.
 - **Loop Dispatch / Session Planning** (`revision-coach/SKILL.md §Loop Dispatch`, §Mode 1) = the
-  per-session **decider**: given the current `finding_states`, what's the single highest-leverage
+  per-session **decider**: given this draft's current finding states, what's the single highest-leverage
   action *next*. The arc **feeds** this; it does not re-run it.
 - **Retcon Planning** (`retcon-planning.md`) = a *single* late-decision arc (dependency-ordered setup
   debt for one decision). Arc Planning **generalizes** that to the full Findings Ledger across

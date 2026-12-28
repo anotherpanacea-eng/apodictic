@@ -2,6 +2,9 @@
 
 **Status:** **Built** (2026-07-01, this PR — `reanchor.py disposition` + `validate.sh roundtrip-disposition` RT1–RT4/W1 + `rev-a4` + the `/start` revising/diagnosed offers; spec-review pass 1 folded, BUILD-READY-WITH-FIXES 0 P1; Opus build-review READY-TO-PR, 0 P1/P2, 1 P3 folded; Codex review P2 folded — RT4 partition coverage closes the omitted-row hole). **Estimate:** 1–2 build sessions, single PR (two increments as commits). **Owner of the decision:** editorial.
 <!-- built-when: plugins/apodictic/skills/core-editor/references/example-roundtrip-disposition.md -->
+
+> **Amended 2026-12-25.** Finding numbers restart with each draft, so states and dispositions are now kept per draft in `execution.finding_marks["runs/<folder>"]`, and every marker names its draft with `in: runs/<folder>`. The markers written at round close name the **prior** draft, whose findings they close. See `docs/finding-dispositions.md` §Amendment (2026-12-25), which wins where this spec differs.
+
 **Provenance:** merged candidate — Fable "revision-round diff ingestion" re-scoped down after code
 verification + Opus 4.8 "close the last mile" (whose scoping the code supports).
 
@@ -49,8 +52,8 @@ At the **bound-project `revising` node** (derived by `lifecycle_node.py:84-87`, 
 
 **The chain (on accept — every step is an existing, gated surface; the offer only sequences them):**
 
-1. **Reset check first.** Run the Revision Round Intake questions' reset triggers (`state-lifecycle.md:169-176` §When to Reset): >40% structural change, POV/tense/timeline change, "I basically rewrote it," or a >6-month-old diagnostic → route to fresh full analysis, not the round-trip.
-2. **New run folder + snapshot.** Create `runs/<runlabel>/` (runlabel = date_model, per output-structure) and snapshot the revised draft as `[Project]_Manuscript_Snapshot_[runlabel].md` (LF, trailing newline, no other change — `state-lifecycle.md:143`).
+1. **Reset check first.** Run the Revision Round Intake questions' reset triggers (`state-lifecycle.md:169-176` §When to Reset): >40% structural change, POV/tense/timeline change, a shifted contract, or "I basically rewrote it" → route to fresh full analysis, not the round-trip. (Age alone stopped being a trigger on 2026-12-22, card AP-AGE: a diagnostic over 6 months old gets `state-lifecycle.md` §Returning-Writer Check instead, which leads here when the draft changed and no trigger fires.)
+2. **New run folder + snapshot.** Create the run folder `runs/<date>_<model>_<type>/` (`-2` and so on for a second one that day, per output-structure; the runlabel in filenames stays date_model) and snapshot the revised draft as `[Project]_Manuscript_Snapshot_[runlabel].md` (LF, trailing newline, no other change — `state-lifecycle.md:143`).
 3. **Classify, show, emit.** `validate.sh reanchor <prior_run_folder> <new_snapshot>` — present the five-class partition ("N held, N moved, N vanished — candidate wins; N need your placement"). On accept: `scripts/reanchor.py emit <prior_run_folder> <new_snapshot> -o <new_run_folder>` (RA1–RA3 re-gated before writing; refuses to write otherwise). **Exit (a) — carry-only:** the writer may stop here with the revision-aware marked-up copy and keep revising; nothing has touched finding state.
 4. **Targeted re-diagnosis (optional continuation).** The Revision Round Protocol's targeted pass sequence (`state-lifecycle.md:102-109`) into the new run folder — a fresh ledger with renumbered `F-…` ids.
 5. **Cross-round evidence.** `validate.sh regression-diff <prior_run_folder> <new_run_folder>` + `scripts/reanchor.py crossref <prior_run_folder> <new_snapshot> <new_run_folder>` (the §Q2 orchestrator join — W1/W2/W3 + X1).
@@ -123,7 +126,7 @@ compares: <prior runlabel> → <this runlabel>
 ## Degrade paths
 
 - **No `python3`:** the offer is **not shown** (eligibility includes `command -v python3`); the `revising`/`diagnosed` nodes behave exactly as today, and the manual Revision Round Protocol remains the documented path (a documented degrade, not a shim). `validate.sh roundtrip-disposition` degrades to advisory WARN without python3, matching `reanchor` — coherent, since no disposition record can have been produced on such a host.
-- **Non-governed project:** identical flow through step 6; the write is the scoped direct `finding_states[<id>] = "revised"` instead of the gate fold. RT1–RT3 apply identically (they read files, not gate logs). rev-a4 simply never comes up (no gate).
+- **Non-governed project:** identical flow through step 6; the write is the scoped direct `revised` state under the prior draft in `finding_marks` instead of the gate fold. RT1–RT3 apply identically (they read files, not gate logs). rev-a4 simply never comes up (no gate).
 - **No prior annotated run:** ineligible; the node behaves as today (Loop Dispatch at `revising`, `/coach` + the :55 sibling offer at `diagnosed`).
 
 ## Fixture / self-test plan

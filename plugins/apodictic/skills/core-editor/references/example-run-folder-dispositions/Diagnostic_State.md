@@ -2,7 +2,9 @@
 
 *Coaching Log excerpt for the `disposition-check` canonical fixture. The pinned disposition
 markers below are the canonical durable record (state-lifecycle.md §Finding Dispositions); the
-sidecar's `execution.finding_dispositions` map mirrors them. Active dispositions are
+sidecar's `execution.finding_marks` map mirrors them. `in:` names the draft each mark was made
+on: a real project writes `in: runs/<folder>`; this fixture keeps its ledger beside the sidecar, so
+its draft is `.`. Active dispositions are
 load-bearing state — gardening never archives them (the compressed archive line at the bottom
 shows the superseded form, which is prose, not a live marker).*
 
@@ -15,11 +17,11 @@ shows the superseded form, which is prose, not a live marker).*
 
 Session 12: F-P5-01 has stalled across three sessions with no resolved marker. The author chose
 to set it aside as a deliberate pass — the register is the book's mode, not an oversight.
-<!-- declined: F-P5-01 — the narrated-conclusion register is the book's deliberate mode; revising it would break the contract -->
+<!-- declined: F-P5-01 in: . — the narrated-conclusion register is the book's deliberate mode; revising it would break the contract -->
 
 Session 12: F-DP-02 depends on how readers price the mentor bond; deferred until the beta round
 returns.
-<!-- deferred: F-DP-02 until: beta reads back — cannot judge the setup budget until readers price the bond -->
+<!-- deferred: F-DP-02 in: . until: beta reads back — cannot judge the setup budget until readers price the bond -->
 
 ## Archived (gardened)
 

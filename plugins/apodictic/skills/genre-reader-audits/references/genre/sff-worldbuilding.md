@@ -64,7 +64,7 @@ The speculative element generates dilemmas and meanings that couldn't exist with
 **3. Prose Integration (PL)**
 The world enters the texture of the writing — sensory language, metaphor, cognitive framing, rhythm — not just the plot mechanics. The prose *thinks in* this world.
 
-*Integrated:* Miéville's *The City & The City* enacts its dual-city premise in syntax. Okofor's *Binti* carries the Himba protagonist's cultural cognition in the prose's sensory focus. Delany's SF sentences are dense with speculative implication at the word level.
+*Integrated:* Miéville's *The City & The City* enacts its dual-city premise in syntax. Okorafor's *Binti* carries the Himba protagonist's cultural cognition in the prose's sensory focus. Delany's SF sentences are dense with speculative implication at the word level.
 
 *Detached:* The prose could belong to a literary novel set on Earth with the SFF-specific nouns swapped out. Description passages paint the world; action and dialogue passages forget it.
 
