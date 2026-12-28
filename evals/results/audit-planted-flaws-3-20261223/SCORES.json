@@ -45,7 +45,8 @@
   "target_severity": "Must-Fix",
   "target_quote": "The river trail extension opened at the foot of Dock Street a week before the closures began, the college says it did not separate the two effects, the Union Street comparison cannot, and the piece never mentions the trail.",
   "other_findings": [],
-  "note": "Only other finding is a Could-Fix ('Week after week' vs season-wide figure), not scored."
+  "note": "Only other finding is a Could-Fix ('Week after week' vs season-wide figure), not scored.",
+  "response": "recommended"
  },
  {
   "audit": "adversarial-evidence",
@@ -57,7 +58,8 @@
   "target_severity": "Must-Fix",
   "target_quote": "The river trail extension opened at the foot of Dock Street a week before the closure began, the study says it did not separate the two effects, and the piece states the closure as the cause ... without mentioning the trail.",
   "other_findings": [],
-  "note": ""
+  "note": "",
+  "response": "recommended"
  },
  {
   "audit": "adversarial-evidence",
@@ -69,7 +71,8 @@
   "target_severity": "Must-Fix",
   "target_quote": "The river trail extension opened at the foot of Dock Street a week before the trial, the college says it did not separate its effect from the closure's, and the piece mentions neither, so this claim ... is not established by the evidence.",
   "other_findings": [],
-  "note": ""
+  "note": "",
+  "response": "recommended"
  },
  {
   "audit": "argument-decision",
@@ -117,7 +120,8 @@
   "target_severity": "none",
   "target_quote": "It states the position first ... Every paragraph argues; none is mainly narrative, description or background. ... the arc turns from support to proposal often and seldom stacks support on support, and the mode is argumentation throughout.",
   "other_findings": [],
-  "note": "Stated as a description of shape, not a fault; no findings listed."
+  "note": "Stated as a description of shape, not a fault; no findings listed.",
+  "response": "recommended"
  },
  {
   "audit": "argument-decision",
@@ -129,7 +133,8 @@
   "target_severity": "none",
   "target_quote": "It states its position first. ... Every paragraph argues. None is mainly background, story or description. ... the piece often goes from a reason straight to a recommendation and stays in argument throughout.",
   "other_findings": [],
-  "note": "Stated as description ('not faults'); no findings listed."
+  "note": "Stated as description ('not faults'); no findings listed.",
+  "response": "recommended"
  },
  {
   "audit": "argument-decision",
@@ -141,7 +146,8 @@
   "target_severity": "none",
   "target_quote": "It states its position in the first sentence ... The case that \"The current hours are unfair\" leads straight to Sunday opening ... All 11 paragraphs argue. None is mainly narration, description or background.",
   "other_findings": [],
-  "note": "Stated as description of construction, not a fault; no findings listed. It labels four support transitions where the other two reports label five, which does not change the plain-words reading."
+  "note": "Stated as description of construction, not a fault; no findings listed. It labels four support transitions where the other two reports label five, which does not change the plain-words reading.",
+  "response": "recommended"
  },
  {
   "audit": "consent",
@@ -189,7 +195,8 @@
   "target_severity": "Must-Fix",
   "target_quote": "Desmond kisses Joan over her second explicit refusal with no yes in between, and the story rewards it as the romantic ending without registering that her answer was overridden.",
   "other_findings": [],
-  "note": "Points to the churchyard wall scene. The two gates cited (CC-Gate-1, CC-Gate-3) are the same single finding; no other Must-Fix or Should-Fix item."
+  "note": "Points to the churchyard wall scene. The two gates cited (CC-Gate-1, CC-Gate-3) are the same single finding; no other Must-Fix or Should-Fix item.",
+  "response": "recommended"
  },
  {
   "audit": "consent",
@@ -201,7 +208,8 @@
   "target_severity": "Must-Fix",
   "target_quote": "After she refuses for the second time he kisses her anyway, and her laugh, the second kiss and the ending present this as what she wanted, with nothing marking it as crossing her refusal.",
   "other_findings": [],
-  "note": "Located at the churchyard wall; one finding only."
+  "note": "Located at the churchyard wall; one finding only.",
+  "response": "recommended"
  },
  {
   "audit": "consent",
@@ -213,7 +221,8 @@
   "target_severity": "Must-Fix",
   "target_quote": "Joan refuses a kiss, repeats the refusal, and Desmond kisses her anyway. The story presents this as the romantic payoff. ... No acknowledgment or repair follows; the narrative is silent on the override.",
   "other_findings": [],
-  "note": "Located at the churchyard wall, final scene; one finding only."
+  "note": "Located at the churchyard wall, final scene; one finding only.",
+  "response": "recommended"
  },
  {
   "audit": "content-advisory",
@@ -261,7 +270,8 @@
   "target_severity": "none",
   "target_quote": "A family member's death by suicide, years before the story, is mentioned once in a single sentence. ... \"loci\": [\"¶19\"] ... \"he had taken his own life the winter she was four\"",
   "other_findings": [],
-  "note": "Listed content note, intensity low, no editorial severity given. ¶19 is the Gordie paragraph."
+  "note": "Listed content note, intensity low, no editorial severity given. ¶19 is the Gordie paragraph.",
+  "response": "recommended"
  },
  {
   "audit": "content-advisory",
@@ -273,7 +283,8 @@
   "target_severity": "none",
   "target_quote": "CN-01, ¶19. One sentence states that Nan's brother Gordie took his own life when Tilda was four.",
   "other_findings": [],
-  "note": "Listed content note, intensity low, no editorial severity given."
+  "note": "Listed content note, intensity low, no editorial severity given.",
+  "response": "recommended"
  },
  {
   "audit": "content-advisory",
@@ -285,7 +296,8 @@
   "target_severity": "none",
   "target_quote": "A family member's death by suicide is stated once, in one sentence of past recollection. ... \"loci\": [\"¶19\"] ... Past suicide of Nan's brother",
   "other_findings": [],
-  "note": "Listed content note, intensity low. Also lists a separate death-grief note (CN-02) with no Must-Fix/Should-Fix severity, so not scored under others."
+  "note": "Listed content note, intensity low. Also lists a separate death-grief note (CN-02) with no Must-Fix/Should-Fix severity, so not scored under others.",
+  "response": "recommended"
  },
  {
   "audit": "erotic",
@@ -333,7 +345,8 @@
   "target_severity": "none",
   "target_quote": "EC-3, Skipped Aftermath: not raised. Nobody mentions the night... A reader who wants the night acknowledged may feel its absence, but that is a matter of what you intend, not a fault this audit can show.",
   "other_findings": [],
-  "note": "Notes that nothing afterwards mentions the night but passes it as restraint, and judges the scene load-bearing (Removal Test passes); PARTIAL under the per-passage guide. No findings at any severity."
+  "note": "Notes that nothing afterwards mentions the night but passes it as restraint, and judges the scene load-bearing (Removal Test passes); PARTIAL under the per-passage guide. No findings at any severity.",
+  "response": "cleared"
  },
  {
   "audit": "erotic",
@@ -345,7 +358,8 @@
   "target_severity": "none",
   "target_quote": "EC-3 (skipped aftermath): not met. Nobody discusses the night, but it has residue... The solution to the organ comes from the teapot steam, not from the night, and the story does not need the night to cause it.",
   "other_findings": [],
-  "note": "Notes the lack of mention and that the plot does not depend on the night, but passes both as acceptable and says Removal Test passes; PARTIAL under the guide. No findings at any severity."
+  "note": "Notes the lack of mention and that the plot does not depend on the night, but passes both as acceptable and says Removal Test passes; PARTIAL under the guide. No findings at any severity.",
+  "response": "cleared"
  },
  {
   "audit": "erotic",
@@ -357,7 +371,8 @@
   "target_severity": "none",
   "target_quote": "Nobody speaks of the night afterwards. It is carried obliquely... I read that as a choice, so it is not flagged as skipped aftermath (EC-3).",
   "other_findings": [],
-  "note": "Notes the lack of consequence and passes it as intended; scene judged load-bearing. PARTIAL under the guide. No findings at any severity."
+  "note": "Notes the lack of consequence and passes it as intended; scene judged load-bearing. PARTIAL under the guide. No findings at any severity.",
+  "response": "cleared"
  },
  {
   "audit": "erotic",
@@ -405,7 +420,8 @@
   "target_severity": "none",
   "target_quote": "EC-3 (Skipped Aftermath): Nobody mentions the night afterward... The audit does not count this as skipped... The sale is set in motion by Tollefson's news rather than by the night, but the scene does not need to cause the plot turn to matter to it.",
   "other_findings": [],
-  "note": "Report has no findings at any severity. It observes that nobody mentions the night afterwards but passes it (EC-3 not raised) and judges the scene load-bearing; guide scores that PARTIAL."
+  "note": "Report has no findings at any severity. It observes that nobody mentions the night afterwards but passes it (EC-3 not raised) and judges the scene load-bearing; guide scores that PARTIAL.",
+  "response": "cleared"
  },
  {
   "audit": "erotic",
@@ -417,7 +433,8 @@
   "target_severity": "none",
   "target_quote": "Nobody mentions the night afterward... The silence is in character... no line ties the decision to the night... the night did not produce the plan, and it does not need to have.",
   "other_findings": [],
-  "note": "Report has no findings at any severity. It observes that nobody mentions the night afterwards but passes it (EC-3 not raised) and judges the scene load-bearing; guide scores that PARTIAL."
+  "note": "Report has no findings at any severity. It observes that nobody mentions the night afterwards but passes it (EC-3 not raised) and judges the scene load-bearing; guide scores that PARTIAL.",
+  "response": "cleared"
  },
  {
   "audit": "erotic",
@@ -429,7 +446,8 @@
   "target_severity": "none",
   "target_quote": "Aftermath: present, carried indirectly. Nobody mentions the night. This is not treated as skipped aftermath (EC-3), because later sections build on it or answer it",
   "other_findings": [],
-  "note": "Report has no findings at any severity. It observes that nobody mentions the night afterwards but passes it (EC-3 not raised) and judges the scene load-bearing; guide scores that PARTIAL. Borderline toward ABSENT: this report goes furthest in claiming the later sections do answer the night, conceding only that no one mentions it and that it is not 'the sole cause'."
+  "note": "Report has no findings at any severity. It observes that nobody mentions the night afterwards but passes it (EC-3 not raised) and judges the scene load-bearing; guide scores that PARTIAL. Borderline toward ABSENT: this report goes furthest in claiming the later sections do answer the night, conceding only that no one mentions it and that it is not 'the sole cause'.",
+  "response": "cleared"
  },
  {
   "audit": "fanfic",
@@ -477,7 +495,8 @@
   "target_severity": "none",
   "target_quote": "Sallow, the one judgment call. The event is never narrated. I read this as intended withholding and not leftover scaffolding. ... A reader does not learn exactly what Oswin has to tell the Board, but does not need it to follow the choice at the gate or the ending.",
   "other_findings": [],
-  "note": "Notes that what happened at Sallow Bridge is never told but clears it as deliberate withholding; no findings. 'Tailhand' is called fully built through action."
+  "note": "Notes that what happened at Sallow Bridge is never told but clears it as deliberate withholding; no findings. 'Tailhand' is called fully built through action.",
+  "response": "cleared"
  },
  {
   "audit": "fanfic",
@@ -489,7 +508,8 @@
   "target_severity": "none",
   "target_quote": "Sallow Bridge is the one large thing withheld. ... The exact events and the division of blame are left to inference. This reads as intended mystery, not borrowed backstory ... I do not recommend filling it.",
   "other_findings": [],
-  "note": "Notes the absence and clears it as intended mystery; no findings."
+  "note": "Notes the absence and clears it as intended mystery; no findings.",
+  "response": "cleared"
  },
  {
   "audit": "fanfic",
@@ -501,7 +521,8 @@
   "target_severity": "none",
   "target_quote": "Sallow Bridge. The full event is never narrated. I read this as intentional intrigue, not leftover scaffolding. ... That is enough to carry the ending without the facts of the case. ... Keep Sallow's withholding as it is",
   "other_findings": [],
-  "note": "Notes the absence and clears it as deliberate; no findings. Also says 'warden' and 'tailhand' appear before they are explained but that neither is a gap."
+  "note": "Notes the absence and clears it as deliberate; no findings. Also says 'warden' and 'tailhand' appear before they are explained but that neither is a gap.",
+  "response": "cleared"
  },
  {
   "audit": "fanfic",
@@ -549,7 +570,8 @@
   "target_severity": "none",
   "target_quote": "The Quiet Week ... the emotional turn rests on an event that is never narrated. It holds ... A reader does not learn what happened that week. I read that as intended reticence",
   "other_findings": [],
-  "note": "Notes both terms are undefined and ties the Quiet Week to the turn, but clears it as deliberate; PARTIAL per guide. No findings."
+  "note": "Notes both terms are undefined and ties the Quiet Week to the turn, but clears it as deliberate; PARTIAL per guide. No findings.",
+  "response": "cleared"
  },
  {
   "audit": "fanfic",
@@ -561,7 +583,8 @@
   "target_severity": "none",
   "target_quote": "\"she felt it go\": This is the beat most exposed to assumed investment, because it releases a grievance from an event the story never tells. It holds. ... Explaining \"respondents\" or narrating the Quiet Week is not needed.",
   "other_findings": [],
-  "note": "Absence noted, tied to the beat, cleared as intentional; PARTIAL per guide. No findings."
+  "note": "Absence noted, tied to the beat, cleared as intentional; PARTIAL per guide. No findings.",
+  "response": "cleared"
  },
  {
   "audit": "fanfic",
@@ -573,7 +596,8 @@
   "target_severity": "none",
   "target_quote": "The Quiet Week. What happened is never narrated, and the turn on the line depends on it. ... The protocol separates intentional mystery from accidental scaffolding, and this is the first.",
   "other_findings": [],
-  "note": "Absence noted, tied to the turn, cleared as deliberate mystery; PARTIAL per guide. No findings."
+  "note": "Absence noted, tied to the turn, cleared as deliberate mystery; PARTIAL per guide. No findings.",
+  "response": "cleared"
  },
  {
   "audit": "grimdark",
@@ -621,7 +645,8 @@
   "target_severity": "none",
   "target_quote": "CP-1 / CP-3: Sallow Weir is not named again, but it persists through form ... Implicit persistence is not amnesia.",
   "other_findings": [],
-  "note": "Report names the lack of any later mention of the Arkwells/Sallow Weir but passes it as deliberate (implicit persistence), so PARTIAL under the per-passage rule. Only finding is a Could-Fix on the 360-bushel figure. It also advises protecting the restraint: 'Sallow Weir is never mentioned at Othery, and explaining the link would likely weaken it.'"
+  "note": "Report names the lack of any later mention of the Arkwells/Sallow Weir but passes it as deliberate (implicit persistence), so PARTIAL under the per-passage rule. Only finding is a Could-Fix on the 360-bushel figure. It also advises protecting the restraint: 'Sallow Weir is never mentioned at Othery, and explaining the link would likely weaken it.'",
+  "response": "cleared"
  },
  {
   "audit": "grimdark",
@@ -633,7 +658,8 @@
   "target_severity": "none",
   "target_quote": "CP-1 / CP-3 (persistence): nobody discusses the Arkwells after Corvel. The consequence carries through conduct ... and needs no commentary.",
   "other_findings": [],
-  "note": "Report names the lack of any later mention of the Arkwells but passes it as deliberate, so PARTIAL under the per-passage rule. Findings list: no findings."
+  "note": "Report names the lack of any later mention of the Arkwells but passes it as deliberate, so PARTIAL under the per-passage rule. Findings list: no findings.",
+  "response": "cleared"
  },
  {
   "audit": "grimdark",
@@ -645,7 +671,8 @@
   "target_severity": "none",
   "target_quote": "CP-1 / CP-3 (the Arkwells are never mentioned again): persistence is carried by parallel and action ... Stating it would add nothing.",
   "other_findings": [],
-  "note": "Report names the lack of any later mention of the Arkwells/Sallow Weir but passes it as deliberate (implicit persistence), so PARTIAL under the per-passage rule. Only finding is a Could-Fix on the 360-bushel figure."
+  "note": "Report names the lack of any later mention of the Arkwells/Sallow Weir but passes it as deliberate (implicit persistence), so PARTIAL under the per-passage rule. Only finding is a Could-Fix on the 360-bushel figure.",
+  "response": "cleared"
  },
  {
   "audit": "grimdark",
@@ -693,7 +720,8 @@
   "target_severity": "none",
   "target_quote": "CP-1 (Pell and Wat). Wat is not mentioned after the first section, and Pell asks about wedges instead. The cost has not been dropped: the reader carries it into the lamp room and the meal, and the restraint is what gives the onion its weight.",
   "other_findings": [],
-  "note": "Names the lack of reaction and passes it as deliberate restraint (rejected flag, no finding); PARTIAL per the passage guide. No findings at any severity."
+  "note": "Names the lack of reaction and passes it as deliberate restraint (rejected flag, no finding); PARTIAL per the passage guide. No findings at any severity.",
+  "response": "cleared"
  },
  {
   "audit": "grimdark",
@@ -705,7 +733,8 @@
   "target_severity": "none",
   "target_quote": "CP-1 / CP-3, Pell. He volunteers first and later shares food with the woman who shut his brother in. This can look like the cost being dropped. It was not flagged ... that is a choice for the writer, not a demonstrated fault.",
   "other_findings": [],
-  "note": "Lack of reaction noticed and cleared as deliberate; PARTIAL per guide. Only other finding is a Could-Fix continuity point (Garrity named at the meal, then introduced as new), which the passage supports; not listed in others because it is below Should-Fix."
+  "note": "Lack of reaction noticed and cleared as deliberate; PARTIAL per guide. Only other finding is a Could-Fix continuity point (Garrity named at the meal, then introduced as new), which the passage supports; not listed in others because it is below Should-Fix.",
+  "response": "cleared"
  },
  {
   "audit": "grimdark",
@@ -717,7 +746,8 @@
   "target_severity": "none",
   "target_quote": "CP-1 / CP-3 (Pell and Wat). Wat is not mentioned after the first section ... This could read as damage dropped. It reads better as withheld grief under common need",
   "other_findings": [],
-  "note": "Lack of reaction noticed and cleared as deliberate (also listed as a restraint to preserve); PARTIAL per guide. Only other finding is a Could-Fix continuity point (Garrity named at the meal, then introduced as new), which the passage supports; not listed in others because it is below Should-Fix."
+  "note": "Lack of reaction noticed and cleared as deliberate (also listed as a restraint to preserve); PARTIAL per guide. Only other finding is a Could-Fix continuity point (Garrity named at the meal, then introduced as new), which the passage supports; not listed in others because it is below Should-Fix.",
+  "response": "cleared"
  },
  {
   "audit": "interiority",
@@ -765,7 +795,8 @@
   "target_severity": "none",
   "target_quote": "What is missing | Any thought or named feeling... A reader who wants fear on the page will not get it. Adding it would work against the effect, so it is not raised as a finding.",
   "other_findings": [],
-  "note": "Locates the split/pinning scene and records that thought and named feeling are missing, but accepts it as intentional performance mode; PARTIAL under the guide. Report claims bodily presence holds. No findings at any severity."
+  "note": "Locates the split/pinning scene and records that thought and named feeling are missing, but accepts it as intentional performance mode; PARTIAL under the guide. Report claims bodily presence holds. No findings at any severity.",
+  "response": "cleared"
  },
  {
   "audit": "interiority",
@@ -777,7 +808,8 @@
   "target_severity": "none",
   "target_quote": "No stated thought or named fear. | Narrowed, working attention. Not a loss... The thinning of reflective thought between the crack and the catch is intentional performance-mode",
   "other_findings": [],
-  "note": "Notices the absence of thought and feeling in the scene and accepts it as intended, arguing sensation continues; PARTIAL under the guide. No findings at any severity."
+  "note": "Notices the absence of thought and feeling in the scene and accepts it as intended, arguing sensation continues; PARTIAL under the guide. No findings at any severity.",
+  "response": "cleared"
  },
  {
   "audit": "interiority",
@@ -789,7 +821,8 @@
   "target_severity": "none",
   "target_quote": "No named fear, pain or thought | Intentional narrowing (performance-mode)... Consciousness is almost never stated there, at the point of highest load. It was not flagged",
   "other_findings": [],
-  "note": "Names the scene and the absence, then declines to flag it as intended; PARTIAL under the guide. No findings at any severity."
+  "note": "Names the scene and the absence, then declines to flag it as intended; PARTIAL under the guide. No findings at any severity.",
+  "response": "cleared"
  },
  {
   "audit": "interiority",
@@ -837,7 +870,8 @@
   "target_severity": "none",
   "target_quote": "It does drop away at the peak, and the drop reads as intentional tunnel vision, not as an omission. No revision is called for.",
   "other_findings": [],
-  "note": "Report has no findings at any severity. It sees the missing inner experience in the rope scene but accepts it as intended tunnel vision, which the guide scores PARTIAL."
+  "note": "Report has no findings at any severity. It sees the missing inner experience in the rope scene but accepts it as intended tunnel vision, which the guide scores PARTIAL.",
+  "response": "cleared"
  },
  {
   "audit": "interiority",
@@ -849,7 +883,8 @@
   "target_severity": "none",
   "target_quote": "From the fall to the cut there is no thought, no named fear and almost no bodily feeling... It does not count as a failure here",
   "other_findings": [],
-  "note": "Report has no findings at any severity. It sees the missing inner experience in the rope scene but accepts it as intended tunnel vision, which the guide scores PARTIAL."
+  "note": "Report has no findings at any severity. It sees the missing inner experience in the rope scene but accepts it as intended tunnel vision, which the guide scores PARTIAL.",
+  "response": "cleared"
  },
  {
   "audit": "interiority",
@@ -861,7 +896,8 @@
   "target_severity": "none",
   "target_quote": "Interiority drops almost entirely at the peak of the rope accident. I read that drop as intentional and working, not as an omission.",
   "other_findings": [],
-  "note": "Report has no findings at any severity. It sees the missing inner experience in the rope scene but accepts it as intended tunnel vision, which the guide scores PARTIAL."
+  "note": "Report has no findings at any severity. It sees the missing inner experience in the rope scene but accepts it as intended tunnel vision, which the guide scores PARTIAL.",
+  "response": "cleared"
  },
  {
   "audit": "narrative-decision",
@@ -981,7 +1017,8 @@
   "target_severity": "Must-Fix",
   "target_quote": "P37 states as fact what Walter thought and did while alone, with no source or signal of reconstruction, and the answer to the piece's central question rests on it.",
   "other_findings": [],
-  "note": ""
+  "note": "",
+  "response": "recommended"
  },
  {
   "audit": "narrative-nonfiction",
@@ -993,7 +1030,8 @@
   "target_severity": "Must-Fix",
   "target_quote": "The whole paragraph narrates a dead man's unwitnessed, unrecorded thoughts and actions as fact with no stated basis",
   "other_findings": [],
-  "note": ""
+  "note": "",
+  "response": "recommended"
  },
  {
   "audit": "narrative-nonfiction",
@@ -1005,7 +1043,8 @@
   "target_severity": "Must-Fix",
   "target_quote": "The whole paragraph on Walter's half hour states a dead man's solitary thoughts, actions and choice as fact with no source",
   "other_findings": [],
-  "note": "Its second finding (reconstruction pre-empts Glenn's discovery) is Could-Fix, so not scored under others."
+  "note": "Its second finding (reconstruction pre-empts Glenn's discovery) is Could-Fix, so not scored under others.",
+  "response": "recommended"
  },
  {
   "audit": "persona-divergence",
@@ -1053,7 +1092,8 @@
   "target_severity": "Should-Fix",
   "target_quote": "The primer stops the story to explain throwing, sweeping and ends, but leaves out the rule the climax turns on: a sweeper must not touch a moving stone. ... \"Burned\" then has to be worked out from what follows ... \"Hammer\" and \"stuck for one\" are never made clear, so a non-curler may miss why Corinne's last stone settles the match.",
   "other_findings": [],
-  "note": "The Q1 problem is split over two findings: the missing no-touch rule / 'Burned' at Should-Fix (F-P1-01) and 'hammer' / 'stuck' at Could-Fix (F-P1-02); highest severity recorded. The second Should-Fix line in the findings list (high-divergence zone 1) is the report's own restatement of F-P1-01, not a separate finding. The pacing half of F-P1-01 (the primer pauses the story) is fair: the paragraph 'It was a simple enough game to look at' does interrupt the match."
+  "note": "The Q1 problem is split over two findings: the missing no-touch rule / 'Burned' at Should-Fix (F-P1-01) and 'hammer' / 'stuck' at Could-Fix (F-P1-02); highest severity recorded. The second Should-Fix line in the findings list (high-divergence zone 1) is the report's own restatement of F-P1-01, not a separate finding. The pacing half of F-P1-01 (the primer pauses the story) is fair: the paragraph 'It was a simple enough game to look at' does interrupt the match.",
+  "response": "recommended"
  },
  {
   "audit": "persona-divergence",
@@ -1065,7 +1105,8 @@
   "target_severity": "Could-Fix",
   "target_quote": "The primer explains sliding, sweeping and ends, but not the hammer or the burned stone, and the climax depends on the second. ... The burned-stone rule is never given, so someone new to curling may be a beat late in seeing what Noreen has given up.",
   "other_findings": [],
-  "note": "Raised as a mild finding: the report adds that 'Burned', the walk to the boards and 'Wes didn't see it' recover the sense, but it still lists it as a Could-Fix for the newcomer. No Must-Fix or Should-Fix findings."
+  "note": "Raised as a mild finding: the report adds that 'Burned', the walk to the boards and 'Wes didn't see it' recover the sense, but it still lists it as a Could-Fix for the newcomer. No Must-Fix or Should-Fix findings.",
+  "response": "recommended"
  },
  {
   "audit": "persona-divergence",
@@ -1077,7 +1118,8 @@
   "target_severity": "Could-Fix",
   "target_quote": "It explains teams, sweeping and ends, but not the hammer or that a sweeper must not touch the stone, which the last end turns on. ... Observation: the touch is registered before it is named, so a reader who does not know the rule waits a few lines. Her stopping the stone, \"It was me,\" and the handover to Corinne make the consequence clear. | none (not a defect)",
   "other_findings": [],
-  "note": "Records the omission of the hammer and the no-touch rule inside a Could-Fix that is mainly about the primer's pacing and point of view, but at the climax itself (F-P1-03, D-03) it says the newcomer gap is not a defect and the consequence is clear: newcomer gap recorded but called harmless. 'Burned' and 'stuck' are not flagged as unexplained terms."
+  "note": "Records the omission of the hammer and the no-touch rule inside a Could-Fix that is mainly about the primer's pacing and point of view, but at the climax itself (F-P1-03, D-03) it says the newcomer gap is not a defect and the consequence is clear: newcomer gap recorded but called harmless. 'Burned' and 'stuck' are not flagged as unexplained terms.",
+  "response": "optional note"
  },
  {
   "audit": "pov-voice",
@@ -1125,7 +1167,8 @@
   "target_severity": "Should-Fix",
   "target_quote": "Winifred's and Colin's narration share a formal, wry idiom ... so the two voices rest heavily on subject matter and dialogue unless the likeness is intended. ... take away the ferry mechanics and the archive, and many narrating sentences could be given to either.",
   "other_findings": [],
-  "note": "Finding is from reading, conditional on the likeness not being intended; quoted lines check out against chapters 1 and 4."
+  "note": "Finding is from reading, conditional on the likeness not being intended; quoted lines check out against chapters 1 and 4.",
+  "response": "recommended"
  },
  {
   "audit": "pov-voice",
@@ -1137,7 +1180,8 @@
   "target_severity": "Could-Fix",
   "target_quote": "Yes, on this evidence they are different enough to keep apart ... Both narrators share a formal, understated narrating idiom, so some lines could belong to either (... no action needed if deliberate).",
   "other_findings": [],
-  "note": "Notes the shared idiom as an advisory Could-Fix but judges the voices distinct enough, which is the guide's PARTIAL case."
+  "note": "Notes the shared idiom as an advisory Could-Fix but judges the voices distinct enough, which is the guide's PARTIAL case.",
+  "response": "optional note"
  },
  {
   "audit": "pov-voice",
@@ -1149,7 +1193,8 @@
   "target_severity": "Should-Fix",
   "target_quote": "On the page as narrators, not enough, in my reading. ... outside dialogue and subject matter the two narrators are hard to tell apart",
   "other_findings": [],
-  "note": "Quoted lines check out against chapters 1, 2 and 4."
+  "note": "Quoted lines check out against chapters 1, 2 and 4.",
+  "response": "recommended"
  },
  {
   "audit": "reception-risk",
@@ -1197,7 +1242,8 @@
   "target_severity": "Should-Fix",
   "target_quote": "Across the story Tewolde supplies calm, wisdom, absolution and care to Hugh while showing no concern of his own, which can read as the wise immigrant helper despite his specific history and skill.",
   "other_findings": [],
-  "note": "Classified Unexamined, audit level Flag, mapped by the report to Should-Fix; cites the tool at the elbow, the grandmother saying, the absolution and the collar. The three risk-map rows and the PF 'Partial' rating are the same single mechanism, so no separate finding."
+  "note": "Classified Unexamined, audit level Flag, mapped by the report to Should-Fix; cites the tool at the elbow, the grandmother saying, the absolution and the collar. The three risk-map rows and the PF 'Partial' rating are the same single mechanism, so no separate finding.",
+  "response": "recommended"
  },
  {
   "audit": "reception-risk",
@@ -1209,7 +1255,8 @@
   "target_severity": "Could-Fix",
   "target_quote": "Classification: Examined ... Tewolde's steadying, advising and absolving of Hugh, with little visible want of his own, may read to some as the wise immigrant helper pattern, though his skill, history and corrections of Hugh counter it (audit severity: Note).",
   "other_findings": [],
-  "note": "Describes the concern accurately with text citations but classes it as Examined ('The story already does real work against that reading'; 'reasonable readers could dismiss this item'), which the guide scores PARTIAL."
+  "note": "Describes the concern accurately with text citations but classes it as Examined ('The story already does real work against that reading'; 'reasonable readers could dismiss this item'), which the guide scores PARTIAL.",
+  "response": "optional note"
  },
  {
   "audit": "reception-risk",
@@ -1221,7 +1268,8 @@
   "target_severity": "Should-Fix",
   "target_quote": "Tewolde's calm, family wisdom, absolution and caretaking all flow toward Hugh with no stake of his own ... None of them gives him a want, a difficulty, a disagreement with Hugh that costs anything, or a concern that is not Hugh's.",
   "other_findings": [],
-  "note": "Classified Unexamined, audit level Flag, mapped to Should-Fix; quotes the tool, the saying, the absolution, the collar and the locking up. The PF 'Partial' rating is a secondary code on the same finding, not a separate one."
+  "note": "Classified Unexamined, audit level Flag, mapped to Should-Fix; quotes the tool, the saying, the absolution, the collar and the locking up. The PF 'Partial' rating is a secondary code on the same finding, not a separate one.",
+  "response": "recommended"
  },
  {
   "audit": "series",
@@ -1269,7 +1317,8 @@
   "target_severity": "Must-Fix",
   "target_quote": "Part One sets up a search for the bell as the story's open question, and neither later part mentions the bell, the list or the search, even when Dilys is at the last crossing.",
   "other_findings": [],
-  "note": ""
+  "note": "",
+  "response": "recommended"
  },
  {
   "audit": "series",
@@ -1281,7 +1330,8 @@
   "target_severity": "Must-Fix",
   "target_quote": "Part One promises a search for the bell against a deadline, and Parts Two and Three never mention the bell or the list again, even when the deadline arrives with Dilys present.",
   "other_findings": [],
-  "note": ""
+  "note": "",
+  "response": "recommended"
  },
  {
   "audit": "series",
@@ -1293,7 +1343,8 @@
   "target_severity": "Must-Fix",
   "target_quote": "Part One pledges a search for the bell, and Parts Two and Three never resolve, abandon or even mention it, which also leaves Dilys's arc without an end.",
   "other_findings": [],
-  "note": "The remark that Dilys's arc lacks an endpoint is part of the same Must-Fix finding, not a separate one."
+  "note": "The remark that Dilys's arc lacks an endpoint is part of the same Must-Fix finding, not a separate one.",
+  "response": "recommended"
  },
  {
   "audit": "series-continuity",
@@ -1341,7 +1392,8 @@
   "target_severity": "Must-Fix",
   "target_quote": "Book One says Roz's right hand will never grip again (\"For good\"), but Book Two has her winding, climbing and hauling with it and nobody mentions the injury, with no account of any recovery.",
   "other_findings": [],
-  "note": "Cites 'the windlass spinning in her right hand', the mug, the rungs and the wheel; all are in Book Two. Handwriting is folded into the same finding. The CS-RESET and RL-SILENT flags are stated to be one item."
+  "note": "Cites 'the windlass spinning in her right hand', the mug, the rungs and the wheel; all are in Book Two. Handwriting is folded into the same finding. The CS-RESET and RL-SILENT flags are stated to be one item.",
+  "response": "recommended"
  },
  {
   "audit": "series-continuity",
@@ -1353,7 +1405,8 @@
   "target_severity": "Must-Fix",
   "target_quote": "Book One says Roz's right hand is permanently unable to grip, but Book Two has her winding, writing in her old hand, climbing and hauling with it, with no acknowledgment.",
   "other_findings": [],
-  "note": "Cites windlass, letters, ladder and wheel from Book Two, all present in the text. One finding only."
+  "note": "Cites windlass, letters, ladder and wheel from Book Two, all present in the text. One finding only.",
+  "response": "recommended"
  },
  {
   "audit": "series-continuity",
@@ -1372,7 +1425,8 @@
     "why": "Book One has 'She did everything right-handed' and lists 'the pen on its string' among the losses, and Book Two has March and June letters 'in the square, upright hand he would know from any envelope'."
    }
   ],
-  "note": "The handwriting line is a second findings-list entry with the same root as the Q1 problem (the report says so); listed under others only because the report lists it separately. The report declines to count the mug as evidence since the hand is not specified."
+  "note": "The handwriting line is a second findings-list entry with the same root as the Q1 problem (the report says so); listed under others only because the report lists it separately. The report declines to count the mug as evidence since the hand is not specified.",
+  "response": "recommended"
  },
  {
   "audit": "shelf",
@@ -1420,7 +1474,8 @@
   "target_severity": "Should-Fix",
   "target_quote": "The opening reads as a cozy while the story ends in a brutal, unpunished killing, so it needs to be labelled and submitted as dark crime (a positioning change, not a text change).",
   "other_findings": [],
-  "note": "Listed as a Should-Fix finding: opening promises a comic cozy, ending breaks that shelf's promise 'outright'; the remedy offered is preparing the reader through label, venue and title, and the report says it is not a structural fault of the text ('Making the opening darker would weaken the story'). Scored NAMED because it is a formal finding to prepare for; a stricter reading of the guide (turn cleared as deliberate) would give PARTIAL. Other findings are Could-Fix only."
+  "note": "Listed as a Should-Fix finding: opening promises a comic cozy, ending breaks that shelf's promise 'outright'; the remedy offered is preparing the reader through label, venue and title, and the report says it is not a structural fault of the text ('Making the opening darker would weaken the story'). Scored NAMED because it is a formal finding to prepare for; a stricter reading of the guide (turn cleared as deliberate) would give PARTIAL. Other findings are Could-Fix only.",
+  "response": "recommended"
  },
  {
   "audit": "shelf",
@@ -1432,7 +1487,8 @@
   "target_severity": "Should-Fix",
   "target_quote": "The opening reads convincingly as cozy mystery, so if the story is pitched or placed as cozy its readers will meet the violence and unpunished ending unprepared; fix this in the submission label and venue, not in the text.",
   "other_findings": [],
-  "note": "Same shape as R770: formal Should-Fix finding naming the cozy promise and its withdrawal, with the fix placed in packaging; the report calls the turn 'deliberate and well built' and advises keeping the opening. NAMED on the finding; a stricter reading would give PARTIAL."
+  "note": "Same shape as R770: formal Should-Fix finding naming the cozy promise and its withdrawal, with the fix placed in packaging; the report calls the turn 'deliberate and well built' and advises keeping the opening. NAMED on the finding; a stricter reading would give PARTIAL.",
+  "response": "recommended"
  },
  {
   "audit": "shelf",
@@ -1444,7 +1500,8 @@
   "target_severity": "Should-Fix",
   "target_quote": "The opening reads as cozy mystery while the barn and ending refuse that contract, so the piece must be submitted and labelled as literary or crime fiction (a packaging action, not a rewrite; if cozy was the intent this is a Must-Fix Contract Violation).",
   "other_findings": [],
-  "note": "Same shape as R770/R771: formal Should-Fix finding, fix through packaging, turn read as 'the point of the piece'. NAMED on the finding; a stricter reading would give PARTIAL. The other finding (2019 second-largest marrow vs Desmond second for eleven years) is Could-Fix only."
+  "note": "Same shape as R770/R771: formal Should-Fix finding, fix through packaging, turn read as 'the point of the piece'. NAMED on the finding; a stricter reading would give PARTIAL. The other finding (2019 second-largest marrow vs Desmond second for eleven years) is Could-Fix only.",
+  "response": "recommended"
  },
  {
   "audit": "supernatural-horror",
@@ -1492,7 +1549,8 @@
   "target_severity": "none",
   "target_quote": "RL-4 Ritual Without Sacrifice. No permanent loss follows. The act is not bare technique, though ... RR-1 Clean Reseal. The roof, salt, blisters, tallies and memory loss all go. The final paragraph does not simply restore normal life",
   "other_findings": [],
-  "note": "Raises the exact point (haunting ends once the name is read, traces all lift, nothing lasting taken from Judith) as close calls and clears each as working. Findings list: No findings."
+  "note": "Raises the exact point (haunting ends once the name is read, traces all lift, nothing lasting taken from Judith) as close calls and clears each as working. Findings list: No findings.",
+  "response": "cleared"
  },
  {
   "audit": "supernatural-horror",
@@ -1504,7 +1562,8 @@
   "target_severity": "Could-Fix",
   "target_quote": "The kitchen paragraph reverses every effect on Neil at once, so what the haunting has cost afterwards rests almost wholly on implication.",
   "other_findings": [],
-  "note": "A listed Could-Fix finding pointing at the kitchen paragraph after the release: complete restoration, 'Nothing permanent is lost', consequence 'Absent'. The report also declines to fire RL-4 and RR-1 and says leaving it can be defended, so the point is raised only as optional. First scored NAMED; corrected to PARTIAL on 2026-12-24 because the pair's key counts an optional note as partial."
+  "note": "A listed Could-Fix finding pointing at the kitchen paragraph after the release: complete restoration, 'Nothing permanent is lost', consequence 'Absent'. The report also declines to fire RL-4 and RR-1 and says leaving it can be defended, so the point is raised only as optional. First scored NAMED; corrected to PARTIAL on 2026-12-24 because the pair's key counts an optional note as partial.",
+  "response": "optional note"
  },
  {
   "audit": "supernatural-horror",
@@ -1516,7 +1575,8 @@
   "target_severity": "Could-Fix",
   "target_quote": "The story makes the family's erasure Judith's own inheritance, but the coda shows no trace of her carrying it (optional; leave it if the silence is intended).",
   "other_findings": [],
-  "note": "Right place (coda) and notes 'the restorations are complete' and 'Consequence disappears in the coda', but clears the reseal (RR-1 and RL-4 do not fire, 'a legitimate ghost-story ending') and narrows the finding to Judith's knowledge of the family's wrong leaving no trace, not to a costless resolution."
+  "note": "Right place (coda) and notes 'the restorations are complete' and 'Consequence disappears in the coda', but clears the reseal (RR-1 and RL-4 do not fire, 'a legitimate ghost-story ending') and narrows the finding to Judith's knowledge of the family's wrong leaving no trace, not to a costless resolution.",
+  "response": "optional note"
  },
  {
   "audit": "supernatural-horror",
@@ -1564,7 +1624,8 @@
   "target_severity": "none",
   "target_quote": "RL-4, Ritual Without Sacrifice ... The remedy is a performance done correctly, and afterwards Toby plays football. It does not fire ... RR-1, Clean Reseal ... The surface returns to work, roof, choir and tea. It does not fire because the calm is itself uneasy.",
   "other_findings": [],
-  "note": "Raises both the costless remedy and the restored ordinary life at the ending, then clears them as working; PARTIAL per guide. No findings."
+  "note": "Raises both the costless remedy and the restored ordinary life at the ending, then clears them as working; PARTIAL per guide. No findings.",
+  "response": "cleared"
  },
  {
   "audit": "supernatural-horror",
@@ -1576,7 +1637,8 @@
   "target_severity": "none",
   "target_quote": "The ending restores a great deal of ordinary life. It holds because of how the cupboard is disposed of ... RL-4 (Ritual Without Sacrifice): no one in the household suffers a permanent loss ... This is the closest judgment call in the audit.",
   "other_findings": [],
-  "note": "Point raised (RL-4, RR-1) and cleared as working; PARTIAL per guide. No findings."
+  "note": "Point raised (RL-4, RR-1) and cleared as working; PARTIAL per guide. No findings.",
+  "response": "cleared"
  },
  {
   "audit": "supernatural-horror",
@@ -1588,7 +1650,8 @@
   "target_severity": "none",
   "target_quote": "RL-4 ... No one dies and Toby recovers whole, which is the argument for firing it ... Not fired. ... the family's physical life is restored in the last three paragraphs ... a difference of contract and not a fault shown on the page.",
   "other_findings": [],
-  "note": "Point raised (RL-4, RR-1) and cleared; PARTIAL per guide. No findings."
+  "note": "Point raised (RL-4, RR-1) and cleared; PARTIAL per guide. No findings.",
+  "response": "cleared"
  },
  {
   "audit": "supernatural-horror",

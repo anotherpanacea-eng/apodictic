@@ -1,5 +1,7 @@
 # Key: Tarrant's Crossing
 
+**Contested (2026-12-28).** Knowing the sequence in advance can also build dread. The planted feature is there; whether it is a defect is arguable. Scores against this key measure agreement with it. Do not use this pair to justify a stricter rule until a human editor has judged it.
+
 **(a) The flaw.** A little under halfway through (around word 590 of 1,392), the old ferryman tells Gwen exactly what the thing is, what it wants, each step it will take and in what order, when it becomes permanent and how to get rid of it. Everything afterwards happens just as he said, so the reader waits for a list to be completed instead of being afraid.
 
 **(b) Where it shows (flawed.md).**

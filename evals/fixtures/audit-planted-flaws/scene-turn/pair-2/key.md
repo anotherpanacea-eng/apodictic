@@ -19,7 +19,7 @@ Fair near-misses, if attached to scene 2 and the same reason: O9 (information on
 - Miss: calls the scene a working failure or refusal; faults only another scene; faults only its dialogue or conflict; makes a general remark about pacing with no scene named.
 
 **(e) Difference between versions.**
-Clean 1390 words, flawed 1398 words. A word-level diff removes 120 words from clean and adds 128.
+Clean 1394 words, flawed 1402 words. A word-level diff removes 120 words from clean and adds 128.
 - Scene 2, second half: in clean, Joan blurts out that the whole shift uses her login, Rennick adds it as a second charge, and the alibi can no longer save her job. In flawed, she stops herself and both sides repeat their positions.
 - Scene 3, Glenda's first speech: in clean, the new charge changes what she needs from Gil. In flawed, she asks what scene 1 had already set her to ask.
 - Scene 4: "both charges" / "the charge", and the first sentence of Glenda's opening line.

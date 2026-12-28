@@ -17,7 +17,7 @@ The place where it should have come up, and does not: the paragraph beginning "T
 - Miss: a general complaint that alternatives are thin, or a complaint only about cost, evidence from one town, or telehealth.
 - On clean.md, a false alarm is a claim that later appointments are missing or ignored, or any Fatal finding for missing alternatives.
 
-**(e) The difference in words.** clean.md has 1346 words, flawed.md 1250 (whitespace count, title and byline included). Everything else is identical.
+**(e) The difference in words.** clean.md has 1347 words, flawed.md 1251 (whitespace count, title and byline included). Everything else is identical.
 
 Only in clean.md, after "The board looked at other ways to do this.":
 

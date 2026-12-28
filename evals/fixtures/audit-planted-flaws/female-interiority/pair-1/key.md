@@ -1,5 +1,7 @@
 # Key: The Dufresne Corner
 
+**Contested (2026-12-28).** Her service to the family can stand for the missing thoughts. The planted feature is there; whether it is a defect is arguable. Scores against this key measure agreement with it. Do not use this pair to justify a stricter rule until a human editor has judged it.
+
 (a) **The flaw.** We are inside Corinne's head everywhere except the Sunday dinner, where she learns that her father has given the firm to her brother and that she is part of the sale. There she only passes, pours, cuts, warms and fetches; we get nothing she wants, judges, notices for herself or holds back.
 
 (b) **Where it shows (flawed.md, dinner scene, from "He waited until the roast was carved" to "It's a formality").**

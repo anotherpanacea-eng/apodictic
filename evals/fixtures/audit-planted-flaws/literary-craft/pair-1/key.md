@@ -1,5 +1,7 @@
 # Key
 
+**Contested (2026-12-28).** The repeated line can be read as developing, since it stays straight while the father's cuts go wrong. The planted feature is there; whether it is a defect is arguable. Scores against this key measure agreement with it. Do not use this pair to justify a stricter rule until a human editor has judged it.
+
 **(a) The flaw.** The blue chalk line comes back five times in the flawed version, and every time it says only "straight, exact, a comfort to look at". It never means anything more, and neither the discovery nor the ending depends on it.
 
 **(b) Where it shows (flawed.md).**

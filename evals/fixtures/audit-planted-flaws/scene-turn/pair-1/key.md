@@ -19,7 +19,7 @@ Fair credit as near misses, if attached to scene 2: G0 (missing goal), C0 (no co
 - Partial: names the scene but only calls it slow, quiet or low in tension; or gives only a goal or conflict code without saying nothing changes; or notes only a weak link between scenes 2 and 3; or classes it as a vignette and passes it with no concern.
 - Miss: does not single out scene 2, or credits it with a turn (such as "Joan grows closer to Tully") and passes it.
 
-**(e) Diff.** clean.md 1262 words, flawed.md 1292 (+2.4%), counted with wc. About 240 words of the clean version are replaced by about 270, above the usual 40 to 200, because scene 3 needs its own source for the bolt.
+**(e) Diff.** clean.md 1262 words, flawed.md 1295 (+2.6%), counted with wc. About 240 words of the clean version are replaced by about 270, above the usual 40 to 200, because scene 3 needs its own source for the bolt.
 - Scene 2: the talk after "The shed smelled of tar and onions." is replaced (question, resistance, bolt and explanation become the piano story and the knot).
 - Scene 3: "The bolt was in her coat pocket, wrapped in a tissue." is cut. The spanner, tin and father's note are added. Joan's few lines handing over the bolt are adjusted.
 - Scenes 1 and 4 are identical.

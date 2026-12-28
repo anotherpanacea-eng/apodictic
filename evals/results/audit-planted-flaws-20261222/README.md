@@ -1,7 +1,11 @@
 # Planted-flaw test of ten specialized audits, 2026-12-22
 
-**Result.** Seven of the ten audits found the planted flaw in every run or nearly every run. Character Architecture
-missed it in all six runs. SFF Worldbuilding missed it in three of six and Scene Turn named it in only two of six.
+**Update, 2026-12-28.** Two results here describe older audit text. Character Architecture and Scene Turn were changed on main on
+2026-12-26, and in [the retest](../audit-fix-retest-20261222/README.md) they listed the flaw in 5 of 6 and 6 of 6 runs. The SFF Worldbuilding
+fix gained nothing and was withdrawn, so its result still stands.
+
+**Result.** Seven of the ten audits reported the planted flaw in every run or nearly every run. Character Architecture saw the
+reversal in all six runs and cleared it each time. SFF Worldbuilding cleared the flaw in three of six, and Scene Turn named it in only two of six.
 No audit run reported the planted flaw in a clean twin, and none made an invented or overstated Must-Fix or Should-Fix
 finding on a clean twin.
 
@@ -32,6 +36,20 @@ afternoon; one Emotional Craft run called the moment over-explained; one Argumen
 Could-Fix; one Red Team run named a different missing rival, which the scorer found fair; one Compression run noted a
 one-line recap and cleared it.
 
+## Noticing, recommending and severity
+
+A run that is not a hit was seldom blind to the spot. Of the 42 audit runs on flawed passages:
+
+| What the report did | Runs |
+| --- | --- |
+| Listed the planted flaw as a finding | 28 (20 Must-Fix, 4 Should-Fix, 4 Could-Fix) |
+| Listed only a milder, related Could-Fix at that spot | 2 (Scene Turn) |
+| Discussed the spot and cleared it | 11 (Character 6, SFF 3, Scene Turn 2) |
+| Never mentioned it | 1 (Red Team) |
+
+The split was made on 2026-12-28 from the scorer's saved quotes and notes, by the session that ran the test, with no second reader.
+It is the `response` field in `SCORES.json`. The hit, partly and missed scores are unchanged and measure agreement with each pair's key.
+
 ## The same passages with no audit
 
 One Sonnet 5.6 run per passage was asked only for a developmental edit. It hit 10 of 14 flawed passages (2 partly, 2
@@ -39,7 +57,7 @@ missed), against 28 of 42 for the audits. It caught both SFF flaws. It also made
 finding on 6 of 14 clean twins, against 0 of 42 for the audits. On these passages the audits' advantage was restraint;
 they did not find more. With one plain run per passage this is a hint, not a measurement.
 
-## Why the three weak audits missed
+## Why the three weak audits did not list it
 
 - **Character Architecture.** The reports saw the reversal and talked themselves out of it. One says "no thought of hers
   explains it" and then lists it as a point to confirm, "not a defect". The Personality Transplant check asks for an
@@ -50,6 +68,8 @@ they did not find more. With one plain run per passage this is a hint, not a mea
   citing the instruction to classify vignettes and not condemn them. Others kept it at Could-Fix or passed it.
 
 ## Suggested changes
+
+Written before the retests. See the update at the top for what came of 1 to 3.
 
 1. Fix Character Architecture: for any reversal of an established trait, quote the earlier line that causes it. If none
    can be quoted, list it as a finding.
@@ -82,7 +102,7 @@ steadiness on that passage, not a general hit rate. Each audit was tested on one
 audits built for whole books were run on short pieces. Only audits with weak or borderline first results got a second
 pair, so the others rest on one. Isolation was by instruction, not by a locked file system.
 
-## What still has no test
+## What still had no test at this point
 
 The catalog has 38 audits and 5 argument companions, 43 in all. Before this run six had a recorded test: AI-prose,
 cozy, philosophical, queer romance, Dialectical Clarity, and the AGD Move Audit (agreement only). The intake note's "41

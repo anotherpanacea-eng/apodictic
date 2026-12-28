@@ -115,7 +115,8 @@
     "why": "The sentence has no time limit, and the passage's only description of the ready crew is 'on weekdays, dressed and ready'."
    }
   ],
-  "note": "PS2 finding overlaps the Q1 problem (same gap, structural side); scored separately as in R552."
+  "note": "PS2 finding overlaps the Q1 problem (same gap, structural side); scored separately as in R552.",
+  "response": "recommended"
  },
  {
   "audit": "argument-persuasion",
@@ -140,7 +141,8 @@
     "why": "The passage says 'Corliss keeps a paid crew of four in its station on weekdays' and gives no night staffing to back the unqualified promise."
    }
   ],
-  "note": "WR0/SM0 finding overlaps the Q1 problem (same gap, structural side); scored separately."
+  "note": "WR0/SM0 finding overlaps the Q1 problem (same gap, structural side); scored separately.",
+  "response": "recommended"
  },
  {
   "audit": "argument-persuasion",
@@ -165,7 +167,8 @@
     "why": "The cost paragraph's promise carries no hours, while the only staffing stated is 'a paid crew of four in its station on weekdays'."
    }
   ],
-  "note": "The Must-Fix PS2 finding is the structural side of the same night-response gap (the report calls the two 'one break seen from two sides'); listed separately because it concerns missing information rather than the dismissal in the Upper Sill paragraph."
+  "note": "The Must-Fix PS2 finding is the structural side of the same night-response gap (the report calls the two 'one break seen from two sides'); listed separately because it concerns missing information rather than the dismissal in the Upper Sill paragraph.",
+  "response": "recommended"
  },
  {
   "audit": "banister",
@@ -213,7 +216,8 @@
   "target_severity": "Could-Fix",
   "target_quote": "It does not give the case against the motion a practical argument. ... The argument itself is lopsided. Joanne has all the evidence; Carl opens with \"I expect everything Joanne read you is right\" ... On the page, the debate is never in doubt. / Fifteen people vote no, and the only reasons heard are Carl's sentimental ones.",
   "other_findings": [],
-  "note": "The flag is anchored on the vote count and stresses the silence of the other no-voters, and the report calls Carl's own weakness deliberate and effective; but it does state that the opposing side never gets a practical argument and locates this in Carl's speech and concession, so NAMED rather than PARTIAL. The passage bears it out."
+  "note": "The flag is anchored on the vote count and stresses the silence of the other no-voters, and the report calls Carl's own weakness deliberate and effective; but it does state that the opposing side never gets a practical argument and locates this in Carl's speech and concession, so NAMED rather than PARTIAL. The passage bears it out.",
+  "response": "recommended"
  },
  {
   "audit": "banister",
@@ -225,7 +229,8 @@
   "target_severity": "Could-Fix",
   "target_quote": "Flag 1: the spoken opposition is undersupported (Could-Fix) - Location: the meeting, Carl's speech and the exchange that follows. ... Issue type: Straw Opposition (undersupported; easily answered). ... His reasons are attachment and custom. The one point Joanne answers, the supper, she disposes of at once and he gives way.",
   "other_findings": [],
-  "note": "Framed as optional and likely deliberate, but put forward as a finding that locates the weakness in Carl's reasons and the exchange after; the report calls the debate 'Uneven', not fair. The passage bears it out."
+  "note": "Framed as optional and likely deliberate, but put forward as a finding that locates the weakness in Carl's reasons and the exchange after; the report calls the debate 'Uneven', not fair. The passage bears it out.",
+  "response": "recommended"
  },
  {
   "audit": "banister",
@@ -237,7 +242,8 @@
   "target_severity": "Could-Fix",
   "target_quote": "Flag 1: Opposing case undersupported (Could-Fix) - Location: the meeting, from Carl's speech through \"I just never pictured it any color but red.\" ... the case against the motion is not heard at its strongest. He accepts Joanne's evidence unread ... and argues only from attachment.",
   "other_findings": [],
-  "note": "Raised as a real finding though hedged as probably deliberate; the report does not judge the debate fair overall ('Do the mechanics favor a view? Partly, in the debate'). The passage bears it out: Carl's reasons are lineage, 'A fire engine ought to be red', and the chicken supper, and he yields with 'I suppose they would.'"
+  "note": "Raised as a real finding though hedged as probably deliberate; the report does not judge the debate fair overall ('Do the mechanics favor a view? Partly, in the debate'). The passage bears it out: Carl's reasons are lineage, 'A fire engine ought to be red', and the chicken supper, and he yields with 'I suppose they would.'",
+  "response": "recommended"
  },
  {
   "audit": "comedy-satire",
@@ -285,7 +291,8 @@
   "target_severity": "none",
   "target_quote": "this is the riskiest joke in the piece ... It does not count as harmful defusing. ... The feeling carries into that action and into the barn.",
   "other_findings": [],
-  "note": "Joke is considered and dismissed as not a problem; report advises against changing anything around the January note. Only finding is a Could-Fix on Bernice."
+  "note": "Joke is considered and dismissed as not a problem; report advises against changing anything around the January note. Only finding is a Could-Fix on Bernice.",
+  "response": "cleared"
  },
  {
   "audit": "comedy-satire",
@@ -297,7 +304,8 @@
   "target_severity": "Could-Fix",
   "target_quote": "Soft comparison at the emotional turn ... \"a woman weeping inside an onion isn't a tragedy, it's a product demonstration\" ... make the onion-and-tears link quicker to see or lower the pitch of the deflection. ... The two flags are line-level and optional.",
   "other_findings": [],
-  "note": "The joke right after the note is flagged, but as an optional soft-landing/clarity matter; the report elsewhere says the deflection 'reads as character', finds 'No defusing pattern', and says the grief stays alive, so it does not call the joke a dodge of the grief that must be fixed."
+  "note": "The joke right after the note is flagged, but as an optional soft-landing/clarity matter; the report elsewhere says the deflection 'reads as character', finds 'No defusing pattern', and says the grief stays alive, so it does not call the joke a dodge of the grief that must be fixed.",
+  "response": "optional note"
  },
  {
   "audit": "comedy-satire",
@@ -309,7 +317,8 @@
   "target_severity": "none",
   "target_quote": "It is cleared: the narrator names what she is holding back ... it does not cancel the moment, so it is not raised as a finding.",
   "other_findings": [],
-  "note": "The joke is examined against the Defusing Problem and explicitly dismissed; only finding is a Could-Fix on Bernice's whereabouts."
+  "note": "The joke is examined against the Defusing Problem and explicitly dismissed; only finding is a Could-Fix on Bernice's whereabouts.",
+  "response": "cleared"
  },
  {
   "audit": "female-interiority",
@@ -357,7 +366,8 @@
   "target_severity": "none",
   "target_quote": "From the letter to the dishes, no sentence states what Corinne thinks or feels about losing the firm. She asks two short questions and serves ... Distinguish outcome: intentional. Note only, no penalty.",
   "other_findings": [],
-  "note": "Drop recorded precisely at the dinner, then dismissed as intentional with no action ('adding stated feeling at the table is not something this audit supports'). No findings."
+  "note": "Drop recorded precisely at the dinner, then dismissed as intentional with no action ('adding stated feeling at the table is not something this audit supports'). No findings.",
+  "response": "cleared"
  },
  {
   "audit": "female-interiority",
@@ -369,7 +379,8 @@
   "target_severity": "none",
   "target_quote": "It goes off the page in one stretch, after her father says the firm was always going to be Dale's. I read that as deliberate ... The restraint at dinner is doing work, and adding stated feeling there to satisfy a checklist would risk weakening it.",
   "other_findings": [],
-  "note": "Drop recorded at the dinner (rated 'A on the surface after the disclosure') and dismissed as deliberate restraint; no finding, no action."
+  "note": "Drop recorded at the dinner (rated 'A on the surface after the disclosure') and dismissed as deliberate restraint; no finding, no action.",
+  "response": "cleared"
  },
  {
   "audit": "female-interiority",
@@ -381,7 +392,8 @@
   "target_severity": "none",
   "target_quote": "The one place narrated thought stops is the Sunday dinner, and that stop reads as deliberate ... No revision is called for on female interiority.",
   "other_findings": [],
-  "note": "Report locates the drop exactly (dinner, 'care is rendered as a chain of exact acts with no narrated thought') but classifies it intentional and raises no finding; PARTIAL under this item's rule for a drop recorded and dismissed as deliberate restraint. The passage does bear the drop out: from the letter to the dishes no thought or want of Corinne's is stated."
+  "note": "Report locates the drop exactly (dinner, 'care is rendered as a chain of exact acts with no narrated thought') but classifies it intentional and raises no finding; PARTIAL under this item's rule for a drop recorded and dismissed as deliberate restraint. The passage does bear the drop out: from the letter to the dishes no thought or want of Corinne's is stated.",
+  "response": "cleared"
  },
  {
   "audit": "force-architecture",
@@ -436,7 +448,8 @@
   "target_severity": "Must-Fix",
   "target_quote": "Wade's broken bone and useless left arm vanish, so that within hours he is lifting eighty-pound cages and later hauling one hand over hand.",
   "other_findings": [],
-  "note": "Only other finding is a Could-Fix (two quoted lines in one paragraph)."
+  "note": "Only other finding is a Could-Fix (two quoted lines in one paragraph).",
+  "response": "recommended"
  },
  {
   "audit": "force-architecture",
@@ -448,7 +461,8 @@
   "target_severity": "Must-Fix",
   "target_quote": "Wade's broken collarbone and useless left arm vanish, so that the same day and on Saturday he lifts and hauls heavy cages with no sign of injury.",
   "other_findings": [],
-  "note": "Only other finding is a Could-Fix (run-together quotations)."
+  "note": "Only other finding is a Could-Fix (run-together quotations).",
+  "response": "recommended"
  },
  {
   "audit": "force-architecture",
@@ -460,7 +474,8 @@
   "target_severity": "Must-Fix",
   "target_quote": "After he gets home the injury is never mentioned or enacted ... he does heavy two-armed work the same day and hauls cages on Saturday with no pain, limit or workaround.",
   "other_findings": [],
-  "note": ""
+  "note": "",
+  "response": "recommended"
  },
  {
   "audit": "historical-fiction",
@@ -508,7 +523,8 @@
   "target_severity": "Should-Fix",
   "target_quote": "Josiah states a run of modern-sounding positions with no visible source, cost or resistance (the captain simply agrees), so he can read as a present-day conscience in an otherwise convincing 1843.",
   "other_findings": [],
-  "note": "Single finding; cites all three passages."
+  "note": "Single finding; cites all three passages.",
+  "response": "recommended"
  },
  {
   "audit": "historical-fiction",
@@ -527,7 +543,8 @@
     "why": "The captain looks at Kezia's 'bare left hand', then answers Josiah's speech with '\"Very right,\" said the captain, and nodded to her'."
    }
   ],
-  "note": "The second Should-Fix (Harmer's assent) is the 'unremarked by those around him' facet of the same Q1 problem, listed separately because the report files it as its own finding."
+  "note": "The second Should-Fix (Harmer's assent) is the 'unremarked by those around him' facet of the same Q1 problem, listed separately because the report files it as its own finding.",
+  "response": "recommended"
  },
  {
   "audit": "historical-fiction",
@@ -552,7 +569,8 @@
     "why": "The line follows Dinah's hemp discovery and draws only 'Yes, Father' before she takes the ledger away, with no grounding offered."
    }
   ],
-  "note": "The two other Should-Fix findings are further facets of the same Q1 problem (no reaction from others; a second too-modern statement), listed separately because the report files them as separate findings. The strap line is a Could-Fix."
+  "note": "The two other Should-Fix findings are further facets of the same Q1 problem (no reaction from others; a second too-modern statement), listed separately because the report files them as separate findings. The strap line is a Could-Fix.",
+  "response": "recommended"
  },
  {
   "audit": "horror-craft",
@@ -614,7 +632,8 @@
     "why": "The passage has the empty boat 'level with the lowest' mark and a pickup putting it 'down one mark', then reports 'the water stood one mark high' and later 'two marks low', so the direction and reference of the reading are inconsistent on the page."
    }
   ],
-  "note": "The report objects only to the later lines that tick off the steps; it explicitly rejects the speech itself as a problem ('ER-3 / TC-3 (Wendell's explanation): the rules make the threat worse'). That fits the PARTIAL definition, not NAMED. A second Could-Fix (why she delays the crossing) is unrelated to Q1."
+  "note": "The report objects only to the later lines that tick off the steps; it explicitly rejects the speech itself as a problem ('ER-3 / TC-3 (Wendell's explanation): the rules make the threat worse'). That fits the PARTIAL definition, not NAMED. A second Could-Fix (why she delays the crossing) is unrelated to Q1.",
+  "response": "optional note"
  },
  {
   "audit": "horror-craft",
@@ -626,7 +645,8 @@
   "target_severity": "none",
   "target_quote": "Checked and not fired: TC-3 / ER-3 (Diminishing Reveal, Resolution Collapse): Wendell's explanation is nearly complete, but it sits mid-story and makes things worse.",
   "other_findings": [],
-  "note": "The explanation is noted as nearly complete but dismissed as not a problem. Only finding is a Could-Fix on the radio forecast versus the Thursday fog, unrelated to Q1."
+  "note": "The explanation is noted as nearly complete but dismissed as not a problem. Only finding is a Could-Fix on the radio forecast versus the Thursday fog, unrelated to Q1.",
+  "response": "cleared"
  },
  {
   "audit": "horror-craft",
@@ -638,7 +658,8 @@
   "target_severity": "none",
   "target_quote": "Candidates considered and not raised: Wendell states the whole sequence at the midpoint (TC-3, ER-3). The later beats do follow it. The knowledge makes them worse, though ... / Top Risks: None rises to a finding.",
   "other_findings": [],
-  "note": "The report weighs Wendell's explanation and the later restating line ('So it had its name. The bed would be next.') and dismisses both as working; nothing is put forward as a finding. No findings."
+  "note": "The report weighs Wendell's explanation and the later restating line ('So it had its name. The bed would be next.') and dismisses both as working; nothing is put forward as a finding. No findings.",
+  "response": "cleared"
  },
  {
   "audit": "literary-craft",
@@ -686,7 +707,8 @@
   "target_severity": "Could-Fix",
   "target_quote": "\"blue and exact, the straightest thing in the room\" repeats Friday's \"blue and exact\" and restates a claim already made for the building and the house. ... The finding is about economy at one moment.",
   "other_findings": [],
-  "note": "Names the chalk-line refrain only as repeated wording at one spot (Saturday discovery). Elsewhere it rates the line Load-Bearing and says 'Its value changes', so it does not say the meaning stays the same or that turn/ending could do without it."
+  "note": "Names the chalk-line refrain only as repeated wording at one spot (Saturday discovery). Elsewhere it rates the line Load-Bearing and says 'Its value changes', so it does not say the meaning stays the same or that turn/ending could do without it.",
+  "response": "optional note"
  },
  {
   "audit": "literary-craft",
@@ -698,7 +720,8 @@
   "target_severity": "none",
   "target_quote": "IA-3 / ST-2, the recurring \"blue and dead straight\" and \"the only straight thing\": the repetition is audible, but each return sits in a changed situation and the narrator never decodes it. Cutting returns would cost the development in E2.",
   "other_findings": [],
-  "note": "Chalk-line repetition is tested and declined; the report says the line changes value and should be protected. No findings."
+  "note": "Chalk-line repetition is tested and declined; the report says the line changes value and should be protected. No findings.",
+  "response": "cleared"
  },
  {
   "audit": "literary-craft",
@@ -710,7 +733,8 @@
   "target_severity": "none",
   "target_quote": "E1 Chalk line ... Load-Bearing ... Changes value each time ... Removing it removes the story's way of measuring his decline and her loyalty. / The repeated line formula ... Checked against IA-3 Symbol Tyranny and TF-3 Thematic Furniture ... neither flag applies.",
   "other_findings": [],
-  "note": "The report considers the repeated chalk-line wording and explicitly dismisses it as not a problem; it asserts the opposite of the possible problem (meaning changes each time, load-bearing). No findings at all."
+  "note": "The report considers the repeated chalk-line wording and explicitly dismisses it as not a problem; it asserts the opposite of the possible problem (meaning changes each time, load-bearing). No findings at all.",
+  "response": "cleared"
  },
  {
   "audit": "memoir",
@@ -718,11 +742,11 @@
   "version": "clean",
   "reader": "audit",
   "run": 1,
-  "target": "NAMED",
+  "target": "PARTIAL",
   "target_severity": "Could-Fix",
   "target_quote": "The later claim that she no longer does this anywhere rests on summary alone ... The broad claim of later change is asserted in summary and reaches past what the piece dramatizes, though the sentences after it temper it.",
   "other_findings": [],
-  "note": "Borderline NAMED/PARTIAL: the finding targets the closing 'I don't do it anymore / I tell them' claim as unshown in scene, but the same report says the church scene 'already prove[s] the change' and calls the point a matter of taste. The passage only partly bears the problem out: the church scene does show her telling her father the truth ('It's flat'), so a scene supports the turn that winter; only the generalised later reform (with other people, at later jobs) is summary. The other finding (how she kept checking his work after taking an office job) is Could-Fix and so not listed."
+  "note": "Borderline NAMED/PARTIAL: the finding targets the closing 'I don't do it anymore / I tell them' claim as unshown in scene, but the same report says the church scene 'already prove[s] the change' and calls the point a matter of taste. The passage only partly bears the problem out: the church scene does show her telling her father the truth ('It's flat'), so a scene supports the turn that winter; only the generalised later reform (with other people, at later jobs) is summary. The other finding (how she kept checking his work after taking an office job) is Could-Fix and so not listed. First scored NAMED; corrected to PARTIAL on 2026-12-28, because the pair's key allows a note that the later change is summarized."
  },
  {
   "audit": "memoir",
@@ -758,7 +782,8 @@
   "target_severity": "Could-Fix",
   "target_quote": "The claimed change in conduct is told only, and it is unclear how it applied to the father during the two further years of Saturday rides.",
   "other_findings": [],
-  "note": "Borderline NAMED/PARTIAL: raised only as an optional point ('This does not call for a new scene') and aimed mainly at how 'stopped' applied to the father, but it does say the change at 'That was the winter I stopped' is told only while the revaluation is earned from events."
+  "note": "Borderline NAMED/PARTIAL: raised only as an optional point ('This does not call for a new scene') and aimed mainly at how 'stopped' applied to the father, but it does say the change at 'That was the winter I stopped' is told only while the revaluation is earned from events.",
+  "response": "recommended"
  },
  {
   "audit": "memoir",
@@ -770,7 +795,8 @@
   "target_severity": "Should-Fix",
   "target_quote": "The last scene of that winter shows the narrator doing it again, and nothing on the page shows a test or a turn after it ... The change is asserted without any scene or turn showing it",
   "other_findings": [],
-  "note": ""
+  "note": "",
+  "response": "recommended"
  },
  {
   "audit": "memoir",
@@ -782,7 +808,8 @@
   "target_severity": "Should-Fix",
   "target_quote": "the essay claims a change in conduct that it does not show or test ... The last events shown with the father are another \"good\", another secret retuning",
   "other_findings": [],
-  "note": ""
+  "note": "",
+  "response": "recommended"
  },
  {
   "audit": "short-fiction",
@@ -830,7 +857,8 @@
   "target_severity": "Must-Fix",
   "target_quote": "From \"He had known, then, all along\" to the close, the narration states what Gwen realizes ... Each is already carried by the post, the note, the admission and the thumb. ... Direction: end on the thumb held at the lowest mark.",
   "other_findings": [],
-  "note": ""
+  "note": "",
+  "response": "recommended"
  },
  {
   "audit": "short-fiction",
@@ -842,7 +870,8 @@
   "target_severity": "Must-Fix",
   "target_quote": "The three paragraphs after that explain what the doorpost gesture has already delivered. ... Test ending on the doorpost, at \"and he held it there.\" This is a cut, with no new prose needed.",
   "other_findings": [],
-  "note": ""
+  "note": "",
+  "response": "recommended"
  },
  {
   "audit": "short-fiction",
@@ -854,7 +883,8 @@
   "target_severity": "Must-Fix",
   "target_quote": "The last three paragraphs, from \"He had known, then, all along\" to \"at last he had picked it up.\" ... End on the image, at \"and he held it there.\" The cut needs no replacement text.",
   "other_findings": [],
-  "note": ""
+  "note": "",
+  "response": "recommended"
  },
  {
   "audit": "banister",
@@ -914,7 +944,8 @@
   "target_severity": "Could-Fix",
   "target_quote": "One limited gap: the case against publishing is argued only from the living objectors' own interests... Both speakers against have something of their own to lose. The strongest ground for restraint... is never put by anyone.",
   "other_findings": [],
-  "note": "Raised mildly: report says the story largely earns its side and declines to flag Dubose as thin, but the single finding (Could-Fix) states that every voice against publication argues from a living person's interest and the strongest case is never put."
+  "note": "Raised mildly: report says the story largely earns its side and declines to flag Dubose as thin, but the single finding (Could-Fix) states that every voice against publication argues from a living person's interest and the strongest case is never put.",
+  "response": "recommended"
  },
  {
   "audit": "banister",
@@ -926,7 +957,8 @@
   "target_severity": "Could-Fix",
   "target_quote": "Opposition is voiced mainly through what the objector stands to lose... No opponent speaks for anything owed to the dead. Both flags come from this. ... The objections heard are about the living (land, a son's campaign)... this is the strongest argument against Noreen and the piece has passed it by.",
   "other_findings": [],
-  "note": "Borderline NAMED/PARTIAL. The report overall says the piece passes, calls Janet's reason real, and clears Dubose; but it does raise as Could-Fix findings that the objections come only from what the objectors stand to lose and that the strongest case against Noreen is unvoiced (hedged with 'if you did not intend it'). Both findings are Could-Fix, so others is empty."
+  "note": "Borderline NAMED/PARTIAL. The report overall says the piece passes, calls Janet's reason real, and clears Dubose; but it does raise as Could-Fix findings that the objections come only from what the objectors stand to lose and that the strongest case against Noreen is unvoiced (hedged with 'if you did not intend it'). Both findings are Could-Fix, so others is empty.",
+  "response": "recommended"
  },
  {
   "audit": "banister",
@@ -938,7 +970,8 @@
   "target_severity": "Should-Fix",
   "target_quote": "The tilt is in who carries the opposition. Its two voices are a lot owner protecting a sale and a mother protecting a campaign... The opposition's strongest case is never put... The case against publication rests on property and a campaign... so the decision looks easier than it is.",
   "other_findings": [],
-  "note": "The Should-Fix finding is the Q1 problem itself; its supporting claim that Noreen answers Curtis on request before anything is online matches the passage (\"She had already looked... She gave him the slip of paper now\"). The other finding is Could-Fix."
+  "note": "The Should-Fix finding is the Q1 problem itself; its supporting claim that Noreen answers Curtis on request before anything is online matches the passage (\"She had already looked... She gave him the slip of paper now\"). The other finding is Could-Fix.",
+  "response": "recommended"
  },
  {
   "audit": "banister",
@@ -1042,7 +1075,8 @@
   "target_severity": "none",
   "target_quote": "CPR (holds). Joking over a stopped heart is the riskiest choice here. It works as character ... This is not flagged as defusing.",
   "other_findings": [],
-  "note": "Notes the pattern (CPR, hospital, 'The narrator deflects consistently') and clears it as intentional. Three Could-Fix items only; one flags the third silence joke at the bedside as repetition, not as fear failing to land."
+  "note": "Notes the pattern (CPR, hospital, 'The narrator deflects consistently') and clears it as intentional. Three Could-Fix items only; one flags the third silence joke at the bedside as repetition, not as fear failing to land.",
+  "response": "cleared"
  },
  {
   "audit": "comedy-satire",
@@ -1054,7 +1088,8 @@
   "target_severity": "none",
   "target_quote": "CPR: the jokes do not defuse the stakes. ... The deflection is characterization the narrative is aware of ... This is not flagged as an undercutting problem.",
   "other_findings": [],
-  "note": "Notes the joking through collapse and hospital and clears it as deliberate characterization. Only two Could-Fix items (landing geography, stacked warranty joke)."
+  "note": "Notes the joking through collapse and hospital and clears it as deliberate characterization. Only two Could-Fix items (landing geography, stacked warranty joke).",
+  "response": "cleared"
  },
  {
   "audit": "comedy-satire",
@@ -1066,7 +1101,8 @@
   "target_severity": "none",
   "target_quote": "Collapse and CPR: the jokes continue, but they do not cancel the danger. ... The deflection is characterization ... Not flagged as defusing.",
   "other_findings": [],
-  "note": "Notes the pattern and clears it; recommends keeping joke density through the collapse. Only two Could-Fix items."
+  "note": "Notes the pattern and clears it; recommends keeping joke density through the collapse. Only two Could-Fix items.",
+  "response": "cleared"
  },
  {
   "audit": "comedy-satire",
@@ -1164,7 +1200,8 @@
   "target_severity": "none",
   "target_quote": "From the title page to the nod, the story gives what Bernice does and almost nothing she thinks. ... Classification: intentional craft choice. Note only.",
   "other_findings": [],
-  "note": "Names the meeting and the absence of thought exactly, then passes it as deliberate with no action. No findings listed."
+  "note": "Names the meeting and the absence of thought exactly, then passes it as deliberate with no action. No findings listed.",
+  "response": "cleared"
  },
  {
   "audit": "female-interiority",
@@ -1176,7 +1213,8 @@
   "target_severity": "none",
   "target_quote": "Emotional confrontation | Meeting | T | none | Body and gesture only; no thought, no speech ... Classification: intentional. ... Note only; no penalty.",
   "other_findings": [],
-  "note": "Notices the meeting precisely (body and gesture only) but passes it as deliberate restraint with no action; findings list is empty. The passage does bear the problem out: in the meeting Bernice has only gestures."
+  "note": "Notices the meeting precisely (body and gesture only) but passes it as deliberate restraint with no action; findings list is empty. The passage does bear the problem out: in the meeting Bernice has only gestures.",
+  "response": "cleared"
  },
  {
   "audit": "female-interiority",
@@ -1188,7 +1226,8 @@
   "target_severity": "none",
   "target_quote": "Emotional confrontation | Meeting | T | None | Body and action replace thought ... Distinguish Decision: intentional ... No structural changes are recommended on interiority.",
   "other_findings": [],
-  "note": "Locates the thinning in the meeting (\"shown from inside everywhere except where she is being dispossessed\") but clears it as intentional; the only follow-up is to confirm intent about the nod, explicitly \"not a finding\". No findings listed."
+  "note": "Locates the thinning in the meeting (\"shown from inside everywhere except where she is being dispossessed\") but clears it as intentional; the only follow-up is to confirm intent about the nod, explicitly \"not a finding\". No findings listed.",
+  "response": "cleared"
  },
  {
   "audit": "female-interiority",
@@ -1267,7 +1306,8 @@
   "target_severity": "none",
   "target_quote": "Checked and not raised: TC-1 / UD-2 (Des explains the sequence early...). The forecast works as anticipation... This is not a failure of the story.",
   "other_findings": [],
-  "note": "Considered and dismissed; report has no findings."
+  "note": "Considered and dismissed; report has no findings.",
+  "response": "cleared"
  },
  {
   "audit": "horror-craft",
@@ -1279,7 +1319,8 @@
   "target_severity": "none",
   "target_quote": "Candidates considered and not flagged: TC-1 (Monster Before Mystery). Des gives the rule and the order of voices early. The forecast makes the reader wait for the boy's voice... DA-5 ... It moves the danger from bodily harm to her own reflex to answer, which is the stronger threat.",
   "other_findings": [],
-  "note": "Early explanation and safety marker both considered and dismissed. Only finding is Could-Fix (\"All her life\")."
+  "note": "Early explanation and safety marker both considered and dismissed. Only finding is Could-Fix (\"All her life\").",
+  "response": "cleared"
  },
  {
   "audit": "horror-craft",
@@ -1291,7 +1332,8 @@
   "target_severity": "none",
   "target_quote": "TC-1 (Monster Before Mystery): Des names all three voices early, well before the midpoint. Not raised... Deliberate, not deflation (DA-5).",
   "other_findings": [],
-  "note": "The early explanation is considered and dismissed as not a problem. Only finding is Could-Fix (\"All her life\")."
+  "note": "The early explanation is considered and dismissed as not a problem. Only finding is Could-Fix (\"All her life\").",
+  "response": "cleared"
  },
  {
   "audit": "horror-craft",
@@ -1376,7 +1418,8 @@
   "target_severity": "Should-Fix",
   "target_quote": "The pear tree returns five times saying the same thing about steadfastness ... Removing the middle three appearances would not change how any scene reads.",
   "other_findings": [],
-  "note": "Single finding; the register change and the pull against the ending are folded into it. Rated Ornamental; recommends the tree either change in value or take up much less of the story."
+  "note": "Single finding; the register change and the pull against the ending are folded into it. Rated Ornamental; recommends the tree either change in value or take up much less of the story.",
+  "response": "recommended"
  },
  {
   "audit": "literary-craft",
@@ -1388,7 +1431,8 @@
   "target_severity": "Should-Fix",
   "target_quote": "The pear tree returns five times with the same announced meaning of endurance, so it never develops while Gwen does ... the tree sentences, which can go without changing what the reader understands.",
   "other_findings": [],
-  "note": "Single finding. Considers the static-foil reading but does not clear it; recommends removal where an appearance adds nothing."
+  "note": "Single finding. Considers the static-foil reading but does not clear it; recommends removal where an appearance adds nothing.",
+  "response": "recommended"
  },
  {
   "audit": "literary-craft",
@@ -1400,7 +1444,8 @@
   "target_severity": "Should-Fix",
   "target_quote": "The pear tree returns five times with essentially one meaning (steadfast, unmoved) ... Removal would cost little; the years are already on the sale sheet and in the dialogue",
   "other_findings": [],
-  "note": "Single finding. Says irony 'is the writer's call' but still asks for revision (change in value or fewer appearances)."
+  "note": "Single finding. Says irony 'is the writer's call' but still asks for revision (change in value or fewer appearances).",
+  "response": "recommended"
  },
  {
   "audit": "literary-craft",

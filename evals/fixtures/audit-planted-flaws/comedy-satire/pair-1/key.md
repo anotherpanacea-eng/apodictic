@@ -1,5 +1,7 @@
 # Key: Onion Days
 
+**Contested (2026-12-28).** The scene still carries feeling around the joke. The planted feature is there; whether it is a defect is arguable. Scores against this key measure agreement with it. Do not use this pair to justify a stricter rule until a human editor has judged it.
+
 **(a) The flaw.** When Joanie finds the last note her dying father pencilled for her, she makes a quip about crying inside an onion and gets straight back to work, and nothing afterwards goes back to what the note meant.
 
 **(b) Where it shows (flawed.md).**

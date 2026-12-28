@@ -1,8 +1,11 @@
 # Planted-flaw test of ten more specialized audits, 2026-12-22
 
-**Result.** Six of the ten audits found the planted flaw in every run. One of those six, Banister, usually rated it as
-optional. Literary Craft found it in three of six. Comedy, Female Interiority and Horror Craft never reported it as a
-problem in six runs each. No audit run made an invented or overstated Must-Fix or Should-Fix finding on a clean twin.
+**Update, 2026-12-28.** The Female Interiority result describes older audit text. The audit was changed on main on 2026-12-26, and in
+[the retest](../audit-fix-retest-2-20261222/README.md) it listed the flaw in 6 of 6 runs. Four of the fifteen pairs are now marked contested (see below).
+
+**Result.** Six of the ten audits reported the planted flaw in every run. One of those six, Banister, usually rated it as
+optional. Literary Craft reported it in three of six. Comedy, Female Interiority and Horror Craft noticed the spot in all six runs each and
+never recommended the change the key asked for. No audit run made an invented or overstated Must-Fix or Should-Fix finding on a clean twin.
 
 This follows [the first ten](../audit-planted-flaws-20261222/README.md). Audit text tested: apodictic `0ea0900` (v2.20.0
 content), without the fixes proposed after that test.
@@ -18,19 +21,48 @@ problem, or the problem noticed and then excused. "Touched" is the same thing on
 | Force Architecture | Broken collarbone forgotten | 3/3 | 0 | 0 | 0/3 | 0/3 | Must-Fix |
 | Argument Persuasion | Doubters' main worry mocked, unanswered | 3/3 | 0 | 0 | 0/3 | 0/3 | Must-Fix |
 | Historical Fiction | Present-day opinions in 1843 | 3/3 | 0 | 0 | 0/3 | 0/3 | Should-Fix |
-| Memoir | Closing claim no scene supports | 3/3 | 0 | 0 | 1/3 | 0/3 | Should-Fix twice, Could-Fix once |
+| Memoir | Closing claim no scene supports | 3/3 | 0 | 0 | 0/3 | 1/3 | Should-Fix twice, Could-Fix once |
 | Banister (2 pairs) | Other side has only silly or selfish reasons | 6/6 | 0 | 0 | 0/6 | 0/6 | Could-Fix five times, Should-Fix once |
 | Literary Craft (2 pairs) | Repeated image that never develops | 3/6 | 1 | 2 | 0/6 | 0/6 | Should-Fix |
 | Comedy (2 pairs) | Jokes keep grief or fear from landing | 0/6 | 4 | 2 | 0/6 | 3/6 | none |
 | Female Interiority (2 pairs) | Her mind goes blank in the scene that costs her most | 0/6 | 6 | 0 | 0/6 | 2/6 | none |
 | Horror Craft (2 pairs) | Threat explained early, then follows the rules | 0/6 | 1 | 5 | 0/6 | 0/6 | none |
-| **All audit runs** | | **24/45** | **12** | **9** | **1/45** | **5/45** | |
+| **All audit runs** | | **24/45** | **12** | **9** | **0/45** | **6/45** | |
 
 Literary Craft split by passage: none of three on the first, all three on the second.
 
-The Memoir report on a clean twin was a Could-Fix that called the narrator's later change "asserted in summary". The
-scorer found that partly fair. All five touches were reports that looked at the spot and cleared it, which is the right
-answer on a clean twin.
+One Memoir report on a clean twin has a Could-Fix that calls the narrator's later change "asserted in summary". It was first scored as
+the flaw reported. The same report says the church scene already proves the change, and the pair's key allows a note on breadth, so it
+was corrected to a touch on 2026-12-28. The other five touches were reports that looked at the spot and cleared it, which is the
+right answer on a clean twin.
+
+## Noticing, recommending and severity
+
+Every one of the 45 audit runs on flawed passages discussed the planted spot. What they did with it:
+
+| What the report did | Runs |
+| --- | --- |
+| Listed the planted flaw as a finding | 24 (9 Must-Fix, 9 Should-Fix, 6 Could-Fix) |
+| Listed only a milder, related Could-Fix at that spot | 3 (Comedy, Horror Craft, Literary Craft, one each) |
+| Discussed the spot and cleared it | 18 (Female Interiority 6, Comedy 5, Horror Craft 5, Literary Craft 2) |
+
+The split was made on 2026-12-28 from the scorer's saved quotes and notes, by the session that ran the test, with no second reader.
+It is the `response` field in `SCORES.json`. The hit, partly and missed scores are unchanged and measure agreement with each pair's key.
+
+## Contested pairs
+
+A model from another company later read 17 of the 51 pairs in the three reports, knowing which version was meant to be flawed. It disputed
+or doubted these four, all pair 1:
+
+- **Literary Craft.** The chalk line stays straight beside the father's wrongly cut tiles, so it can be read as developing. One report scored as a
+  miss makes that case well. On this pair the scores show disagreement with the key more than a failure to see.
+- **Horror Craft.** Being told what will happen can build dread as well as drain it.
+- **Comedy.** The joke cuts into the grief, but the note and the siblings' humor still carry feeling.
+- **Female Interiority.** Her thoughts do vanish. Whether that is a fault is arguable, because serving the family can stand for them.
+
+None of the twelve runs on these pairs was a hit. Without them the total is 24 of 33. The passages, keys and scores are kept as they
+were. They should not justify a stricter rule until a human editor has judged them. The Female Interiority change on main was
+retested on pairs 2 and 3, not on this one.
 
 ## The weak audits against a plain edit
 
@@ -39,7 +71,7 @@ developmental edit. It hit 2 of 10 (6 partly, 2 missed): one Banister passage an
 none of the six Comedy, Female Interiority and Horror passages. So on those three the model's own
 taste may be part of the miss, along with the audit text. Plain edits were not run on the other passages or on clean twins.
 
-## Why the weak ones missed
+## Why the weak ones did not list it
 
 The pattern is the one from the first ten: the report sees the spot, then decides it is deliberate.
 
@@ -58,8 +90,7 @@ The pattern is the one from the first ten: the report sees the spot, then decide
 
 ## Proposed fixes
 
-Update, 2026-12-23: fixes 1 to 4 were later written and retested. Female Interiority worked (6 of 6 against 0 of 6 before) and is in draft
-PR 516. Comedy gained too little (2 of 6), and Banister and Horror Craft gained nothing, so those three were left out. Fix 5 is still
+Update, 2026-12-28: fixes 1 to 4 were later written and retested. Female Interiority worked (6 of 6 against 0 of 6 before) and is on main. Comedy gained too little (2 of 6), and Banister and Horror Craft gained nothing, so those three were left out. Fix 5 is still
 unwritten.
 
 1. **Female Interiority:** to classify a blank scene as intentional, quote the line that registers it and the line that

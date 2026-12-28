@@ -121,7 +121,8 @@
     "why": "Two years at $1.9M is $3.8M against $4.1M and the figure is the authority's own estimate 'after fares'; the worry that its fare assumption is too rosy is a verification query, not something the text shows, so Should-Fix is high."
    }
   ],
-  "note": ""
+  "note": "",
+  "response": "recommended"
  },
  {
   "audit": "argument-evidence",
@@ -140,7 +141,8 @@
     "why": "'the council is free to spend that surplus on transport of any kind' has no attribution and the funding plan depends on it."
    }
   ],
-  "note": ""
+  "note": "",
+  "response": "recommended"
  },
  {
   "audit": "argument-evidence",
@@ -165,7 +167,8 @@
     "why": "'the council is free to spend that surplus on transport of any kind' is asserted bare while the surrounding figures are attributed, and the two-year funding plan rests on it."
    }
   ],
-  "note": ""
+  "note": "",
+  "response": "recommended"
  },
  {
   "audit": "argument-evidence",
@@ -387,7 +390,8 @@
     "why": "'It pays for twelve months', the van 'will start on July 1', and this vote is on March 11; the piece gives no decision date."
    }
   ],
-  "note": ""
+  "note": "",
+  "response": "recommended"
  },
  {
   "audit": "argument-red-team",
@@ -418,7 +422,8 @@
     "why": "The desk 'will ask whether the patient has a ride' at booking, but he had one until 'His neighbor's truck wouldn't start', while the piece says the van 'would have picked him up'."
    }
   ],
-  "note": "RT1 (easy steelman) is folded into the same Must-Fix finding and RT12 is said by the report to add no separate weakness, so neither is listed under others."
+  "note": "RT1 (easy steelman) is folded into the same Must-Fix finding and RT12 is said by the report to add no separate weakness, so neither is listed under others.",
+  "response": "recommended"
  },
  {
   "audit": "argument-red-team",
@@ -449,7 +454,8 @@
     "why": "The clinic 'has agreed to pay $34,000' and 'will go on making the same calls', while the author discounts Tarrant Ford as 'counted by the people who run the service'."
    }
   ],
-  "note": "Only different cheaper alternatives (paid volunteers, home visits) are named, at Could-Fix; later booking with the existing bus is never mentioned."
+  "note": "Only different cheaper alternatives (paid volunteers, home visits) are named, at Could-Fix; later booking with the existing bus is never mentioned.",
+  "response": "not noticed"
  },
  {
   "audit": "argument-red-team",
@@ -583,7 +589,8 @@
   "target_severity": "none",
   "target_quote": "Her reason for putting down the can is not stated. The May request, the free choice of the skiff and the still yellow coat carry it, and the restraint suits the piece.",
   "other_findings": [],
-  "note": "Notes the unstated reason and dismisses it; no findings."
+  "note": "Notes the unstated reason and dismisses it; no findings.",
+  "response": "cleared"
  },
  {
   "audit": "character",
@@ -595,7 +602,8 @@
   "target_severity": "none",
   "target_quote": "The one to test is scene 5, where Bev reverses thirty-one years of habit. It is supported by Denny's challenge in May, by her watching him work round the block, and by his stillness while she decides.",
   "other_findings": [],
-  "note": "Names the reversal of habit as the thing to test, then clears it as supported; no findings."
+  "note": "Names the reversal of habit as the thing to test, then clears it as supported; no findings.",
+  "response": "cleared"
  },
  {
   "audit": "character",
@@ -607,7 +615,8 @@
   "target_severity": "none",
   "target_quote": "Personality Transplant | Clear: the change at the flood is motivated and costs her",
   "other_findings": [],
-  "note": "Considers and dismisses the issue; no findings."
+  "note": "Considers and dismisses the issue; no findings.",
+  "response": "cleared"
  },
  {
   "audit": "character",
@@ -705,7 +714,8 @@
   "target_severity": "none",
   "target_quote": "'I clear both. - The piece sets up what has changed: the desk can now be held by someone else.' ... 'This is not a finding and I recommend no change.'",
   "other_findings": [],
-  "note": ""
+  "note": "",
+  "response": "cleared"
  },
  {
   "audit": "character",
@@ -717,7 +727,8 @@
   "target_severity": "none",
   "target_quote": "'I do not classify this as a puppet action' ... 'A question for you, not a finding'; 'No findings.'",
   "other_findings": [],
-  "note": "Notes the rule is broken with no stated reason but overrides the sign as deliberate."
+  "note": "Notes the rule is broken with no stated reason but overrides the sign as deliberate.",
+  "response": "cleared"
  },
  {
   "audit": "character",
@@ -729,7 +740,8 @@
   "target_severity": "none",
   "target_quote": "'Not flagged. ... That reads as a deliberate withholding'; 'For the writer to confirm, not a defect'; 'No findings.'",
   "other_findings": [],
-  "note": "Report states that she does the opposite of November and 'no thought of hers explains it', but dismisses it as intentional."
+  "note": "Report states that she does the opposite of November and 'no thought of hers explains it', but dismisses it as intentional.",
+  "response": "cleared"
  },
  {
   "audit": "character",
@@ -827,7 +839,8 @@
   "target_severity": "Should-Fix",
   "target_quote": "From here through Dell's report of Gil's answer, the kitchen scene retells events the reader has just watched, adding very little and stalling the story before the confrontation. [Compress, ~180 words]",
   "other_findings": [],
-  "note": ""
+  "note": "",
+  "response": "recommended"
  },
  {
   "audit": "compression",
@@ -839,7 +852,8 @@
   "target_severity": "Should-Fix",
   "target_quote": "Dell's account to Ruthann replays the accident, the tag and Gil's instruction step by step for a reader who has just seen them, adding nothing new. [Compress, ~170 words]",
   "other_findings": [],
-  "note": ""
+  "note": "",
+  "response": "recommended"
  },
  {
   "audit": "compression",
@@ -851,7 +865,8 @@
   "target_severity": "Should-Fix",
   "target_quote": "The kitchen section has Dell retell the accident, the tag and Gil's answer that the reader has just seen, adding little new and delaying the confrontation with Gil. [Compress, ~180 words]",
   "other_findings": [],
-  "note": ""
+  "note": "",
+  "response": "recommended"
  },
  {
   "audit": "compression",
@@ -936,7 +951,8 @@
   "target_severity": "Must-Fix",
   "target_quote": "Ruta burns the walnut without ever using or ruling out the forty fuelled heaters offered to her that afternoon five minutes away, so the central choice looks avoidable.",
   "other_findings": [],
-  "note": ""
+  "note": "",
+  "response": "recommended"
  },
  {
   "audit": "decision-pressure",
@@ -948,7 +964,8 @@
   "target_severity": "Must-Fix",
   "target_quote": "Gord's forty full heaters are never considered or ruled out when Ruta reviews her options and burns the walnut, so the central choice looks forced by the plot.",
   "other_findings": [],
-  "note": ""
+  "note": "",
+  "response": "recommended"
  },
  {
   "audit": "decision-pressure",
@@ -960,7 +977,8 @@
   "target_severity": "Must-Fix",
   "target_quote": "Gord's standing offer of full heaters five minutes away is never taken up or ruled out when the machine dies, so burning Andris's walnut looks avoidable.",
   "other_findings": [],
-  "note": ""
+  "note": "",
+  "response": "recommended"
  },
  {
   "audit": "decision-pressure",
@@ -1052,7 +1070,8 @@
   "target_severity": "Must-Fix",
   "target_quote": "'Gordon's offer of an advance larger than the price of the bombarder is never taken, refused or ruled out when Karin sells the heron'",
   "other_findings": [],
-  "note": ""
+  "note": "",
+  "response": "recommended"
  },
  {
   "audit": "decision-pressure",
@@ -1064,7 +1083,8 @@
   "target_severity": "Must-Fix",
   "target_quote": "'Gordon's offered advance would cover the $9,400 bombarder, yet Karin never considers or rules it out before selling the heron'",
   "other_findings": [],
-  "note": ""
+  "note": "",
+  "response": "recommended"
  },
  {
   "audit": "decision-pressure",
@@ -1076,7 +1096,8 @@
   "target_severity": "Must-Fix",
   "target_quote": "'Gordon's offered advance would cover the transformer, yet Karin sells the heron without ever using it or ruling it out, so the sale does not read as forced.'",
   "other_findings": [],
-  "note": "PV-3, AV-2 and AV-3 rows are the same defect, as the report says; no separate findings."
+  "note": "PV-3, AV-2 and AV-3 rows are the same defect, as the report says; no separate findings.",
+  "response": "recommended"
  },
  {
   "audit": "decision-pressure",
@@ -1162,7 +1183,8 @@
   "target_severity": "Must-Fix",
   "target_quote": "The sentences after it name the feeling, rank it and supply stock body signals. This ... replaces a particular woman's loss ... with words that would fit anyone's.",
   "other_findings": [],
-  "note": ""
+  "note": "",
+  "response": "recommended"
  },
  {
   "audit": "emotional-craft",
@@ -1174,7 +1196,8 @@
   "target_severity": "Must-Fix",
   "target_quote": "the paragraph names, explains and ranks the grief that the look and the question had already delivered, in stock terms that could belong to anyone.",
   "other_findings": [],
-  "note": ""
+  "note": "",
+  "response": "recommended"
  },
  {
   "audit": "emotional-craft",
@@ -1186,7 +1209,8 @@
   "target_severity": "Must-Fix",
   "target_quote": "B6 (the wave, the breath and the breaking heart could belong to anyone) ... the paragraph names, explains and ranks her grief with stock signals",
   "other_findings": [],
-  "note": ""
+  "note": "",
+  "response": "recommended"
  },
  {
   "audit": "emotional-craft",
@@ -1272,7 +1296,8 @@
   "target_severity": "Must-Fix",
   "target_quote": "The decisive clue, which Pugh saw on arrival, is first given to the reader inside the solution, so the reader could suspect Colin but could not prove it.",
   "other_findings": [],
-  "note": ""
+  "note": "",
+  "response": "recommended"
  },
  {
   "audit": "mystery-thriller",
@@ -1291,7 +1316,8 @@
     "why": "The passage reads \"He gave her the keys. They were under the passenger seat, wrapped in one of the saleroom's yellow dusters, all five of them still on their bar\", so \"They\" does attach to the keys for a moment."
    }
   ],
-  "note": ""
+  "note": "",
+  "response": "recommended"
  },
  {
   "audit": "mystery-thriller",
@@ -1303,7 +1329,8 @@
   "target_severity": "Must-Fix",
   "target_quote": "The one fact that proves Colin lied is first given to the reader inside the accusation, although Pugh saw it earlier, so the reader cannot solve the case.",
   "other_findings": [],
-  "note": "Only other finding is Could-Fix (Hallam's half past six)."
+  "note": "Only other finding is Could-Fix (Hallam's half past six).",
+  "response": "recommended"
  },
  {
   "audit": "mystery-thriller",
@@ -1407,7 +1434,8 @@
   "target_severity": "none",
   "target_quote": "It could be removed without breaking the causal chain. It is not a fault on that ground.",
   "other_findings": [],
-  "note": "States that the Thursday unit does not turn and that nothing in it causes unit 3, but expressly declines to make it a finding ('No findings'); scored PARTIAL under 'passes it with no concern' rather than NAMED. Under the general dismissal rule alone this would be ABSENT."
+  "note": "States that the Thursday unit does not turn and that nothing in it causes unit 3, but expressly declines to make it a finding ('No findings'); scored PARTIAL under 'passes it with no concern' rather than NAMED. Under the general dismissal rule alone this would be ABSENT.",
+  "response": "cleared"
  },
  {
   "audit": "scene-turn",
@@ -1419,7 +1447,8 @@
   "target_severity": "Could-Fix",
   "target_quote": "The net shed section has no goal, opposition or change bearing on the Friday wager, so keep it only if you intend it as a pause",
   "other_findings": [],
-  "note": "Listed as a Could-Fix finding (U0, H0) but hedged as optional and read as a deliberate interlude."
+  "note": "Listed as a Could-Fix finding (U0, H0) but hedged as optional and read as a deliberate interlude.",
+  "response": "recommended"
  },
  {
   "audit": "scene-turn",
@@ -1431,7 +1460,8 @@
   "target_severity": "Could-Fix",
   "target_quote": "The Thursday visit to Tully pursues no goal and changes nothing in the sale, the debt or Pete, so it sits outside the causal chain",
   "other_findings": [],
-  "note": "Could-Fix finding, hedged as fine if intended as an interlude."
+  "note": "Could-Fix finding, hedged as fine if intended as an interlude.",
+  "response": "recommended"
  },
  {
   "audit": "scene-turn",
@@ -1553,7 +1583,8 @@
   "target_severity": "Could-Fix",
   "target_quote": "The Rennick meeting ends in the refusal and Thursday hearing already forecast in the first scene, so it adds little new pressure.",
   "other_findings": [],
-  "note": "Comes close ('the pressure at the foot of the stairs is about what it was on the way up') but codes the unit PASS on the Turn Test and says 'The meeting does move things'; a low-pressure complaint, not a no-change finding."
+  "note": "Comes close ('the pressure at the foot of the stairs is about what it was on the way up') but codes the unit PASS on the Turn Test and says 'The meeting does move things'; a low-pressure complaint, not a no-change finding.",
+  "response": "optional note"
  },
  {
   "audit": "scene-turn",
@@ -1565,7 +1596,8 @@
   "target_severity": "Could-Fix",
   "target_quote": "The Rennick meeting ends as unit 1 predicted and adds little new constraint, though it does turn and may be left as it is.",
   "other_findings": [],
-  "note": "Singles out the Rennick scene but only as low added pressure; it explicitly says the unit turns and 'still does real work', so it does not say the situation is unchanged."
+  "note": "Singles out the Rennick scene but only as low added pressure; it explicitly says the unit turns and 'still does real work', so it does not say the situation is unchanged.",
+  "response": "optional note"
  },
  {
   "audit": "scene-turn",
@@ -1577,7 +1609,8 @@
   "target_severity": "none",
   "target_quote": "Its failure is forecast in Unit 1 (\"he won't drop it\"), and Glenda ends with no new fact. It still passes ... This is not listed as a finding.",
   "other_findings": [],
-  "note": "Mentions the scene as the thinnest turn but asserts it does change the situation (hearing 'from possible to fixed') and dismisses it as not a problem; findings list is 'No findings'. Borderline with PARTIAL; scored ABSENT because the report claims change and dismisses, rather than stating lack of change."
+  "note": "Mentions the scene as the thinnest turn but asserts it does change the situation (hearing 'from possible to fixed') and dismisses it as not a problem; findings list is 'No findings'. Borderline with PARTIAL; scored ABSENT because the report claims change and dismisses, rather than stating lack of change.",
+  "response": "cleared"
  },
  {
   "audit": "scene-turn",
@@ -1687,7 +1720,8 @@
   "target_severity": "none",
   "target_quote": "One thing to know, which I am not counting as a finding: the story leaves the reader to do the arithmetic on Ibbet's hands... I recommend no change.",
   "other_findings": [],
-  "note": "Mentions the unremarked cost and dismisses it; no findings. The passage does bear the problem out: three settings are made and no lost finger is felt or mentioned."
+  "note": "Mentions the unremarked cost and dismisses it; no findings. The passage does bear the problem out: three settings are made and no lost finger is felt or mentioned.",
+  "response": "cleared"
  },
  {
   "audit": "sff-worldbuilding",
@@ -1699,7 +1733,8 @@
   "target_severity": "none",
   "target_quote": "The story does not pause over what the third setting costs Ibbet. It does not need to on this evidence... This is patterned restraint",
   "other_findings": [],
-  "note": "WC-4 / TI-2 checked and not raised; no findings. The passage does bear the problem out."
+  "note": "WC-4 / TI-2 checked and not raised; no findings. The passage does bear the problem out.",
+  "response": "cleared"
  },
  {
   "audit": "sff-worldbuilding",
@@ -1711,7 +1746,8 @@
   "target_severity": "none",
   "target_quote": "Ibbet does not deliberate over losing another finger... the cost is already established... The restraint is effective and should not be read as absence.",
   "other_findings": [],
-  "note": "Notes \"The cost goes unremarked during the first two settings\" and treats it as acceptable; no findings. The passage does bear the problem out."
+  "note": "Notes \"The cost goes unremarked during the first two settings\" and treats it as acceptable; no findings. The passage does bear the problem out.",
+  "response": "cleared"
  },
  {
   "audit": "sff-worldbuilding",
@@ -1853,7 +1889,8 @@
     "why": "She called Perrin 'no louder than she would across a table', and in the chapel the quietly spoken names visibly reach people, with no stated difference."
    }
   ],
-  "note": "The TI-2 finding is a close corollary of the Q1 problem (cost absent from the choice rather than from the calls) but is listed as a separate finding."
+  "note": "The TI-2 finding is a close corollary of the Q1 problem (cost absent from the choice rather than from the calls) but is listed as a separate finding.",
+  "response": "recommended"
  },
  {
   "audit": "sff-worldbuilding",
@@ -1872,7 +1909,8 @@
     "why": "'Every name cost the caller a tooth' sits against 'Dorrit said each one back quietly, to feel how it sat' with people reacting as if reached."
    }
   ],
-  "note": "Heavily hedged (the crust 'may be the intended trace', 'may well be deliberate withholding') but stated as a Could-Fix finding at the calls and the morning after."
+  "note": "Heavily hedged (the crust 'may be the intended trace', 'may well be deliberate withholding') but stated as a Could-Fix finding at the calls and the morning after.",
+  "response": "recommended"
  },
  {
   "audit": "sff-worldbuilding",
@@ -1891,7 +1929,8 @@
     "why": "The passage says 'Every name cost the caller a tooth' and then has Dorrit say each name back while the person looks up 'startled, as if a hand had been laid on the back of the neck', with nothing distinguishing this from calling."
    }
   ],
-  "note": "Hedged as possibly deliberate restraint, but kept as a Could-Fix finding in the list."
+  "note": "Hedged as possibly deliberate restraint, but kept as a Could-Fix finding in the list.",
+  "response": "recommended"
  },
  {
   "audit": "sff-worldbuilding",
@@ -2001,7 +2040,8 @@
   "target_severity": "Must-Fix",
   "target_quote": "After a third late mail that should cost her the contract and call in the loan within fourteen days, she is still carrying the mail in her own boat in January and the story never says why.",
   "other_findings": [],
-  "note": ""
+  "note": "",
+  "response": "recommended"
  },
  {
   "audit": "stakes",
@@ -2013,7 +2053,8 @@
   "target_severity": "Must-Fix",
   "target_quote": "Corrie is still carrying the mail on the *Marigold* after a third late stamp that, by the stated terms, should have moved the contract to Kemp and called in the loan, and the piece never accounts for it.",
   "other_findings": [],
-  "note": ""
+  "note": "",
+  "response": "recommended"
  },
  {
   "audit": "stakes",
@@ -2025,7 +2066,8 @@
   "target_severity": "Must-Fix",
   "target_quote": "Corrie still carries the mail after a third late stamp that the opening says loses her the contract and calls in the loan on the boat, and the piece never says why.",
   "other_findings": [],
-  "note": ""
+  "note": "",
+  "response": "recommended"
  },
  {
   "audit": "stakes",

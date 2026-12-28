@@ -1,5 +1,7 @@
 # Key: interiority ("Quarry Lane")
 
+**Contested (2026-12-28).** Attention narrowed to the procedure is a plausible reading. The planted feature is there; whether it is a defect is arguable. Scores against this key measure agreement with it. Do not use this pair to justify a stricter rule until a human editor has judged it.
+
 **(a) The flaw.** We live inside Wes's head and body before and after the accident, but while the splitting tree is crushing him he has no thought, feeling or pain on the page: only what he, Ollie and the tree do, one move after another. Nothing in the text says or suggests that he has gone blank.
 
 **(b) Where it shows (flawed.md).** From "The split ran down past his boots." to "It turned a little, one way and then the other, and stayed where it was." Plainest places:

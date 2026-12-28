@@ -1,13 +1,14 @@
 # Planted-flaw test of the last seventeen untested audits, 2026-12-23
 
-**Result.** Eight of the seventeen found the planted flaw in every run, and three more found it in two of three. Five are
-weak: Erotic Content, Fan Fiction Conversion, Grimdark, Interiority Preservation and Supernatural Horror never reported it as a problem in six
-runs each. Narrative Decision was run but is not counted, because its own rules put the test passage out of scope. On the clean twins no report
+**Result.** Eight of the sixteen counted audits reported the planted flaw in every run, and three more did in two of three. Five are
+weak: Erotic Content, Fan Fiction Conversion, Grimdark, Interiority Preservation and Supernatural Horror. In six runs each they described the
+gap every time and never recommended the change the key asked for. Narrative Decision was run but is not counted, because its own rules put the test passage out of scope. On the clean twins no report
 named the planted flaw, and none made an invented or overstated Must-Fix or Should-Fix finding.
 
 This follows [the first ten](../audit-planted-flaws-20261222/README.md) and [the second ten](../audit-planted-flaws-2-20261222/README.md).
-Of the 43 specialized audits, all but Narrative Decision now have at least one recorded test. Audit text tested: apodictic `0ea0900` (v2.20.0 content), without the fixes in
-draft PRs 510 and 516.
+Of the 43 specialized audits, all but Narrative Decision now have at least one recorded test. Audit text tested: apodictic `0ea0900` (v2.20.0 content), without the fixes to
+Character Architecture, Scene Turn and Female Interiority that reached main on 2026-12-26 ([first retest](../audit-fix-retest-20261222/README.md),
+[second retest](../audit-fix-retest-2-20261222/README.md)).
 
 ## Per audit
 
@@ -42,18 +43,36 @@ so they are not counted against the audits here. One of the sixteen sits in a li
 One Supernatural Horror run lists the total restoration as a Could-Fix, then says leaving it can be defended. It was first scored as a hit. The
 pair's key counts an optional note as partly, so it was corrected on 2026-12-24.
 
+## Noticing, recommending and severity
+
+Every one of the 63 counted audit runs on flawed passages discussed the planted spot. What they did with it:
+
+| What the report did | Runs |
+| --- | --- |
+| Listed or plainly stated the planted flaw | 30 (15 Must-Fix, 8 Should-Fix, 1 Could-Fix, 6 from audits that give no severity) |
+| Listed only a milder, related Could-Fix at that spot | 5 (Supernatural Horror 2; Persona Divergence, POV Voice, Reception Risk, one each) |
+| Discussed the spot and cleared it | 28 (Erotic, Fan Fiction, Grimdark and Interiority 6 each, Supernatural Horror 4) |
+
+The split was made on 2026-12-28 from the scorer's saved quotes and notes, by the session that ran the test, with no second reader.
+It is the `response` field in `SCORES.json`. The hit, partly and missed scores are unchanged and measure agreement with each pair's key.
+
+**One contested pair.** In Interiority Preservation pair 1 the climber's thoughts do vanish, but a later outside reader found that attention
+narrowed to the procedure is also a fair reading. [The second report](../audit-planted-flaws-2-20261222/README.md) lists the other four contested pairs. Without this one the
+total is 30 of 60.
+
 ## The weak audits against a plain edit
 
 One Sonnet 5.6 run on each of the ten flawed passages for the five weak audits was asked only for a developmental edit. It
 hit 3 of 10 (5 partly, 2 missed) and made one overstated Must-Fix.
 
-- **Fan Fiction:** the plain edit caught it on both passages at Should-Fix. The audit caught it in none of six, so here the audit does worse than no audit.
+- **Fan Fiction:** two plain edits, one per passage, recommended a revision at Should-Fix. Six audit runs on the same passages accepted the omission. Two plain runs
+  are too few to say the audit does worse than no audit.
 - **Grimdark:** one of two, as a Could-Fix.
 - **Erotic Content, Interiority, Supernatural Horror:** none of two each. The model's own taste may be part of those misses.
 
 That is one plain run per passage, and none on clean twins.
 
-## Why the weak ones missed
+## Why the weak ones did not list it
 
 The pattern is the one from the first two reports: the report sees the spot, then decides it is deliberate. In all 30 weak-audit
 runs on flawed passages the report wrote down the gap itself.
@@ -63,7 +82,7 @@ runs on flawed passages the report wrote down the gap itself.
 - **Grimdark.** "The cost has not been dropped: the reader carries it into the lamp room and the meal." CP-1 asks whether costs persist
   into behavior, relationships or institutions. The reports accepted the reader's memory in place of that.
 - **Interiority.** "No thought, no named fear and almost no bodily feeling ... It does not count as a failure here." The audit allows
-  tunnel vision only "if the text signals the absence". Two reports said it was signalled by the contrast with the calmer scenes around it, which
+  tunnel vision only "if the text signals the absence". Four of the six reports said it was signalled by the contrast with the busier thoughts just before it, which
   an accidental gap has too.
 - **Erotic Content.** "Nobody mentions the night afterward ... The silence is in character." The Removal Test asks what information would be lost, so
   anything learned inside the scene lets it pass, even when no later page uses it.
@@ -72,19 +91,22 @@ runs on flawed passages the report wrote down the gap itself.
 ## Two findings about the measuring audits
 
 - **POV Voice Profile's number did not detect the flaw.** It flags two narrators as collapsed below a distance of 0.5. The collapsed pair measured
-  1.00 and the distinct pair 1.18. As a check, *Huckleberry Finn* cut in two halves and labelled as two narrators measured 0.55 to 0.76 across
-  four sample sizes, so even one narrator is not flagged against himself. Only near-copies fell below the line. Both hits came from the runner reading the chapters. A
+  1.00 and the distinct pair 1.18. As a check, alternating samples of *Huckleberry Finn* labelled as two narrators measured 0.55 to 0.76 across
+  four sample sizes, so one narrator was not flagged against himself. Of the samples tried, only near-copies fell below the line. The two chapter pairs run about 3,200 to 3,400 words
+  per narrator, just above the audit's own floor of about 3,000, where distances are noisy. `MEASUREMENTS.json` has the settings, sample sizes and distances, rerun with the same results on 2026-12-28. Both hits came from the runner reading the chapters. A
   report that trusted the number would say these voices are distinct.
 - **Narrative Decision's rules tell it to stop on a short story.** Without a polarity check from the operator, the audit is to report the limit and
   stop. All six runs stated the limit. Two then stopped, one on each twin, and four went on to describe the features without saying which way they
   lean. Stopping is what the rules ask for, so it is not a miss, and going on is not a hit. A detection test needs a passage the audit accepts. The
-  labels themselves did separate the twins in all six runs (theme explicitness 5, 5, 5 against 2, 2, 1). The rule says the source paper covers long-form fiction, while the tool's own license text says it covers 61,608 short stories averaging
+  labels themselves did separate the twins in all six runs (theme explicitness 5, 5, 5 against 2, 2, 1; all six label sets are in `MEASUREMENTS.json`). The rule says the source paper covers long-form fiction, while the tool's own license text says it covers 61,608 short stories averaging
   4,753 words. One of these is wrong.
 
-## Proposed fixes (not written or tested)
+## Proposed fixes
+
+None of these is on main as of 2026-12-28.
 
 1. **Interiority Preservation:** to call a blank scene intentional, quote the line that registers it (contrast with calmer scenes does not count). Without one, list it as Should-Fix. The same change
-   took Female Interiority from 0 of 6 to 6 of 6 with no false alarms (draft PR 516), so this is the best bet.
+   took Female Interiority from 0 of 6 to 6 of 6 with no false alarms (on main since 2026-12-26), so this is the best bet.
 2. **Fan Fiction Conversion:** when an emotional turn rests on a past event or a named bond, quote the line that tells the reader what it was. If there is none,
    rate it "Assumed" and list it as Should-Fix. Only text that makes the withholding part of the story counts as intrigue.
 3. **Grimdark:** for each grave harm the lead does or orders, quote a later line where a person, bond or place is different for it. A parallel or
