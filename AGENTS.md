@@ -194,7 +194,7 @@ the fragments into a dated `## vX.Y.Z` section at release time (and deletes them
 - **Batch reviewed drafts into a `train/` branch** with `--no-ff` merges of their
   exact reviewed heads, mark the train PR ready, and merge it with a merge
   commit once CI is green. Never squash. Delete the train branch after merge.
-- **Codex 5.5 is the standing PR reviewer; don't merge out from under it.** Make
+- **Codex is the standing PR reviewer; don't merge out from under it.** Make
   the obvious fixes, then let its pass run. If only one agent has reviewed or a
   comment is unresolved, hold.
 - **Monday train (trial through 2027-01-18).** While the owner's approval is active,
