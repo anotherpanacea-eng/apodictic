@@ -223,6 +223,8 @@ For Cowork Desktop, use the marketplace's update control in the Customize panel.
 
    **Expect some findings to change between runs.** We ran APODICTIC five times on each of two novels using Claude Opus 5.6. We checked each Must-Fix finding against the other four runs. The same problem came up in 70% of comparisons and was rated Must-Fix in 55%. Agreement alone can't tell you whether a finding is right. Check each one against your own read before a big revision. ([Full result](evals/results/same-book-five-times-20261222/README.md))
 
+   **Not writing in English?** APODICTIC has been tested on short pieces in Italian, Spanish, French and German: it writes back in your language and nearly always quotes the text exactly (two German quotations had a wrong word), though some headings stay in English and you should double-check its advice on grammar and on older styles. Its automatic prose measurements are built for English, so ignore those scores in other languages. ([Full result](evals/results/non-english-20261223/README.md))
+
 5. **Decide what's next.** The letter ends by pointing you onward — a focused `/audit`, revision planning with `/coach`, or a submission-readiness check with `/ready`. For arguments, the usual next steps are `/audit argument-red-team` or `/audit argument-evidence`, and `/research citation-verifier` before anything goes out.
 
 Not sure where to begin? Just `/start`. When in doubt, that's the front door.
