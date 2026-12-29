@@ -123,12 +123,12 @@ Audit-internal scales (AIC Spot/Pattern/Systemic, Reception Note/Flag/Alert, Red
 
 Before logging a finding about how a story is told, name the kind of narration from the contract and the text: a witness remembering, a frame, a commenting or omniscient narrator, close third, an older or pastiche style. Showing before telling, holding back what is coming and hiding the narrator's opinion are the habits of one kind of modern fiction. They are not general rules.
 
-- **A habit of the mode is not a fault.** A remembering or commenting narrator may judge, sum up, or give the outcome before the scene. "The reader learns it early" or "the verdict comes before the image" is not enough for a finding. Log one only when you can quote what the scene or sentence still had to deliver and show that the text has used it up.
-- **Keep the time of telling apart from the time of events.** A narrator who looks back may know what they learned later. Call knowledge unsourced only when no one could have told them.
-- **Ask who the ending is about.** A secondary figure may stay a sketch. Thinness is a fault only when the text asks the reader to feel something for that figure, not for the person who loses them.
+- **A habit of the mode is not a fault.** A remembering or commenting narrator may judge, sum up, or give the outcome before the scene. "The reader learns it early" or "the verdict comes before the image" is not enough for a finding. Log one when evidence in the text shows what the telling costs the reader, such as lost suspense, discovery or feeling. Explanatory endings get the same test, in every audit: commentary that adds meaning is part of the voice; commentary that only repeats or flattens the scene is a fault.
+- **Judge knowledge by the established point of view.** Ask what the narrator can know at that point in the telling. A narrator who looks back may plausibly have learned things later. A narrator in the moment may not.
+- **Ask who the ending is about.** A secondary figure may stay a sketch. Flag thinness when it weakens what the figure does in the story or the effect the ending is meant to have.
 - **The mode does not excuse a failure on its own terms.** A summary that empties the scene after it, a comment that contradicts what is shown, or a narrator who knows what no one could know keeps its full severity. So does any fault that would remain in the best work of that kind.
 
-If the mode answers the finding, drop it. If a real doubt is left, put it as a question under Author Decisions, not as a Should-Fix.
+Before logging, discard an objection the mode explains, and put an open question about the author's intent under Author Decisions. Where there is evidence of harm, log the finding and set severity and confidence separately. Once a finding is logged, the usual rules apply to it: Deficit Lock, refutation and the underdiagnosis triggers.
 
 ## Severity Honesty Protocol (v0.4.14.3)
 

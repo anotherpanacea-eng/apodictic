@@ -128,9 +128,9 @@ These are faults in the edit's judgement more than in the language rule, so a se
 | With the rule, run b | left to the author | Should-Fix | only as a hostile reader's objection | 1 |
 | With the rule, run a | left to the author | Could-Fix | not raised | 0 |
 
-- **Run b is the fair test.** It reported seeing nothing about the story or the change beforehand. It is one run. The finding it kept is the one the outside reader called arguable, and it quotes the earlier lines that already say what the last sentence explains.
+- **Run b reported no prior exposure.** It had seen nothing about the story or the change beforehand. It is one run. The finding it kept is the one the outside reader called arguable, and it quotes the earlier lines that already say what the last sentence explains.
 - **Run a is weaker.** It had been shown a note saying a fix to how edits judge older narration was under test.
-- **Real faults are still caught.** A copy was given two planted faults: a summary that empties the confession, and a thought no one could have told the narrator. The edit flagged both as Must-Fix and raised no other serious finding. The rule names those two kinds of fault, which makes them easier to catch.
+- **Both planted faults were caught.** A copy was given two planted faults: a summary that empties the confession, and a thought no one could have told the narrator. The edit flagged both as Must-Fix and raised no other serious finding. The rule names those two kinds of fault, which makes them easier to catch.
 - **Six more runs of the unaltered story don't count.** Four used the new rule and two the old wording. None raised a serious finding, but the four that were asked had been shown the outside reader's verdict, and the other two probably had. The old wording did as well as the new under those conditions, so they show nothing about the rule.
 
 Only one story in one language was tried, and no outside reader has read the new letters.
