@@ -125,13 +125,22 @@ These are faults in the edit's judgement more than in the language rule, so a se
 | Italian story, full edits | Told too early (line 77) | Ending explains itself (line 117) | Son too thin | Should-Fix in total |
 | --- | --- | --- | --- | --- |
 | Before the rule, three runs | Should-Fix in all three | Should-Fix in all three | Should-Fix in one | 5, 2 and 3 |
-| With the rule, run b | left to the author | Should-Fix | only as a hostile reader's objection | 1 |
-| With the rule, run a | left to the author | Could-Fix | not raised | 0 |
+| First wording, run b | left to the author | Should-Fix | only as a hostile reader's objection | 1 |
+| First wording, run a | left to the author | Could-Fix | not raised | 0 |
 
-- **Run b reported no prior exposure.** It had seen nothing about the story or the change beforehand. It is one run. The finding it kept is the one the outside reader called arguable, and it quotes the earlier lines that already say what the last sentence explains.
+- **Run b reported no prior exposure** to the story or the change. It is one run. The finding it kept is the one the outside reader called arguable, and it quotes the earlier lines that already say what the last sentence explains.
 - **Run a is weaker.** It had been shown a note saying a fix to how edits judge older narration was under test.
 - **Both planted faults were caught.** A copy was given two planted faults: a summary that empties the confession, and a thought no one could have told the narrator. The edit flagged both as Must-Fix and raised no other serious finding. The rule names those two kinds of fault, which makes them easier to catch.
 - **Six more runs of the unaltered story don't count.** Four used the new rule and two the old wording. None raised a serious finding, but the four that were asked had been shown the outside reader's verdict, and the other two probably had. The old wording did as well as the new under those conditions, so they show nothing about the rule.
+
+**Final wording.** A review by Codex found places where the first version could have excused real faults: suspense lost by telling early, a narrator in the moment knowing too much, a thin figure whose actions need a motive. The rule was reworded, approved on a second look, and tested again with two new edits. Both editors reported seeing nothing about the story beforehand; they were not asked about the rule.
+
+| Final wording, one full edit each | Told too early (line 77) | Ending (line 117) | Son too thin | Must-Fix / Should-Fix |
+| --- | --- | --- | --- | --- |
+| The story | considered and dropped, citing the narrator who remembers | two Should-Fix: it states the unhappiness a third time, and it uses the death as proof of a verdict | not raised | 0 / 2 |
+| The copy with two planted faults | the planted summary is a Should-Fix; the plain announcement is defended | Should-Fix | not raised | 1 / 2 |
+
+The two findings the outside reader called wrong stay gone, and both planted faults are still caught, though the emptying summary is now Should-Fix instead of Must-Fix. The arguable note on the ending is as strong as it was before the rule, and the number of Should-Fix findings on the story is no lower than in the mildest earlier run.
 
 Only one story in one language was tried, and no outside reader has read the new letters.
 
