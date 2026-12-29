@@ -119,6 +119,17 @@ Audit-internal scales (AIC Spot/Pattern/Systemic, Reception Note/Flag/Alert, Red
 
 ---
 
+## Judge Narration by Its Own Mode
+
+Before logging a finding about how a story is told, name the kind of narration from the contract and the text: a witness remembering, a frame, a commenting or omniscient narrator, close third, an older or pastiche style. Showing before telling, holding back what is coming and hiding the narrator's opinion are the habits of one kind of modern fiction. They are not general rules.
+
+- **A habit of the mode is not a fault.** A remembering or commenting narrator may judge, sum up, or give the outcome before the scene. "The reader learns it early" or "the verdict comes before the image" is not enough for a finding. Log one only when you can quote what the scene or sentence still had to deliver and show that the text has used it up.
+- **Keep the time of telling apart from the time of events.** A narrator who looks back may know what they learned later. Call knowledge unsourced only when no one could have told them.
+- **Ask who the ending is about.** A secondary figure may stay a sketch. Thinness is a fault only when the text asks the reader to feel something for that figure, not for the person who loses them.
+- **The mode does not excuse a failure on its own terms.** A summary that empties the scene after it, a comment that contradicts what is shown, or a narrator who knows what no one could know keeps its full severity. So does any fault that would remain in the best work of that kind.
+
+If the mode answers the finding, drop it. If a real doubt is left, put it as a question under Author Decisions, not as a Should-Fix.
+
 ## Severity Honesty Protocol (v0.4.14.3)
 
 LLMs have a documented tendency to soften negative findings in editorial analysis. This manifests as:
