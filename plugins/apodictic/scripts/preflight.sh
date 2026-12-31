@@ -177,7 +177,7 @@ $(sample_pov "End (lines ${END_START}-$((END_START+200)))" "$END_START" 200)
 - **Standard-context mode (<1M tokens):** ${RECOMMENDED_MODE_STANDARD}
 - **Triage subagent max_turns:** ${TRIAGE_MAX_TURNS}
 - **Large-context threshold:** single-agent if estimated load < 600K tokens; sequential otherwise
-- **Standard-context thresholds:** <100K words → sequential; >100K → swarm (hybrid only on author request)
+- **Standard-context thresholds:** <100K words → sequential; ≥100K → swarm (hybrid only on author request)
 - **max_turns formula:** ceil(total_lines / 500) + 20
 
 ## Notes

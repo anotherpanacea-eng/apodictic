@@ -56,7 +56,7 @@ The standard intake axis model applies, but with pre-filled values:
    - If yes → include in Pass 11 assessment; test compression fidelity
    - If no → generate compression test from manuscript (can the book's identity be captured in pitch-length form?)
 
-3. **Execution mode:** Offer per §2b of `intake-router-runtime.md`. Submission readiness defaults to the standard read (single-agent on large-context hosts, sequential on standard-context hosts) and does not offer swarm. Swarm is offered, with its cost, only past the token-fit floor or when Q3/Q4 fires, and runs only on the writer's pick; it also runs when the writer asks for it by name. Hybrid runs only if the writer asks for it.
+3. **Execution mode:** Offer per §2b of `intake-router-runtime.md`. Submission readiness defaults to the standard read (single-agent on large-context hosts, sequential on standard-context hosts) and does not offer swarm. Where the standard single-agent read fits, swarm is never offered. On other hosts it is offered, with its cost, only when swarm is the token-fit floor (standard-context host, 100,000 words or more) or when Q3/Q4 fires, and runs only on the writer's pick; it also runs when the writer asks for it by name. Hybrid runs only if the writer asks for it.
 
 ### Phase 2: Core DE
 
