@@ -192,6 +192,31 @@ plain edit's (87% against 73%, 81% against 50%). Here all methods were level at 
 **Limits.** One model family planted, read and judged. One judge decided which findings were true. Most readers did not reopen
 scenes, as Step 5 tells them to, so the gain seems to come from the questions.
 
+## Handing readers one scene at a time, 2026-12-31
+
+Not adopted. One reader listed the scenes, fresh readers took up to three each, two more made the whole-script lists, and a
+last one merged and checked. This was compared with the single-reader audit on three new story arcs from commercial games,
+with 36 planted faults, 13 traps and three runs per method and script. Scoring was blind, with two truth judges. The rule,
+set before planting, asked for a gain of at least 10 points that was unlikely to be chance.
+
+| | One scene at a time | Same, without the "Owed" list | Single reader |
+|---|---|---|---|
+| Faults found (of 108 chances) | 71 (66%) | 66 (61%) | 63 (58%) |
+| Serious findings both judges call true | 40% | 40% | 38% |
+| Serious findings a judge calls wrong | 7% | 6% | 14% |
+| Traps hit (of 39) | 1 | 1 | 1 |
+| Tokens per script | 344,000 | about 287,000 | 98,000 |
+
+The gain could be chance (p = 0.43). Three single readings of a script cost less than one of these and found 75% of the
+faults between them, before the work of merging three reports. The audit now offers repeat readings when an author wants a
+thorough check, and tells the reader to reopen the script at each finding. That second change is borrowed from the last
+reader's check, which may explain the fewer wrong findings. It is untested in a single reading.
+
+The "Owed" list accounts for 5 of the 71 finds, 4 of them weakened setups. It stays, since it costs a few lines.
+
+**Limits.** Three scripts. The judges differ widely: one calls 43% of serious findings true, the other 73%. These faults were
+chosen to be harder than those above, so the two tables can't be compared.
+
 ## The development edit again, 2026-12-31
 
 A fresh Opus 5.6 ran the same edit with the changes above and the new Step 5. Both letter gates cleared, after three

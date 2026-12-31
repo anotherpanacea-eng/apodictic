@@ -255,11 +255,13 @@ Steps 1 to 5 ask what is wrong. This one asks what could be better. Load `refere
 
 ## Before you write a finding
 
-Genuine quotes can still mislead. For each finding, check three things:
+Genuine quotes can still mislead. For each finding, reopen the script at its lines and check three things. Drop or soften what doesn't survive.
 
 1. **Who says it?** A menu line belongs to the player, and a log entry to the hero.
 2. **What comes next?** Read the lines after your quote. A reply you missed may answer the complaint.
 3. **What must the player have done, and be carrying, to see it?** Say so, and say how narrow that is.
+
+**A second reading finds more.** One pass over a long script misses faults, and a fresh pass misses different ones. When the author wants a thorough check, offer to repeat the whole audit in one or two fresh sessions that haven't seen the first report, then merge the findings. Say that this multiplies the cost. Splitting the script scene by scene among several readers costs more and hasn't been shown to do better.
 
 ---
 
