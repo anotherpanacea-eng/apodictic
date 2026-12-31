@@ -212,6 +212,17 @@ Compare story and mechanics only when the author supplied a rule, reward, object
 
 ---
 
+## Step 5: Read for craft
+
+Steps 1 to 4 ask what is wrong. This one asks what could be better. Load `references/genre/game-writing-lessons.md` and use each lesson's *Reviewer* line on the scenes that carry the most weight. Most lessons will not apply.
+
+- A lesson may point to a named flag. If that flag's own test is met, report it as a finding.
+- Otherwise it is a **craft opportunity**: no severity, no code, never in the findings ledger. Name the lesson, the place, and what the scene could gain. Give at most five, strongest first.
+- Name places where the script already makes one of these moves well. Those belong under "What works."
+- Skip a lesson where its *Where it fails* line fits. Never report that a script lacks a move.
+
+---
+
 ## Severity
 
 | Severity | When |
@@ -286,9 +297,10 @@ Write `[Project]_Audit_Game_Writing_[runlabel].md`:
 3. **Structure,** named and described in a short paragraph.
 4. **What works.** Specific strengths to protect, with quotes. Include choices and small texts.
 5. **Findings,** ordered by severity then reach. Each has: flag and name; location (file, node or string ID); quote (25 words or fewer per passage); the route that shows it; evidence level; why it matters to the player; class of repair.
-6. **Questions for the author,** where missing material decides the answer.
-7. **Questions for a playtest.** Up to five, specific enough to observe.
-8. **Checked and cleared.** A line each for patterns that look like faults here and are not.
+6. **Craft opportunities,** up to five (Step 5), each with its lesson number, so the author can take it up with `/coach learn`.
+7. **Questions for the author,** where missing material decides the answer.
+8. **Questions for a playtest.** Up to five, specific enough to observe.
+9. **Checked and cleared.** A line each for patterns that look like faults here and are not.
 
 In the report, use the plain names. Put codes in parentheses.
 

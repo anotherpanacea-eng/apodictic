@@ -1,0 +1,322 @@
+# Game Writing: Fifteen Craft Lessons
+## Version 0.1.0
+*Last Updated: December 2026*
+
+---
+
+## Purpose
+
+What strong game scripts do, for three users of this framework:
+
+- **The audit** reads the *Reviewer* lines (`game-writing.md` Step 5).
+- **The development edit** asks the *Editor asks* questions (`../core-editor/references/genre-game.md`).
+- **The coach** teaches one lesson at a time and uses *Coach asks* and *Exercise* (`../revision-coach/references/syllabus.md`, Game writing track).
+
+**Where they come from.** Close reading of 17 commercial game scripts, then an attempt to break each lesson in four of them that had been kept back. Every lesson was narrowed by that test. No players were tested, so "why" is reasoning. Method, evidence and limits: `docs/game-writing-corpus-study.md` in the repository.
+
+**How to use them.** These are moves a writer can make. None is required, and a scene that ignores one is not at fault for that. Each lesson says where it fails. Read that part before applying it. They come from spoken-style scenes in large story games, so they say nothing about item text, quest logs or parser games.
+
+**Exercises** ask for the writer's own words on the writer's own pages. Never fill one in. If the writer finds something better by breaking the instructions, that counts. For a brain break, use the same move on two people the writer invents.
+
+---
+
+## Options and replies
+
+### G1. Give each option one reply that only it could get
+
+**The move.** Answer the option first, with a line that would make no sense under its neighbor. Then let the other person go back to what they already wanted to say, and join the branches there.
+
+**Why.** The first reply is where players check whether they were heard. After that, someone returning to their own concern reads as character, and the join hides itself.
+
+**Where it fails.** Small practical exchanges, real forks, and scenes where the hero's own line is the payoff.
+
+**Reviewer.** Swap the first replies of two options. If nothing breaks in a scene about character, note it. A joining line that fits only one of the answers is ST-1. Leave the join itself alone.
+
+**Editor asks.** After each choice, what does this person say that they would have said anyway?
+
+**Coach asks.** If I moved this reply under the other option, would anyone notice?
+
+**Exercise (20 min).** Take one menu that rejoins. Write one new reply line per option, then one joining line about the speaker's own business. *It worked if* someone who sees only the replies can match each to its option.
+
+**Example.** In *Pillars of Eternity*, the player decides who a condemned heretic once was to them. Mentor, lover and sister each draw a reply only that answer could get. All meet again at the warning the speaker came to deliver.
+
+### G2. If options must share a reply, let the speaker be busy with something else
+
+**The move.** Base the shared line on what already fills the speaker's mind: grief, a story, an errand.
+
+**Why.** A neutral shared reply tells players their choice was decoration. A preoccupied speaker explains why the answer didn't land.
+
+**Where it fails.** Options that commit the hero to different things, or that hurt someone. Used often by one speaker, it turns into deafness.
+
+**Reviewer.** Note a shared reply only when it is neutral and the options differ in stance or commitment. Sharing is common and is no fault by itself.
+
+**Editor asks.** Where two answers get one reply, what is this person too busy with to notice the difference?
+
+**Coach asks.** What was she thinking about before he spoke?
+
+**Exercise (15 min).** Find a shared reply. Finish this: "She says this either way because she can't stop thinking about ___." Rewrite the reply from the blank. *It worked if* the line sounds right after each option and wrong in another character's mouth.
+
+**Example.** In *Pillars of Eternity*, a priest asked about his goddess gets a yes, a no or an unsure from the player. He argues with himself in the same words each time, because the doubt was never about the player.
+
+### G3. A label may hide wit. It may not hide harm or a promise
+
+**The move.** With short labels, let the spoken line surprise with humor, detail or tactics. Put any insult, threat, promise, or act done to someone on the label.
+
+**Why.** The label is the player's decision and the line is the performance. Repeating the label wastes the performance. Changing the act cancels the decision.
+
+**Where it fails.** Games that show the full line, and harmless pranks. A strongly defined hero may add a reason of their own. A hero the player owns may not.
+
+**Reviewer.** For each label, ask who is hurt or promised something in the spoken line, and whether the label says so (CH-2). An added motive for a player-owned hero is CH-6. Leave added jokes, facts and length alone.
+
+**Editor asks.** May the hero have reasons the player did not pick?
+
+**Coach asks.** If players regret this line, will they blame themselves or the label?
+
+**Exercise (20 min).** For ten options, write two notes: what I do and to whom, and what I am keeping back. Show someone the labels and ask for the first note. *It worked if* they get nearly all of them, and the second note is not always blank.
+
+**Example.** In *The Witcher 3*, an option that sounds like steadying a grieving father turns into telling him how contemptible he looks. A harsher option nearby says plainly what it is, and is fair.
+
+### G4. When the deed is fixed, let the player choose the account of it
+
+**The move.** Let the hero explain, admit, soften, boast or lie, to someone with a stake in the answer.
+
+**Why.** An account does something to its hearer. Players judge themselves by it even when the game keeps no score.
+
+**Where it fails.** When nobody present cares, or when a lie would be contradicted later by a game that can't remember it.
+
+**Reviewer.** In a menu with a fixed outcome, see whether the options differ only by adverb: angrily, sadly, kindly (CH-5 if the scene treats the choice as weighty). Leave puzzles, jokes and small talk alone.
+
+**Editor asks.** Where the plot decides what the hero does, what is left for the player to decide?
+
+**Coach asks.** She has to do it. What can the player choose to tell him about it?
+
+**Exercise (20 min).** Take a menu with one outcome. For each option, finish "By saying this I am ___-ing her." Rework any option where only an adverb fits. *It worked if* every blank holds a different verb.
+
+**Example.** In *Star Wars: Knights of the Old Republic*, the player sells a keepsake for a widow, who asks what it fetched. They can tell the truth, keep the money, or name a higher price and quietly make up the difference.
+
+### G5. If you offer silence, have someone read it
+
+**The move.** Someone interprets the silence, misreads it, acts on it or fills it.
+
+**Why.** Silence is the one answer whose meaning the player doesn't control. Seeing it used shows that the other person has a mind of their own.
+
+**Where it fails.** Shared rest, group scenes, and silence that simply means "go on."
+
+**Reviewer.** Note a silence that gets the same reply as a spoken option at a tense moment. Leave quiet between friends alone.
+
+**Editor asks.** When the hero says nothing, what does the other person decide it means?
+
+**Coach asks.** She doesn't answer. What does he think that means, and is he right?
+
+**Exercise (15 min).** Write the listener's private thought after the silence, beginning "So they…". Then write what they say because of it. *It worked if* the line could not follow any spoken option.
+
+**Example.** In *Disco Elysium*, the player tells a woman that her husband is dead. If the player goes quiet, she fills the gap by asking how it happened, and the hard part of the scene begins.
+
+### G6. An impatient option must change something
+
+**The move.** Give the player who says "get to the point" a shorter route, or a speaker who refuses to be hurried.
+
+**Why.** The option admits that the scene may drag. If the same speech then plays, the player's impatience was noticed and ignored.
+
+**Where it fails.** When the short route would hide a fact the player needs. State that fact on both.
+
+**Reviewer.** Trace each impatient option to its next line. The same speech with no acknowledgment is a finding (CH-3). A refusal that shows who holds the power is fine.
+
+**Editor asks.** Can an impatient player move faster, and what do they lose?
+
+**Coach asks.** He says hurry up. Does she, and what does that tell us about her?
+
+**Exercise (15 min).** Write two answers to one impatient line: a true short version that drops something the player may later wish they had heard, and a refusal. Keep the better one. *It worked if* the polite and rude routes now differ by something you can point to.
+
+**Example.** In *Pillars of Eternity II*, cutting a governor short makes him remark on it and jump to his ship problem. The guest who listens hears two more topics first.
+
+---
+
+## Talk that informs
+
+### G7. Let the player be wrong, and make the correction worth having
+
+**The move.** Offer a plausible wrong conclusion as an option. Put the key fact, or the thing the speaker is touchy about, in the correction.
+
+**Why.** A guess commits the player, so the answer arrives as a result. The correction also says what is *not* true, which a flat explanation loses.
+
+**Where it fails.** Urgent instructions, logic puzzles, a hero who would look stupid, and every topic in a row. Strong scripts use it rarely.
+
+**Reviewer.** In a long explanation, look for player lines that only say "go on." Note a wrong guess that gets a bare no. Never require the device.
+
+**Editor asks.** What would a sharp player wrongly believe here, and does anyone put them right?
+
+**Coach asks.** What does your player think is going on at this point, and how are they mistaken?
+
+**Exercise (20 min).** Find your longest explanation. Replace one "tell me more" with a plausible wrong conclusion, and answer it. *It worked if* the plain question would not have got that fact in so few words.
+
+**Example.** In *Mass Effect 3*, a friend describes bringing his father a hard truth. The hero can guess that he was laughed at. He wasn't: his father only listened. One wrong guess shows us the father.
+
+### G8. Hide the first question inside something the speaker already wants to say
+
+**The move.** Open with the speaker's own grumble, boast or apology, and leave one odd detail in it. The detail becomes the player's question.
+
+**Why.** The player asks because something odd was said. The speaker has a reason to talk, so the clue doesn't sound like a noticeboard.
+
+**Where it fails.** Return visits, where a plain list is fine. Summonses and powerful people, who should say it straight.
+
+**Reviewer.** On a first meeting, check whether at least one question grows from what was just said. Check that the goal is also stated plainly once (IN-3). Leave plain hubs alone.
+
+**Editor asks.** Before the player learns there is a job here, what was this person already talking about?
+
+**Coach asks.** What would she be complaining about if the player had never walked in?
+
+**Exercise (20 min).** Take a quest opening. Give the speaker a concern of their own with one detail left unexplained, and turn that detail into the first question. *It worked if* the speech still makes sense with the clue cut out.
+
+**Example.** A *Pillars of Eternity* innkeeper apologizes that there is only cold porridge. Ask why, and the talk leads to a cook who has not come back.
+
+---
+
+## Memory and witnesses
+
+### G9. When someone brings up the past, give them a reason to
+
+**The move.** Make the recalled deed do a job in what the speaker wants now: win a point, set a price, refuse a favor.
+
+**Why.** A line that only shows the game remembered gets checked like a receipt. A line that uses the past has to be answered.
+
+**Where it fails.** Short background lines, and friends checking on the hero. There, noticing is the job. Grief and thanks should not sound tactical.
+
+**Reviewer.** Look for recalls that stop once the fact is stated, in scenes where the speaker wants something. Leave barks, greetings and care alone. Do not ask for a recall everywhere.
+
+**Editor asks.** For each past choice the script brings back, what does the speaker want from the hero at that moment?
+
+**Coach asks.** She remembers what he did. What is she trying to get by saying so?
+
+**Exercise (20 min).** Take one recall line. Write "so" after it and finish the sentence in the speaker's voice. Then write the version for a player who did the opposite, aimed at the same request. *It worked if* both lead into the same next line and neither sounds like the spare.
+
+**Example.** In *Mass Effect 3*, the hero can try to argue a scientist out of a cure, using whatever the player did with his research in an earlier game: saved it or destroyed it. Opposite pasts, same request, same outburst in reply.
+
+### G10. Let the witness have a slant
+
+**The move.** Whoever noticed the deed saw part of it and wants something. Let that show, or let them ask.
+
+**Why.** A log knows everything. The gap between what the player knows and what the speaker believes gives the player something to say.
+
+**Where it fails.** When being truly known is the reward, or when the cause was unclear and needs explaining. If every witness is wrong, it looks like the game's mistake.
+
+**Reviewer.** Note praise or blame that is correct, complete and could come from anyone. If a speaker states a player-owned hero's motive as fact and asks for a reply, check that the player can disagree (CH-6).
+
+**Editor asks.** What did each witness see, what were they told, and what are they guessing?
+
+**Coach asks.** What does he get wrong about what she did, and why would he want to?
+
+**Exercise (20 min).** Take one reaction to the hero's deed. List what this witness saw, heard and guessed. Rewrite the line from that list, with one reasonable wrong guess. *It worked if* you at once want to give the player a reply.
+
+**Example.** In *Dragon Age: Inquisition*, the player can share a private baking scene. Later the barkeep knows only that his dough is missing, and he blames thieves.
+
+### G11. Give a character a fixed name for the hero, then change it once
+
+**The move.** Set one form of address early. Replace it when the character's view changes, and let nobody comment.
+
+**Why.** The habit builds an expectation cheaply over hours. Players hear the new word as a change of heart. Simply dropping the habit goes unnoticed, so replace it.
+
+**Where it fails.** Short games, where the habit has no time to set. Characters who never change.
+
+**Reviewer.** If a character has a fixed name for the hero, check where it changes. An unmarked change at an ordinary moment may be a slip in voice (FV-5, as a question). Never require a change.
+
+**Editor asks.** What does each main character call the hero at the start, and at the end?
+
+**Coach asks.** What does he call her when he has stopped pretending?
+
+**Exercise (20 min).** Pick one character. Choose their name for the hero and the one scene where it changes. Write the line. *It worked if* someone who has read three earlier scenes notices without being told.
+
+**Example.** In *Hades*, the father calls his son by the same belittling word all through the game. After the ending he begins to say it, stops, and uses his name.
+
+---
+
+## Tests and repeats
+
+### G12. Write the losing attempt as its own line
+
+**The move.** Give the hero different words for failing than for winning, and have the refusal answer those words.
+
+**Why.** Players see why it failed. A hidden number becomes a mistake a person made, and the listener seems to be listening.
+
+**Where it fails.** Physical tests, games that promise to speak the exact option text, and free choice of evidence, where some fallback text is unavoidable.
+
+**Reviewer.** Cover the winning branch. Could this refusal be pasted under any other failed line? Note it on tests that matter. Short failures are fine.
+
+**Editor asks.** When the hero fails to persuade, what did they say wrong?
+
+**Coach asks.** What does he say that costs him this argument?
+
+**Exercise (25 min).** Take one persuasion test. Write the winning line so it names something the listener cares about. Write the losing line with the same aim and no such grip. Then let the listener turn down the weak word itself. *It worked if* a reader can say why it failed without being told there was a test.
+
+**Example.** A *Fallout: New Vegas* shopkeeper gives supplies to a hero who points out what he stands to lose. The failed version offers him a possible reward from bandits, and he throws the uncertainty back.
+
+### G13. If winning and losing meet, change who gets the credit
+
+**The move.** Let someone else make it work on a fail, and let a person who gains or loses by that say so.
+
+**Why.** Players care what a scene says about them as well as what they got. Being rescued, pitied or laughed through the door differs from winning, and costs a few lines.
+
+**Where it fails.** When the player was told that the outcome itself was at stake. Then this reads as a cheat (CH-1).
+
+**Reviewer.** Finish "it worked because ___" for the pass and for the fail. The same person in both blanks, with nobody remarking on it, is worth a note on a test that matters. Leave the shared outcome alone.
+
+**Editor asks.** If the hero fails here and the story goes on, who saved it, and who will mention it?
+
+**Coach asks.** They get in either way. Who will never let him forget how?
+
+**Exercise (20 min).** Take one test with a shared outcome. Name who makes it work on a fail. Give that person, or a rival, one line claiming or withholding the credit. *It worked if* a reader can tell from that line which way the test went.
+
+**Example.** In *Hades*, a vain champion meets the hero again after their first fight. If he won, he boasts and the hero makes excuses. If he lost, he says the hero has shamed the contest. The next fight begins the same way.
+
+### G14. Change something each time a thing repeats
+
+**The move.** Give each return of a joke, phrase or encounter a new job, a new fact or a new partner.
+
+**Why.** A repeat that brings something new makes players compare it with the last one. A repeat that brings nothing teaches them to skip.
+
+**Where it fails.** Working lines heard dozens of times in a fight, which should be short and plain. Characters whose sameness is the point.
+
+**Reviewer.** Collect every use and label what each does. Raise RP-2 or RP-3 when job, fact and partner are all the same. Never flag by count alone.
+
+**Editor asks.** The last time we hear this, what does it mean that it did not mean the first time?
+
+**Coach asks.** What does this line do the third time that it did not do the first?
+
+**Exercise (25 min).** List every use of one running line. Mark each as threat, plea, joke, apology, comfort and so on. Rewrite one to do a job nobody else on the list does. *It worked if* the new use is funnier or sadder for someone who has seen the others.
+
+**Example.** In *Ace Attorney*, a detective's shrinking pay is a threat, then his reason to withhold a clue, then a poor man's tiny bet. At last he spends it on dinner for everyone.
+
+---
+
+## Company
+
+### G15. If a wronged character still helps, let them say why
+
+**The move.** Give them one clause with a reason of their own, separate from what the plot needs.
+
+**Why.** Players are already asking why this person is still here. Unanswered, the anger looks fake and threats look empty. Answered, the help itself becomes tense.
+
+**Where it fails.** Habitual quarrels, and characters whose whim is the point. If they could really leave or refuse, let them.
+
+**Reviewer.** For each wronged character who still helps, look for the words that say why (FV-8). Make it a question if another scene could hold the reason. Leave gruffness that is only manner alone.
+
+**Editor asks.** Who has good cause to walk away from the hero, and why don't they?
+
+**Coach asks.** If that reason vanished tomorrow, what would she do to him?
+
+**Exercise (15 min).** Find an angry line from someone who goes on helping. Add one clause with a reason of their own. Then have them refuse one small thing. *It worked if* the help now feels as if it could run out.
+
+**Example.** In *Pillars of Eternity II*, the player may have killed a ruler's brother. She still opens the council, because she believes the gods ask it of her, and says her halls are closed to the player from then on.
+
+---
+
+## Smaller moves
+
+Thinner evidence. Offer them as ideas, never as findings.
+
+- Ask a smaller version of the final question early, and let the ending quote the answer.
+- Let someone who will pay for a choice be heard just before it.
+- When optional talk yields a fact about someone, let the player say it to them.
+- Where the order of scenes is unknown, keep the changing fact in one line, and never say "last time" unless the game can prove it.
+- A win by threat, shame or lying can leave a bill to pay later.
+- A clock can end a list of questions, if it is an event the player can see.

@@ -68,3 +68,22 @@ route. The checkers called one finding in 166 wrong, so they may be lenient.
 **Changed after this test, and not rerun.** A route given as evidence must be possible at every step. ST-6 becomes a
 Question when unsupplied material could hold the response. A plain contradiction is at least Should-Fix. "Required" is
 defined for games that draw scenes from a pool.
+
+## Craft problems, 2026-12-31
+
+A second set of private samples from three more commercial games. This time the 24 plants were faults of craft, written in
+fluent prose (flat choices, a lost voice, vague directions, soft setups), with 12 decoys marked in the untouched text.
+Twelve fresh Opus 5.6 readers, one per cell. The scorer did not know which method wrote a finding.
+
+| | With the audit | Plain edit |
+|---|---|---|
+| Planted craft problems found (of 24) | 15 | 15 |
+| Must-Fix and Should-Fix findings judged true | 38 of 47 (81%) | 44 of 88 (50%) |
+| Decoys flagged (of 24 chances) | 0 | 1 |
+
+**What this shows.** The audit finds no more craft problems than a plain edit. It raises about half as many serious
+complaints, and more of them hold up. It missed both flat choices, both vague directions, two of three softened setups and
+the one reaction out of proportion.
+
+**Changed after this test.** CH-5, IN-3, IN-5 and FV-5 were widened. FV-7 (Unearned Payoff) and FV-8 (Wrong Size) are new.
+Something that merely seems absent from partial material is now a Question, and this overrides the gates.

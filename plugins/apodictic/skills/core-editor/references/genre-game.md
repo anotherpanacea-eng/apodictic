@@ -46,6 +46,7 @@ STORY GENRE: [horror, SF/F, romance, ... ; loads its own module]
 PLAYER MAY CHANGE: [plot / relationships / character's attitude / order only / nothing]
 GAME RESERVES: [events that happen whatever the player does]
 PROTAGONIST: [defined / player-shaped within limits / blank]
+HERO'S OWN REASONS: [may the hero have motives the player did not pick? yes / no / only where stated]
 CHOICE PHILOSOPHY: [consequences / expression / both / few or none]
 REPLAY: [expected / possible / not designed for]
 DELIVERY: [read / voiced / mixed ; subtitle or box limits if known]
@@ -119,6 +120,14 @@ Fairness means enough has reached the player **on this route**. Repeated clues o
 - **Pass 9 (Theme):** compare theme with supplied rules, never with guessed ones.
 - **Pass 10 (Entity Tracking):** track facts per route. Two routes may contradict each other. One route may not contradict itself.
 
+### Craft questions
+Ask these where they fit, and use the answers in the letter. Each belongs to a lesson in `genre-reader-audits/references/genre/game-writing-lessons.md`, which says why it matters and where it does not apply. An unanswered question is not a finding.
+
+- **Pass 1:** What would a sharp player wrongly believe here, and does anyone put them right? (G7) Can an impatient player move faster, and what do they lose? (G6)
+- **Pass 2:** After each choice, what does this person say that they would have said anyway? (G1) If the hero fails here and the story goes on, who saved it, and who will mention it? (G13)
+- **Pass 5:** For each past choice the script brings back, what does the speaker want at that moment? (G9) What did each witness see, and what are they guessing? (G10) Who has good cause to walk away from the hero, and why don't they? (G15) What does each main character call the hero at the start, and at the end? (G11)
+- **Pass 8:** Before the player learns there is a job here, what was this person already talking about? (G8)
+
 ---
 
 ## Genre-Specific Flags
@@ -145,10 +154,23 @@ The audit defines these in full. During core passes, watch for the ones that bre
 
 ## Coaching Calibration
 
+*Read by the Revision Coach (`/coach`) only. Rules for both fields: `docs/genre-module-template.md` §Coaching Calibration.*
+
+**Ordering lean:** `standard`
+
+**Stuck-point lean:** `standard`
+
+---
+
+## Coaching Notes
+
+For session plans on a game script:
+
 - Fix what the player is told to do before what the player is told to feel.
 - Edit option text as its own session, with all options in a menu read together.
 - When a branch forgets, the author can carry a fact across the join, remove the difference before it, or admit the loss in the story. Name the classes and let the author choose.
 - Suggest a table read for voiced lines, and a playtester retelling the story, when a finding depends on delivery or comprehension.
 - If the work is headed for a contest or publisher, remind the author to check its rules on AI assistance.
+- Craft lessons on game writing are in the syllabus (`/coach learn`, G1 to G15). Offer one only when it matches what the author is working on.
 
 **Firewall.** Never write options, branches, barks, item text or endings. Name the problem, the route and the class of repair.
