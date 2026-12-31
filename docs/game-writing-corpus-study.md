@@ -121,7 +121,17 @@ A lesson on giving each writer a stake failed. It was at 31% in the free games, 
 | T8 End on a new fact | 23 and 22 of 300 documents. Rated 4.07 against 2.88. The gap is 1.0 after allowing for length, game and kind of text |
 | T9 Stop one step short | 19 and 35 of 300. Rated 3.68 and 3.61 against 2.92 and 2.88. The gap is 0.6 to 0.8 |
 
-T8 and T9 rest mostly on *Dragon Age: Inquisition* and *Baldur's Gate 3*. They describe well-rated pages: 53 of the 86 best had neither move nor a small worry (below), and adding a move to a dull page has not been tried. Among the drafts dropped were an innocent account with one fact it can't explain, lore used as ammunition in an argument, a doomed page that ends on the next plan, and a dry line when the player breaks a quest. A worry too small for the occasion rated higher but was in only 10 and 14 of 300, so it is a smaller move.
+T8 and T9 rest mostly on *Dragon Age: Inquisition* and *Baldur's Gate 3*. They describe well-rated pages: 53 of the 86 best had neither move nor a small worry (below), so neither move is a recipe. Among the drafts dropped were an innocent account with one fact it can't explain, lore used as ammunition in an argument, a doomed page that ends on the next plan, and a dry line when the player breaks a quest. A worry too small for the occasion rated higher but was in only 10 and 14 of 300, so it is a smaller move.
+
+**Do they improve a dull page?** Not clearly. Claude writers revised 24 weak pages from three games four ways, two drafts each, and blind Claude readers judged the 192 results. The rule, set first, was that a lesson had to beat a plain "make this a better page" on both ratings and head-to-head picks.
+
+| | Original | Plain revision | T8 | T9 | Both offered |
+|---|---|---|---|---|---|
+| Average rating, of 5 | 1.88 | 3.64 | 3.85 | 3.67 | 3.90 |
+| Picked over the plain revision | | | 71% | 61% | 72% |
+| Pages won, tied, lost against plain | | | 16, 4, 4 | 13, 3, 8 | 15, 7, 2 |
+
+T8 won the picks and not the ratings. T9 won neither, though 42 of its 48 pages did leave a conclusion unstated. Both together fell just short. Revising at all did most of the work. In a comparison added afterward, plain revisions ended on an empty joke in 11 of 48 pages and lost the writer's voice in 15. With a lesson those fell to 0 and at most 2. The new endings began to sound alike. Twenty-four pages are too few to confirm a gain of a quarter point.
 
 **How the two groups differ.** The commercial games spread voice wider and log far more decisions. About 30% of their items carry a history, and in 57% and 38% of those checked it explains nothing or only the name. Few documents in either group end cut off or near a death: 3% to 5%, and 5% to 10% in the free games. Before reading, the model had guessed 30%, and in 16 sample texts of its own all had a voice and about 14 closed on a twist.
 

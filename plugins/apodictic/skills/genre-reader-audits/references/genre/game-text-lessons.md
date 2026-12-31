@@ -8,7 +8,7 @@
 
 Everything in a game that isn't dialogue: item, ability and monster text, quest logs, found documents, descriptions of places. The audit, the development edit and the coach use this file the way they use `game-writing-lessons.md`, which covers spoken scenes.
 
-**Where they come from.** Nine freely licensed games, then a test on about 135 items, 120 item histories, 60 quests and 240 documents from eight commercial ones, among them *Baldur's Gate 3*, *Pillars of Eternity*, *Tyranny* and *Dragon Age*. T3, T4, T5 and T7 held. T1 and T2 held after rewording, T2 narrowly. T6 describes common practice, which doesn't show that players prefer it. T8 and T9 come from pages that Claude readers rated highest, mostly in two games. Nobody has yet tried adding either to a dull page, and no players were asked. Counts and rejects: `docs/game-writing-corpus-study.md` in the repository.
+**Where they come from.** Nine freely licensed games, then a test on about 135 items, 120 item histories, 60 quests and 240 documents from eight commercial ones, among them *Baldur's Gate 3*, *Pillars of Eternity*, *Tyranny* and *Dragon Age*. T3, T4, T5 and T7 held. T1 and T2 held after rewording, T2 narrowly. T6 describes common practice, which doesn't show that players prefer it. T8 and T9 come from pages that Claude readers rated highest, mostly in two games. When Claude writers used them to revise 24 dull pages, neither clearly beat a plain request for a better page, though both cut empty jokes and lost voices. No players were asked. Counts and rejects: `docs/game-writing-corpus-study.md` in the repository.
 
 **The main finding is restraint.** Most working text is plain: about four ordinary items in five have no voice at all. A language model's own samples nearly all had one, and most closed on a twist. Before praising or suggesting flavor, ask whether this kind of text should have any. Pages the player chooses to read are the exception. They have nothing else to offer, so plainness there is a fault.
 
@@ -148,7 +148,7 @@ Everything in a game that isn't dialogue: item, ability and monster text, quest 
 
 **Why.** A summary tells people they could have stopped sooner. A late fact sends them back to the top, and it is the last thing they carry away.
 
-**Where it fails.** Orders, directions and clues: there the last line must say what to do. A fact is also different from a quip. If the line is only funny, cut it. Most good pages in the games read end some other way.
+**Where it fails.** Orders, directions and clues: there the last line must say what to do. A fact is also different from a quip. If the line is only funny, cut it. Most good pages in the games read end some other way. A whole set that closes on short, flat confessions is its own tic.
 
 **Reviewer.** Cover the last two sentences. If nothing is lost, say so.
 
@@ -161,6 +161,8 @@ Everything in a game that isn't dialogue: item, ability and monster text, quest 
 **Example.** In *Dragon Age: Inquisition*, a museum-style note describes a shield: its origin, its age, a front battered past counting. Then it turns the shield over. Scratched on the inside are two words of apology.
 
 ### T9. Stop one step short
+
+*Describes good pages. Following it alone didn't improve weak ones. When revising, offer it together with T8 and let the writer use either, both or neither.*
 
 **The move.** Give the reader every clue to one definite conclusion, and don't state it.
 
@@ -185,6 +187,7 @@ Everything in a game that isn't dialogue: item, ability and monster text, quest 
 One instance is no fault. Note a habit when it runs through a whole set.
 
 - Nearly every item closes on a twist or a quip. T8 is for optional pages, and asks for a fact.
+- Page after page ends on a one-line confession or a postscript.
 - The found diary counts down its days to a death. This was rare in the games read.
 - Every log entry grieves.
 - Every death message is clever. Many games simply name the cause.
