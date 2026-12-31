@@ -120,6 +120,7 @@ Record three things separately: **severity** (how much harm), **confidence** (ev
 **ST-6 Missing Response.** The player learns, holds or does something that clearly concerns a character, and no available exchange lets it matter. In parser and object-led games: the text puts forward a noun or an obvious action, and the supplied source or transcript does not answer it. There may be no bad line to quote.
 - *Quote:* the discovery, and the later scene where it should have an outlet. Name the expectation the text itself created.
 - *Do not flag:* minor facts, silence the story uses, or scenes outside the supplied files. Limit to the two or three strongest.
+- *Severity:* make it a **Question** when a bark, a staged action or a file you were not given could carry the response.
 
 ### Information (IN)
 
@@ -186,7 +187,7 @@ Compare story and mechanics only when the author supplied a rule, reward, object
 |---|---|
 | **Must-Fix** | A hard gate below fires |
 | **Should-Fix** | The flag recurs, or one instance costs the player meaning, trust or direction on a required route or a major choice |
-| **Could-Fix** | The harm is mild or the text is optional, even if the line itself is required |
+| **Could-Fix** | The harm is mild or the text is optional, even if the line itself is required. A plain contradiction of what the player did or saw is at least Should-Fix, optional or not |
 | **Question** | The supplied text does not show a problem without the missing piece, or the answer needs a build |
 
 A conditional finding keeps its severity when the supplied text shows the problem. Name what could change it.
@@ -194,6 +195,8 @@ A conditional finding keeps its severity when the supplied text shows the proble
 ### Hard Gates
 
 A gate requires **on the page** evidence, or **conditional** evidence with the missing piece named. A gate never fires on "needs a build."
+
+**Required** means that everyone who plays the supplied part through meets it. Where the game draws scenes from a pool and none is compulsory, count a scene as required when ordinary play meets its conditions, and say that you did.
 
 1. **Blocked player.** On a required route: no way on (ST-4), conflicting instructions for something the player must do themselves (IN-2), or an essential fact the route never supplies (IN-1, ST-2).
 2. **Broken world.** On a required scene, a line contradicts what the player did or saw (ST-1, CH-3), or cites an event that happens on no route (ST-2).

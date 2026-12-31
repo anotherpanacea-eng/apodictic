@@ -43,3 +43,28 @@ Between the runs, both context sheets gained a line saying that no state carries
 The one not reported is number 5, the green light explained only in the codex. The reader saw it and cleared it, because
 neither steering choice is punished and so the fact is not essential. The key counts it as a miss. The reasoning is fair
 under IN-1 as written, and the rule was left alone. The plain edit was not rerun.
+
+## Long scripts, 2026-12-31
+
+Three samples from released commercial games: two branching conversation sets (23,000 and 17,000 words of dialogue) and
+one pool of conditional events (13,000 words). Eight problems were planted in a private copy of each, before the planter
+read the audit's rules. Twelve fresh Opus 5.6 readers took the planted and untouched copies, half with the audit and half
+with a one-paragraph request for a developmental edit. The scripts, keys and reports are private, so only scores are here.
+
+| | With the audit | Plain edit |
+|---|---|---|
+| Planted problems found (of 24) | 24 | 20 |
+| Must-Fix findings: true / arguable / wrong | 16 / 0 / 0 | 26 / 3 / 0 |
+| Should-Fix findings: true / arguable / wrong | 46 / 8 / 1 | 43 / 23 / 0 |
+| Average tokens per reader | 280,000 | 257,000 |
+
+**What this shows.** The gap in planted problems could be chance (one run per cell, p = 0.11). The audit's serious
+findings held up more often: 87% were judged true, against 73%. Checkers did not know which method wrote a finding.
+
+**Limits.** One model planted, read and checked. The plants were scored by a session that knew the methods. Most plants
+were changed conditions or links, which are easy to trace in this format. No plant cited an event missing from every
+route. The checkers called one finding in 166 wrong, so they may be lenient.
+
+**Changed after this test, and not rerun.** A route given as evidence must be possible at every step. ST-6 becomes a
+Question when unsupplied material could hold the response. A plain contradiction is at least Should-Fix. "Required" is
+defined for games that draw scenes from a pool.
