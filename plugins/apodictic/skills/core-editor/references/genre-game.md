@@ -58,7 +58,7 @@ MATERIAL ABSENT: [engine code, other writers' files, unbuilt scenes]
 
 ## Intake Questions
 
-Ask only what the files do not answer. Accept partial material.
+Ask only what the files do not answer. **Files from a finished or playable game are a full draft,** however few arrive. Run the edit the author asked for, and list what is missing under MATERIAL ABSENT. `partial-manuscript.md` is for a game whose writing isn't done.
 
 ### The promise
 1. **What does the player do, and what are they told they can change?** Use the store page or pitch if one exists.
@@ -90,7 +90,7 @@ Ask only what the files do not answer. Accept partial material.
 ## Pass Modifications
 
 ### Before Pass 0: a first-time read
-Do the audit's first-time read (`game-writing.md`, "Before the inventory") before outlining or opening design notes: the opening and up to three major scenes. Say what a new player would know, want and wonder. Keep the notes for Pass 1 and the audit.
+Do the audit's first-time read (`game-writing.md`, "Before the inventory") before outlining or opening design notes: the opening and up to three major scenes. Say what a new player would know, want and wonder. In a full run this comes before the contract is drafted, because drafting it means reading everything. Skip header comments that describe the character or the plot. Save the notes as `[Project]_First_Time_Read_[runlabel].md` for Pass 1, the audit and the letter.
 
 ### Pass 0: Reverse Outline
 Outline **units** (passage, knot, quest, bark pool). For each: what the player does, how it is reached, what it requires, what it changes. Name the structure: gauntlet, branch and bottleneck, sorting hat, hub, loop, storylets, salience pool, or a mix. Describe it before judging it.
@@ -116,18 +116,30 @@ Fairness means enough has reached the player **on this route**. Repeated clues o
 
 ### When the full set runs
 - **Pass 3 (Rhythm):** judge a scene's internal rhythm only. Session pacing needs a build.
+- **Pass 4 (Emotional tracking):** for each strong feeling, ask whether the player's own act caused it. Leave out curves by chapter.
 - **Pass 6 (Scene Function):** instruction, orientation, feedback and rest are legitimate functions.
 - **Pass 7 (POV and Voice):** second person and shifts between narrator, interface and character are normal. Flag a leak between them.
 - **Pass 9 (Theme):** compare theme with supplied rules, never with guessed ones.
 - **Pass 10 (Entity Tracking):** track facts per route. Two routes may contradict each other. One route may not contradict itself.
 
 ### Craft questions
-Ask these where they fit, and use the answers in the letter. Each belongs to a lesson in `genre-reader-audits/references/genre/game-writing-lessons.md`, which says why it matters and where it does not apply. An unanswered question is not a finding.
+Ask these where they fit, and use the answers in the letter ("The letter for a game", below). Each belongs to a lesson in `genre-reader-audits/references/genre/game-writing-lessons.md`, which says why it matters and where it does not apply. An unanswered question is not a finding.
 
 - **Pass 1:** What would a sharp player wrongly believe here, and does anyone put them right? (G7) Can an impatient player move faster, and what do they lose? (G6)
-- **Pass 2:** After each choice, what does this person say that they would have said anyway? (G1) If the hero fails here and the story goes on, who saved it, and who will mention it? (G13)
-- **Pass 5:** For each past choice the script brings back, what does the speaker want at that moment? (G9) What did each witness see, and what are they guessing? (G10) Who has good cause to walk away from the hero, and why don't they? (G15) Who else is in this room, and what do they not want said? (G16) When someone believes the hero's lie, what do they do next? (G17) What does each main character call the hero at the start, and at the end? (G11)
+- **Pass 2:** After each choice, what does this person say that they would have said anyway? (G1) If the hero fails here and the story goes on, who saved it, and who will mention it? (G13) What did the hero take a risk to learn, and what can't be refused now? (G18)
+- **Pass 5:** For each past choice the script brings back, what does the speaker want at that moment? (G9) What did each witness see, and what are they guessing? (G10) Who has good cause to walk away from the hero, and why don't they? (G15) Who else is in this room, and what do they not want said? (G16) When someone believes the hero's lie, what do they do next? (G17) When the hero speaks for someone present, how does that person feel about it? (G19) What is the hero not saying, and how often could they? (G21) What does each main character call the hero at the start, and at the end? (G11)
 - **Pass 8:** Before the player learns there is a job here, what was this person already talking about? (G8)
+
+### The letter for a game
+Keep the required headings, since the tools check them. In the text, write "game" and "player".
+
+- **Cite** the author's own file, node and line. Line numbers from the joined snapshot mean nothing to the author.
+- **What the Book Does Best:** name the lesson beside a strength that shows one. Writers can repeat what they know they did.
+- **What Needs Work:** put a craft opportunity beside the finding it touches.
+- **Additional Observations** may also carry three labelled lists that don't come from the ledger: up to five remaining craft opportunities, questions for the author, questions for a playtest. Say what the first-time read found, and how the menus read as writing.
+- **First step:** the Short Version and the Revision Checklist start with the same task.
+- **Marked-up copy of a code file:** a note can land inside a line of dialogue. Warn the author at the top never to paste from that copy into the game.
+- **Audits written for prose** (Stakes, Decision Pressure, worldbuilding) add little beside the game audit. Offer one only when a finding needs it, and skip grids built on acts or a climax.
 
 ---
 
@@ -172,6 +184,6 @@ For session plans on a game script:
 - When a branch forgets, the author can carry a fact across the join, remove the difference before it, or admit the loss in the story. Name the classes and let the author choose.
 - Suggest a table read for voiced lines, and a playtester retelling the story, when a finding depends on delivery or comprehension.
 - If the work is headed for a contest or publisher, remind the author to check its rules on AI assistance.
-- Craft lessons on game writing are in the syllabus (`/coach learn`, G1 to G17). Offer one only when it matches what the author is working on.
+- Craft lessons on game writing are in the syllabus (`/coach learn`, G1 to G22 for scenes, T1 to T7 for item text, logs, documents and places). Offer one only when it matches what the author is working on.
 
 **Firewall.** Never write options, branches, barks, item text or endings. Name the problem, the route and the class of repair.

@@ -306,9 +306,13 @@ def _crosslinked_name(letter_path):
     """`<Project>_Crosslinked_Letter_<runlabel>.md` derived from the letter filename."""
     base = os.path.basename(letter_path)
     stem = os.path.splitext(base)[0]
-    parts = stem.split("_")
-    project = parts[0] if parts else "Letter"
-    runlabel = parts[-1] if len(parts) > 1 else "run"
+    m = re.match(r"(.+?)_(?:(?:Core|Full)_DE(?:_Synthesis)?|Editorial_Letter)_(.+)$", stem)
+    if m:
+        project, runlabel = m.groups()
+    else:
+        parts = stem.split("_")
+        project = parts[0] or "Letter"
+        runlabel = parts[-1] if len(parts) > 1 else "run"
     return "%s_Crosslinked_Letter_%s.md" % (project, runlabel)
 
 
@@ -473,6 +477,9 @@ def run_self_test():
         shutil.rmtree(d, ignore_errors=True)
     # regression: a non-dict anchor must not crash _anchor_str (2026-06-20 sweep)
     chk("crash_nondict_anchor", _anchor_str([1, 2, 3]) == ":" and _anchor_str(None) == ":")
+    chk("name_keeps_multiword_project_and_runlabel",
+        _crosslinked_name("Opening_Town_Full_DE_Synthesis_2026-12-31_opus56.md")
+        == "Opening_Town_Crosslinked_Letter_2026-12-31_opus56.md")
     print("Self-test: PASS" if rc["v"] == 0 else "Self-test: FAIL")
     return rc["v"]
 

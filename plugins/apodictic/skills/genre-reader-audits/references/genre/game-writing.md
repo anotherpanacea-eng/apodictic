@@ -151,6 +151,7 @@ Record three things separately: **severity** (how much harm), **confidence** (ev
 
 **IN-2 Split Instruction.** Dialogue, journal, objective or tooltip disagree about target, place, number, timing or motive.
 - *Do not flag:* a deliberate lie that a later line exposes; an update the player is told about.
+- First try to reconcile the sources. If a careful player could, it is Should-Fix at most.
 
 **IN-3 Riddle in the Objective.** The place meant to say what to do is vague about the action, target or place. That place is often a line of speech: directions, a warning, a request. Its twin: the discovery text that lectures.
 - *Do not flag:* investigation play with a clear first lead; puzzles as puzzles.
@@ -210,7 +211,7 @@ Record three things separately: **severity** (how much harm), **confidence** (ev
 
 ## Step 4: Text against rules
 
-Compare story and mechanics only when the author supplied a rule, reward, objective or design note. Quote both. "The captain calls every death a tragedy. The reward table pays per kill. Is the script aware of this?" Ask once, and ask even when the clash looks clear, because it may be the subject. Never infer a mechanic. This step covers story and theme. Item, ability or interface text that misstates a supplied rule is FV-1.
+Compare story and mechanics only when the author supplied a rule, reward, objective or design note. Quote both. "The captain calls every death a tragedy. The reward table pays per kill. Is the script aware of this?" Ask once, and ask even when the clash looks clear, because it may be the subject. Never infer a mechanic. Rewards set in the script itself (experience, money, items, doors opened) count as supplied: list them beside each way a quest can end, and see what the game pays the player to do. This step covers story and theme. Item, ability or interface text that misstates a supplied rule is FV-1.
 
 ---
 
@@ -218,11 +219,22 @@ Compare story and mechanics only when the author supplied a rule, reward, object
 
 Steps 1 to 4 ask what is wrong. This one asks what could be better. Load `references/genre/game-writing-lessons.md` and use each lesson's *Reviewer* line on the scenes that carry the most weight. Most lessons will not apply.
 
+- For item, ability and monster text, logs, found documents and places, use `references/genre/game-text-lessons.md` in the same way (T1 to T7).
 - A lesson may point to a named flag. If that flag's own test is met, report it as a finding.
 - Otherwise it is a **craft opportunity**: no severity, no code, never in the findings ledger. Name the lesson, the place, and what the scene could gain. Give at most five, strongest first.
 - Name places where the script already makes one of these moves well. Those belong under "What works."
 - Skip a lesson where its *Where it fails* line fits. Never list a missing move as a fault.
 - Read "A caution for the reader of this file" there before advising. Use "Stock moves" for habits that recur across scenes. A recurring one counts as one craft opportunity.
+
+---
+
+## Before you write a finding
+
+Genuine quotes can still mislead. For each finding, check three things:
+
+1. **Who says it?** A menu line belongs to the player, and a log entry to the hero.
+2. **What comes next?** Read the lines after your quote. A reply you missed may answer the complaint.
+3. **What must the player have done, and be carrying, to see it?** Say so, and say how narrow that is.
 
 ---
 
@@ -243,7 +255,7 @@ A contradiction counts whether a line denies what the player did, what the playe
 
 A gate requires **on the page** evidence, or **conditional** evidence of something the supplied text does, with the missing piece named. A gate never fires on "needs a build."
 
-**Required** means the player can't avoid it: everyone who reaches that point meets the scene. For a contradiction, judge the scene the line sits in, even if the clash shows on only some routes. Where the game draws scenes from a pool and none is guaranteed, nothing in the pool is required, so the first two gates don't fire there. Use Should-Fix.
+**Required** means the player can't avoid it: everyone who reaches that point meets the scene. For a contradiction, judge the scene the line sits in, even if the clash shows on only some routes. Where the game draws scenes from a pool and none is guaranteed, nothing in the pool is required, so the first two gates don't fire there. Use Should-Fix. If the files can't show what every player must meet, ask the author once. With no answer, use Should-Fix and say it could rise.
 
 1. **Blocked player.** On a required route: no way on (ST-4), conflicting instructions for something the player must do themselves (IN-2), or an essential fact the route never supplies (IN-1, ST-2).
 2. **Broken world.** On a required scene, a line contradicts what the player did or saw (ST-1, CH-3), or cites an event that happens on no route (ST-2).

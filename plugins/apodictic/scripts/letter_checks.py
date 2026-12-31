@@ -1119,7 +1119,8 @@ def synthesis_sections(text):
     titles = _heading_titles(text)
     errors = []
     for name in _SYNTHESIS_SECTIONS:
-        if not any(_title_opens_with(t, name) for t in titles):
+        names = (name, "Adversarial Reader Stress Test") if name == "Stress Test" else (name,)
+        if not any(_title_opens_with(t, n) for t in titles for n in names):
             errors.append("ERROR: Missing required heading: '%s'" % name)
     ok = "OK: All 14 required section headings present in editorial letter."
     failed = ("FAILED: %d missing required heading(s) in editorial letter.\n"
@@ -1614,6 +1615,8 @@ def run_self_test(which=None):
         _ss_full = "".join("## %s\n\nbody\n\n" % h for h in _SYNTHESIS_SECTIONS)
         check("ss_all_headings", synthesis_sections(_ss_full)[0], True)
         _ss_missing = _ss_full.replace("## Stress Test\n\nbody\n\n", "")
+        check("ss_long_stress_test_heading", synthesis_sections(
+            _ss_full.replace("Stress Test", "Adversarial Reader Stress Test"))[0], True)
         check("ss_missing_heading", synthesis_sections(_ss_missing)[0], False)
         # Subtitled / emphasized canonical forms still satisfy the requirement.
         _ss_subtitled = (_ss_full

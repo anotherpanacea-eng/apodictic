@@ -269,6 +269,9 @@ def enumerate_denominator(run_folder):
     names = set()
     for p in glob.glob(os.path.join(run_folder, "*.md")):
         b = os.path.basename(p)
+        # The optional Contract Map and Reader Contract Outline are written after synthesis.
+        if "_Contract_Map_" in b or "_Reader_Contract_Outline_" in b:
+            continue
         if (_PASS_RE.search(b) or "_Findings_Ledger_" in b or "_Contract_" in b
                 or "_Audit_" in b):
             names.add(b)

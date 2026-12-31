@@ -209,6 +209,10 @@ def check(guide_text, run_folder, pd_text=None, strict=False):
                 errs.append("R2 escaping citation: `%s` — resolves outside the run folder "
                             "(symlink escape); citations must stay in the run folder" % c)
                 continue
+            # The rolling state file lives at the project root (<root>/runs/<run>/).
+            if c == "Diagnostic_State.md" and os.path.isfile(
+                    os.path.join(run_root, os.pardir, os.pardir, c)):
+                continue
             if not os.path.isfile(os.path.join(run_folder, c)):
                 errs.append("R2 dangling citation: `%s` — no such file in the run folder" % c)
 

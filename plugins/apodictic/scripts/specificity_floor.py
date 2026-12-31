@@ -145,7 +145,7 @@ _DIGIT_RE = re.compile(r"(?<!\d)([1-9]\d|[2-9])(?!\d)")       # 2..99, no leadin
 # and the letter window, symmetrically.
 _LOCATOR_RE = re.compile(
     r"\b(?:ch(?:apters?)?\.?|sc(?:enes?)?\.?|p(?:ages?|p)?\.?|lines?|pass(?:es)?"
-    r"|vol(?:umes?)?\.?|books?|parts?|acts?|sections?|§)\s*\.?\s*\d+(?:\s*[–—-]\s*\d+)?",
+    r"|vol(?:umes?)?\.?|books?|parts?|acts?|sections?|nodes?|knots?|stitch(?:es)?|§)\s*\.?\s*\d+(?:\s*[–—-]\s*\d+)?",
     re.IGNORECASE)
 
 # Count-phrase RESCUE channel (locator/count collision): in "in the confession scene 9 belief
@@ -820,6 +820,12 @@ def run_self_test():
         "sections 40-41. <!-- finding: F-P5-01 -->")
     code, lines = check(plural_more, led_plural)
     chk("plural_chapters_sections_fail", code == 1 and out_has(lines, "count floor"))
+    # A game-script location carries no count to restore.
+    led_node = _LEDGER.replace("(sc. 30-31)", "(Ewald.lua > node56, knot 64)")
+    chk("game_node_locator_not_locked", check(_letter(
+        "The book works.",
+        "The Ch 12 confession triggers 9 belief failures, some of them small. "
+        "<!-- finding: F-P5-01 -->"), led_node)[0] == 0)
 
     # 20. WORD<->DIGIT EQUIVALENCE (matcher P2-3), both directions: a faithful restoration in
     #     the other spelling (+ an incidental vague word elsewhere in the window) must PASS.

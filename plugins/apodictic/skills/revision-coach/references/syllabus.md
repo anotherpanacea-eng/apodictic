@@ -114,7 +114,7 @@ L15's assignment needs a `Diagnostic_State.md` or `Argument_State.md`. Without o
 
 ### Game writing track
 
-For game scripts, visual novels and interactive fiction. The fiction lessons apply too. Take these in any order: browse the table, or start from the finding you have. The concept file for all of them is `genre-reader-audits/references/genre/game-writing-lessons.md`; read only the lesson's own section. The assignment for all of them is the lesson's own "It worked if" test, with `/audit game-writing` as an optional follow-up.
+For game scripts, visual novels and interactive fiction. The fiction lessons apply too. Take these in any order: browse the table, or start from the finding you have. The concept file for G lessons is `genre-reader-audits/references/genre/game-writing-lessons.md`; read only the lesson's own section. The assignment for all of them is the lesson's own "It worked if" test, with `/audit game-writing` as an optional follow-up.
 
 | # | Lesson | Prompt family | Raised by | See also |
 |---|---|---|---|---|
@@ -139,12 +139,34 @@ For game scripts, visual novels and interactive fiction. The fiction lessons app
 | **Company** |
 | G15 | If a wronged character still helps, let them say why | Constraint | none | G9: the grievance put to use; G16: someone else who minds; L8: motive and coherence |
 | G16 | Let a third person change what the next choice means | Perspective | none | G5: silence with a witness; G10: what the witness believes |
-| G17 | If the player can lie, keep the lie in the room | Constraint | none | G4: the account the hero gives; L3: decisions under pressure |
+| G17 | If the player can lie, keep the lie in the room | Constraint | none | G4: the account the hero gives; G21: the confession held back |
+| **Whole conversations** |
+| G18 | Put the risk in finding the secret, not in using it | Constraint | ST-6 | G12: the attempt without the secret; G17: secrets the hero keeps |
+| G19 | Let the person you spoke for answer | Perspective | none | G16: another voice in the room; G15: their own reasons |
+| G20 | Make the first refusal something the hero says | Constraint | CH-3 | G5: silence as an answer; G4: how they say it |
+| G21 | Carry one held-back act through the talk | Constraint | none | G17: the lie it would end; G14: rewording what returns |
+| G22 | Fix the quarrel, change only the news | Isolation | FV-5, RP-3 | G14: what changes on repeat; G10: the slant each one has |
+
+For item text, logs, documents and places, the lessons are in `genre-reader-audits/references/genre/game-text-lessons.md`:
+
+| # | Lesson | Prompt family | Raised by | See also |
+|---|---|---|---|---|
+| T1 | Spend the voice where the facts run out | Constraint | FV-1 | T2: what a voice can do besides joke |
+| T2 | Make the history explain what the thing does | Constraint | none | T3: the drawback, told outright |
+| T3 | Put the price next to the gift | Constraint | FV-1 | T2: where the price came from |
+| T4 | Log the decision, and what people now believe | Perspective | IN-2, CH-6 | G10: who believes what; G17: the lie to remember |
+| T5 | For a place, one hard fact, then what people do about it | Constraint | none | T1: which places should stay plain |
+| T6 | Give each writer a stake, and split the fact between them | Perspective | IN-4 | G8: letting people talk about their own business; T7: a second hand on one page |
+| T7 | Let a later hand overturn the page | Perspective | none | T6: two writers, two pages; G10: a witness with a slant |
 
 How this track differs:
+- **Choosing.** When the writer brings a scene and no lesson, read it whole first. Say in a sentence what it is reaching for, and find the one place where it falls furthest short of that. Teach the lesson that helps there, even if an easier lesson fits a line elsewhere. If none fits, coach the problem without one. In a small trial, coaches who picked a tidy local lesson did less for a draft than coaches who went for its weakest place.
+- **For revising, never for drafting.** Tell the writer to put the lesson away for the next scene, draft it freely, then reread it cold and use the lesson's question only if it helps the weakest place. In trials with simulated writers, lessons improved drafts this way, and scenes drafted with a lesson in mind came out busier and ranked lower.
+- **One at a time.** Never hand over the whole lesson file. In the same trial, a writer given every lesson at once wrote bolder scenes with about twice as many lines that were false on some route.
+- **Finish on the whole scene.** After the exercise, ask the writer to carry the change through to the end of the scene, then walk each route and mark any name, object, person or offer that a route never supplied. New callbacks are where these creep in. Give them three ways out: set it up before the menu, supply it in every reply, or show the later line only on its own route.
 - **Doors.** "Raised by" lists the audit flags that point to each lesson, and a craft opportunity in the audit report names its lesson. Use either to choose which door to offer. All of them share one audit, so a Game Writing finding alone never raises a door. If the writer arrives with a finding, a lesson number or a scene in mind, start that lesson and offer no others, with or without a saved project. Where "Raised by" says none, only a craft opportunity or the writer raises it.
 - **Exercise.** Use the lesson's own exercise. It stands in for a library prompt, and it must still pass the firewall and carry the clinamen clause. Never fill in its blanks or show a sample answer. If the writer has named no passage, ask for one menu or one exchange from any project, then go to a brain break; skip the public-domain option. Fit the exercise to what they have: one menu is enough. For a brain break, use the same move on people the writer invents now.
-- **Showing the map.** For a writer who wants to look around, give the five groups and the lesson titles in plain words, without flag codes, and let them wander by See also.
+- **Showing the map.** For a writer who wants to look around, give the groups and the lesson titles in plain words, without flag codes, and let them wander by See also.
 - **Length.** Teach from the lesson's section and stop when it is said. It is usually shorter than 400 words.
 - **Records.** With no saved project, ask once whether to keep a progress file. If not, skip step 5.
 - **Clearing.** The lesson is cleared when the writer says the "It worked if" test passes on the chosen pages. The audit is optional here: suggest it when several scenes have changed.

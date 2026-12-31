@@ -1,4 +1,4 @@
-# Game Writing: Seventeen Craft Lessons
+# Game Writing: Twenty-Two Craft Lessons
 ## Version 0.1.0
 *Last Updated: December 2026*
 
@@ -12,9 +12,9 @@ What strong game scripts do, for three users of this framework:
 - **The development edit** asks the *Editor asks* questions (`../core-editor/references/genre-game.md`).
 - **The coach** teaches one lesson at a time and uses *Coach asks* and *Exercise* (`../revision-coach/references/syllabus.md`, Game writing track).
 
-**Where they come from.** Close reading of 17 commercial game scripts, then an attempt to break each lesson in four others that had been kept back. Every lesson was narrowed by that test. G16 and G17 came from a later round, in which four language models gave blind advice and wrote scenes, and the scripts were searched for what the models lacked. Both held in five more games, but their final wording has not been tested, so offer them a little more lightly. No players were tested, so "why" is reasoning. Method, evidence and limits: `docs/game-writing-corpus-study.md` in the repository.
+**Where they come from.** Close reading of 17 commercial game scripts, then an attempt to break each lesson in four others that had been kept back. Every lesson was narrowed by that test. G16 and G17 came from comparing the scripts with scenes four language models wrote. G18 to G22 came from whole conversations in *Baldur's Gate 3*, with a third of the game kept back for testing. That study also tested the first seventeen: G16 and G17 held up, and several others were corrected. G19 rests mostly on three other games, and part of G20 and all of G22 on one, so offer those lightly. No players were tested, so "why" is reasoning. Method, evidence and limits: `docs/game-writing-corpus-study.md` in the repository.
 
-**How to use them.** These are moves a writer can make. None is required, and a scene that ignores one is not at fault for that. Each lesson says where it fails. Read that part before applying it. They come from spoken-style scenes in large story games, so they say nothing about item text, quest logs or parser games.
+**How to use them.** Use them to revise. Draft first with the file closed. These are moves a writer can make. None is required, and a scene that ignores one is not at fault for that. Each lesson says where it fails. Read that part before applying it. They come from spoken-style scenes in large story games, so they say nothing about parser games. For item text, quest logs, documents and places, use `game-text-lessons.md`.
 
 **Exercises** ask for the writer's own words on the writer's own pages. Never fill one in. If the writer finds something better by breaking the instructions, that counts. For a brain break, use the same move on people the writer invents, and shrink the exercise to one exchange. Where a test needs a second reader and there is none, come back to the page the next day and read it cold.
 
@@ -46,7 +46,7 @@ What strong game scripts do, for three users of this framework:
 
 **Why.** A neutral shared reply tells players their choice was decoration. A preoccupied speaker explains why the answer didn't land.
 
-**Where it fails.** Options that commit the hero to different things, or that hurt someone. Used often by one speaker, it turns into deafness.
+**Where it fails.** Options that commit the hero to different things, or that hurt someone. Used often by one speaker, it turns into deafness, which is right only when deafness is who they are.
 
 **Reviewer.** Note a shared reply only when it is neutral and the options differ in stance or commitment. Sharing is common and is no fault by itself.
 
@@ -64,7 +64,7 @@ What strong game scripts do, for three users of this framework:
 
 **Why.** The label is the player's decision and the line is the performance. Repeating the label wastes the performance. Changing the act cancels the decision.
 
-**Where it fails.** Games that show the full line, and harmless pranks. Whether the hero may add a reason of their own depends on the contract (HERO'S OWN REASONS).
+**Where it fails.** Games that show the full line, and harmless pranks. An action in italics, or a word to a companion, is a label too. Whether the hero may add a reason of their own depends on the contract (HERO'S OWN REASONS).
 
 **Reviewer.** For each label, ask who is hurt or promised something in the spoken line, and whether the label says so (CH-2). An added motive that the contract leaves to the player is CH-6. Leave added jokes, facts and length alone.
 
@@ -100,7 +100,7 @@ What strong game scripts do, for three users of this framework:
 
 **Why.** Silence is the one answer whose meaning the player doesn't control. Seeing it used shows that the other person has a mind of their own.
 
-**Where it fails.** Shared rest, group scenes, and silence that simply means "go on."
+**Where it fails.** Shared rest, group scenes, and silence that simply means "go on." Powerful people may ignore it, and that suits them.
 
 **Reviewer.** Note a silence that gets the same reply as a spoken option at a tense moment. Leave quiet between friends alone.
 
@@ -140,7 +140,7 @@ What strong game scripts do, for three users of this framework:
 
 **Why.** A guess commits the player, so the answer arrives as a result. The correction also says what is *not* true, which a flat explanation loses.
 
-**Where it fails.** Urgent instructions, logic puzzles, a hero who would look stupid, and every topic in a row. Strong scripts use it rarely.
+**Where it fails.** Urgent instructions, logic puzzles, a hero who would look stupid, and every topic in a row.
 
 **Reviewer.** In a long explanation, look for player lines that only say "go on." Note a wrong guess that gets a bare no. Never require the device.
 
@@ -158,7 +158,7 @@ What strong game scripts do, for three users of this framework:
 
 **Why.** The player asks because something odd was said. The speaker has a reason to talk, so the clue doesn't sound like a noticeboard.
 
-**Where it fails.** Return visits, where a plain list is fine. Summonses and powerful people, who should say it straight.
+**Where it fails.** Return visits, where a plain list is fine. Summonses and powerful people, who should say it straight. They may open with a blunt grievance.
 
 **Reviewer.** On a first meeting, check whether at least one question grows from what was just said. If the talk sets a task, check that the task is also stated plainly once (IN-3). Leave plain hubs alone.
 
@@ -180,7 +180,7 @@ What strong game scripts do, for three users of this framework:
 
 **Why.** A line that only shows the game remembered gets checked like a receipt. A line that uses the past has to be answered.
 
-**Where it fails.** Short background lines, and friends checking on the hero. There, noticing is the job. Grief and thanks should not sound tactical.
+**Where it fails.** Short background lines, and friends checking on the hero. There, noticing is the job. Grief and thanks should not sound tactical unless the speaker is using them.
 
 **Reviewer.** Look for recalls that stop once the fact is stated, in scenes where the speaker wants something. Leave barks, greetings and care alone. Do not ask for a recall everywhere.
 
@@ -234,11 +234,11 @@ What strong game scripts do, for three users of this framework:
 
 ### G12. Write the losing attempt as its own line
 
-**The move.** Give the hero different words for failing than for winning, and have the refusal answer those words.
+**The move.** Aim the refusal at what the hero said. Any game can do that. Where labels are short, go further and give the hero different words for failing than for winning.
 
 **Why.** Players see why it failed. A hidden number becomes a mistake a person made, and the listener seems to be listening.
 
-**Where it fails.** Physical tests, games that promise to speak the exact option text, and free choice of evidence, where some fallback text is unavoidable.
+**Where it fails.** Physical tests, games that show the full line (aim the refusal, and leave the hero's words alone), and free choice of evidence, where some fallback text is unavoidable.
 
 **Reviewer.** Cover the winning branch. Could this refusal be pasted under any other failed line? Note it on tests that matter. Short failures are fine.
 
@@ -252,7 +252,7 @@ What strong game scripts do, for three users of this framework:
 
 ### G13. If winning and losing meet, change who gets the credit
 
-**The move.** Let someone else make it work on a fail, and let a person who gains or loses by that say so.
+**The move.** Let someone else make it work on a fail, and let a person who gains or loses by that say so. A scar or a debt can mark the difference too.
 
 **Why.** Players care what a scene says about them as well as what they got. Being rescued, pitied or laughed through the door differs from winning, and costs a few lines.
 
@@ -292,7 +292,7 @@ What strong game scripts do, for three users of this framework:
 
 ### G15. If a wronged character still helps, let them say why
 
-**The move.** Give them one clause with a reason of their own, separate from what the plot needs.
+**The move.** Give them one clause with a reason of their own. The plot's reason will do if it is also theirs.
 
 **Why.** Players are already asking why this person is still here. Unanswered, the anger looks fake and threats look empty. Answered, the help itself becomes tense.
 
@@ -310,13 +310,13 @@ What strong game scripts do, for three users of this framework:
 
 ### G16. Let a third person change what the next choice means
 
-**The move.** Put someone else in the talk who has business of their own. Let them answer for the hero, object, or argue with the other speaker, so the next choice takes a side.
+**The move.** Put someone else in the talk who has business of their own. Let them answer for the hero, object, or argue with the other speaker, so the next choice takes a side. They can also be silent, or somewhere else: a captive in the corner, a partner at home who will hear of it. They may speak just after a choice and price the next one.
 
 **Why.** Between two people, a question is only a question. With a witness who cares, asking it, dodging it or keeping quiet all say something to somebody.
 
-**Where it fails.** Scenes that need two people alone, where a third would let someone off the hook. Groups that speak as one voice.
+**Where it fails.** Scenes that need two people alone, where a third would let someone off the hook. A crowd that agrees, which is one voice.
 
-**Reviewer.** Delete the third person's lines. If the hero's options mean the same without them, those lines are color, which is fine. Note it only when scene after important scene holds nobody but the hero and one speaker.
+**Reviewer.** Take the third person out of the scene. If the hero's options mean the same without them, they are color, which is fine. Note it only when scene after important scene holds nobody but the hero and one speaker.
 
 **Editor asks.** Who else is in this room, and what do they not want said?
 
@@ -332,9 +332,9 @@ What strong game scripts do, for three users of this framework:
 
 **Why.** A lie that is believed and forgotten is only a menu tag. A lie that someone builds on makes players watch what they did.
 
-**Where it fails.** Small bluffs to get past a guard, lies seen through at once, and scenes where plain honesty is what earns respect.
+**Where it fails.** Lies seen through at once, and scenes where plain honesty is what earns respect. Small bluffs don't need this, but can use it. The consequence may come in a later conversation, or the believer may turn the lie to their own use.
 
-**Reviewer.** Find each option that lies or hides something the listener cares about. Read the next few lines. Does anyone do or say something they would not have, had they known? If never, note it.
+**Reviewer.** Find each option that lies or hides something the listener cares about. Skip small bluffs. Read the next few lines. Does anyone do or say something they would not have, had they known? If never, note it.
 
 **Editor asks.** Now that they believe it, what do they do next, in front of the hero?
 
@@ -343,6 +343,96 @@ What strong game scripts do, for three users of this framework:
 **Exercise (20 min).** Take one lie the player can tell. Write three more lines in which the listener acts on it. Then give the player one choice. *It worked if* confessing is now harder than it was before the lie.
 
 **Example.** In *Life is Strange: Double Exposure*, the hero can tell a worried mother on the phone that there is no news of her daughter. The daughter is sitting beside her, and the call goes on.
+
+### G18. Put the risk in finding the secret, not in using it
+
+**The move.** If the hero must risk something to learn what a person fears or wants, let the line built on it work without a test. If finding out goes wrong, make that cost something the player feels.
+
+**Why.** Players took their chance already. A second roll says the discovery was worth a bonus. No roll says it was worth the truth.
+
+**Where it fails.** A greedy hero who squeezes the secret for more can fairly be tested again. A secret found by patient talk needs no price.
+
+**Reviewer.** List what the hero can only learn by a risk. For each, find the line it unlocks. If that line can still fail, ask what the first risk bought. If nothing uses the secret, that is an unused payoff.
+
+**Editor asks.** Now that the hero knows this, what can this person no longer refuse?
+
+**Coach asks.** What would he give to keep that from being said aloud?
+
+**Exercise (20 min).** Take a persuasion test you have written. Add one risky way to learn what the person is afraid of. Write what happens if it fails. Then write a line that uses the fear and simply works. *It worked if* the new line would sound like a guess to anyone who hadn't learned the secret.
+
+**Example.** In *Baldur's Gate 3*, a commander at a checkpoint may spare someone useful. A hero who guesses this must roll to offer service. A hero who read the thought makes nearly the same offer and it works. Failing to read it starts a fight.
+
+### G19. Let the person you spoke for answer
+
+**The move.** When the hero promises, defends or answers for someone in the room, let that person accept, correct or refuse the words within two lines. A look or a sigh can do it.
+
+**Why.** Speaking for someone feels kind and costs nothing. An answer turns it into a claim, and shows whose life it is.
+
+**Where it fails.** Routine errands. A person who can't safely speak, who asked the hero to speak, or who has just spoken.
+
+**Reviewer.** Find hero lines about someone present. Read two lines on. If their dignity, safety or loyalty was at stake and they did nothing, note it.
+
+**Editor asks.** How does she feel about being answered for?
+
+**Coach asks.** What would she say if the hero stopped to breathe?
+
+**Exercise (20 min).** Find a line where the hero vouches for someone present. Write three short answers: she signs it, she corrects one word, she refuses it. Keep the one that changes what the hero says next. *It worked if* the hero's next line could not have been written before she answered.
+
+**Example.** In *Baldur's Gate 3*, the hero can defend a hunted companion by offering to kill the man hunting her. She refuses to be defended that way, and the hero has to choose again.
+
+### G20. Make the first refusal something the hero says
+
+**The move.** When someone first asks the hero for something that matters, leave the silent exit off that menu and write the refusal as a line. On a return visit, a quiet exit may come back.
+
+**Why.** A silent exit tells players that nothing is at stake. Without one, they have to say no to someone's face, and the person gets to answer.
+
+**Where it fails.** Shops, question hubs, small talk, and scenes where the hero is the one demanding. Someone pinned under threat may need an exit that is answered.
+
+**Reviewer.** Find each menu that follows a first request. If a wordless exit lets the player slip past the scene's main question, note it. Never remove the only way out of a scene.
+
+**Editor asks.** What does this person hear if the hero just walks off?
+
+**Coach asks.** How would he say no if he had to look at her?
+
+**Exercise (20 min).** Take one request with a "Leave" option. Replace it with a spoken refusal and write the answer it gets. *It worked if* the refusal tells you something about the hero that "Leave" didn't.
+
+**Example.** In *Baldur's Gate 3*, a refugee leader's first plea gives the hero no silent way out. On later visits the same question comes with one.
+
+### G21. Carry one held-back act through the talk
+
+**The move.** Choose the one thing the player may be holding back: a confession, a theft, an attack. Offer it in several menus, and take it away once done. When the other person presses harder, you can reword it from what they just said.
+
+**Why.** Every other choice also becomes a decision not to do it yet. Tension grows with no new plot.
+
+**Where it fails.** Talks with no such act, and there are many. In a question hub, fixed wording is easier to find again.
+
+**Reviewer.** In a long tense talk, list what the hero could do at any time. If it is offered once and never again, note it as an idea.
+
+**Editor asks.** What is the hero not saying, and how often could they?
+
+**Coach asks.** What would make it harder to keep quiet now than a minute ago?
+
+**Exercise (20 min).** Take a talk with three menus. Add one withheld act to each, built from the line before it. *It worked if* the three wordings can't trade places.
+
+**Example.** In *Baldur's Gate 3*, a doctor questions a hero who is hiding something. The confession is on offer in eight menus, and its wording changes as the lie gets deeper.
+
+### G22. Fix the quarrel, change only the news
+
+**The move.** Give each of two overheard speakers one stance. Keep it in every version of their talk. Change only the event they argue about.
+
+**Why.** Players half hear these people twice, hours apart. A fixed stance makes them recognizable, so attention goes to what the player changed.
+
+**Where it fails.** Pairs heard once. Jokes that build over several visits. Events meant to break these two people, where a swap of stances is the point.
+
+**Reviewer.** Cover the names in each version. If you can't say who is speaking, note it.
+
+**Editor asks.** What does each of them believe about everything?
+
+**Coach asks.** What will these two still be arguing about after the city falls?
+
+**Exercise (20 min).** Write each stance in under eight words. Write four lines about one event, then four about the opposite event. *It worked if* a second reader, shown the first version with names, can name every speaker in the second without them.
+
+**Example.** In *Baldur's Gate 3*, two people in a grove argue about its leadership, one hard and one doubting. The talk has versions for a dead child, a dead leader and a leader come home. The positions never move.
 
 ---
 
@@ -364,7 +454,7 @@ If you are a language model, your picture of good game writing is probably tidie
 
 - **Shared replies are ordinary.** In three large role-playing games, more than a fifth of menus send two or more options to the same line.
 - **Most remembered deeds are simply mentioned.** About one in seven recalls sampled in one game did a job in the scene. G9 is a way to lift an important one.
-- **Wrong conclusions are rarely corrected.** G7 is a spice.
+- **Wrong conclusions vary by game.** Correcting them is rare in some and common in *Baldur's Gate 3*, where it doesn't tire. Judge whether each correction is worth having.
 - **Silence often gets the same reply as speech.** G5 matters at loaded moments.
 - **Repetition can be heavy and still stay fresh.** Judge what each use does.
 - **A failed attempt may be plainly silly.** It need not sound like a good idea, and a final failure needs no extra length.
@@ -378,6 +468,9 @@ All four models knew G12 (the losing attempt), and none used it in the persuasio
 
 Thinner evidence. Offer them as ideas, never as findings.
 
+- When a lie is caught, let it land on someone: they are hurt, or draw a conclusion about the hero, or admire it.
+- If the hero reveals something the listener was hiding, let them ask how the hero knew.
+- Before the hero hurts someone harmless or dear, let a person present object while there is still time to stop.
 - Ask a smaller version of the final question early, and let the ending quote the answer.
 - Let someone who will pay for a choice be heard just before it.
 - When optional talk yields a fact about someone, let the player say it to them.

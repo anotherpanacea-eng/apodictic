@@ -115,3 +115,54 @@ once, for a companion who may be aboard, and praised a scene that already does i
 stock move, so G17 and that section are still untried. `clean/` was not rerun, and neither GPT nor Gemini was.
 
 **Changed afterward.** One line: a stock move has no lesson number, so the report names the habit.
+
+## A full development edit, 2026-12-31
+
+Opus 5.6 ran the whole edit, single agent, on 18 dialogue files and the quest file of *FreedroidRPG*, an open-source game
+(about 45,000 words with code). It played the author too, from fixed answers. The run finished with a letter: one Must-Fix,
+nine Should-Fix, four Could-Fix. Then it rechecked its ten riskiest claims against the files. Six held, two held in part and
+two were wrong. All ten quotes were genuine; the errors were in who spoke, what came next, or what the player had done. It
+also missed that lying to protect some sleepers pays the player more than twice the experience of handing them over.
+
+**Changed afterward.** Three checks before a finding is written. Rewards set in the script count as supplied rules.
+Conflicting instructions must be hard to reconcile before they are serious. A finished game sent in part counts as a full
+draft. The letter has a place for lessons and questions. Five faults in the checking scripts are fixed (node numbers read as
+counts, optional files breaking a passed gate, an allowed heading refused, the state file not found, a shortened file name).
+**Not changed:** the ledger check that counts bullets, and margin notes that can land inside a line of dialogue (now a
+warning). The edit has not been rerun.
+
+## Coaching, 2026-12-31
+
+Simulated writers (Sonnet 5.6) drafted eight short branching scenes, revised them, and wrote eight more. Coaches were Opus
+5.6 and never wrote game text. Two Opus 5.6 readers ranked every version blind. Lower is better.
+
+| Round 1, one writer per arm | Revised draft (of 5) | Next scene (of 4) |
+|---|---|---|
+| First draft | 4.81 | |
+| Revised alone | 2.38 | 2.06 |
+| Ordinary coach | 2.12 | 2.62 |
+| Coach with the lessons | 3.12 | 1.88 |
+| Writer given the whole lesson file | 2.56 | 3.44 |
+
+The lesson coach was no better than an ordinary one. It had picked tidy local lessons. The writer with the whole file made
+about twice as many route errors as the one who worked alone. The coach was then told to find the scene's weakest place
+first, and to end with a check of every route.
+
+| Round 2, new scenes, two writers per arm | Revised draft (of 6) | Next scene (of 6) |
+|---|---|---|
+| Revised alone | 4.31 | 2.72 |
+| Ordinary coach | 3.53 | 3.59 |
+| Coach with the lessons, revised | 2.66 | 4.19 |
+
+Drafts improved: better than revising alone on 7 of 8 scenes (p = 0.015), and ahead of the ordinary coach on 6 of 8, which
+could be chance (p = 0.15). But the next scenes were worse than those of writers who had no coach (p = 0.05). Readers called
+several of them schematic or busy.
+
+Round 3 asked writers to draft new scenes with no lesson in mind, then revise with the coach's earlier questions, using one
+only where it helped. They averaged 1.94 of 4, against 3.06 for writers who drafted and revised alone: better on seven of
+eight scenes, level on one. They also made more route errors, 13 against 6. The coach's advice is now "draft freely, revise
+with the lesson."
+
+**Limits.** The writers are a language model. No person was coached. There were one or two writers per arm, each writing all
+its scenes in one sitting, so the p-values, which treat scenes as independent, are too kind. Writers in round 3 who had the
+coach's messages also had more to read. Readers were the same model as the coaches.
