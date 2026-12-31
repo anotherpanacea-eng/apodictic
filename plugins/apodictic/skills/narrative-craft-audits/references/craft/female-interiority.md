@@ -276,6 +276,8 @@ Not all interiority thinning is a problem. Some of the best fiction thins interi
 
 A manuscript passes the intentionality gate when thinning is bounded, registered, and thematically legible. It fails when thinning is silent, systematic, and gender-skewed.
 
+**Quote the evidence.** Before classifying a thinned scene in her own POV as intentional, quote two lines: one where the text registers the blank (she, another character or the narration notices it), and one, there or later, where it costs her something. Gestures and body signs inside the scene, her full inner life elsewhere, and what a reader could supply do not count. Both lines: note only. One line: ambiguous. Neither: list the scene as a finding under the flag that fits (often IT-6 or IT-9), at that flag's own default severity, even if it is a single scene. If the blank may be deliberate, say so inside the finding and ask the writer. This test settles one scene at a time. Scenes it clears still count in the Distinguish Tests and in the pattern severities above, which judge the scenes together.
+
 **Special caution zones** (require stronger evidence before assigning systemic failure): unreliable narrators, dissociation/trauma narratives, horror and dark erotics with intentional discomfort, historical settings with constrained external agency.
 
 ---

@@ -126,9 +126,9 @@ _BUDGET_MARKER_RE = re.compile(
 # are non-canonical, the standing body-vs-appendix override discipline).
 _APPENDIX_SPLIT_RE = re.compile(r"Appendix\s+[A-Z]\b|Severity\s+Calibration", re.IGNORECASE)
 # §6.4 grounding floor for alternative_explanations: a quote mark, a Ch./p. locator, or a
-# contract-artifact reference. Quote marks are the double-quote family only (an apostrophe
-# in a contraction must not count as grounding).
-_QUOTE_MARK_RE = re.compile(r'["“”]')
+# contract-artifact reference. Quote marks are the double-quote family and « » (an
+# apostrophe in a contraction must not count as grounding).
+_QUOTE_MARK_RE = re.compile(r'["“”«»]')
 _PAGE_LOCATOR_RE = re.compile(r"\bpp?\.\s*\d+")
 _CONTRACT_REF_RE = re.compile(r"\bcontract\b|_Contract_", re.IGNORECASE)
 # Run-shape detection (the annotated-manuscript offer's rule): the run wrote a full letter.
@@ -937,6 +937,11 @@ def run_self_test():
         e, w, _ = refutation_evidence("# R\n" + ref_block(alts=["could be intentional"])
                                       + "\n" + budget_block() + "\n", tmp, snap_file)
         check("v2_ungrounded_alternative_warns", not e and any("grounding floor" in x for x in w),
+              str(e + w))
+        # guillemets ground an alternative too
+        e, w, _ = refutation_evidence("# R\n" + ref_block(alts=["r. 39: «No, non era felice»"])
+                                      + "\n" + budget_block() + "\n", tmp, snap_file)
+        check("v2_grounded_by_guillemets", not e and not any("grounding floor" in x for x in w),
               str(e + w))
         # containment: platform-native absolute + escaping snapshot_path refused by name
         abs_outside = os.path.abspath(os.path.join(tmp, os.pardir, "outside.md")).replace(os.sep, "/")

@@ -641,9 +641,16 @@ Examples:
 - Trusting in Ch 2, paranoid in Ch 7 (no betrayal between)
 - Competent in Ch 1, bumbling in Ch 4 (no explanation)
 
-IF opposite behaviors with cause → PASS
+IF opposite behaviors with cause → PASS (quote the cause)
 IF opposite behaviors without cause → FLAG: "Personality Transplant"
 ```
+
+**Quote the cause.** For each reversal of an established trait, rule or habit, quote the line, placed before or at the reversal, that brings it about. It can be quiet: a small event, a loss, a remark that lands. The following do not count as a cause: the reversal itself, its consequences, a satisfying arc shape, a general sense that the moment is urgent, or a motive you supplied. Then compare: quote the earlier moment when the character held to the trait, and ask what is new this time. A pressure they already faced and resisted on the page is not the cause; the cause is what changed in between.
+
+- **Gradual change** (a corruption or thaw) is a cause when you can quote the steps: lines between the two moments where the trait gives a little, a compromise is made, or an excuse is accepted. The same pressure repeated, with no sign of the character giving way, is not a step.
+- **Cause revealed later:** if a later line supplies the cause, quote it and judge the reversal under flag 5 ("Retroactive Motivation") instead. Do not raise both.
+
+If you can quote no cause, list the reversal as a finding: Must-Fix when it decides the climax, Should-Fix for a trait or rule the story leans on, Could-Fix for a passing habit. If the gap may be deliberate, say so inside the finding and put it to the writer as a question; do not pass it for that reason.
 
 **Fix:** Either establish the trigger for the shift or choose a consistent characterization.
 
@@ -1192,7 +1199,7 @@ This audit modifies:
 - **Pass 7 (Voice/POV):** Adds Blind Swap test, Interiority Markers, ensemble balance thresholds
 - **Synthesis:** Include arc completion status, AQ scores, voice distinctiveness, ensemble balance, moral argument analysis (M/W/N/DN/OCA/PW/SR/MC/TP codes when Part 9 is active), flag list
 
-**Output:** Character cards, AQ calculations, arc diagnoses, voice analysis, ensemble balance table, moral argument card with 9-step diagnostic codes (when Part 9 is active), diagnostic flags.
+**Output:** Character cards, AQ calculations, arc diagnoses, voice analysis, ensemble balance table, moral argument card with 9-step diagnostic codes (when Part 9 is active), diagnostic flags, and the quoted cause (or its absence) for each reversal.
 
 ---
 

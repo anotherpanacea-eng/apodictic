@@ -709,7 +709,7 @@ def _roundtrip(references):
             (references / 'example-roundtrip-disposition.md').is_file() and
             (references / 'example-roundtrip-revision-report.md').is_file()):
         with _temporary() as temp:
-            prior = temp / 'prior'; prior.mkdir()
+            prior = temp / 'runs' / 'reanchor-r1'; prior.mkdir(parents=True)
             current = temp / 'current'; current.mkdir()
             _copy_globs(references / 'example-annotated-manuscript', prior, '*_Annotation_Manifest_*.md', '*_Findings_Ledger_*.md')
             _copy_globs(references / 'example-run-folder-r2', current, '*_Findings_Ledger_*.md')
@@ -728,7 +728,7 @@ def _roundtrip(references):
             result = run_validator('roundtrip-disposition', prior, snapshot, h1)
             ok &= result.returncode != 0 and 'RT2' in _text(result)
             h2 = temp / 'hostile-rt3'; shutil.copytree(current, h2)
-            _write(h2 / report, (current / report).read_text(encoding='utf-8') + '<!-- resolved: F-QT-01 -->\n')
+            _write(h2 / report, (current / report).read_text(encoding='utf-8') + '<!-- resolved: F-QT-01 in: runs/reanchor-r1 -->\n')
             result = run_validator('roundtrip-disposition', prior, snapshot, h2)
             ok &= result.returncode != 0 and 'RT3' in _text(result)
             h3 = temp / 'hostile-rt4'; shutil.copytree(current, h3)
@@ -763,7 +763,7 @@ def _dispositions(references):
             sidecar = h2 / 'Diagnostic_State.meta.json'
             try:
                 obj = json.loads(sidecar.read_text(encoding='utf-8'))
-                del obj['execution']['finding_dispositions']['F-DP-02']['trigger']
+                del obj['execution']['finding_marks']['.']['dispositions']['F-DP-02']['trigger']
                 _write(sidecar, json.dumps(obj, indent=2))
             except Exception:
                 ok = False
@@ -773,7 +773,7 @@ def _dispositions(references):
             sidecar = h3 / 'Diagnostic_State.meta.json'
             try:
                 obj = json.loads(sidecar.read_text(encoding='utf-8'))
-                del obj['execution']['finding_dispositions']['F-P5-01']
+                del obj['execution']['finding_marks']['.']['dispositions']['F-P5-01']
                 _write(sidecar, json.dumps(obj, indent=2))
             except Exception:
                 ok = False
@@ -784,7 +784,7 @@ def _dispositions(references):
             sidecar = h4 / 'Diagnostic_State.meta.json'
             try:
                 obj = json.loads(sidecar.read_text(encoding='utf-8'))
-                obj['execution']['finding_states']['F-P5-01'] = 'revised'
+                obj['execution']['finding_marks']['.']['states']['F-P5-01'] = 'revised'
                 _write(sidecar, json.dumps(obj, indent=2))
             except Exception:
                 ok = False

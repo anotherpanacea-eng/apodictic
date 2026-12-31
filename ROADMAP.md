@@ -13,7 +13,7 @@ Each live goal below has a stable goal ID (`AP-G1` to `AP-G12`, under its headin
 | # | Now | Waiting on |
 |---|-----|------------|
 | 1 | ~~**Hosting exit.**~~ Done: the Cloud Run site is retired (static site live 2026-11-05, Google Cloud torn down 2026-11-30). | — |
-| 2 | **Desktop app installable by strangers.** In-app updater shipped (alpha.6 onward, now alpha.8); open: clean-machine install tests on Windows and Mac, then Apple signing and notarization. | A clean machine for each OS |
+| 2 | **Desktop app installable by strangers.** In-app updater shipped (alpha.6 onward, now alpha.8). The Windows clean-machine install and signed self-update passed 2026-12-14; open: the Mac clean-machine install, then Apple signing and notarization. | A clean Mac (on hold) |
 | 3 | ~~**Directory listing as the front door.**~~ Shipped: the README install table leads with the Claude plugin directory. | — |
 | 4 | **Trim before adding.** Keep this file to open work; cut CI gates that no longer protect a behavior. | — |
 | 5 | **One piece of external validation.** A blind sample ([V3](#v3--blind-demonstration)) before the editor panel; the editorial intervention benchmark pilot (spec stage) is the current route. | A permissioned manuscript |
