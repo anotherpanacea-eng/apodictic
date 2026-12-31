@@ -90,7 +90,7 @@ Ask only what the files do not answer. **Files from a finished or playable game 
 ## Pass Modifications
 
 ### Before Pass 0: a first-time read
-Do the audit's first-time read (`game-writing.md`, "Before the inventory") before outlining or opening design notes: the opening and up to three major scenes. Say what a new player would know, want and wonder. In a full run this comes before the contract is drafted, because drafting it means reading everything. Skip header comments that describe the character or the plot. Save the notes as `[Project]_First_Time_Read_[runlabel].md` for Pass 1, the audit and the letter.
+Do the audit's first-time read (`game-writing.md`, "Before the inventory") before outlining or opening design notes: the opening and up to three major scenes. Say what a new player would know, want and wonder. In a full run this comes before the contract is drafted, because drafting it means reading everything. The preflight script takes one file, so give it the snapshot, and do this read first. If the files don't show where a new player starts, ask. Skip header comments that describe the character or the plot. Save the notes as `[Project]_First_Time_Read_[runlabel].md` for Pass 1, the audit and the letter.
 
 ### Pass 0: Reverse Outline
 Outline **units** (passage, knot, quest, bark pool). For each: what the player does, how it is reached, what it requires, what it changes. Name the structure: gauntlet, branch and bottleneck, sorting hat, hub, loop, storylets, salience pool, or a mix. Describe it before judging it.
@@ -133,8 +133,8 @@ Ask these where they fit, and use the answers in the letter ("The letter for a g
 ### The letter for a game
 Keep the required headings, since the tools check them. In the text, write "game" and "player".
 
-- **Cite** the author's own file, node and line. Line numbers from the joined snapshot mean nothing to the author.
-- **What the Book Does Best:** name the lesson beside a strength that shows one. Writers can repeat what they know they did.
+- **Cite** the author's own file, node and line (`File.lua, line N`), and write the ledger's `evidence_refs` in exactly that form, because the checks match the two. Put the finding marker straight after the sentence with the first cited line. Line numbers from the joined snapshot mean nothing to the author.
+- **What the Book Does Best:** name the lesson beside a strength that shows one. Writers can repeat what they know they did. Say once that each lesson can be taken with `/coach learn`.
 - **What Needs Work:** put a craft opportunity beside the finding it touches.
 - **Additional Observations** may also carry three labelled lists that don't come from the ledger: up to five remaining craft opportunities, questions for the author, questions for a playtest. Say what the first-time read found, and how the menus read as writing.
 - **First step:** the Short Version and the Revision Checklist start with the same task.

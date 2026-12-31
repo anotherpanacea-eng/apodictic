@@ -219,9 +219,9 @@ Compare story and mechanics only when the author supplied a rule, reward, object
 
 Reading straight through finds broken routes and misses flat writing, because fluent lines pass. So go back. Do this after Steps 1 to 4, and write the notes as you go.
 
-**List the scenes that carry weight**: where the player makes a choice the scene cares about, where someone gets news, asks, offers, confesses, parts, or brings up the past. Expect one for every 60 to 100 lines. Spread them from the first page to the last.
+**List the scenes that carry weight**: where the player makes a choice the scene cares about, where someone gets news, asks, offers, confesses, parts, or brings up the past. Expect one for every 60 to 100 lines of dialogue, not counting code. Spread them from the first page to the last.
 
-**Open one scene at a time**, by its lines, with nothing else in view. Before opening the next, write one short line for each question that applies:
+**Open one scene at a time**, by its lines, without looking at the next scene or at your findings so far. Before opening the next, write one short line for each question that applies:
 
 1. **Menu.** For each option: "by this I ___ them." Then for each reply: could it be moved under another option? The same verb twice, or replies that could be swapped, in a scene that treats the answer as weighty, is a flat choice (CH-5).
 2. **Size.** What has this person just heard or suffered, from 1 to 5? How big is the response, from 1 to 5? A gap of two or more with no reason on the page is FV-8.

@@ -191,3 +191,16 @@ plain edit's (87% against 73%, 81% against 50%). Here all methods were level at 
 
 **Limits.** One model family planted, read and judged. One judge decided which findings were true. Most readers did not reopen
 scenes, as Step 5 tells them to, so the gain seems to come from the questions.
+
+## The development edit again, 2026-12-31
+
+A fresh Opus 5.6 ran the same edit with the changes above and the new Step 5. Both letter gates cleared, after three
+refusals over how citations are written. It rechecked 20 claims, including every Must-Fix and Should-Fix finding: 17 held,
+three held in part and were corrected, none failed. The first run's recheck was of its ten riskiest claims, so the two are
+not a strict comparison. Each run checked its own work, with no second reader. Step 5 added several findings the earlier
+steps had not, two or three of them Should-Fix. The two letters agree on the hidden killings, and otherwise chose partly
+different problems.
+
+**Changed afterward.** How to write citations so the checks can match them, which lines to count when choosing scenes, no
+standing recommendation of prose audits for games, and a jargon warning that fired on hidden markers. **Left:** the preflight
+script takes only a single file, and the general intake files still describe any partial submission as an unfinished draft.

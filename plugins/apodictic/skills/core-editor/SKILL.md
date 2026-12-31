@@ -182,7 +182,7 @@ During intake, identify the manuscript's genre and load the corresponding module
 | Romance | `references/genre-romance.md` | Relationship engine; trust-rupture-repair cycle; 15 named flags |
 | Mystery | `references/genre-mystery.md` | Information pressure; clue economy; fair play tests |
 | Thriller | `references/genre-thriller.md` | Threat escalation; clock pressure; protagonist competence |
-| Video Game (scripts, visual novels, interactive fiction) | `references/genre-game.md` | Stacks with a story genre; choices, state across routes, repeated lines |
+| Video Game (scripts, visual novels, interactive fiction) | `references/genre-game.md` | Stacks with a story genre; choices, state across routes, repeated lines. Load it at intake: excerpts of a finished game count as a full draft, and a first-time read comes before the contract |
 
 **If manuscript includes erotic/intimate content:** Activate the **Erotic Content tag** via specialized-audits. Adds heat level, consent calculus, escalation vs. repetition audit, erotic-specific flags.
 

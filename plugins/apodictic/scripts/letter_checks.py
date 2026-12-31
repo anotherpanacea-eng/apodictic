@@ -1025,6 +1025,7 @@ def author_facing_lint(text):
     for i, line in enumerate(body.split("\n"), start=1):
         if line.lstrip().startswith("<!--"):
             continue  # HTML-comment / marker lines are not author-facing prose
+        line = re.sub(r"<!--.*?-->", "", line)  # nor are inline finding markers
         for m in _AFL_CODE_RE.finditer(line):
             code = m.group(0)
             key = code.upper()
@@ -1604,6 +1605,8 @@ def run_self_test(which=None):
         emdash = ("# Development Edit\n## What Needs Work\n"
                   "Prose Tier: P1 — strong foundation, weak spine.\n")
         warns("afl_emdash_gloss_quiet", author_facing_lint(emdash)[1], False)  # dash-led gloss -> quiet
+        inline = ("# Development Edit\n## What Needs Work\nHe forgets. <!-- finding: F-P1-01 -->\n")
+        warns("afl_inline_marker_quiet", author_facing_lint(inline)[1], False)
         bare_paren = ("# Development Edit\n## What Needs Work\n(Pass 11F) is unresolved.\n")
         warns("afl_bare_paren_warns", author_facing_lint(bare_paren)[1], True)  # bare "(CODE)" not a gloss -> warns
         uncertain = ("# Development Edit\n## What Needs Work\nThe genre signal is [UNCERTAIN].\n")
