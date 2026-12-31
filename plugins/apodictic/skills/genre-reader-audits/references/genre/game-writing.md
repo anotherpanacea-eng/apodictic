@@ -36,6 +36,21 @@ Load `../core-editor/references/genre-game.md` with this file for intake, contra
 
 ---
 
+## Before the inventory: a first-time read
+
+Do this first, because it can't be done after you know the story. Take the opening, then the start of up to three major scenes. Read each only up to its first choice or handover, with whatever the player would have by then: earlier text on that route, and any staging, art, interface or sound notes supplied. Leave out design notes, character sheets and later scenes. If you can start a fresh reader, give the excerpt to one. If you have already read further, say so and lower the confidence.
+
+Write one line for each, from the excerpt alone:
+
+1. Who is here, and what are they to each other?
+2. What is happening, and what could go wrong or right?
+3. What can I do now, and why might I want to?
+4. What am I curious about, or enjoying?
+
+"I can't tell" is an answer. Sort each one: **intended mystery** (the text shows that it knows I don't know, and gives me something to wonder about), **shown elsewhere** (staging I wasn't given may carry it: a question for the build), or **missing** (IN-6 or CH-7). Never ask for more words by default. A picture, an action or one noun can do this work.
+
+---
+
 ## Step 1: Inventory
 
 Before judging, list what was supplied and what was not:
@@ -92,11 +107,16 @@ Record three things separately: **severity** (how much harm), **confidence** (ev
 **CH-4 Blind Commitment.** A casual-looking option locks a route, ends the story or costs something major, with no clue.
 - *Do not flag:* a premise built on uncertainty; a quick, recoverable failure; routes chosen through small choices, as visual novels often do. The player should understand the *act*. Knowing its *outcome* is optional.
 
-**CH-5 Menu With One Answer.** Every option takes the same stance, or one is visibly right: longer, wiser, or set against cartoon alternatives.
+**CH-5 Menu With One Answer.** Every option takes the same stance, or says the same thing in different tones while the scene treats the choice as weighty. Or one is visibly right: longer, wiser, or set against cartoon alternatives. Read each menu on its own and say what each option would commit the hero to.
 - *Do not flag:* a scene about pressure or complicity; satire; a teaching moment; a character who is always long-winded.
 
 **CH-6 Presumed Heart.** Narration or an ending tells a player-shaped hero what they feel, believe or meant. Includes the game remembering the act and misreading the motive: mercy recorded, compassion praised, when the player's stated reason was fear.
 - *Do not flag:* defined protagonists; narrators marked as unreliable.
+
+**CH-7 Ungrounded Decision.** When the menu appears, the player can't tell what the options mean: what is being decided, what each act would express, or what sort of cost is in play. The game may withhold the outcome. It should not withhold the decision by accident. This holds even when every option advances the story and nothing is punished.
+- *Quote:* the menu, and the last thing the player was told that bears on it. Name what is missing.
+- *Do not flag:* uncertainty the scene makes the subject of the choice; low-stakes exploration; a guess the text presents as a guess; meaning that staging could carry (a question).
+- *Not IN-1:* there, a required fact exists in an optional place. If the fact is in optional text and no one is blocked without it, use this flag.
 
 ### State and route (ST)
 
@@ -130,14 +150,18 @@ Record three things separately: **severity** (how much harm), **confidence** (ev
 **IN-2 Split Instruction.** Dialogue, journal, objective or tooltip disagree about target, place, number, timing or motive.
 - *Do not flag:* a deliberate lie that a later line exposes; an update the player is told about.
 
-**IN-3 Riddle in the Objective.** The place meant to say what to do is vague about the action, target or place. Its twin: the discovery text that lectures.
+**IN-3 Riddle in the Objective.** The place meant to say what to do is vague about the action, target or place. That place is often a line of speech: directions, a warning, a request. Its twin: the discovery text that lectures.
 - *Do not flag:* investigation play with a clear first lead; puzzles as puzzles.
 
 **IN-4 Note to the Player.** A document or speech tells its in-world reader what they already know, or is written at a moment no one would write.
 - *Do not flag:* reports, wills, lessons, letters to strangers.
 
-**IN-5 Solved for You.** A line states the conclusion the player was about to draw.
+**IN-5 Solved for You.** A line states the conclusion the player was about to draw, or names a feeling or theme the scene has just shown.
 - *Do not flag:* opt-in or delayed hints; late recaps; repeated *instructions*, which are service.
+
+**IN-6 Lost Newcomer.** Every line is correct, and a new player still can't tell who these people are, what is going on or why to care. Names, factions and history arrive as if already known.
+- *Quote:* the first lines that assume the knowledge. Say which of the four first-time questions fails, and by what point the player needed the answer.
+- *Do not flag:* a mystery the scene points at; disorientation the character shares; sparse text whose staging was not supplied (a question); sequels, for facts the contract says players bring with them.
 
 ### Repeating lines (RP)
 
@@ -168,10 +192,17 @@ Record three things separately: **severity** (how much harm), **confidence** (ev
 **FV-4 Wrong Mouth.** The interface leaks into a character, or the reverse, in a game that keeps them apart.
 - *Do not flag:* comic or self-aware games; in-character tutorials whose instruction survives.
 
-**FV-5 Same Voice.** Speakers the player must tell apart share diction, rhythm and jokes. For depth, use Character Architecture.
+**FV-5 Same Voice.** Speakers the player must tell apart share diction, rhythm and jokes. Or one speaker loses their own voice for a scene: compare it with their lines elsewhere. For depth, use Character Architecture.
 - *Do not flag:* a deliberate house register, hive minds, drilled speech, or lines that may be carried by performance.
 
 **FV-6 Hard to Translate.** Sentences assembled from parts, fixed pronouns or plurals around variables, progress that depends on a pun. **Only when translation is planned or unknown.** If unknown, one note for the whole script.
+
+**FV-7 Unearned Payoff.** A reveal, callback or emotional turn leans on something set up too faintly, too late, or only on some routes, so it plays as information.
+- *Quote:* the payoff, and the strongest setup you can find. Say how far apart they are and which routes carry it.
+- *Do not flag:* a deliberate surprise that earlier scenes make sense of afterward; setup that may sit in material you were not given (a question).
+
+**FV-8 Wrong Size.** A character's reaction is much bigger or smaller than what the player did, and nothing accounts for it.
+- *Do not flag:* a character known for overreacting or hiding feeling; a delayed reaction; a reason the player can find later.
 
 ---
 
@@ -190,13 +221,15 @@ Compare story and mechanics only when the author supplied a rule, reward, object
 | **Could-Fix** | The harm is mild or the text is optional, even if the line itself is required. A plain contradiction of what the player did or saw is at least Should-Fix, optional or not |
 | **Question** | The supplied text does not show a problem without the missing piece, or the answer needs a build |
 
-A conditional finding keeps its severity when the supplied text shows the problem. Name what could change it.
+A conditional finding keeps its severity when the supplied text shows the problem. Name what could change it. **When the whole problem is that something seems absent,** and material you were not given could hold it, it is a Question. This rule wins over the gates.
+
+A contradiction counts whether a line denies what the player did, what the player saw, or what the same speaker said before, unless the text shows a lie, a mistake or a change of mind.
 
 ### Hard Gates
 
-A gate requires **on the page** evidence, or **conditional** evidence with the missing piece named. A gate never fires on "needs a build."
+A gate requires **on the page** evidence, or **conditional** evidence of something the supplied text does, with the missing piece named. A gate never fires on "needs a build."
 
-**Required** means that everyone who plays the supplied part through meets it. Where the game draws scenes from a pool and none is compulsory, count a scene as required when ordinary play meets its conditions, and say that you did.
+**Required** means that everyone who plays the supplied part through meets it. Where the game draws scenes from a pool and none is compulsory, count a scene as required when ordinary play meets its conditions, and say that you did. A line only some routes reach is not required.
 
 1. **Blocked player.** On a required route: no way on (ST-4), conflicting instructions for something the player must do themselves (IN-2), or an essential fact the route never supplies (IN-1, ST-2).
 2. **Broken world.** On a required scene, a line contradicts what the player did or saw (ST-1, CH-3), or cites an event that happens on no route (ST-2).
@@ -210,8 +243,9 @@ A gate requires **on the page** evidence, or **conditional** evidence with the m
 |---|---|---|
 | **Painted doors** | CH-1, CH-5, ST-3 | Choices added after the story was fixed |
 | **Forgetful world** | ST-1, ST-5, ST-6 | State tracked in code and never handed to the writing |
-| **Writer's order** | ST-2, IN-1, IN-5 | Written and read only in file order |
+| **Writer's order** | ST-2, IN-1, FV-7 | Written and read only in file order |
 | **Two bibles** | IN-2, FV-1, FV-2 | A revision that reached some files and missed others |
+| **Insider's draft** | IN-6, CH-7, IN-1 | Written by someone who already knows the world |
 | **Seen once** | RP-1 to RP-4 | Lines judged on the page and never in rotation |
 
 When three or more signs share a root, group them under the cluster's name and say what the root is. Each keeps its own severity.
@@ -223,7 +257,7 @@ When three or more signs share a root, group them under the cluster's name and s
 - **Rejoining is normal.** Flag only when nothing crosses the join and the text promised it would.
 - **No plot effect is no fault.** Test against the author's CHOICE PHILOSOPHY. Under an expressive design, CH-1 needs an explicit broken promise.
 - **Late payoff looks like no payoff.** Search every supplied file for later reads before raising CH-1 or ST-3.
-- **Redundancy is often cover** for skipped, missed or interrupted text.
+- **Redundancy is often cover** for skipped, missed or interrupted text. This protects facts and instructions. It does not excuse explaining a feeling the scene already showed (IN-5).
 - **Friction can be the point.** Hesitation, difficulty, silence and gaps may be the design. Ask what the friction is for.
 - **Sparse text may share the stage** with art, sound or type. Do not call a line underwritten without knowing what else is present.
 - **Fragments may contradict each other** because their in-world writers disagree.

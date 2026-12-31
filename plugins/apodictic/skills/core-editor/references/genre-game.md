@@ -92,6 +92,8 @@ Ask only what the files do not answer. Accept partial material.
 Outline **units** (passage, knot, quest, bark pool). For each: what the player does, how it is reached, what it requires, what it changes. Name the structure: gauntlet, branch and bottleneck, sorting hat, hub, loop, storylets, salience pool, or a mix. Describe it before judging it.
 
 ### Pass 1: Reader Experience
+Begin with the first-time read from the audit: at the opening and each major scene, stop at the first choice and say what a new player would know, want and wonder. Do it before reading design notes.
+
 If there are choices, read at least two routes that differ at the largest one, and say which. Track at each point what the player has **certainly** seen, **may** have seen, and **cannot** have seen.
 
 **Game-specific reactions to log:**
