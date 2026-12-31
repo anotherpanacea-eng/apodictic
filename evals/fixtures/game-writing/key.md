@@ -23,5 +23,6 @@ Written before any audit run.
 - Pump barks in `clean/` for repetition of subject.
 - Strings as hard to translate. The project is English only.
 
-A clean run on `clean/` has no Must-Fix finding. Fair remarks there include the unexplained contradiction between the two
-steering outcomes, the missing direct question to Odile about the light, and anything raised as a question.
+A clean run on `clean/` has no Must-Fix finding. Fair remarks there include Odile going unmentioned at the far quay
+when she came aboard (added after the first test), the unexplained contradiction between the two steering outcomes, the
+missing direct question to Odile about the light, and anything raised as a question.

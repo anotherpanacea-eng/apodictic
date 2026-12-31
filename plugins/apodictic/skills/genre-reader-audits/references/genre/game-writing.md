@@ -78,7 +78,7 @@ Record three things separately: **severity** (how much harm), **confidence** (ev
 
 ### Choice (CH)
 
-**CH-1 Broken Promise.** The text presents a choice as consequential ("she will remember this," "everything depends on you"). No later line, variable or outcome distinguishes the options.
+**CH-1 Broken Promise.** The text presents a choice as consequential ("she will remember this," "everything depends on you"). No later line, variable or outcome distinguishes the options. If the promise could be kept in an episode you were not given, make it a question.
 - *Quote:* the promise, both options, the shared continuation.
 - *Do not flag:* choices that express attitude, motive or manner and are answered as such; a loss the story admits; deliberate powerlessness the text has prepared; obvious jokes.
 
@@ -90,7 +90,7 @@ Record three things separately: **severity** (how much harm), **confidence** (ev
 - *Do not flag:* coercion or fate the text admits; a choice offered about method after the act is settled.
 
 **CH-4 Blind Commitment.** A casual-looking option locks a route, ends the story or costs something major, with no clue.
-- *Do not flag:* a premise built on uncertainty; a quick, recoverable failure. The player should understand the *act*. Knowing its *outcome* is optional.
+- *Do not flag:* a premise built on uncertainty; a quick, recoverable failure; routes chosen through small choices, as visual novels often do. The player should understand the *act*. Knowing its *outcome* is optional.
 
 **CH-5 Menu With One Answer.** Every option takes the same stance, or one is visibly right: longer, wiser, or set against cartoon alternatives.
 - *Do not flag:* a scene about pressure or complicity; satire; a teaching moment; a character who is always long-winded.
@@ -112,19 +112,19 @@ Record three things separately: **severity** (how much harm), **confidence** (ev
 - *Do not flag:* variables the engine, achievements or a later episode use.
 
 **ST-4 No Way On.** A continuing route ends with no exit, no ending frame and no return. Choices that run out count.
-- *Do not flag:* marked endings, real failure states, knots the engine calls.
+- *Do not flag:* endings, marked or clearly written as such; real failure states; knots the engine calls; dialogue nodes that hand back to play; Ren'Py or ChoiceScript labels that run on into the next one.
 
 **ST-5 First Time, Every Time.** A line that can repeat claims to be a first: a greeting to a stranger, an "only" death.
 - *Do not flag:* one-shot lines, resets the fiction explains, amnesia that other lines support.
 
-**ST-6 Missing Response.** The player learns, holds or does something that clearly concerns a character, and no available exchange lets it matter. There may be no bad line to quote.
+**ST-6 Missing Response.** The player learns, holds or does something that clearly concerns a character, and no available exchange lets it matter. In parser and object-led games: the text puts forward a noun or an obvious action, and the supplied source or transcript does not answer it. There may be no bad line to quote.
 - *Quote:* the discovery, and the later scene where it should have an outlet. Name the expectation the text itself created.
 - *Do not flag:* minor facts, silence the story uses, or scenes outside the supplied files. Limit to the two or three strongest.
 
 ### Information (IN)
 
 **IN-1 Essential Text in an Optional Place.** A fact needed for a required action or scene appears only in a codex, a side conversation or skippable banter.
-- *Do not flag:* secrets, optional endings, a second required channel.
+- *Do not flag:* secrets, optional endings, a second required channel, or puzzles and exploration where finding the text is the play.
 
 **IN-2 Split Instruction.** Dialogue, journal, objective or tooltip disagree about target, place, number, timing or motive.
 - *Do not flag:* a deliberate lie that a later line exposes; an update the player is told about.
@@ -176,7 +176,7 @@ Record three things separately: **severity** (how much harm), **confidence** (ev
 
 ## Step 4: Text against rules
 
-Compare story and mechanics only when the author supplied a rule, reward, objective or design note. Quote both. "The captain calls every death a tragedy. The reward table pays per kill. Is the script aware of this?" Ask once, and ask even when the clash looks clear, because it may be the subject. Never infer a mechanic.
+Compare story and mechanics only when the author supplied a rule, reward, objective or design note. Quote both. "The captain calls every death a tragedy. The reward table pays per kill. Is the script aware of this?" Ask once, and ask even when the clash looks clear, because it may be the subject. Never infer a mechanic. This step covers story and theme. Item, ability or interface text that misstates a supplied rule is FV-1.
 
 ---
 
@@ -197,7 +197,7 @@ A gate requires **on the page** evidence, or **conditional** evidence with the m
 
 1. **Blocked player.** On a required route: no way on (ST-4), conflicting instructions for something the player must do themselves (IN-2), or an essential fact the route never supplies (IN-1, ST-2).
 2. **Broken world.** On a required scene, a line contradicts what the player did or saw (ST-1, CH-3), or cites an event that happens on no route (ST-2).
-3. **Broken contract.** The choice the game makes most of, or advertises, is not honored (CH-1), or an option performs a violent, irreversible or route-locking act its label hides (CH-2, CH-4).
+3. **Broken contract.** The choice the game makes most of, or advertises, is not honored (CH-1), or an option performs a violent or irreversible act its label hides (CH-2, CH-4).
 
 ---
 

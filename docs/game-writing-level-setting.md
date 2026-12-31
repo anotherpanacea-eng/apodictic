@@ -36,15 +36,17 @@ Four working rules follow.
 
 **A choice with no plot effect is no defect in itself.** The famous disputes share one checkable fault: the game signals
 one kind of influence and delivers another. Telltale's opening card promised a story "tailored by how you play" while its
-plots funnelled together ([PC Gamer](https://pcgamer.com/telltales-choices-arent-about-plot-but-something-more-significant)).
+plots funnelled together ([PC Gamer](https://pcgamer.com/telltales-choices-arent-about-plot-but-something-more-significant), which argues that
+the choices still matter for character and theme).
 *Mass Effect 3* players objected that one last choice outweighed the earlier ones
 ([The Ringer](https://www.theringer.com/2022/3/4/22961040/mass-effect-3-ending-legacy-backlash)).
 
 What the experiments say, and no more than that:
 
-- Fendt et al. (2012) compared a branching text story with linear versions. Branching differed clearly from
-  choice-specific feedback on one of six agency questions, and beat generic feedback on all six. Feedback alone beat
-  generic feedback on only one of six, so the popular reading ("acknowledgement is enough") overstates it
+- Fendt et al. (2012) compared a branching text story with linear versions, on five agency questions and one other.
+  Branching differed clearly from choice-specific feedback on one of the six, and the authors conclude that such feedback
+  preserves most of the sense of agency. Feedback alone beat generic feedback on only one of the six, so we stop short of
+  "acknowledgement is enough"
   ([paper](https://www.cs.uky.edu/~sgware/reading/papers/fendt2012achieving.pdf)).
 - Cardona-Rivera et al. (2014), 88 adults: agency ratings mostly rose when options led to differing outcomes
   ([paper](https://cs.uky.edu/~sgware/reading/papers/cardonarivera2014foreseeing.pdf)).

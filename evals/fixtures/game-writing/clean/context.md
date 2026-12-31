@@ -7,3 +7,4 @@
 - Pump barks play roughly every 20 seconds during the crossing. Wave barks are safety callouts and are meant to be identical.
 - Lantern rule: burns for 90 seconds, then must be refilled with oil.
 - English only for now.
+- The chapter is complete in itself. No state carries into later chapters.
