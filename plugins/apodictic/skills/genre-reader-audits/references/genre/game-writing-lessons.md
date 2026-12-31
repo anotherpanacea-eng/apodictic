@@ -56,7 +56,7 @@ What strong game scripts do, for three users of this framework:
 
 **Exercise (15 min).** Find a shared reply. Finish this: "She says this either way because she can't stop thinking about ___." Rewrite the reply from the blank. *It worked if* the line sounds right after each option and wrong in another character's mouth.
 
-**Example.** In *Pillars of Eternity*, a priest asked about his goddess gets a yes, a no or an unsure from the player. He argues with himself in the same words each time, because the doubt was never about the player.
+**Example.** In *Pillars of Eternity*, a priest asks the player whether another goddess's machine can be trusted. Yes, no and unsure all get the same argument with himself, because the doubt was never about the player.
 
 ### G3. A label may hide wit. It may not hide harm or a promise
 
@@ -128,7 +128,7 @@ What strong game scripts do, for three users of this framework:
 
 **Exercise (15 min).** Write two answers to one impatient line: a true short version that drops something the player may later wish they had heard, and a refusal. Keep the better one. *It worked if* the polite and rude routes now differ by something you can point to.
 
-**Example.** In *Pillars of Eternity II*, cutting a governor short makes him remark on it and jump to his ship problem. The guest who listens hears two more topics first.
+**Example.** In *Pillars of Eternity II*, cutting a governor short makes him remark on it and jump to his ship problem. The guest who listens hears one more topic first.
 
 ---
 
@@ -168,7 +168,7 @@ What strong game scripts do, for three users of this framework:
 
 **Exercise (20 min).** Take a quest opening. Give the speaker a concern of their own with one detail left unexplained, and turn that detail into the first question. *It worked if* the speech still makes sense with the clue cut out.
 
-**Example.** A *Pillars of Eternity* innkeeper apologizes that there is only cold porridge. Ask why, and the talk leads to a cook who has not come back.
+**Example.** A *Pillars of Eternity* innkeeper has only cold porridge to offer, and says so. Ask why, and the talk leads to a cook who has not come back.
 
 ---
 
@@ -208,7 +208,7 @@ What strong game scripts do, for three users of this framework:
 
 **Exercise (20 min).** Take one reaction to the hero's deed. List what this witness saw, heard and guessed. Rewrite the line using only that list, and let at least one thing they can't be sure of show. *It worked if* you at once want to give the player a reply.
 
-**Example.** In *Dragon Age: Inquisition*, the player can share a private baking scene. Later the barkeep knows only that his dough is missing, and he blames thieves.
+**Example.** In *Dragon Age: Inquisition*, the player can share a private talk over bad homemade cookies. Later the barkeep knows only that his dough is missing, and he blames thieves.
 
 ### G11. Give a character a fixed name for the hero, then change it once
 
@@ -306,7 +306,7 @@ What strong game scripts do, for three users of this framework:
 
 **Exercise (15 min).** Find an angry line from someone who goes on helping. Add one clause with a reason of their own. Then decide what, if anything, they would now refuse. *It worked if* the help now feels as if it could run out.
 
-**Example.** In *Pillars of Eternity II*, the player may have killed a ruler's brother. She still opens the council, because she believes the gods ask it of her, and says her halls are closed to the player from then on.
+**Example.** In *Pillars of Eternity II*, the player may have killed a ruler's brother. She still lets the player into the council, because she believes the gods ask it of her, and says her halls are closed to the player from then on.
 
 ### G16. Let a third person change what the next choice means
 
@@ -450,11 +450,11 @@ Habits that turned up often in scenes written by four language models and rarely
 
 ## A caution for the reader of this file
 
-If you are a language model, your picture of good game writing is probably tidier than the games. When four models predicted how these scripts behave, they were wrong in the same directions. Correct for it before you advise.
+If you are a language model, your picture of good game writing may be tidier than the games. Check these before you advise.
 
-- **Shared replies are ordinary.** In three large role-playing games, more than a fifth of menus send two or more options to the same line.
-- **Most remembered deeds are simply mentioned.** About one in seven recalls sampled in one game did a job in the scene. G9 is a way to lift an important one.
-- **Wrong conclusions vary by game.** Correcting them is rare in some and common in *Baldur's Gate 3*, where it doesn't tire. Judge whether each correction is worth having.
+- **Shared replies are ordinary.** In ten games, 19% to 39% of menus send two or more options to the same line.
+- **Most remembered deeds are simply mentioned.** In one game, between one recall in seven and one in three did a job in the scene, depending on who counted and whether passing remarks were included. G9 is a way to lift an important one.
+- **Wrong conclusions are ordinary.** In six games, about a quarter of the conclusions a player voices get corrected. Judge whether each correction is worth having.
 - **Silence often gets the same reply as speech.** G5 matters at loaded moments.
 - **Repetition can be heavy and still stay fresh.** Judge what each use does.
 - **A failed attempt may be plainly silly.** It need not sound like a good idea, and a final failure needs no extra length.

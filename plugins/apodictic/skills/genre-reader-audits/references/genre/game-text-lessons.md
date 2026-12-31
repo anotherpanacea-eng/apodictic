@@ -1,4 +1,4 @@
-# Game Writing: Seven Lessons for Small Texts
+# Game Writing: Nine Lessons for Small Texts
 ## Version 0.1.0
 *Last Updated: December 2026*
 
@@ -8,9 +8,9 @@
 
 Everything in a game that isn't dialogue: item, ability and monster text, quest logs, found documents, descriptions of places. The audit, the development edit and the coach use this file the way they use `game-writing-lessons.md`, which covers spoken scenes.
 
-**Where they come from.** Nine freely licensed games, for T1 to T6. Lessons were drafted from four and tested on five kept back. One model did the reading, sorting and judging. Those games are written by many hands and are not prize winners. T1, T2, T4 and T5 held within the limits they state. T3 is for games with trade-offs. T6 is thin. T7 comes from *Baldur's Gate 3* alone and passed its test narrowly. The final wording has had no fresh test. Counts and rejects: `docs/game-writing-corpus-study.md` in the repository.
+**Where they come from.** Nine freely licensed games, then a test on about 135 items, 120 item histories, 60 quests and 240 documents from eight commercial ones, among them *Baldur's Gate 3*, *Pillars of Eternity*, *Tyranny* and *Dragon Age*. T3, T4, T5 and T7 held. T1 and T2 held after rewording, T2 narrowly. T6 describes common practice, which doesn't show that players prefer it. T8 and T9 come from pages that Claude readers rated highest, mostly in two games. Nobody has yet tried adding either to a dull page, and no players were asked. Counts and rejects: `docs/game-writing-corpus-study.md` in the repository.
 
-**The main finding is restraint.** Most good small text is plain. A language model's own samples nearly all had a voice, and most closed on a twist. Before praising or suggesting flavor, ask whether this kind of text should have any.
+**The main finding is restraint.** Most working text is plain: about four ordinary items in five have no voice at all. A language model's own samples nearly all had one, and most closed on a twist. Before praising or suggesting flavor, ask whether this kind of text should have any. Pages the player chooses to read are the exception. They have nothing else to offer, so plainness there is a fault.
 
 **How to use them.** None is required. Read *Where it fails* first. Never fill in an exercise.
 
@@ -18,11 +18,11 @@ Everything in a game that isn't dialogue: item, ability and monster text, quest 
 
 ### T1. Spend the voice where the facts run out
 
-**The move.** Write most small texts plainly. Pick the few kinds that will carry jokes, history or mood: things whose facts the screen already shows, or things a player meets once.
+**The move.** Write most working text plainly: items, abilities, menus, anything read in order to act. Pick the few kinds that will carry jokes, history or mood: things whose facts the screen already shows, or things a player meets once. Between plain and voiced there is a third kind of line, a calm fact about the world.
 
 **Why.** A player reads common text to decide something, often many times. A joke there gets in the way by the tenth reading. When most entries are plain, a strange one makes the player stop and read.
 
-**Where it fails.** Games whose whole appeal is a talkative narrator, and short games with few items. Plain still has to be exact. A dull line that says nothing useful isn't saved by being plain.
+**Where it fails.** Optional pages, such as books and letters, which fail when they are plain. Games whose whole appeal is a talkative narrator, and short games with few items. Plain still has to be exact. A dull line that says nothing useful isn't saved by being plain.
 
 **Reviewer.** Take twenty item texts at random. Mark each one *fact*, *voice* or *both*. Note it when nearly all carry a joke, a story or a closing line, or when one stock paragraph is pasted across a whole product line. Leave plain text alone.
 
@@ -36,7 +36,7 @@ Everything in a game that isn't dialogue: item, ability and monster text, quest 
 
 ### T2. Make the history explain what the thing does
 
-**The move.** If you mention a maker, an owner or an accident, choose the one that accounts for something the player will meet: a power, a flaw, a habit. For a person or monster, let the past end at the player's feet.
+**The move.** If you mention a maker, an owner or an accident, choose the one that accounts for something the player will meet: a power, a look, a flaw, a person, or a choice the player made. For a person or monster, let the past end at the player's feet.
 
 **Why.** One sentence then does two jobs. The player learns the effect and has a reason to remember it. A past that explains nothing is easy to skip.
 
@@ -76,7 +76,7 @@ Everything in a game that isn't dialogue: item, ability and monster text, quest 
 
 **Why.** After a month away, a player has usually forgotten the lie, the promise and the name. The map can show where to go. Only the log can say, "he thinks I looked for her." A record of the player's own act also gives the entry a voice for free.
 
-**Where it fails.** Errands with one outcome, where "delivered" is enough. Logs that must be scanned in a fight. If the game has a separate task line, keep the next step there. If it doesn't, the entry must also say what to do next.
+**Where it fails.** Errands with one outcome, where "delivered" is enough. Logs that must be scanned in a fight. If the game has a separate task line, keep the next step there. If it doesn't, the entry must also say what to do next. The entry may repeat the next step when it adds a place or a reason. Keep any password the player has to type.
 
 **Reviewer.** Read each entry with no other knowledge of the game. Note names with no role, pasted dialogue, and a choice whose branches share one entry. An entry that states a choice the player didn't make is an error.
 
@@ -89,8 +89,6 @@ Everything in a game that isn't dialogue: item, ability and monster text, quest 
 **Example.** In *FreedroidRPG*, a commander asks about a doctor's death. One entry says, "I denied everything and he bought it!" The entry for the honest player says he told the truth and was thrown out of the guard.
 
 ### T5. For a place, one hard fact, then what people do about it
-
-*Tested on settled places in two space games only.*
 
 **The move.** Choose one physical or political fact. Then show the habit, job, rule or grudge that people have because of it.
 
@@ -108,25 +106,23 @@ Everything in a game that isn't dialogue: item, ability and monster text, quest 
 
 **Example.** A mining moon in *Naev* is being cut up and shipped away, so its gravity has dropped since people settled there. In *Endless Sky*, repair crews on a burning world wait underground for nightfall and must be done by sunrise.
 
-### T6. Give each writer a stake, and split the fact between them
+### T6. Keep the speaker's name on a claim until the player has seen the truth
 
-*Thin evidence. Offer it as an idea.*
+**The move.** In a quest log, record what someone said as what *they* said. Drop the name only when the player has proof.
 
-**The move.** Decide what each writer wants from their readers. Let that bend the report. Give one writer half of an important fact and another the other half, and never join them.
+**Why.** The log can be wrong without lying to the player, and a later entry can overturn it fairly.
 
-**Why.** People write to sell, complain, boast or cover themselves. What they fail to notice is what the player gets to notice. Joining two halves feels like a discovery.
+**Where it fails.** Directions, and things the player saw. "Says" is enough. "Claims" already hints at a lie.
 
-**Where it fails.** Anything the player must know to go on: say it plainly once somewhere. Short notes to nobody. If every document is slanted, none can be trusted, and players stop trying.
+**Reviewer.** For each entry that a later one corrects, check that the first named its source. If it stated the false thing as fact, note it.
 
-**Reviewer.** For each longer document, finish the sentence "They wrote this to get ___." Note it when several blanks can only be filled with "tell the player." Check that no single document explains the whole secret by accident.
+**Editor asks.** Who told us this, and does the log know they might be wrong?
 
-**Editor asks.** Which fact in this game is told twice by people who would never compare notes?
+**Coach asks.** What does the hero believe today that they won't believe tomorrow?
 
-**Coach asks.** What is she so busy with that she wrote down the important thing without noticing?
+**Exercise (15 min).** Take a quest with a twist. Write the entry before it and the entry after. *It worked if* a reader who knows the twist finds nothing false in the first.
 
-**Exercise (25 min).** Choose one secret. Write two notes of fifty words by people with different troubles. Each mentions a piece of it in passing. *It worked if* a reader of one note suspects nothing, and a reader of both says it aloud.
-
-**Example.** In *Naev*, one house's news says a rival's officers are extorting pilgrims. The rival's news reports a record low in pilgrims and calls it a sign of weakness. Neither mentions the other.
+**Example.** In *Baldur's Gate 3*, the log says an old woman is confident she can remove the parasite. After the deal it says she couldn't, and gives her reason as her own claim.
 
 ### T7. Let a later hand overturn the page
 
@@ -134,7 +130,7 @@ Everything in a game that isn't dialogue: item, ability and monster text, quest 
 
 **Why.** Readers form a judgment and lose it in a line. They also picture someone holding this page.
 
-**Where it fails.** Codes, clues and instructions the player must trust. As a habit: about one document in fifteen has a second hand in the game studied, and at one in three it would be a tic.
+**Where it fails.** Codes, clues and instructions the player must trust. As a habit: about one document in fifteen has a second hand in the games studied, and at one in three it would be a tic.
 
 **Reviewer.** Read the first text alone and write down what you believe about its writer. Add the second hand. If the belief stands, the addition is comment, which is allowed.
 
@@ -146,13 +142,58 @@ Everything in a game that isn't dialogue: item, ability and monster text, quest 
 
 **Example.** In *Baldur's Gate 3*, a judge sends a grand demand for fine caviar. A small note under it says he can't tell it from salmon roe.
 
+### T8. End on a new fact
+
+**The move.** Let the last line of an optional page tell the reader something new that changes the lines above it.
+
+**Why.** A summary tells people they could have stopped sooner. A late fact sends them back to the top, and it is the last thing they carry away.
+
+**Where it fails.** Orders, directions and clues: there the last line must say what to do. A fact is also different from a quip. If the line is only funny, cut it. Most good pages in the games read end some other way.
+
+**Reviewer.** Cover the last two sentences. If nothing is lost, say so.
+
+**Editor asks.** What do I know at the end that I didn't know one line before?
+
+**Coach asks.** What would this writer add after thinking the letter was finished?
+
+**Exercise (20 min).** Take three pages you have written. Cut each one's closing summary, farewell or reflection. Then add one fact. *It worked if* a reader, asked what the page is about, gives a different answer with the last line than without it.
+
+**Example.** In *Dragon Age: Inquisition*, a museum-style note describes a shield: its origin, its age, a front battered past counting. Then it turns the shield over. Scratched on the inside are two words of apology.
+
+### T9. Stop one step short
+
+**The move.** Give the reader every clue to one definite conclusion, and don't state it.
+
+**Why.** The reader makes the last connection, so the discovery is theirs.
+
+**Where it fails.** Anything the player must act on. Vagueness is a different thing: there has to be a definite answer, and the page must hold the clues to it.
+
+**Reviewer.** Write down what the page implies. If you can't, it needs another fact. If the page also says it outright, mark that sentence.
+
+**Editor asks.** Which sentence tells me what I had already worked out?
+
+**Coach asks.** What does this writer not notice about their own news?
+
+**Exercise (20 min).** Write the hidden conclusion on another sheet. Delete every sentence that says it. *It worked if* two readers out of three write down the same conclusion.
+
+**Example.** In *Dragon Age: Inquisition*, a mother's diary complains about a refugee's cough. The refugees have been moved into the caves. She is glad they went quietly, and notes that the sick ones do worse in daylight. She fears a plague. It isn't one.
+
 ---
 
 ## Habits to watch
 
 One instance is no fault. Note a habit when it runs through a whole set.
 
-- Nearly every item closes on a twist or a quip.
+- Nearly every item closes on a twist or a quip. T8 is for optional pages, and asks for a fact.
 - The found diary counts down its days to a death. This was rare in the games read.
 - Every log entry grieves.
 - Every death message is clever. Many games simply name the cause.
+
+## Smaller moves
+
+Thinner evidence. Offer them as ideas, never as findings.
+
+- Decide what each writer wants from their readers, and let it bend the report. Fewer than a quarter of the writers checked do this. If every page is slanted, players stop trusting any.
+- Let two named writers dispute the same fact in separate documents.
+- Give someone a worry too small for the occasion, such as a feud over paperwork in a fortress guard's log.
+- Put the wear on an object where the owner's habit would put it. Rust under a helmet's eye slits says its owner wept.

@@ -38,7 +38,7 @@
 | `references/genre-thriller.md` | Thriller primary or secondary |
 | `references/genre-game.md` | Video game, visual novel or interactive fiction; loads beside the story-genre module |
 | `../genre-reader-audits/references/genre/game-writing-lessons.md` | Twenty-two craft lessons for game scripts, used by the Game Writing audit, `genre-game.md` and `/coach learn` |
-| `../genre-reader-audits/references/genre/game-text-lessons.md` | Seven craft lessons for item text, logs, found documents and places in games, used the same way |
+| `../genre-reader-audits/references/genre/game-text-lessons.md` | Nine craft lessons for item text, logs, found documents and places in games, used the same way |
 
 ### Templates
 | File | Purpose |

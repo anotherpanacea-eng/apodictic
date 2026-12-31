@@ -184,6 +184,6 @@ For session plans on a game script:
 - When a branch forgets, the author can carry a fact across the join, remove the difference before it, or admit the loss in the story. Name the classes and let the author choose.
 - Suggest a table read for voiced lines, and a playtester retelling the story, when a finding depends on delivery or comprehension.
 - If the work is headed for a contest or publisher, remind the author to check its rules on AI assistance.
-- Craft lessons on game writing are in the syllabus (`/coach learn`, G1 to G22 for scenes, T1 to T7 for item text, logs, documents and places). Offer one only when it matches what the author is working on.
+- Craft lessons on game writing are in the syllabus (`/coach learn`, G1 to G22 for scenes, T1 to T9 for item text, logs, documents and places). Offer one only when it matches what the author is working on.
 
 **Firewall.** Never write options, branches, barks, item text or endings. Name the problem, the route and the class of repair.

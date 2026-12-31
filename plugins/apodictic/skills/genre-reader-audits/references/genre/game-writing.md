@@ -244,7 +244,7 @@ Each flag's *Do not flag* list still applies, and so does the rule that somethin
 
 Steps 1 to 5 ask what is wrong. This one asks what could be better. Load `references/genre/game-writing-lessons.md` and use each lesson's *Reviewer* line on the scenes that carry the most weight. Most lessons will not apply.
 
-- For item, ability and monster text, logs, found documents and places, use `references/genre/game-text-lessons.md` in the same way (T1 to T7).
+- For item, ability and monster text, logs, found documents and places, use `references/genre/game-text-lessons.md` in the same way (T1 to T9).
 - A lesson may point to a named flag. If that flag's own test is met, report it as a finding.
 - Otherwise it is a **craft opportunity**: no severity, no code, never in the findings ledger. Name the lesson, the place, and what the scene could gain. Give at most five, strongest first.
 - Name places where the script already makes one of these moves well. Those belong under "What works."

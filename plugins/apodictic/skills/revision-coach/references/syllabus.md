@@ -156,8 +156,10 @@ For item text, logs, documents and places, the lessons are in `genre-reader-audi
 | T3 | Put the price next to the gift | Constraint | FV-1 | T2: where the price came from |
 | T4 | Log the decision, and what people now believe | Perspective | IN-2, CH-6 | G10: who believes what; G17: the lie to remember |
 | T5 | For a place, one hard fact, then what people do about it | Constraint | none | T1: which places should stay plain |
-| T6 | Give each writer a stake, and split the fact between them | Perspective | IN-4 | G8: letting people talk about their own business; T7: a second hand on one page |
-| T7 | Let a later hand overturn the page | Perspective | none | T6: two writers, two pages; G10: a witness with a slant |
+| T6 | Keep the speaker's name on a claim until the player has seen the truth | Perspective | none | T4: what else the log owes; G10: a witness with a slant |
+| T7 | Let a later hand overturn the page | Perspective | none | T8: the same turn in the writer's own hand; G10: a witness with a slant |
+| T8 | End on a new fact | Constraint | none | T9: leaving the last step to the reader; T1: which texts should stay plain |
+| T9 | Stop one step short | Constraint | none | T8: ending on something new; G8: letting people talk about their own business |
 
 How this track differs:
 - **Choosing.** When the writer brings a scene and no lesson, read it whole first. Say in a sentence what it is reaching for, and find the one place where it falls furthest short of that. Teach the lesson that helps there, even if an easier lesson fits a line elsewhere. If none fits, coach the problem without one. In a small trial, coaches who picked a tidy local lesson did less for a draft than coaches who went for its weakest place.

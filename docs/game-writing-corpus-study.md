@@ -26,7 +26,7 @@ The scripts were read privately. This repository holds no text from them. Exampl
 | G4 Choose the account | Strong, for scenes about character | The draft said to cut menus whose deed and feeling are both fixed. Puzzle and comic scenes refuted that |
 | G5 Read the silence | Good | Silence need not win something speech could not |
 | G6 Impatience changes something | Strong for the fault, good for the cure | The answer need not be shorter. Refusing to be hurried also works |
-| G7 Let the player be wrong | Strong | Rare even in strong scripts |
+| G7 Let the player be wrong | Strong | The draft called it rare. A later count found about a quarter of the player's conclusions corrected |
 | G8 Hide the first question | Good | It need not be a complaint |
 | G9 A reason to bring up the past | Strong | |
 | G10 The witness's slant | Good | The slant need not be wrong |
@@ -41,7 +41,7 @@ The scripts were read privately. This repository holds no text from them. Exampl
 These describe a handful of large commercial games. They are not targets, and the audit must not use them as thresholds.
 
 - Typical menus offer two to four options. Labels run about two to four words in games that paraphrase, and six to eight where the full line is shown.
-- Between one choice and the next, the player typically reads 30 to 60 words. One stretch in ten runs past 70 to 200, depending on the game.
+- Between one choice and the next, the player typically reads about 25 to 60 words. One stretch in ten runs past 70 to 200, depending on the game.
 - In 65% to 85% of menus every option has a reply of its own before the branches meet.
 - Branches meet at once or within five lines in 29% to 75% of choices in the role-playing games, and in 86% to 93% in the episodic adventures.
 
@@ -62,14 +62,16 @@ GPT 6.3 Astra, Gemini 4 Neon, Grok 4.7 and Claude Opus 5.6 each answered three p
 | G2 Shared reply, busy speaker | Right when asked, never volunteered | They never share a reply |
 | G1, G3, G5, G10 | All or nearly all | Common |
 
-**They expect tidier games than these are.** Predictions against counts:
+**Their predictions were mixed.** Predictions against counts:
 
 | | Models said | Scripts |
 |---|---|---|
-| Menus where options share a next line | 35% to 38% | 21% to 23% in three large role-playing games |
-| A player's conclusion is corrected | 30% to 55% | About 5% to 7% |
-| A remembered deed does a job in the scene | 25% to 32% | About 14%, in one game |
+| Menus where options share a next line | 35% to 38% | 21% to 24% in three large role-playing games, 19% to 39% across ten |
+| A player's conclusion is corrected | 30% to 55% | 25% and 29% (two counters), six games |
+| A remembered deed does a job in the scene | 25% to 32% | 14% and 22%, one game. Without passing remarks, 22% and 31% |
 | Final failures get more words than ones the player can retry | Two or more times as many | No steady difference |
+
+An earlier version of this page put corrected conclusions at 5% to 7% and concluded that models expect tidier games than these are. That count caught only replies that open with a word like "no". On the new counts, two of the four rows show no clear gap.
 
 **Two more lessons came from the gap.** G16 and G17 were found by asking what the scripts do that the models' scenes don't, then tested on 80 unread passages from five games, with 32 model scenes mixed in and unlabeled. Some form of the third voice was in 23 of the 80 passages and none of the 32. A lie the player could tell was in 16 of the 80 and 2 of the 32. Eight other candidates failed.
 
@@ -96,20 +98,34 @@ A seventh, asking twice before violence against someone who matters, barely pass
 
 ## Small texts
 
-Item text, logs, documents and places came from freely licensed games. Four were studied (*Dungeon Crawl Stone Soup*, *Cataclysm: DDA*, *Endless Sky*, *Wesnoth*) and five kept back (*NetHack*, *Naev*, *Flare*, *FreedroidRPG*, *Angband*). One model sorted everything by hand, once, so counts are rough.
+Item text, logs, documents and places came first from freely licensed games. Four were studied (*Dungeon Crawl Stone Soup*, *Cataclysm: DDA*, *Endless Sky*, *Wesnoth*) and five kept back (*NetHack*, *Naev*, *Flare*, *FreedroidRPG*, *Angband*). One model sorted everything by hand, once.
+
+The lessons were then tested on a set-aside third of eight commercial games: *Baldur's Gate 3*, both *Pillars of Eternity* games, *Tyranny*, three *Dragon Age* games and *Hades*. That was about 135 items, 120 item histories, 60 quests and 240 documents. The rules were written first, and two counters marked every case.
+
+| Lesson | Free games | Commercial games | Verdict |
+|---|---|---|---|
+| T1 Voice where the facts run out | Crawl: about 43 of 65 spellbooks, 3 of 70 potions, rings and wands. Flare: 30 of 71 unique items, none of about 415 ordinary ones | Ordinary items with a voice 18% and 22%, named ones 43% and 58% | Holds, reworded for working text |
+| T2 History explains the thing | 35 of 66 kept-back texts with a history | 43% and 62%, against a bar of 40% | Holds narrowly, reworded |
+| T3 Price next to the gift | *FreedroidRPG* 27 of 70, *Naev* 25 of 74, rare in two others | 31% and 33% of texts naming a benefit, against a bar of 15% | Holds |
+| T4 Log the decision | A handful of cases | 70% and 67% of quests hold a choice. Of those, 100% and 98% log each outcome apart, and 62% and 45% say what people now believe | Holds |
+| T5 A place's fact and habit | *Naev* 35 of 97, *Endless Sky* 6 of 14 | 61% and 76% of 28 and 21 places, against a bar of 30% | Holds |
+| T7 A later hand | None | 6% of documents have a second hand. 53% and 64% of those overturn the page | Holds |
+
+A lesson on giving each writer a stake failed. It was at 31% in the free games, and 23% and 24% of identifiable writers here, against a bar of 30%. It is now a smaller move.
+
+**Three new lessons, from thirteen drafts.** Two other readers scored each document from 1 to 5 for "I would finish this and remember it." Their scores correlated at .85. Moves that readers had admired mostly did not go with higher scores. So a fresh reader compared the 30 best and 30 worst documents and wrote five questions, which two counters asked of 300 others.
 
 | Lesson | Evidence |
 |---|---|
-| T1 Spend the voice where the facts run out | Crawl: about 43 of 65 spellbooks have a voice, and about 3 of 70 potions, rings and wands. Flare: 30 of 71 unique items, and none of about 415 ordinary ones |
-| T2 History explains the thing | 35 of 66 kept-back texts with a history |
-| T3 Price next to the gift | *FreedroidRPG* 27 of 70, *Naev* 25 of 74, rare in two others |
-| T4 Log the decision | Rare: about six quests, four missions and four decisions. Reworded after the kept-back games were read, so not truly tested |
-| T5 A place's fact and habit | *Naev* 35 of 97, *Endless Sky* 6 of 14 |
-| T6 A stake for each writer | 31% of kept-back documents, just under its bar. Thin |
+| T6 Keep the speaker's name on a claim | Where a later log entry corrects an earlier account, the first had named its source or hedged in 8 of 10 and 7 of 9 quests, then 10 of 11 and 11 of 14 in a second sample. This is common practice. It doesn't show a preference |
+| T8 End on a new fact | 23 and 22 of 300 documents. Rated 4.07 against 2.88. The gap is 1.0 after allowing for length, game and kind of text |
+| T9 Stop one step short | 19 and 35 of 300. Rated 3.68 and 3.61 against 2.92 and 2.88. The gap is 0.6 to 0.8 |
 
-Before reading, the model wrote 16 sample texts. All had a voice and about 14 closed on a twist. It also guessed that 30% of found documents end cut off or near a death. The games had 5% to 10%.
+T8 and T9 rest mostly on *Dragon Age: Inquisition* and *Baldur's Gate 3*. They describe well-rated pages: 53 of the 86 best had neither move nor a small worry (below), and adding a move to a dull page has not been tried. Among the drafts dropped were an innocent account with one fact it can't explain, lore used as ammunition in an argument, a doomed page that ends on the next plan, and a dry line when the player breaks a quest. A worry too small for the occasion rated higher but was in only 10 and 14 of 300, so it is a smaller move.
 
-Six drafts were rejected, among them failure messages that give the next step and status text written from inside a changed mind. These games are not prize winners.
+**How the two groups differ.** The commercial games spread voice wider and log far more decisions. About 30% of their items carry a history, and in 57% and 38% of those checked it explains nothing or only the name. Few documents in either group end cut off or near a death: 3% to 5%, and 5% to 10% in the free games. Before reading, the model had guessed 30%, and in 16 sample texts of its own all had a voice and about 14 closed on a twist.
+
+The *Dragon Age* files hold no item descriptions, so those games say nothing about T1 to T3.
 
 ## Rejected
 
@@ -128,4 +144,4 @@ The first two were refuted in the test. The other three were dropped before it, 
 - The narrowed wordings came out of the test games, so they have had no fresh test.
 - *Hades* and *Ace Attorney* were thin as tests: one has few choices, and no whole case of the other was read.
 - The set leans toward large role-playing games and one episodic adventure series. It has no parser games and few small independent ones. One series is read in translation.
-- Item text, quest logs, tutorials, interface text, staging, performance and timing are outside it.
+- Tutorials, interface text, staging, performance and timing are outside it.
