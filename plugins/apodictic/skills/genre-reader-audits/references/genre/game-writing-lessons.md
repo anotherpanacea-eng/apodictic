@@ -8,7 +8,7 @@
 
 What strong game scripts do, for three users of this framework:
 
-- **The audit** reads the *Reviewer* lines (`game-writing.md` Step 5).
+- **The audit** reads the *Reviewer* lines (`game-writing.md` Step 6).
 - **The development edit** asks the *Editor asks* questions (`../core-editor/references/genre-game.md`).
 - **The coach** teaches one lesson at a time and uses *Coach asks* and *Exercise* (`../revision-coach/references/syllabus.md`, Game writing track).
 

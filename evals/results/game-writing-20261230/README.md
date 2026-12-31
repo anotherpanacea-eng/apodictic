@@ -166,3 +166,28 @@ with the lesson."
 **Limits.** The writers are a language model. No person was coached. There were one or two writers per arm, each writing all
 its scenes in one sitting, so the p-values, which treat scenes as independent, are too kind. Writers in round 3 who had the
 coach's messages also had more to read. Readers were the same model as the coaches.
+
+## Reading scene by scene, 2026-12-31
+
+An earlier round found 15 of 24 planted craft faults, the same as a plain edit. The readers had gone through each script
+once. Given only the scene, the same model found six of the nine missed faults. The new Step 5 came from that: five questions
+for each scene that matters, then two lists across the script. It was chosen on two practice scripts and run once on story
+arcs from three other commercial games, with 26 planted faults, 13 traps and three fresh Opus 5.6 readers per method and
+script. Scoring was blind to method.
+
+| | Audit, new Step 5 | Audit before it | Plain edit, told to read twice | Plain edit |
+|---|---|---|---|---|
+| Faults found (of 78 chances) | 65 (83%) | 59 (76%) | 53 (68%) | 49 (63%) |
+| Serious findings per reader | 8.9 | 7.3 | 16.0 | 10.4 |
+| Of those, judged true | 50% | 53% | 48% | 50% |
+| Traps hit | 0 | 0 | 1 | 0 |
+| Tokens per reader | 103,000 | 102,000 | 146,000 | 77,000 |
+
+It beats a plain edit (p = 0.02). Its lead over the earlier audit (p = 0.30) and over two plain readings (p = 0.12) could be
+chance. The clearest gain is in flat choices: 10 of 12, against 6 and 3. The list of payoffs brought no gain.
+
+**An earlier claim did not repeat.** In the two older tests, more of the audit's serious findings were judged true than a
+plain edit's (87% against 73%, 81% against 50%). Here all methods were level at about half, with roughly 40% arguable.
+
+**Limits.** One model family planted, read and judged. One judge decided which findings were true. Most readers did not reopen
+scenes, as Step 5 tells them to, so the gain seems to come from the questions.

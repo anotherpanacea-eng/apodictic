@@ -215,9 +215,34 @@ Compare story and mechanics only when the author supplied a rule, reward, object
 
 ---
 
-## Step 5: Read for craft
+## Step 5: Read each scene alone
 
-Steps 1 to 4 ask what is wrong. This one asks what could be better. Load `references/genre/game-writing-lessons.md` and use each lesson's *Reviewer* line on the scenes that carry the most weight. Most lessons will not apply.
+Reading straight through finds broken routes and misses flat writing, because fluent lines pass. So go back. Do this after Steps 1 to 4, and write the notes as you go.
+
+**List the scenes that carry weight**: where the player makes a choice the scene cares about, where someone gets news, asks, offers, confesses, parts, or brings up the past. Expect one for every 60 to 100 lines. Spread them from the first page to the last.
+
+**Open one scene at a time**, by its lines, with nothing else in view. Before opening the next, write one short line for each question that applies:
+
+1. **Menu.** For each option: "by this I ___ them." Then for each reply: could it be moved under another option? The same verb twice, or replies that could be swapped, in a scene that treats the answer as weighty, is a flat choice (CH-5).
+2. **Size.** What has this person just heard or suffered, from 1 to 5? How big is the response, from 1 to 5? A gap of two or more with no reason on the page is FV-8.
+3. **Voice.** Read only this person's lines, in order. Set one line from another scene beside them. If you would not know them for the same speaker, that is FV-5.
+4. **Past.** If someone brings up an old deed or a shared memory, what do they want by it here? If they want nothing, and the scene needed a push at that point, note it.
+5. **Last word.** Cover any line that names a feeling or a theme. If the scene already showed it, that is IN-5.
+
+A fault found here is a finding with a severity, not an opportunity. Quote the line. Then do the two lists.
+
+**Two lists across the whole script.** Scene reading can't find these, because the fault is something absent or far away.
+
+- **Sent somewhere.** Every line that sends the player to a person, place, object or time: an order, an invitation, a lead, a warning. Beside each write who, where, what and when, as far as the player needs them to act. Search the script for anything blank. If it is nowhere, that is a finding (IN-3).
+- **Owed.** Every later moment that leans on an earlier one: a death, a farewell, a bargain, a confession, a change of heart, a repeated phrase, "you know what this means." For each, find the line that prepared it and copy its id. Ask whether a player who met only that line would feel this moment. If you find nothing, or only a hint, that is a finding (FV-7).
+
+Each flag's *Do not flag* list still applies, and so does the rule that something merely absent from partial material is a Question.
+
+---
+
+## Step 6: Craft opportunities
+
+Steps 1 to 5 ask what is wrong. This one asks what could be better. Load `references/genre/game-writing-lessons.md` and use each lesson's *Reviewer* line on the scenes that carry the most weight. Most lessons will not apply.
 
 - For item, ability and monster text, logs, found documents and places, use `references/genre/game-text-lessons.md` in the same way (T1 to T7).
 - A lesson may point to a named flag. If that flag's own test is met, report it as a finding.
@@ -314,7 +339,7 @@ Write `[Project]_Audit_Game_Writing_[runlabel].md`:
 3. **Structure,** named and described in a short paragraph.
 4. **What works.** Specific strengths to protect, with quotes. Include choices and small texts.
 5. **Findings,** ordered by severity then reach. Each has: flag and name; location (file, node or string ID); quote (25 words or fewer per passage); the route that shows it; evidence level; why it matters to the player; class of repair; and a lesson number, if one in the lessons file fits.
-6. **Craft opportunities,** up to five (Step 5), each with its lesson number, so the author can take it up with `/coach learn`. A stock move has no number; name the habit instead.
+6. **Craft opportunities,** up to five (Step 6), each with its lesson number, so the author can take it up with `/coach learn`. A stock move has no number; name the habit instead.
 7. **Questions for the author,** where missing material decides the answer.
 8. **Questions for a playtest.** Up to five, specific enough to observe.
 9. **Checked and cleared.** A line each for patterns that look like faults here and are not.
