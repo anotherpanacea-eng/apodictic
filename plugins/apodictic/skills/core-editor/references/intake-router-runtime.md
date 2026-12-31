@@ -146,7 +146,7 @@ The standard single-agent read no longer fits. Default to `execution:sequential`
 | Option | Label | Plain-language description | Internal value |
 |--------|-------|---------------------------|----------------|
 | A | Standard read (fastest) | I read the whole manuscript once, then run all my analysis in sequence. Good for most drafts. Some findings may be thinner on very long novels because earlier analysis fades as I work. | `execution:sequential` |
-| B | Full independent read | Every analytical lens gets its own context with the entire manuscript. It uses more tokens: about 1.9x the new tokens of a single-agent read in the one matched core edit measured (a 137,000-word novel, one run each), where it found no more problems. Its cost against option A has not been measured. | `execution:swarm` |
+| B | Full independent read | Every analytical lens gets its own context with the entire manuscript. In the one matched test (the five core passes on a 137,000-word novel, one run each), it used about 1.9x the new tokens of running every pass in one context, and found no more problems. Its cost against option A has not been measured. | `execution:swarm` |
 
 **Standard-context recommendation by context:**
 
@@ -154,14 +154,14 @@ The standard single-agent read no longer fits. Default to `execution:sequential`
 |-----------|---------------|
 | Any length, goal = `repair` | Default to A. |
 | Any length, goal = `submit` | Default to A. Do not offer B unless Q3 or Q4 fires (overlay below), the writer asks for swarm by name, or the fit floor applies. Fit floor: at 100,000 words or more, A no longer fits: say so, give B's cost, and let the writer choose B or a below-floor read (recorded as below). |
-| User selects B | Confirm: "That adds to the token cost. Still want it?" |
+| User selects B | Confirm: "Its cost against the standard read here hasn't been measured. Still want it?" |
 | User asks for a targeted or excerpt-based read | That is targeted diagnosis on the named material (`pass-dependencies.md` §2 concern-to-pass table), not a mode change. Hybrid (`execution:hybrid`, option H below) runs only when the writer asks for hybrid by name. |
 | User selects A or skips | When neither the fit floor nor Q3/Q4 applies, proceed with sequential. No friction. When one applies, a skip is not a pick: wait for an explicit choice, and record the applicable override (`cost_floor_override` below the floor, `quality_risk_override` below a fired Q-target). |
 
 **What this question does NOT do:**
 
 - It does not explain architectural details (subagents, focus maps, context windows). The user doesn't need to understand the mechanism — just the tradeoff between depth and cost.
-- It does not ask about token budgets. The user rarely knows their budget in tokens. Give the one measured comparison (swarm, about 1.9x the new tokens of a single-agent read on a core edit), and say plainly that hybrid and sequential have no comparable measurement. Do not offer a multiplier for either.
+- It does not ask about token budgets. The user rarely knows their budget in tokens. When you give swarm's cost, use the one measured comparison (about 1.9x the new tokens of a single-agent read on a core edit) and say that the sequential read has no comparable measurement. Mention hybrid only if the writer asks for it; it has none either. Do not offer a multiplier for either. Preflight's range still applies before a full or core edit (`run-core.md` §Execution Protocol).
 - It does not override the user's choice. If they pick standard read on a 120k novel, that's their call.
 
 **Quality-risk overlay (router-side detection; standard-context hosts, or an estimated single-agent load of 600K tokens or more).** Before presenting §2b options, the router scans the contract draft and intake answers for the quality-risk triggers (Q3 and Q4; Q1, Q2 and Q5 are retired) defined in `run-core.md` §Quality-Risk Mode Selection. Detection is mechanical — based on contract fields and intake values, not model judgment:
@@ -199,7 +199,7 @@ Always asked after routing, before work begins. Multiple selections allowed.
 | E | I'm editing someone else's work | `operator:editor` | **Overlay** (output) | Shift output to editor scaffolding (editor-facing reframe of the synthesis letter). **Built** — see `references/editor-scaffolding.md`. |
 | F | I'm facilitating a writing group | `operator:facilitator` | **Overlay** (output) | Shift to diagnostic vocabulary mode (produce a teaching Vocabulary Guide: glossary + discussion prompts). **Built** — see `references/diagnostic-vocabulary.md`. |
 | G | We're co-authoring (multiple writers) | `operator:team` | **Fork** (intake) | Note conflicting-vision risk. **Gap: multi-party intake not yet built.** |
-| H | Use hybrid mode (author request only; never offered unprompted) | `execution:hybrid` | **Overlay** (execution) | Pass 0+1 reads full manuscript and builds a focus map; later passes read the outline + targeted excerpts as independent subagents. Its cost against the other modes has not been measured. See `run-core.md` §Execution Mode. |
+| H | Use hybrid mode (author request only; never offered unprompted) | `execution:hybrid` | **Overlay** (execution) | Pass 0+1 reads full manuscript and builds a focus map; later passes read the outline + targeted excerpts as independent subagents. One run has been measured, but it was counted differently, so there is no cost comparison with the other modes. See `run-core.md` §Execution Mode. |
 | I | Use swarm mode (independent-lens verification, higher token cost) | `execution:swarm` | **Overlay** (execution) | Each pass runs as an independent subagent with full manuscript — architectural isolation for a verification pass. About 1.9x the new tokens of a single-agent read in the one matched core edit measured (one novel, one run each; `docs/measured-run-costs.md`), with no depth advantage found. Runs when the writer asks for it, or picks it when it is offered on a limited-context host. Never suggest it where the standard single-agent read fits. See `run-core.md` §Execution Mode. |
 | J | No constraints — let's go | (none) | — | Proceed with standard workflow. |
 
