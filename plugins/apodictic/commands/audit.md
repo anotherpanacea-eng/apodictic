@@ -48,6 +48,7 @@ Display the complete list of available audits with brief descriptions:
 - **supernatural-horror** — Supernatural Horror: belief threshold, wrongness tracking, supernatural pressure architecture, 8 subgenre calibrations
 - **grimdark** — Grimdark / Dark Fantasy: moral argument, violence economy, power anatomy, compromise pressure, consequence persistence, hope calibration
 - **mystery-thriller** — Mystery/Thriller Architecture: information pressure, clue economy, fair play
+- **game-writing** — Game Writing: choices and promises, state across routes, barks, items, quests and found text
 
 ### Tag Audits
 - **cozy** — Cozy Tag: safety envelope, belonging engine, recovery rhythm

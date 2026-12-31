@@ -166,6 +166,7 @@ Use when genre-specific architecture is central.
 | Audit | What it does | Use it when |
 |---|---|---|
 | Mystery/Thriller Architecture | Tests clue economy, red herrings, clocks, fairness | Mystery or thriller projects |
+| Game Writing | Tests choices, state across routes, and whether barks, items, quests and found text do their jobs | Video game scripts, visual novels, interactive fiction |
 | Horror Craft Integration | Tests dread production, destabilization, consequence embodiment | Horror or horror-hybrid projects |
 | Supernatural Horror | Tests whether the supernatural apparatus produces violated-reality dread vs. supernatural-coded set dressing | Ghosts, demons, curses, hauntings, or occult systems are load-bearing |
 | Grimdark / Dark Fantasy | Tests whether the grimdark apparatus produces productive darkness (moral pressure, consequential violence) vs. grimdark-coded atmosphere | Grimdark or dark-fantasy positioning, tone, or bleakness as argument |
@@ -222,6 +223,7 @@ Use these as default combinations.
 | Literary/upmarket with thematic ambition | Core or Full DE + Literary Craft + Dialectical Clarity + Banister |
 | Cozy or philosophical positioning claim | Core DE + relevant Tag Audit + Shelf Positioning |
 | Horror (psychological) | Core DE + Horror Craft + Stakes System + Emotional Craft |
+| Game script, visual novel, interactive fiction | Core DE + Game Writing + the story genre's own audit |
 | Memoir or creative nonfiction | Core DE + Memoir/CNF (Gornick Layer) + Franklin Pathway (if spine uncertain) |
 | Historical fiction | Core DE + Historical Fiction + Decision Pressure + Stakes System |
 | Fantasy series | Core or Full DE + SFF Worldbuilding + Fantasy & Series Architecture + Series/Composite Novel |

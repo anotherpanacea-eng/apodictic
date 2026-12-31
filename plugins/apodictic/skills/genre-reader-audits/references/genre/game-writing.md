@@ -1,0 +1,272 @@
+# Specialized Audit: Game Writing
+## Version 0.1.0
+*Drafted: December 2026*
+*Synthesized from four-model research (Claude, GPT, Gemini, Grok)*
+*Status: Specialized audit — genre-specific*
+
+---
+
+## Purpose
+
+This audit evaluates writing meant to be played: branching dialogue, option text, barks, item descriptions, quests, found documents, codex entries, cutscenes and interface text. It asks whether each text does its job at the moment and in the state where the player meets it, and whether the game keeps its promises about what the player can change.
+
+**When to activate:**
+- The manuscript is a game script, string table, quest document or interactive fiction source
+- The author says the project is a game, visual novel or interactive story
+
+**When not to activate:**
+- Prose about games, or prose with game rules inside the fiction (LitRPG is SF/F: `genre-sff.md`)
+- A novelization, unless the author asks how it differs from the game
+
+Load `../core-editor/references/genre-game.md` with this file for intake, contract fields, reading rules and type calibration. In a standalone `/audit game-writing` run, take the contract fields from the supplied files, ask at most three questions about what is missing, and mark the rest `unstated`. If the author cannot answer, proceed. A standalone run does not load the story-genre module. Name the story genre and offer its audit.
+
+**This audit never writes game text.** No options, lines, branches or endings.
+
+---
+
+## Core Questions
+
+1. **Promise.** What does the game tell the player they can change, and does the script honor that?
+2. **Options.** Does each label name the act that follows?
+3. **State.** Is every line true on every route that can reach it?
+4. **Information.** Does what the player needs arrive, on time, in a channel they will use?
+5. **Repetition.** Can lines that repeat survive repeating?
+6. **Fit.** Does each kind of text do its own job?
+7. **Absence.** What response has the player been led to expect that never becomes possible?
+
+---
+
+## Step 1: Inventory
+
+Before judging, list what was supplied and what was not:
+
+- Files, format, start point, outside entry points, engine reports
+- Text kinds present (option text, dialogue, barks, items, quests, documents, codex, cutscenes, interface)
+- Structure pattern or patterns, named and described
+- **State ledger:** each variable, where it is set, where it is read, which text changes. Include visit counts where the language keeps them (ink knots, for example).
+- **Merge list:** each join, and what differs among the routes that enter it
+
+On a long script, build the ledger and merge list for the main route and the largest choices first, and state the coverage. Use a search tool for names and links where the host has one. An unaided reading of a large graph is not a parse, so say which you did.
+
+---
+
+## Step 2: Set the evidence level
+
+Every finding carries one.
+
+| Level | Meaning | Wording |
+|---|---|---|
+| **On the page** | The quoted text shows it | State it |
+| **Conditional** | True if the supplied files are complete | "In the files supplied, ..." and name what could change it |
+| **Needs a build** | Depends on timing, frequency, voice, art, layout or play data | A playtest question, with no severity |
+
+Claims that sound safe and are not:
+
+| Avoid | Say |
+|---|---|
+| "Unreachable" | "No link in these files points here" |
+| "This choice does nothing" | "These options rejoin at X, and no variable or later line distinguishes them" |
+| "This repeats too often" | "This line can repeat, and nothing in it changes" |
+| "Players will be bored" | A playtest question |
+| "It compiles, so it has no dead ends" | Compilers find broken links, and many dead ends pass |
+
+Record three things separately: **severity** (how much harm), **confidence** (evidence level), **reach** (every player, one route, or an optional corner).
+
+---
+
+## Step 3: Flags
+
+### Choice (CH)
+
+**CH-1 Broken Promise.** The text presents a choice as consequential ("she will remember this," "everything depends on you"). No later line, variable or outcome distinguishes the options.
+- *Quote:* the promise, both options, the shared continuation.
+- *Do not flag:* choices that express attitude, motive or manner and are answered as such; a loss the story admits; deliberate powerlessness the text has prepared; obvious jokes.
+
+**CH-2 Label and Act Mismatch.** The option names one act, and the character performs another. A question becomes an accusation. A different *act* is the flag. A different tone is a lesser finding. Different wording is none.
+- *Quote:* the label beside the line it triggers.
+- *Do not flag:* a gloss whose act, target and attitude match; a hero established as unable to say what they mean.
+
+**CH-3 Erased Refusal.** The player declines, and the story proceeds as if they agreed, without acknowledging it.
+- *Do not flag:* coercion or fate the text admits; a choice offered about method after the act is settled.
+
+**CH-4 Blind Commitment.** A casual-looking option locks a route, ends the story or costs something major, with no clue.
+- *Do not flag:* a premise built on uncertainty; a quick, recoverable failure. The player should understand the *act*. Knowing its *outcome* is optional.
+
+**CH-5 Menu With One Answer.** Every option takes the same stance, or one is visibly right: longer, wiser, or set against cartoon alternatives.
+- *Do not flag:* a scene about pressure or complicity; satire; a teaching moment; a character who is always long-winded.
+
+**CH-6 Presumed Heart.** Narration or an ending tells a player-shaped hero what they feel, believe or meant. Includes the game remembering the act and misreading the motive: mercy recorded, compassion praised, when the player's stated reason was fear.
+- *Do not flag:* defined protagonists; narrators marked as unreliable.
+
+### State and route (ST)
+
+**ST-1 Merge Amnesia.** After a join, a shared line contradicts one of the routes into it. The dead speak. The friend who stayed behind takes your arm. Also use it for a companion one route put in the scene whom no later line accounts for; that is Should-Fix unless a line contradicts it.
+- *Quote:* both passages, and the route.
+
+**ST-2 Assumed Route.** A line relies on an event, meeting or fact the player could have skipped, met later, or never been offered.
+- *Quote:* the line, and a route that lacks it.
+- *Do not flag:* a line that supplies what it needs; a condition or order lock that covers it.
+
+**ST-3 Loose State.** A variable set and never read, or read and never set. Conditions that contradict each other.
+- Usually a symptom. Report it under CH-1 or ST-4 when it causes one of those. Alone, ask what it was for.
+- *Do not flag:* variables the engine, achievements or a later episode use.
+
+**ST-4 No Way On.** A continuing route ends with no exit, no ending frame and no return. Choices that run out count.
+- *Do not flag:* marked endings, real failure states, knots the engine calls.
+
+**ST-5 First Time, Every Time.** A line that can repeat claims to be a first: a greeting to a stranger, an "only" death.
+- *Do not flag:* one-shot lines, resets the fiction explains, amnesia that other lines support.
+
+**ST-6 Missing Response.** The player learns, holds or does something that clearly concerns a character, and no available exchange lets it matter. There may be no bad line to quote.
+- *Quote:* the discovery, and the later scene where it should have an outlet. Name the expectation the text itself created.
+- *Do not flag:* minor facts, silence the story uses, or scenes outside the supplied files. Limit to the two or three strongest.
+
+### Information (IN)
+
+**IN-1 Essential Text in an Optional Place.** A fact needed for a required action or scene appears only in a codex, a side conversation or skippable banter.
+- *Do not flag:* secrets, optional endings, a second required channel.
+
+**IN-2 Split Instruction.** Dialogue, journal, objective or tooltip disagree about target, place, number, timing or motive.
+- *Do not flag:* a deliberate lie that a later line exposes; an update the player is told about.
+
+**IN-3 Riddle in the Objective.** The place meant to say what to do is vague about the action, target or place. Its twin: the discovery text that lectures.
+- *Do not flag:* investigation play with a clear first lead; puzzles as puzzles.
+
+**IN-4 Note to the Player.** A document or speech tells its in-world reader what they already know, or is written at a moment no one would write.
+- *Do not flag:* reports, wills, lessons, letters to strangers.
+
+**IN-5 Solved for You.** A line states the conclusion the player was about to draw.
+- *Do not flag:* opt-in or delayed hints; late recaps; repeated *instructions*, which are service.
+
+### Repeating lines (RP)
+
+**RP-1 Overclaim.** A triggered or general line asserts a fact, order or place its trigger does not guarantee. "That's my last bullet" fires whenever ammunition is low.
+- An empty condition field may mean "always" or "not written down." Unless the files say which, make it a question.
+- *Do not flag:* figures of speech; cases a stricter rule always wins.
+
+**RP-2 Wears Out.** A frequent trigger draws on a joke, rare phrase or little story that works once. Needs supplied frequency. Without it, ask.
+- *Do not flag:* one-shot or rare lines; safety callouts, where sameness helps.
+
+**RP-3 Variants in Name Only.** A pool's lines share one opening, shape or joke.
+- *Do not flag:* deliberate catchphrases, uniform groups, recognizable callouts.
+
+**RP-4 Exhaustible Menu.** A conversation hub whose topics never change, open anything, cost anything or end, so the player clears the list.
+- *Do not flag:* terminals and reference desks; short menus; topics that open topics.
+
+### Function and voice (FV)
+
+**FV-1 Buried or False Function.** Item, ability or interface text hides what the thing does behind lore, or promises an effect the supplied rules contradict.
+- *Do not flag:* a separate stats field; designed discovery; unreliable labels that play exposes fairly.
+
+**FV-2 One Thing, Many Names.** The same object, place or meter is named differently where the player must match them.
+- *Do not flag:* established aliases, contested names, puzzles about identity.
+
+**FV-3 Anyone's Errand.** The quest giver has no want, risk or relation, and nothing is learned, complicated or changed.
+- *Do not flag:* job boards, teaching quests, an honest breather. A fetch quest is a structure, and structures are not faults.
+
+**FV-4 Wrong Mouth.** The interface leaks into a character, or the reverse, in a game that keeps them apart.
+- *Do not flag:* comic or self-aware games; in-character tutorials whose instruction survives.
+
+**FV-5 Same Voice.** Speakers the player must tell apart share diction, rhythm and jokes. For depth, use Character Architecture.
+- *Do not flag:* a deliberate house register, hive minds, drilled speech, or lines that may be carried by performance.
+
+**FV-6 Hard to Translate.** Sentences assembled from parts, fixed pronouns or plurals around variables, progress that depends on a pun. **Only when translation is planned or unknown.** If unknown, one note for the whole script.
+
+---
+
+## Step 4: Text against rules
+
+Compare story and mechanics only when the author supplied a rule, reward, objective or design note. Quote both. "The captain calls every death a tragedy. The reward table pays per kill. Is the script aware of this?" Ask once, and ask even when the clash looks clear, because it may be the subject. Never infer a mechanic.
+
+---
+
+## Severity
+
+| Severity | When |
+|---|---|
+| **Must-Fix** | A hard gate below fires |
+| **Should-Fix** | The flag recurs, or one instance costs the player meaning, trust or direction on a required route or a major choice |
+| **Could-Fix** | The harm is mild or the text is optional, even if the line itself is required |
+| **Question** | The supplied text does not show a problem without the missing piece, or the answer needs a build |
+
+A conditional finding keeps its severity when the supplied text shows the problem. Name what could change it.
+
+### Hard Gates
+
+A gate requires **on the page** evidence, or **conditional** evidence with the missing piece named. A gate never fires on "needs a build."
+
+1. **Blocked player.** On a required route: no way on (ST-4), conflicting instructions for something the player must do themselves (IN-2), or an essential fact the route never supplies (IN-1, ST-2).
+2. **Broken world.** On a required scene, a line contradicts what the player did or saw (ST-1, CH-3), or cites an event that happens on no route (ST-2).
+3. **Broken contract.** The choice the game makes most of, or advertises, is not honored (CH-1), or an option performs a violent, irreversible or route-locking act its label hides (CH-2, CH-4).
+
+---
+
+## Failure Clusters
+
+| Cluster | Signs | Likely root |
+|---|---|---|
+| **Painted doors** | CH-1, CH-5, ST-3 | Choices added after the story was fixed |
+| **Forgetful world** | ST-1, ST-5, ST-6 | State tracked in code and never handed to the writing |
+| **Writer's order** | ST-2, IN-1, IN-5 | Written and read only in file order |
+| **Two bibles** | IN-2, FV-1, FV-2 | A revision that reached some files and missed others |
+| **Seen once** | RP-1 to RP-4 | Lines judged on the page and never in rotation |
+
+When three or more signs share a root, group them under the cluster's name and say what the root is. Each keeps its own severity.
+
+---
+
+## False Positive Warnings
+
+- **Rejoining is normal.** Flag only when nothing crosses the join and the text promised it would.
+- **No plot effect is no fault.** Test against the author's CHOICE PHILOSOPHY. Under an expressive design, CH-1 needs an explicit broken promise.
+- **Late payoff looks like no payoff.** Search every supplied file for later reads before raising CH-1 or ST-3.
+- **Redundancy is often cover** for skipped, missed or interrupted text.
+- **Friction can be the point.** Hesitation, difficulty, silence and gaps may be the design. Ask what the friction is for.
+- **Sparse text may share the stage** with art, sound or type. Do not call a line underwritten without knowing what else is present.
+- **Fragments may contradict each other** because their in-world writers disagree.
+- **No universal numbers.** There is no supported limit for words per line, words between choices, or lines per pool. Apply a number only when the author, interface or publisher supplies it.
+
+---
+
+## Distinguish From
+
+| Neighbor | It asks | This audit asks |
+|---|---|---|
+| Decision Pressure | Is a character's decision hard and plausible? | Is the player's option honest, and is it answered? |
+| Series Continuity | Do volumes agree? | Does each route agree with itself? |
+| Mystery/Thriller Architecture | Are clues fair? | Did the clue reach this route? |
+| SFF Worldbuilding | Does the world carry story? | Does lore arrive in a channel that suits it? |
+| Short Fiction | Does one small piece compress well? | Does a small text do its job in play? |
+
+---
+
+## Audit Output
+
+Write `[Project]_Audit_Game_Writing_[runlabel].md`:
+
+1. **What was read.** Files, total words, routes traced, coverage, what was absent, contract fields taken from the files or `unstated`.
+2. **The two promises,** as the script makes them.
+3. **Structure,** named and described in a short paragraph.
+4. **What works.** Specific strengths to protect, with quotes. Include choices and small texts.
+5. **Findings,** ordered by severity then reach. Each has: flag and name; location (file, node or string ID); quote (25 words or fewer per passage); the route that shows it; evidence level; why it matters to the player; class of repair.
+6. **Questions for the author,** where missing material decides the answer.
+7. **Questions for a playtest.** Up to five, specific enough to observe.
+8. **Checked and cleared.** A line each for patterns that look like faults here and are not.
+
+In the report, use the plain names. Put codes in parentheses.
+
+**Repair classes** (name the class, never the content): carry a fact across the join · condition the line · remove the difference before the join · admit the loss in the story · align label and act · move a fact to a required channel · align the sources · state function first · widen or retire the pool · open an outlet · cut the promise.
+
+---
+
+## Integration with Core Framework
+
+- Runs after Pass 8 in a full run and uses Passes 0, 1, 2, 5 and 8. Can run alone.
+- Merge findings the passes already raised. Do not count them twice.
+- Severity reaches the letter through `pass-dependencies.md` §4e.
+
+---
+
+## The Fundamental Question
+
+**When this line plays, is it true, does it do its job, and does it remember the player?**

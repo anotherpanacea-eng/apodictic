@@ -36,6 +36,7 @@
 | `references/genre-romance.md` | Romance primary or secondary |
 | `references/genre-mystery.md` | Mystery primary or secondary |
 | `references/genre-thriller.md` | Thriller primary or secondary |
+| `references/genre-game.md` | Video game, visual novel or interactive fiction; loads beside the story-genre module |
 
 ### Templates
 | File | Purpose |

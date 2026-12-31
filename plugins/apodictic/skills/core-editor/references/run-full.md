@@ -355,6 +355,7 @@ These audits activate based on contract signals. Load the full module from the o
 |---|---|---|
 | Mystery/Thriller Architecture | `genre-reader-audits/references/genre/mystery-thriller-architecture.md` | Mystery or thriller in contract |
 | Horror Craft Integration | `genre-reader-audits/references/genre/horror-craft.md` | Horror or horror-hybrid in contract |
+| Game Writing | `genre-reader-audits/references/genre/game-writing.md` | Video game, visual novel or interactive fiction in contract |
 | SFF Worldbuilding Integration | `genre-reader-audits/references/genre/sff-worldbuilding.md` | SF/F in contract |
 | Memoir/Creative Nonfiction | `genre-reader-audits/references/genre/memoir-creative-nonfiction.md` | Memoir or personal narrative in contract |
 | Narrative Nonfiction Craft | `genre-reader-audits/references/genre/narrative-nonfiction.md` | Nonfiction with narrative ambitions |

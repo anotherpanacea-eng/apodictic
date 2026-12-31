@@ -84,6 +84,7 @@ New specialized audits built from real editorial engagements, not hypothetical c
 **Built** (shipped in v1.3.0):
 - **Supernatural Horror** (genre module, 25 flags, 7 dimensions, 8 subgenre calibrations, 10 hard gates)
 - **Grimdark / Dark Fantasy** (genre module, 22 flags, 7 dimensions, 6 subgenre calibrations, 9 hard gates)
+- **Video Games** (genre module that stacks with a story genre, plus the `game-writing` audit; research in `docs/game-writing-level-setting.md`)
 - **Nonfiction Argument Engine** — see [dedicated section](#nonfiction-argument-engine) below
 
 **Seeded candidates** — reference texts identified, ready for level-setting:
@@ -101,7 +102,6 @@ New specialized audits built from real editorial engagements, not hypothetical c
 - Children's/Middle Grade (may fold into YA/Kidlit)
 - Poetry (entirely different analytical framework)
 - Graphic novel/comics
-- Interactive fiction / game narrative
 - Translations (diagnostic for prose through a translation layer)
 
 ---

@@ -36,6 +36,7 @@ this skill directory. Paths naming another skill resolve from the shared
 | `supernatural-horror` | **Supernatural Horror** — belief threshold, wrongness tracking, supernatural pressure architecture, 8 subgenre calibrations | `references/genre/supernatural-horror.md` |
 | `grimdark` | **Grimdark / Dark Fantasy** — moral argument, violence economy, power anatomy, compromise pressure, consequence persistence, hope calibration | `references/genre/grimdark.md` |
 | `mystery-thriller` | **Mystery/Thriller Architecture** — information pressure, clue economy, fair play | `references/genre/mystery-thriller-architecture.md` |
+| `game-writing` | **Game Writing** — choices and promises, state across routes, barks, items, quests and found text | `references/genre/game-writing.md` |
 | `cozy` | **Cozy Tag** — safety envelope, belonging engine, recovery rhythm | `references/tag/cozy-tag.md` |
 | `philosophical` | **Philosophical Tag** — question architecture, dramatic embodiment, conceptual progression | `references/tag/philosophical-tag.md` |
 | `erotic` | **Erotic Content** — intimate scene integration, load-bearing analysis, consent calculus | `references/tag/erotic-content.md` |
