@@ -195,7 +195,7 @@ Each pass runs as an independent subagent that receives the full manuscript, con
 
 Pass 0+1 reads the full manuscript as a triage subagent and produces a **focus map** — a targeting document that tells each subsequent pass which scenes to deep-read. Later passes receive the reverse outline (the compressed manuscript) plus only the focus map's targeted excerpts, not the full text.
 
-**What the user should know:** Hybrid mode provides most of swarm's quality gains — architectural isolation, independent analysis, reduced anchoring — at lower cost than swarm (see the token cost table under §Execution Protocol). The tradeoff: later passes see targeted excerpts rather than the full manuscript, so they depend on the focus map's accuracy. The focus map errs on inclusion (targeting 30–50% of scenes), and every pass still receives the complete reverse outline for structural context.
+**What the user should know:** Hybrid mode provides most of swarm's quality gains — architectural isolation, independent analysis, reduced anchoring. Its cost against swarm is not known (see the token cost table under §Execution Protocol). The tradeoff: later passes see targeted excerpts rather than the full manuscript, so they depend on the focus map's accuracy. The focus map errs on inclusion (targeting 30–50% of scenes), and every pass still receives the complete reverse outline for structural context.
 
 **Opt-in only.** Hybrid runs only when the author affirmatively asks for it. Pre-flight never recommends it, no quality-risk trigger selects it, and the mid-run escalation check never proposes it. If the author asks to look closer at particular scenes or chapters, route that to targeted diagnosis; name hybrid only if the author asks for it by name or asks for a cheaper isolated full read. It stays available for hosts where it may still fit, such as a local desktop app with a small context window. **Why:** a 2026-11 hybrid Full DE on an 86K-word novel cost ~4.3M subagent tokens against a 460K preflight estimate, and its excerpts covered only 44–64% of the text per pass, so it missed anchors that single-agent runs found.
 
@@ -280,16 +280,17 @@ The three values are **read from `references/pass-dependencies.md §3` (Macro Bl
 
 **Staged visibility:** In multi-agent modes, isolation is architecturally enforced — no subagent has prior pass artifacts in its context, only the ledger entries provided for reconciliation. In single-agent mode, isolation is procedurally enforced: the agent completes each pass's analysis before reading the accumulated Findings Ledger for reconciliation. Prior pass artifacts remain in context, so the agent must actively compartmentalize its analysis. The explicit instruction to "analyze first, reconcile second" reduces anchoring, though it cannot fully eliminate it the way architectural isolation does.
 
-**Token cost estimate (118k-word manuscript):**
+**Token cost (measured; new tokens, subagents included):**
 
-| Mode | Estimated total tokens | Quality | Context requirement |
+| Mode | What runs have used | Quality | Context requirement |
 |------|----------------------|---------|--------------------|
-| Single-agent (all passes, one context) | ~240,000–300,000 | Strong; procedural isolation, ledger on disk | ≥1M tokens |
-| Sequential (full manuscript per pass) | ~400,000–500,000 | Strong; architectural isolation, compaction-safe | Any |
-| Hybrid (selective reading) | ~500,000–690,000 | Strong; architectural isolation + targeted excerpts | Any |
-| Swarm (full manuscript, parallel) | ~1,000,000–1,200,000 | Best; no cross-pass influence, parallel execution | Any |
+| Single-agent, full edit | 1.5–2.5M at 37,500 words; 2.2–3.3M at 73,000 (five runs each); 4.4M at 137,000 (one run) | Strong; procedural isolation, ledger on disk | ≥1M tokens |
+| Single-agent, core edit | 3.9M at 137,000 words (one run) | Same | ≥1M tokens |
+| Sequential (full manuscript per pass) | Not measured | Strong; architectural isolation, compaction-safe | Any |
+| Hybrid (selective reading) | About 4.3M at 86,000 words (one run, counted differently) | Strong; architectural isolation + targeted excerpts | Any |
+| Swarm (full manuscript, parallel), core edit | 7.5M at 137,000 words (one run), 1.9× single-agent on the same passes | No cross-pass influence, parallel execution | Any |
 
-`scripts/preflight.sh` prints these per-mode estimates for the manuscript at hand (`## Per-Mode Token Cost Estimate`); they are order-of-magnitude budget signals, not ratio-comparable across modes.
+`scripts/preflight.sh` prints the figure for the manuscript at hand (`## Per-Mode Token Cost Estimate`). **When the writer asks what a run costs, or before a full or core edit they have not yet agreed to, give preflight's whole range, once, before starting.** Do not build an estimate from the single-agent load, and do not offer a lower number for a mode or workflow that has not been measured: say it has not been measured. Tell the writer the range is an estimate, not a spending limit. If the host shows token use, check it, subagents included, at each point where control returns to you and before dispatching anything more; when the work left would probably take the run past the top of the range, stop and ask first. A single-agent dispatch normally runs every pass before it returns, so this check may not stop it partway: say so when you give the range. If the host does not show a running total that includes subagents (it shows nothing, or only this session's own use), say before starting that you cannot track what the run uses, and do not present a partial count as the total. Re-reads from cache come on top, 7 to 11 times the new tokens in single-agent runs. Source and gaps: `docs/measured-run-costs.md`.
 
 For full architecture details, cost analysis, and risk discussion: see `docs/subagent-architecture-design.md`.
 
@@ -308,6 +309,8 @@ The execution mode is chosen at preflight from coarse heuristics (word count, a 
 2. **Recommend (never automatic).** If `escalation-check` recommends a switch (single-agent → sequential; sequential → swarm; never to hybrid, which is author opt-in; and on a large-context host whose single-agent load fits, never act on a swarm recommendation: the ceiling there is sequential), present the author a brief summary — *"Tier 1 found [fired triggers]. I'd recommend switching from [current] to [recommended] for the remaining passes (cost difference ~[N]K tokens). Proceed?"* — and switch **only on confirmation**, writing the new `execution_mode` to the sidecar. **De-escalation** is symmetric but conservative: when no trigger fires *and* every complexity signal is in the clearly-simple band, the check recommends dropping an over-provisioned `hybrid`/`swarm` down to `sequential` (a missing or malformed signal blocks it — wrongly stripping isolation off a complex manuscript risks wrong analysis, worse than wasted tokens). Same author-confirmed handshake.
 
 A recorded **cost-floor cap** (see §Cost-Floor Override (Budget Cap)) does **not** suppress this checkpoint's recommendation — the recommendation is surfaced with the cap noted, and switching *above* the cap requires the author to explicitly lift it (supersede the marker + token), keeping every path author-confirmed and no path silent.
+
+**Cost in that message.** No switch this check recommends has a measured cost difference, because each one involves sequential mode. In place of the `~[N]K tokens` figure, say that the cost of switching has not been measured.
 
 See `docs/adaptive-mode-escalation.md` for the trigger / recommendation matrix and the `complexity_signals` contract.
 

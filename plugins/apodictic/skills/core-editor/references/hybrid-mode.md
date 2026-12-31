@@ -14,7 +14,7 @@ Hybrid mode is an execution mode between sequential and full swarm. Pass 0+1 rea
 
 **Pre-flight dependency:** Hybrid mode requires pre-flight metadata (see `execution-modes-reference.md` §Pre-flight Diagnostics). Pre-flight provides the triage subagent's `max_turns` budget — computed as `ceil(total_lines / 500) + 20` — which ensures enough turns for full-manuscript I/O plus a buffer for complex targeting decisions. Pre-flight also detects missing chapter structure (e.g., from epub conversion) and passes section boundary data to the triage subagent so it doesn't waste turns searching for headers that don't exist.
 
-**Cost profile:** Approximately 1–1.5x the tokens of sequential mode (~500–690k for a 118k-word manuscript), versus swarm's ~2.5x (~1.2M).
+**Cost profile:** One full edit has been measured, at about 4.3M subagent tokens on an 86,000-word novel. See §Token Cost.
 
 **Quality profile:** Architectural isolation for later passes (each runs in its own context), with the outline serving as compressed manuscript representation. Later passes see the full structure but deep-read only where the focus map directs them. Risk: the focus map misses something Pass 0+1 didn't recognize as significant from an outliner/reader lens.
 
@@ -318,28 +318,14 @@ Scene extraction depends on the reverse outline's location markers being accurat
 
 ---
 
-## Token Cost Model
+## Token Cost
 
-Estimates for a 118,000-word manuscript (~180k tokens of raw text).
+One hybrid full edit has been measured (2026-11, 86,335 words): about 4.3M tokens, summed from the totals the host reported for each subagent, with the main session left out. The estimate before that run was 460,000. The count differs from the one used for single-agent and swarm runs, so don't quote a ratio between them. Sequential mode has not been measured.
 
-| Component | Sequential | Hybrid | Full Swarm |
-|-----------|-----------|--------|------------|
-| Triage (Pass 0+1) | ~250k (full read) | ~250k (full read + focus map generation) | ~250k |
-| Pass 2 input | ~220k (full manuscript) | ~80k (outline 40k + excerpts ~40k) | ~220k (full manuscript) |
-| Pass 5 input | ~220k (full manuscript) | ~95k (outline 40k + excerpts ~55k) | ~220k (full manuscript) |
-| Pass 8 input | ~220k (full manuscript) | ~90k (outline 40k + excerpts ~50k) | ~220k (full manuscript) |
-| Synthesis input | ~80k (ledger + excerpts) | ~70k (outline 40k + ledger + verification excerpts) | ~80k (ledger + excerpts) |
-| **Estimated total** | **~400–500k** | **~500–690k** | **~1,000–1,200k** |
-| **Cost multiplier** | **1x** | **~1–1.5x** | **~2.5x** |
+- **Where it goes:** every pass agent loads its reference files, the contract, the outline and an excerpt package, then works over many turns, so the fixed cost is paid once per agent.
+- **The checks are not small add-ons.** The Evidence Spot-Check and the Step 6b Finding Disconfirmation Pass each run as their own subagent (`run-synthesis.md`), and the spot-check loads the whole manuscript. They took about 206,000 and 163,000 of the total.
 
-These estimates assume:
-- Reverse outline compresses the manuscript to ~20–25% of original token count (~40k tokens)
-- Focus map targets vary by manuscript (tested range: 22–33% per pass on an 83k manuscript)
-- Each targeted scene averages ~1,500 tokens of prose
-- Output tokens (analysis, ledger entries, focus map) add ~15–20% overhead per subagent
-- They cover the analytical passes and synthesis only. The post-synthesis Evidence Spot-Check and the Step 6b Finding Disconfirmation Pass each run as their own subagent (`run-synthesis.md`), and the spot-check subagent loads the whole manuscript (~180k tokens here). In hybrid mode, where the analytical passes read excerpts, that load is a second full read on top of triage, so budget it as one; the spot-check is not a minimal add-on here.
-
-**Tested cost (83k-word manuscript, 2 analytical passes):** ~337k total (~0.8x sequential). Projected for 3 analytical passes on the same manuscript: ~407–450k (~0.9–1.0x sequential). Hybrid is now cheaper than sequential for most manuscripts because later passes receive excerpts instead of the full manuscript. The cost advantage grows with manuscript length.
+Don't promise that hybrid is cheaper than another mode. Measurements: `docs/measured-run-costs.md`.
 
 ---
 
