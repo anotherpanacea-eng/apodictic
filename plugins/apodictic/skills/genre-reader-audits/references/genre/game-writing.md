@@ -38,7 +38,7 @@ Load `../core-editor/references/genre-game.md` with this file for intake, contra
 
 ## Before the inventory: a first-time read
 
-Do this first, because it can't be done after you know the story. Take the opening, then the start of up to three major scenes. Read each only up to its first choice or handover, with whatever the player would have by then: earlier text on that route, and any staging, art, interface or sound notes supplied. Leave out design notes, character sheets and later scenes. If you can start a fresh reader, give the excerpt to one. If you have already read further, say so and lower the confidence.
+Do this first, because it can't be done after you know the story. Take the opening, then the start of up to three major scenes. Read each only up to and including its first choice or handover, with whatever the player would have by then: earlier text on that route, and any staging, art, interface or sound notes supplied. Leave out design notes, character sheets and later scenes. If one file mixes staging with design notes, use the staging only. If you can start a fresh reader, give the excerpt to one. If you have already read further, say so and lower the confidence.
 
 Write one line for each, from the excerpt alone:
 
@@ -116,6 +116,7 @@ Record three things separately: **severity** (how much harm), **confidence** (ev
 **CH-7 Ungrounded Decision.** When the menu appears, the player can't tell what the options mean: what is being decided, what each act would express, or what sort of cost is in play. The game may withhold the outcome. It should not withhold the decision by accident. This holds even when every option advances the story and nothing is punished.
 - *Quote:* the menu, and the last thing the player was told that bears on it. Name what is missing.
 - *Do not flag:* uncertainty the scene makes the subject of the choice; low-stakes exploration; a guess the text presents as a guess; meaning that staging could carry (a question).
+- *Not CH-4:* there, the act is clear and its cost is hidden. Here, the act itself is unclear.
 - *Not IN-1:* there, a required fact exists in an optional place. If the fact is in optional text and no one is blocked without it, use this flag.
 
 ### State and route (ST)
@@ -197,7 +198,7 @@ Record three things separately: **severity** (how much harm), **confidence** (ev
 
 **FV-6 Hard to Translate.** Sentences assembled from parts, fixed pronouns or plurals around variables, progress that depends on a pun. **Only when translation is planned or unknown.** If unknown, one note for the whole script.
 
-**FV-7 Unearned Payoff.** A reveal, callback or emotional turn leans on something set up too faintly, too late, or only on some routes, so it plays as information.
+**FV-7 Unearned Payoff.** A reveal, callback or emotional turn leans on something set up too faintly, too late, or only on some routes, so it plays as information. If the setup appears on no route at all, use ST-2.
 - *Quote:* the payoff, and the strongest setup you can find. Say how far apart they are and which routes carry it.
 - *Do not flag:* a deliberate surprise that earlier scenes make sense of afterward; setup that may sit in material you were not given (a question).
 
@@ -261,6 +262,8 @@ A gate requires **on the page** evidence, or **conditional** evidence of somethi
 
 When three or more signs share a root, group them under the cluster's name and say what the root is. Each keeps its own severity.
 
+When two flags describe one fault in one place, report it once, under the flag that names the cause, and mention the other.
+
 ---
 
 ## False Positive Warnings
@@ -296,7 +299,7 @@ Write `[Project]_Audit_Game_Writing_[runlabel].md`:
 2. **The two promises,** as the script makes them.
 3. **Structure,** named and described in a short paragraph.
 4. **What works.** Specific strengths to protect, with quotes. Include choices and small texts.
-5. **Findings,** ordered by severity then reach. Each has: flag and name; location (file, node or string ID); quote (25 words or fewer per passage); the route that shows it; evidence level; why it matters to the player; class of repair.
+5. **Findings,** ordered by severity then reach. Each has: flag and name; location (file, node or string ID); quote (25 words or fewer per passage); the route that shows it; evidence level; why it matters to the player; class of repair; and a lesson number, if one in the lessons file fits.
 6. **Craft opportunities,** up to five (Step 5), each with its lesson number, so the author can take it up with `/coach learn`.
 7. **Questions for the author,** where missing material decides the answer.
 8. **Questions for a playtest.** Up to five, specific enough to observe.
@@ -304,7 +307,7 @@ Write `[Project]_Audit_Game_Writing_[runlabel].md`:
 
 In the report, use the plain names. Put codes in parentheses.
 
-**Repair classes** (name the class, never the content): carry a fact across the join · condition the line · remove the difference before the join · admit the loss in the story · align label and act · move a fact to a required channel · align the sources · state function first · widen or retire the pool · open an outlet · cut the promise.
+**Repair classes** (name the class, never the content): carry a fact across the join · condition the line · remove the difference before the join · admit the loss in the story · align label and act · move a fact to a required channel · align the sources · state function first · widen or retire the pool · open an outlet · cut the promise · ground the player before the menu · make the options differ · cut the explanation · strengthen or move the setup.
 
 ---
 

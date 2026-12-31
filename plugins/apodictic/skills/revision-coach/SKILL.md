@@ -299,7 +299,7 @@ Caveat phrasing: say plainly the streak is from *your own running session notes*
 
 **When:** Writer asks to learn a craft concept, take a lesson, or work through the syllabus (`/coach learn`). Works with or without a diagnosis; the No-Diagnostic Fallback does not apply.
 
-**Process:** One lesson per session, per `references/syllabus.md`: teach the concept from the opening section of its audit file, give one firewall-passing exercise, name the audit or process that tests it on the writer's pages, and record progress. Learning Mode loads `syllabus.md`; Session Planning may read only its Sequence tables, to offer a lesson door. The coach teaches concepts and never produces findings; the writer runs the assignment.
+**Process:** One lesson per session, per `references/syllabus.md`: teach the concept from the opening section of its audit file (or its own section in a lessons file), give one firewall-passing exercise, name the audit or process that tests it on the writer's pages, and record progress. Learning Mode loads `syllabus.md`; Session Planning may read only its Sequence tables, to offer a lesson door. The coach teaches concepts and never produces findings; the writer runs the assignment.
 
 **Output:** `Syllabus_Progress.md` at the project root.
 

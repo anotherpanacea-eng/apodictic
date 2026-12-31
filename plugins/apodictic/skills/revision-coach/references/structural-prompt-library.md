@@ -329,7 +329,7 @@ A brain break is a prompt that steps away from the book. It exercises one craft 
 |---|------|----------------|----------------|
 | 1 | **Concept-grounded** | The prompt exercises one named craft concept (such as stakes, a scene turn or compression) on material the writer invents now | The prompt touches the manuscript, its characters, or its argument |
 
-**How to make one.** Take a prompt family and a lesson concept, and apply the family's move to invented material. Deletion with compression: "Write 150 words about anyone doing anything. Then cut a third without losing what the reader needs. Check: what did the cut make clearer?"
+**How to make one.** Take a prompt family and a lesson concept, and apply the family's move to invented material. For a game writer, take the move and exercise of one lesson in `../../genre-reader-audits/references/genre/game-writing-lessons.md` instead. Deletion with compression: "Write 150 words about anyone doing anything. Then cut a third without losing what the reader needs. Check: what did the cut make clearer?"
 
 | Verdict | Example | Why |
 |---------|---------|-----|

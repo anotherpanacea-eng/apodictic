@@ -16,7 +16,7 @@ What strong game scripts do, for three users of this framework:
 
 **How to use them.** These are moves a writer can make. None is required, and a scene that ignores one is not at fault for that. Each lesson says where it fails. Read that part before applying it. They come from spoken-style scenes in large story games, so they say nothing about item text, quest logs or parser games.
 
-**Exercises** ask for the writer's own words on the writer's own pages. Never fill one in. If the writer finds something better by breaking the instructions, that counts. For a brain break, use the same move on two people the writer invents.
+**Exercises** ask for the writer's own words on the writer's own pages. Never fill one in. If the writer finds something better by breaking the instructions, that counts. For a brain break, use the same move on people the writer invents, and shrink the exercise to one exchange. Where a test needs a second reader and there is none, come back to the page the next day and read it cold.
 
 ---
 
@@ -30,7 +30,7 @@ What strong game scripts do, for three users of this framework:
 
 **Where it fails.** Small practical exchanges, real forks, and scenes where the hero's own line is the payoff.
 
-**Reviewer.** Swap the first replies of two options. If nothing breaks in a scene about character, note it. A joining line that fits only one of the answers is ST-1. Leave the join itself alone.
+**Reviewer.** Swap the first replies of two options. If nothing breaks in a scene about character, note it. A joining line that contradicts one of the answers is ST-1. One that merely fits a single answer is a craft note. Leave the join itself alone.
 
 **Editor asks.** After each choice, what does this person say that they would have said anyway?
 
@@ -72,7 +72,7 @@ What strong game scripts do, for three users of this framework:
 
 **Coach asks.** If players regret this line, will they blame themselves or the label?
 
-**Exercise (20 min).** For ten options, write two notes: what I do and to whom, and what I am keeping back. Show someone the labels and ask for the first note. *It worked if* they get nearly all of them, and the second note is not always blank.
+**Exercise (20 min).** For up to ten options, or the one menu you are working on, write two notes: what I do and to whom, and what I am keeping back. Show someone the labels and ask for the first note. *It worked if* they get nearly all of them, and the second note is not always blank.
 
 **Example.** In *The Witcher 3*, an option that sounds like steadying a grieving father turns into telling him how contemptible he looks. A harsher option nearby says plainly what it is, and is fair.
 
@@ -90,7 +90,7 @@ What strong game scripts do, for three users of this framework:
 
 **Coach asks.** She has to do it. What can the player choose to tell him about it?
 
-**Exercise (20 min).** Take a menu with one outcome. For each option, finish "By saying this I am ___-ing her." Rework any option where only an adverb fits. *It worked if* every blank holds a different verb.
+**Exercise (20 min).** Take a menu with one outcome. For each option, finish "By saying this I am ___-ing her." Rework any option where only an adverb fits. *It worked if* every blank holds a different verb and the listener answers each one differently. If the replies are identical, see G1 and G2.
 
 **Example.** In *Star Wars: Knights of the Old Republic*, the player sells a keepsake for a widow, who asks what it fetched. They can tell the truth, keep the money, or name a higher price and quietly make up the difference.
 
