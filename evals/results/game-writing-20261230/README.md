@@ -87,3 +87,21 @@ the one reaction out of proportion.
 
 **Changed after this test.** CH-5, IN-3, IN-5 and FV-5 were widened. FV-7 (Unearned Payoff) and FV-8 (Wrong Size) are new.
 Something that merely seems absent from partial material is now a Question, and this overrides the gates.
+
+## Grounding and craft, three models, 2026-12-31
+
+`../../fixtures/game-writing/grounding/`: eight tiny scenes with six planted faults and four clean scenes. Claude Opus 5.6,
+GPT Astra 6.3 and Gemini Neon High each ran the audit once per pack at commit f9e0d468.
+
+| | Claude | GPT | Gemini |
+|---|---|---|---|
+| Planted faults found (of 6) | 6 | 6 | 6 |
+| Clean scenes with a finding (of 4) | 0 | 0 | 0, and one Question |
+
+All three told the deliberate mystery from the unexplained opening, and left the nearly wordless scene alone. The same
+session wrote the rules and the scenes, and the faults are plain ones, so this shows that the rules can be followed by
+three model families. It does not show how well they do on real scripts. No plain edit was run on these scenes.
+
+**Changed afterward, from the readers' notes and a GPT review of the whole change.** "Required" and CH-1 were redefined,
+CH-5 and CH-6 narrowed, a silent companion is now a question, the first-time read moved ahead of Pass 0, and several
+lessons no longer point to flags they don't match. Not rerun.

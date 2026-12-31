@@ -7,7 +7,7 @@
 1. **Baseline.** Before any reading, a model wrote down the 30 best game writing lessons it already knew. A lesson that only repeated one of these did not count as new.
 2. **Kept back.** Four games were set aside: *The Witcher 3*, *Pillars of Eternity*, *Hades* and *Ace Attorney*.
 3. **Counts.** Scripts measured options, replies, joins and repeats wherever a game's data allowed it.
-4. **Close reading.** Eight fresh readers took one question each (options, consequence, information, repetition, voice, scene shape, failure and refusal, the player's hero). Each read long connected passages from at least four games by at least three studios. The readings drew on 17 games in all and gave 31 draft lessons.
+4. **Close reading.** Eight fresh readers took one question each (options, consequence, information, repetition, voice, scene shape, failure and refusal, the player's hero). Each read long connected passages from at least four games by at least three studios. The readings drew on 17 games, not counting the four kept back, and gave 31 draft lessons.
 5. **Test.** Four more readers tried to break the drafts in the games kept back.
 
 No draft came through exactly as first worded. Two were rejected outright and the rest were narrowed. Fifteen became full lessons.
@@ -30,7 +30,7 @@ The scripts were read privately. This repository holds no text from them. Exampl
 | G8 Hide the first question | Good | It need not be a complaint |
 | G9 A reason to bring up the past | Strong | |
 | G10 The witness's slant | Good | The slant need not be wrong |
-| G11 A name for the hero | Good, for forms of address only | Dropping a habit goes unheard. Replacing it does not |
+| G11 A name for the hero | Good, for forms of address only | Habits are absent from many of a character's lines anyway, so an absence is hard to notice |
 | G12 The losing attempt | Strong | Length did not separate good failures from bad |
 | G13 Who gets the credit | Good | Someone with a stake has to say it |
 | G14 Change something each time | Good | One gag kept one job across 75 entries and lived on new facts |
@@ -45,9 +45,11 @@ These describe a handful of large commercial games. They are not targets, and th
 - In 65% to 85% of menus every option has a reply of its own before the branches meet.
 - Branches meet at once or within five lines in 29% to 75% of choices in the role-playing games, and in 86% to 93% in the episodic adventures.
 
-The last two together are the plainest finding here: rejoining quickly is normal, and so is answering first.
+The last two were counted separately, so they don't show how often a quick join follows a distinct reply. Each is common by itself. Whether a reply is truly specific to its option was judged by reading.
 
 ## Rejected
+
+The first two were refuted in the test. The other three were dropped before it, for thin or contrary evidence.
 
 - *Settle the errand first, then bring out the wound.* The strongest personal moments in the test games came before or inside the business.
 - *Give final failures more words than ones the player can retry.* True of one game only.

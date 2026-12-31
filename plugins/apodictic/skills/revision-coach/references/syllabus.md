@@ -114,38 +114,38 @@ L15's assignment needs a `Diagnostic_State.md` or `Argument_State.md`. Without o
 
 ### Game writing track
 
-For game scripts, visual novels and interactive fiction. The fiction lessons apply too. Take these in any order: browse the table, or start from the finding you have. The concept file for all of them is `genre-reader-audits/references/genre/game-writing-lessons.md`; read only the lesson's own section. The assignment for all of them is `/audit game-writing` on the chosen scenes.
+For game scripts, visual novels and interactive fiction. The fiction lessons apply too. Take these in any order: browse the table, or start from the finding you have. The concept file for all of them is `genre-reader-audits/references/genre/game-writing-lessons.md`; read only the lesson's own section. The assignment for all of them is the lesson's own "It worked if" test, with `/audit game-writing` as an optional follow-up.
 
 | # | Lesson | Prompt family | Raised by | See also |
 |---|---|---|---|---|
 | **Options and replies** |
-| G1 | Give each option one reply that only it could get | Isolation | CH-1, CH-5, ST-1 | G2: when you can't afford separate replies; G4: options worth replying to |
+| G1 | Give each option one reply that only it could get | Isolation | CH-5, ST-1 | G2: when you can't afford separate replies; G4: options worth replying to |
 | G2 | If options must share a reply, let the speaker be busy with something else | Perspective | CH-5 | G1: when a separate reply is worth it; G5: silence as an answer |
 | G3 | A label may hide wit, never harm or a promise | Constraint | CH-2, CH-6 | G4: what the options do to the listener; L8: who the hero is |
 | G4 | When the deed is fixed, let the player choose the account of it | Constraint | CH-5, CH-6 | G1: when the replies are all the same; G10: who hears the account; L3: decisions under pressure |
-| G5 | If you offer silence, have someone read it | Perspective | CH-3 | G2: shared replies; G10: what the listener believes |
-| G6 | An impatient option must change something | Deletion | CH-3 | G7: other ways to keep an explanation moving; L12: compression |
+| G5 | If you offer silence, have someone read it | Perspective | none | G2: shared replies; G10: what the listener believes |
+| G6 | An impatient option must change something | Deletion | none | G7: other ways to keep an explanation moving; L12: compression |
 | **Talk that informs** |
 | G7 | Let the player be wrong, and make the correction worth having | Inversion | IN-4, IN-5, CH-7 | G8: how the topic comes up at all |
 | G8 | Hide the first question in something the speaker already wants to say | Perspective | IN-3, IN-6, RP-4, FV-3 | G7: what to do with the question; L7: scenes that turn |
 | **Memory and witnesses** |
 | G9 | When someone brings up the past, give them a reason to | Constraint | ST-6 | G10: how much they really know; L10: when a memory should move us |
-| G10 | Let the witness have a slant | Perspective | CH-6 | G9: what they want from it; G4: what the hero told them |
+| G10 | Let the witness have a slant | Perspective | none | G9: what they want from it; G4: what the hero told them |
 | G11 | Give a character a fixed name for the hero, then change it once | Scale-Shift | FV-5 | G14: repetition that builds; G15: relationships under strain |
 | **Tests and repeats** |
 | G12 | Write the losing attempt as its own line | Isolation | none | G13: what follows the failure |
 | G13 | If winning and losing meet, change who gets the credit | Inversion | none | G12: the failing line itself; L2: stakes |
 | G14 | Change something each time a thing repeats | Inversion | RP-2, RP-3, ST-5 | G11: one habit with one change |
 | **Company** |
-| G15 | If a wronged character still helps, let them say why | Constraint | FV-8, ST-6 | G9: the grievance put to use; L8: motive and coherence |
+| G15 | If a wronged character still helps, let them say why | Constraint | none | G9: the grievance put to use; L8: motive and coherence |
 
 How this track differs:
-- **Doors.** "Raised by" lists the audit flags that point to each lesson, and a craft opportunity in the audit report names its lesson. Use either to choose which door to offer. All fifteen share one assignment, so a shared command alone never raises a door. If the writer arrives with a finding, a lesson number or a scene in mind, start that lesson and offer no others, with or without a saved project. Where "Raised by" says none, only a craft opportunity or the writer raises it.
+- **Doors.** "Raised by" lists the audit flags that point to each lesson, and a craft opportunity in the audit report names its lesson. Use either to choose which door to offer. All fifteen share one audit, so a Game Writing finding alone never raises a door. If the writer arrives with a finding, a lesson number or a scene in mind, start that lesson and offer no others, with or without a saved project. Where "Raised by" says none, only a craft opportunity or the writer raises it.
 - **Exercise.** Use the lesson's own exercise. It stands in for a library prompt, and it must still pass the firewall and carry the clinamen clause. Never fill in its blanks or show a sample answer. If the writer has named no passage, ask for one menu or one exchange from any project, then go to a brain break; skip the public-domain option. Fit the exercise to what they have: one menu is enough. For a brain break, use the same move on people the writer invents now.
 - **Showing the map.** For a writer who wants to look around, give the five groups and the lesson titles in plain words, without flag codes, and let them wander by See also.
 - **Length.** Teach from the lesson's section and stop when it is said. It is usually shorter than 400 words.
 - **Records.** With no saved project, ask once whether to keep a progress file. If not, skip step 5.
-- **Clearing.** The lesson is cleared when the writer says the "It worked if" test passes on the chosen pages, and the assignment raises none of its flags there at Should-Fix or higher. A craft opportunity never blocks clearing.
+- **Clearing.** The lesson is cleared when the writer says the "It worked if" test passes on the chosen pages. The audit is optional here: suggest it when several scenes have changed.
 - **Limits.** The lessons are moves, and none is required. Teach where each one fails along with the move.
 - **Deeper reading.** `game-writing-corpus-study.md`, then `game-writing-level-setting.md`.
 

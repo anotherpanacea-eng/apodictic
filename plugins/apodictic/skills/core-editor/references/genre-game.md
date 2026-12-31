@@ -14,7 +14,7 @@ The full protocol, with named flags, is `/audit game-writing` (`genre-reader-aud
 
 Read "reader" as "player" throughout the framework. Players expect:
 
-- **To know what they can do next.** Mystery belongs in the why. The what must be clear.
+- **To know what they can do next.** Mystery usually belongs in the why, and the what should be clear, unless working out what to do is the play.
 - **To be answered.** The game acknowledges what they did, in proportion to how much it made of the choice.
 - **An option that does what it says.** The label names the act the character then performs.
 - **Text that survives how it is met:** out of order, half read, heard for the fortieth time, returned to after a month.
@@ -89,13 +89,14 @@ Ask only what the files do not answer. Accept partial material.
 
 ## Pass Modifications
 
+### Before Pass 0: a first-time read
+Do the audit's first-time read (`game-writing.md`, "Before the inventory") before outlining or opening design notes: the opening and up to three major scenes. Say what a new player would know, want and wonder. Keep the notes for Pass 1 and the audit.
+
 ### Pass 0: Reverse Outline
 Outline **units** (passage, knot, quest, bark pool). For each: what the player does, how it is reached, what it requires, what it changes. Name the structure: gauntlet, branch and bottleneck, sorting hat, hub, loop, storylets, salience pool, or a mix. Describe it before judging it.
 
 ### Pass 1: Reader Experience
-Begin with the first-time read from the audit: at the opening and each major scene, stop at the first choice and say what a new player would know, want and wonder. Do it before reading design notes.
-
-If there are choices, read at least two routes that differ at the largest one, and say which. Track at each point what the player has **certainly** seen, **may** have seen, and **cannot** have seen.
+If there are choices, read at least two routes that differ at the choice the story makes most of, and say which. Track at each point what the player has **certainly** seen, **may** have seen, and **cannot** have seen. Say which routes you checked: on a large graph, "certainly" and "cannot" hold only for those, or where a condition guarantees them.
 
 **Game-specific reactions to log:**
 - "That's not what I picked": the label and the act differ
@@ -111,7 +112,7 @@ Do not require act structure or a midpoint outside a linear spine. Test joins in
 Judge the lead against the PROTAGONIST field. Agency belongs to the player as well as the character: a passive hero in a cutscene is a question when the player has been active all along. Give other characters wants that do not depend on the hero.
 
 ### Pass 8: Reveal Economy
-Fairness means enough has reached the player **on this route**. Repeated clues on different routes are cover, not redundancy. Check that nothing essential lives only in optional text. Keep what the player knows apart from what the character knows.
+Fairness means enough has reached the player **on this route**. Repeated clues on different routes are cover, not redundancy. Check that nothing essential lives only in optional text, unless finding it is the play or several optional finds each supply it. Keep what the player knows apart from what the character knows.
 
 ### When the full set runs
 - **Pass 3 (Rhythm):** judge a scene's internal rhythm only. Session pacing needs a build.

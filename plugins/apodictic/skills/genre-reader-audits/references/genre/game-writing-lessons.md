@@ -12,7 +12,7 @@ What strong game scripts do, for three users of this framework:
 - **The development edit** asks the *Editor asks* questions (`../core-editor/references/genre-game.md`).
 - **The coach** teaches one lesson at a time and uses *Coach asks* and *Exercise* (`../revision-coach/references/syllabus.md`, Game writing track).
 
-**Where they come from.** Close reading of 17 commercial game scripts, then an attempt to break each lesson in four of them that had been kept back. Every lesson was narrowed by that test. No players were tested, so "why" is reasoning. Method, evidence and limits: `docs/game-writing-corpus-study.md` in the repository.
+**Where they come from.** Close reading of 17 commercial game scripts, then an attempt to break each lesson in four others that had been kept back. Every lesson was narrowed by that test. No players were tested, so "why" is reasoning. Method, evidence and limits: `docs/game-writing-corpus-study.md` in the repository.
 
 **How to use them.** These are moves a writer can make. None is required, and a scene that ignores one is not at fault for that. Each lesson says where it fails. Read that part before applying it. They come from spoken-style scenes in large story games, so they say nothing about item text, quest logs or parser games.
 
@@ -64,9 +64,9 @@ What strong game scripts do, for three users of this framework:
 
 **Why.** The label is the player's decision and the line is the performance. Repeating the label wastes the performance. Changing the act cancels the decision.
 
-**Where it fails.** Games that show the full line, and harmless pranks. A strongly defined hero may add a reason of their own. A hero the player owns may not.
+**Where it fails.** Games that show the full line, and harmless pranks. Whether the hero may add a reason of their own depends on the contract (HERO'S OWN REASONS).
 
-**Reviewer.** For each label, ask who is hurt or promised something in the spoken line, and whether the label says so (CH-2). An added motive for a player-owned hero is CH-6. Leave added jokes, facts and length alone.
+**Reviewer.** For each label, ask who is hurt or promised something in the spoken line, and whether the label says so (CH-2). An added motive that the contract leaves to the player is CH-6. Leave added jokes, facts and length alone.
 
 **Editor asks.** May the hero have reasons the player did not pick?
 
@@ -84,7 +84,7 @@ What strong game scripts do, for three users of this framework:
 
 **Where it fails.** When nobody present cares, or when a lie would be contradicted later by a game that can't remember it.
 
-**Reviewer.** In a menu with a fixed outcome, see whether the options differ only by adverb: angrily, sadly, kindly (CH-5 if the scene treats the choice as weighty). Leave puzzles, jokes and small talk alone.
+**Reviewer.** In a menu with a fixed outcome, see whether the options differ only by adverb: angrily, sadly, kindly (CH-5 only if the scene claims the answer decides something). Leave puzzles, jokes, small talk, and scenes where the manner is the point alone.
 
 **Editor asks.** Where the plot decides what the hero does, what is left for the player to decide?
 
@@ -120,7 +120,7 @@ What strong game scripts do, for three users of this framework:
 
 **Where it fails.** When the short route would hide a fact the player needs. State that fact on both.
 
-**Reviewer.** Trace each impatient option to its next line. The same speech with no acknowledgment is a finding (CH-3). A refusal that shows who holds the power is fine.
+**Reviewer.** Trace each impatient option to its next line. The same speech with no acknowledgment is worth a note. A refusal that shows who holds the power is fine, and so is a speaker whose deafness is the joke.
 
 **Editor asks.** Can an impatient player move faster, and what do they lose?
 
@@ -160,7 +160,7 @@ What strong game scripts do, for three users of this framework:
 
 **Where it fails.** Return visits, where a plain list is fine. Summonses and powerful people, who should say it straight.
 
-**Reviewer.** On a first meeting, check whether at least one question grows from what was just said. Check that the goal is also stated plainly once (IN-3). Leave plain hubs alone.
+**Reviewer.** On a first meeting, check whether at least one question grows from what was just said. If the talk sets a task, check that the task is also stated plainly once (IN-3). Leave plain hubs alone.
 
 **Editor asks.** Before the player learns there is a job here, what was this person already talking about?
 
@@ -200,13 +200,13 @@ What strong game scripts do, for three users of this framework:
 
 **Where it fails.** When being truly known is the reward, or when the cause was unclear and needs explaining. If every witness is wrong, it looks like the game's mistake.
 
-**Reviewer.** Note praise or blame that is correct, complete and could come from anyone. If a speaker states a player-owned hero's motive as fact and asks for a reply, check that the player can disagree (CH-6).
+**Reviewer.** Note praise or blame that is correct, complete and could come from anyone. If a speaker tells the hero why they did something and asks for a reply, see whether the player can disagree.
 
 **Editor asks.** What did each witness see, what were they told, and what are they guessing?
 
 **Coach asks.** What does he get wrong about what she did, and why would he want to?
 
-**Exercise (20 min).** Take one reaction to the hero's deed. List what this witness saw, heard and guessed. Rewrite the line from that list, with one reasonable wrong guess. *It worked if* you at once want to give the player a reply.
+**Exercise (20 min).** Take one reaction to the hero's deed. List what this witness saw, heard and guessed. Rewrite the line using only that list, and let at least one thing they can't be sure of show. *It worked if* you at once want to give the player a reply.
 
 **Example.** In *Dragon Age: Inquisition*, the player can share a private baking scene. Later the barkeep knows only that his dough is missing, and he blames thieves.
 
@@ -214,7 +214,7 @@ What strong game scripts do, for three users of this framework:
 
 **The move.** Set one form of address early. Replace it when the character's view changes, and let nobody comment.
 
-**Why.** The habit builds an expectation cheaply over hours. Players hear the new word as a change of heart. Simply dropping the habit goes unnoticed, so replace it.
+**Why.** The habit builds an expectation cheaply over hours. Players hear the new word as a change of heart. Simply dropping the habit is easy to miss, so replace it.
 
 **Where it fails.** Short games, where the habit has no time to set. Characters who never change.
 
@@ -276,7 +276,7 @@ What strong game scripts do, for three users of this framework:
 
 **Where it fails.** Working lines heard dozens of times in a fight, which should be short and plain. Characters whose sameness is the point.
 
-**Reviewer.** Collect every use and label what each does. Raise RP-2 or RP-3 when job, fact and partner are all the same. Never flag by count alone.
+**Reviewer.** Collect every use and label what each does. Note it when job, fact and partner are all the same. RP-2 and RP-3 have their own tests. Never judge by count alone.
 
 **Editor asks.** The last time we hear this, what does it mean that it did not mean the first time?
 
@@ -298,13 +298,13 @@ What strong game scripts do, for three users of this framework:
 
 **Where it fails.** Habitual quarrels, and characters whose whim is the point. If they could really leave or refuse, let them.
 
-**Reviewer.** For each wronged character who still helps, look for the words that say why (FV-8). Make it a question if another scene could hold the reason. Leave gruffness that is only manner alone.
+**Reviewer.** For each wronged character who still helps, look for a reason, in words, action or context. If you find none, ask. Leave gruffness that is only manner alone.
 
 **Editor asks.** Who has good cause to walk away from the hero, and why don't they?
 
 **Coach asks.** If that reason vanished tomorrow, what would she do to him?
 
-**Exercise (15 min).** Find an angry line from someone who goes on helping. Add one clause with a reason of their own. Then have them refuse one small thing. *It worked if* the help now feels as if it could run out.
+**Exercise (15 min).** Find an angry line from someone who goes on helping. Add one clause with a reason of their own. Then decide what, if anything, they would now refuse. *It worked if* the help now feels as if it could run out.
 
 **Example.** In *Pillars of Eternity II*, the player may have killed a ruler's brother. She still opens the council, because she believes the gods ask it of her, and says her halls are closed to the player from then on.
 

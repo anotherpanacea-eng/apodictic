@@ -373,7 +373,7 @@ Keep each `#### Default mapping` bullet in the shape `- Audit-internal <signal> 
 | Mystery / Thriller Architecture | Any of 10 hard gates fires (fair-play violation, clue-economy collapse) | Must-Fix | Mystery / thriller contract | `genre/mystery-thriller-architecture.md` §10 Hard Gates | — |
 | Mystery / Thriller Architecture | Pattern flag (informational drift) | Should-Fix | Pattern-level | `genre/mystery-thriller-architecture.md` §Named flags | — |
 | Game Writing | Any of 3 hard gates fires (blocked player, broken world, broken contract) | Must-Fix | On-the-page or named-conditional evidence only | `genre/game-writing.md` §Hard Gates | — |
-| Game Writing | Named flag recurring, or once on a required route or major choice | Should-Fix | Evidence level stated | `genre/game-writing.md` §Severity | — |
+| Game Writing | Named flag recurring, or one instance that costs the player meaning, trust or direction on a required route or major choice | Should-Fix | Evidence level stated | `genre/game-writing.md` §Severity | — |
 | Game Writing | Isolated, local or optional flag, except a plain contradiction of what the player did or saw (Should-Fix at least) | Could-Fix | Isolated | `genre/game-writing.md` §Severity | — |
 
 #### Tag audits
