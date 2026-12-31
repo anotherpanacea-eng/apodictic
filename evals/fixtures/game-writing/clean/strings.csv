@@ -1,0 +1,14 @@
+id,type,speaker,trigger,condition,text
+BRK_WAVE_01,bark,WEN,large wave about to hit deck,,Wave!
+BRK_WAVE_02,bark,WEN,large wave about to hit deck,,Wave!
+BRK_PUMP_01,bark,WEN,pump needs a turn,,Pump's slowing!
+BRK_PUMP_02,bark,WEN,pump needs a turn,,She's taking water. Pump!
+BRK_PUMP_03,bark,WEN,pump needs a turn,,"Pump, when you can."
+BRK_PUMP_04,bark,WEN,pump needs a turn,,Water's at the boards. Pump!
+BRK_PUMP_05,bark,WEN,pump needs a turn,,Hear that? Pump's quitting.
+BRK_PUMP_06,bark,WEN,pump needs a turn,,Pump again. Sorry.
+ITM_LANTERN,item,,inventory,,"Storm lantern. Burns for 90 seconds, then needs oil. The glass was blown at Corrie Bay, by people who expected wind."
+ITM_CHART,item,,inventory,,"Harbour chart. Shows depths and the charted course. Someone has rubbed out a rock, and not very well."
+QST_BELLS,quest log,,after bells_quest starts,,Ring all three bells at the chapel before the ferry casts off.
+CDX_LIGHT,codex (optional),,found in customs house,,"DROWNED LIGHT. Harbour slang for a lamp once shown by wreckers off the point. The company calls it a navigational aid and has painted it on the chart."
+CDX_CORRIE,codex (optional),,found in customs house,,"CORRIE, ferry. Eleven aboard. The inquiry sat for one afternoon."
