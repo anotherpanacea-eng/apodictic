@@ -1,0 +1,23 @@
+# Letter from Eastwick Falls
+
+On the last Saturday in March, Gil Prewitt finished a roofing job on Mill Street, hitched up his trailer and drove his late mother's sofa to the Eastwick Falls transfer station. He had fifteen dollars in his shirt pocket for the fee. It was ten past twelve, and the gate had been chained at noon. In the gravel turnout beside it sat two mattresses and a chest freezer that other people had brought and not taken home again. Gil took his sofa home. He needed the trailer on Monday, so the sofa went into his side yard under a tarp, and there it stayed for three weeks, until he lost half a day's pay to bring it back on a Thursday.
+
+I saw those mattresses again. I volunteer with the roadside cleanup crew, and we got to the turnout the following Tuesday, after two nights of rain. It took four of us to lift each one. A town truck came for the freezer, which had lost its door and was full of someone's kitchen tile. By the weekend a recliner had arrived.
+
+It is easy to be angry at whoever left the recliner, and I was. But I have come to think the town is producing a good part of this mess itself, by keeping a transfer station that is closed whenever most working people could use it.
+
+For anyone who has never needed it, the station works like this. A household buys a forty-dollar sticker each year, which covers bagged trash and recycling. Bulky things are charged by the piece: fifteen dollars for a sofa, twenty for a mattress. Everything goes into steel containers that are hauled to the regional landfill when they fill. Two attendants are on duty whenever the gate is open, one to check stickers and take payment and one to run the compactor. The gate is open from eight to three on Tuesdays and Thursdays and from eight to noon on Saturdays, eighteen hours in all.
+
+Set those hours beside an ordinary week. A nurse's aide on day shift cannot get there on a Tuesday or a Thursday. Neither can a line cook who goes in at ten, unless she loads the car before breakfast. Anyone who works weekdays and Saturday mornings too, as many roofers and cashiers do, has no day at all. The private hauler charges thirty-eight dollars a month and doesn't take furniture, so for a sofa there is no other door to knock on.
+
+What can't be brought through the gate is turning up outside it. The town road department made sixty-one pickups of dumped furniture and appliances last year, and its log gives a location for each. Twenty-two were at the station gate or in the turnout next to it. With overtime, truck time and disposal, the department puts the year's bill at about $27,000, which all of us pay, sticker or no sticker.
+
+Corbin Ferry, twenty minutes downriver, had the same trouble and opened its station on Sundays two years ago. In the year before the change its crews made forty-eight pickups. In the year after, they made nineteen. One town over one year isn't proof, and Corbin Ferry put up two new warning signs that same spring. Still, signs had gone up there before without much effect, and the station manager says his Sunday line is mostly pickup trucks with furniture in them.
+
+The strongest objection I've heard came from a neighbor who has lived here longer than I have. People who dump, she said, are dodging the fee. They would dodge it on a Sunday too, and the town would be paying two attendants to watch an empty road.
+
+Some of them surely are, and no schedule will reach the man who tips a refrigerator down the bank on Dunning Road at midnight. But think about those twenty-two pickups at the gate. Somebody trying to avoid the station doesn't usually drive to it. The likelier story is Gil's, with a worse ending: a person loaded up, arrived, found the chain on, and didn't have a side yard.
+
+Then there is the money. Eight more hours a week, with two attendants at twenty-four dollars an hour, comes to about $20,000 a year. The attendants say Tuesdays after one are so slow that they sweep the lot twice, and dropping those two hours would save about $5,000 of it. That leaves $15,000 to find. If we did as well as Corbin Ferry, the drop in pickups would cover it. If we did half as well, we would be out about $7,000 a year, before counting any fees from the sofas that came in properly.
+
+The select board takes up the station's budget on January 14. It should vote to open the gate on Sundays from nine to one and keep it open until seven on Thursdays, close at one on Tuesdays to help pay for it, and try the new schedule for a year. The road department already keeps the log. Next winter the board can count the pickups again, at the gate and everywhere else, and decide whether to go on.

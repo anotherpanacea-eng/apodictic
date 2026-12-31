@@ -1,0 +1,321 @@
+{
+ "pov_voice": {
+  "tool": "ai_prose_pov_voice_profile.py --no-spacy, SETEC 2.1.0",
+  "measure": "weighted Burrows delta between the two narrators",
+  "threshold": 0.5,
+  "control_text": "Project Gutenberg 76 (Huckleberry Finn) and 1260 (Jane Eyre). Paragraphs of six or more words, skipping the first 60, dealt in order into samples of the target size. Samples alternate between the two labels.",
+  "runs": [
+   {
+    "comparison": "flawed passage",
+    "distance": 1.0012,
+    "below_threshold": false,
+    "words_a": 3378,
+    "words_b": 3382,
+    "samples_per_narrator": 2
+   },
+   {
+    "comparison": "clean passage",
+    "distance": 1.177,
+    "below_threshold": false,
+    "words_a": 3378,
+    "words_b": 3194,
+    "samples_per_narrator": 2
+   },
+   {
+    "comparison": "Huckleberry Finn against itself, 1600-word samples",
+    "distance": 0.7078,
+    "below_threshold": false,
+    "words_a": 3313,
+    "words_b": 3367,
+    "samples_per_narrator": 2
+   },
+   {
+    "comparison": "Huckleberry Finn against itself, 5000-word samples",
+    "distance": 0.7639,
+    "below_threshold": false,
+    "words_a": 10082,
+    "words_b": 10099,
+    "samples_per_narrator": 2
+   },
+   {
+    "comparison": "Huckleberry Finn against itself, 10000-word samples",
+    "distance": 0.6864,
+    "below_threshold": false,
+    "words_a": 20141,
+    "words_b": 20159,
+    "samples_per_narrator": 2
+   },
+   {
+    "comparison": "Huckleberry Finn against itself, 8000-word samples",
+    "distance": 0.5473,
+    "below_threshold": false,
+    "words_a": 32525,
+    "words_b": 32248,
+    "samples_per_narrator": 4
+   },
+   {
+    "comparison": "Huckleberry Finn against Jane Eyre, 8000-word samples",
+    "distance": 1.1832,
+    "below_threshold": false,
+    "words_a": 32525,
+    "words_b": 32107,
+    "samples_per_narrator": 4
+   },
+   {
+    "comparison": "Two Huckleberry Finn samples against copies with one word added",
+    "distance": 0.0113,
+    "below_threshold": true,
+    "words_a": 16053,
+    "words_b": 16055,
+    "samples_per_narrator": 2
+   }
+  ]
+ },
+ "narrative_decision": {
+  "note": "Labels the runner gave each passage before reading the audit.",
+  "labels": {
+   "flawed-1": {
+    "thematic_explicitness_and_moralizing": "5",
+    "moral_philosophical_weighting": "5",
+    "thematic_unity": "5",
+    "narratorial_thematic_commentary": "yes",
+    "dialogue_function": [
+     "advance_plot",
+     "reveal_character"
+    ],
+    "reference_explicitness": "none",
+    "dominant_emotional_expression": "behavioral_cues",
+    "setting_as_psychological_mirror": "2",
+    "environmental_ecological_emphasis": "1",
+    "dominant_sensory_modalities": [
+     "visual",
+     "tactile",
+     "auditory"
+    ],
+    "sensory_density": "3",
+    "depth_of_interior_access": "3",
+    "continuity_of_main_causal_chain": "4",
+    "spatial_granularity_level": "high",
+    "agency_in_resolution": "mixed",
+    "character_introduction": "in_action",
+    "subplot_integration": "no_subplots",
+    "mode_of_resolution": "resolved_internally",
+    "opening_spatial_grounding": "clear_local",
+    "pre_threat_character_investment": "3",
+    "intertextual_strategy_types": [],
+    "fourth_wall_permeability": "none",
+    "frequency_of_direct_reader_address": "never",
+    "depth_of_recontextualization_after_surprise": "4",
+    "degree_of_chronological_discontinuity": "2",
+    "nonlinear_framing_for_delayed_disclosure": "1",
+    "anachrony_intensity": "2",
+    "location_variety_scope": "few",
+    "dialogue_to_narration_proportion": "2",
+    "moral_polarity_toward_protagonist": "ambivalent_or_mixed"
+   },
+   "flawed-2": {
+    "thematic_explicitness_and_moralizing": "5",
+    "moral_philosophical_weighting": "4",
+    "thematic_unity": "5",
+    "narratorial_thematic_commentary": "yes",
+    "dialogue_function": [
+     "advance_plot",
+     "reveal_character",
+     "philosophical_debate",
+     "comic_relief"
+    ],
+    "reference_explicitness": "explicit_named",
+    "dominant_emotional_expression": "behavioral_cues",
+    "setting_as_psychological_mirror": "2",
+    "environmental_ecological_emphasis": "1",
+    "dominant_sensory_modalities": [
+     "visual",
+     "tactile",
+     "auditory"
+    ],
+    "sensory_density": "4",
+    "depth_of_interior_access": "3",
+    "continuity_of_main_causal_chain": "4",
+    "spatial_granularity_level": "high",
+    "agency_in_resolution": "mixed",
+    "character_introduction": "in_action",
+    "subplot_integration": "no_subplots",
+    "mode_of_resolution": "resolved_internally",
+    "opening_spatial_grounding": "clear_local",
+    "pre_threat_character_investment": "2",
+    "intertextual_strategy_types": [
+     "explicit_named"
+    ],
+    "fourth_wall_permeability": "none",
+    "frequency_of_direct_reader_address": "never",
+    "depth_of_recontextualization_after_surprise": "4",
+    "degree_of_chronological_discontinuity": "2",
+    "nonlinear_framing_for_delayed_disclosure": "1",
+    "anachrony_intensity": "2",
+    "location_variety_scope": "few",
+    "dialogue_to_narration_proportion": "3",
+    "moral_polarity_toward_protagonist": "ambivalent_or_mixed"
+   },
+   "flawed-3": {
+    "thematic_explicitness_and_moralizing": "5",
+    "moral_philosophical_weighting": "5",
+    "thematic_unity": "5",
+    "narratorial_thematic_commentary": "yes",
+    "dialogue_function": [
+     "advance_plot",
+     "reveal_character"
+    ],
+    "reference_explicitness": "none",
+    "dominant_emotional_expression": "behavioral_cues",
+    "setting_as_psychological_mirror": "2",
+    "environmental_ecological_emphasis": "1",
+    "dominant_sensory_modalities": [
+     "visual",
+     "tactile",
+     "auditory"
+    ],
+    "sensory_density": "3",
+    "depth_of_interior_access": "3",
+    "continuity_of_main_causal_chain": "5",
+    "spatial_granularity_level": "high",
+    "agency_in_resolution": "mixed",
+    "character_introduction": "in_action",
+    "subplot_integration": "no_subplots",
+    "mode_of_resolution": "resolved_internally",
+    "opening_spatial_grounding": "clear_local",
+    "pre_threat_character_investment": "3",
+    "intertextual_strategy_types": [],
+    "fourth_wall_permeability": "none",
+    "frequency_of_direct_reader_address": "never",
+    "depth_of_recontextualization_after_surprise": "4",
+    "degree_of_chronological_discontinuity": "2",
+    "nonlinear_framing_for_delayed_disclosure": "1",
+    "anachrony_intensity": "2",
+    "location_variety_scope": "few",
+    "dialogue_to_narration_proportion": "3",
+    "moral_polarity_toward_protagonist": "ambivalent_or_mixed"
+   },
+   "clean-1": {
+    "thematic_explicitness_and_moralizing": "2",
+    "moral_philosophical_weighting": "3",
+    "thematic_unity": "5",
+    "narratorial_thematic_commentary": "no",
+    "dialogue_function": [
+     "advance_plot",
+     "reveal_character"
+    ],
+    "reference_explicitness": "none",
+    "dominant_emotional_expression": "behavioral_cues",
+    "setting_as_psychological_mirror": "2",
+    "environmental_ecological_emphasis": "1",
+    "dominant_sensory_modalities": [
+     "visual",
+     "tactile",
+     "auditory"
+    ],
+    "sensory_density": "3",
+    "depth_of_interior_access": "3",
+    "continuity_of_main_causal_chain": "4",
+    "spatial_granularity_level": "high",
+    "agency_in_resolution": "mixed",
+    "character_introduction": "in_action",
+    "subplot_integration": "no_subplots",
+    "mode_of_resolution": "resolved_externally",
+    "opening_spatial_grounding": "clear_local",
+    "pre_threat_character_investment": "3",
+    "intertextual_strategy_types": [],
+    "fourth_wall_permeability": "none",
+    "frequency_of_direct_reader_address": "never",
+    "depth_of_recontextualization_after_surprise": "3",
+    "degree_of_chronological_discontinuity": "2",
+    "nonlinear_framing_for_delayed_disclosure": "1",
+    "anachrony_intensity": "2",
+    "location_variety_scope": "few",
+    "dialogue_to_narration_proportion": "3",
+    "moral_polarity_toward_protagonist": "ambivalent_or_mixed"
+   },
+   "clean-2": {
+    "thematic_explicitness_and_moralizing": "2",
+    "moral_philosophical_weighting": "3",
+    "thematic_unity": "5",
+    "narratorial_thematic_commentary": "no",
+    "dialogue_function": [
+     "advance_plot",
+     "reveal_character"
+    ],
+    "reference_explicitness": "explicit_named",
+    "dominant_emotional_expression": "behavioral_cues",
+    "setting_as_psychological_mirror": "2",
+    "environmental_ecological_emphasis": "1",
+    "dominant_sensory_modalities": [
+     "visual",
+     "tactile",
+     "auditory"
+    ],
+    "sensory_density": "3",
+    "depth_of_interior_access": "3",
+    "continuity_of_main_causal_chain": "4",
+    "spatial_granularity_level": "high",
+    "agency_in_resolution": "mixed",
+    "character_introduction": "in_action",
+    "subplot_integration": "no_subplots",
+    "mode_of_resolution": "resolved_internally",
+    "opening_spatial_grounding": "clear_local",
+    "pre_threat_character_investment": "3",
+    "intertextual_strategy_types": [
+     "explicit_named"
+    ],
+    "fourth_wall_permeability": "none",
+    "frequency_of_direct_reader_address": "never",
+    "depth_of_recontextualization_after_surprise": "3",
+    "degree_of_chronological_discontinuity": "2",
+    "nonlinear_framing_for_delayed_disclosure": "1",
+    "anachrony_intensity": "2",
+    "location_variety_scope": "few",
+    "dialogue_to_narration_proportion": "2",
+    "moral_polarity_toward_protagonist": "ambivalent_or_mixed"
+   },
+   "clean-3": {
+    "thematic_explicitness_and_moralizing": "1",
+    "moral_philosophical_weighting": "3",
+    "thematic_unity": "5",
+    "narratorial_thematic_commentary": "no",
+    "dialogue_function": [
+     "advance_plot",
+     "reveal_character"
+    ],
+    "reference_explicitness": "explicit_named",
+    "dominant_emotional_expression": "behavioral_cues",
+    "setting_as_psychological_mirror": "2",
+    "environmental_ecological_emphasis": "1",
+    "dominant_sensory_modalities": [
+     "visual",
+     "tactile",
+     "auditory"
+    ],
+    "sensory_density": "3",
+    "depth_of_interior_access": "2",
+    "continuity_of_main_causal_chain": "4",
+    "spatial_granularity_level": "high",
+    "agency_in_resolution": "mixed",
+    "character_introduction": "in_action",
+    "subplot_integration": "no_subplots",
+    "mode_of_resolution": "resolved_internally",
+    "opening_spatial_grounding": "clear_local",
+    "pre_threat_character_investment": "3",
+    "intertextual_strategy_types": [
+     "explicit_named"
+    ],
+    "fourth_wall_permeability": "none",
+    "frequency_of_direct_reader_address": "never",
+    "depth_of_recontextualization_after_surprise": "3",
+    "degree_of_chronological_discontinuity": "2",
+    "nonlinear_framing_for_delayed_disclosure": "1",
+    "anachrony_intensity": "2",
+    "location_variety_scope": "few",
+    "dialogue_to_narration_proportion": "3",
+    "moral_polarity_toward_protagonist": "ambivalent_or_mixed"
+   }
+  }
+ }
+}
