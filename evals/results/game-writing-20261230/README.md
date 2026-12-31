@@ -105,3 +105,13 @@ three model families. It does not show how well they do on real scripts. No plai
 **Changed afterward, from the readers' notes and a GPT review of the whole change.** "Required" and CH-1 were redefined,
 CH-5 and CH-6 narrowed, a silent companion is now a question, the first-time read moved ahead of Pass 0, and several
 lessons no longer point to flags they don't match. Not rerun.
+
+## Final wording, one more run, 2026-12-31
+
+One fresh Opus 5.6 reader ran the audit on the eight grounding scenes and on `flawed/`, after G16, G17 and "Stock moves"
+were added. It found all six planted faults in the scenes and all eight in `flawed/`, and made no finding on the four clean
+scenes. It also reported further problems in `flawed/` that are not in the key; those were not judged. It suggested G16
+once, for a companion who may be aboard, and praised a scene that already does it. No script here has a lie or a recurring
+stock move, so G17 and that section are still untried. `clean/` was not rerun, and neither GPT nor Gemini was.
+
+**Changed afterward.** One line: a stock move has no lesson number, so the report names the habit.

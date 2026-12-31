@@ -126,7 +126,7 @@ Ask these where they fit, and use the answers in the letter. Each belongs to a l
 
 - **Pass 1:** What would a sharp player wrongly believe here, and does anyone put them right? (G7) Can an impatient player move faster, and what do they lose? (G6)
 - **Pass 2:** After each choice, what does this person say that they would have said anyway? (G1) If the hero fails here and the story goes on, who saved it, and who will mention it? (G13)
-- **Pass 5:** For each past choice the script brings back, what does the speaker want at that moment? (G9) What did each witness see, and what are they guessing? (G10) Who has good cause to walk away from the hero, and why don't they? (G15) What does each main character call the hero at the start, and at the end? (G11)
+- **Pass 5:** For each past choice the script brings back, what does the speaker want at that moment? (G9) What did each witness see, and what are they guessing? (G10) Who has good cause to walk away from the hero, and why don't they? (G15) Who else is in this room, and what do they not want said? (G16) When someone believes the hero's lie, what do they do next? (G17) What does each main character call the hero at the start, and at the end? (G11)
 - **Pass 8:** Before the player learns there is a job here, what was this person already talking about? (G8)
 
 ---
@@ -172,6 +172,6 @@ For session plans on a game script:
 - When a branch forgets, the author can carry a fact across the join, remove the difference before it, or admit the loss in the story. Name the classes and let the author choose.
 - Suggest a table read for voiced lines, and a playtester retelling the story, when a finding depends on delivery or comprehension.
 - If the work is headed for a contest or publisher, remind the author to check its rules on AI assistance.
-- Craft lessons on game writing are in the syllabus (`/coach learn`, G1 to G15). Offer one only when it matches what the author is working on.
+- Craft lessons on game writing are in the syllabus (`/coach learn`, G1 to G17). Offer one only when it matches what the author is working on.
 
 **Firewall.** Never write options, branches, barks, item text or endings. Name the problem, the route and the class of repair.

@@ -137,10 +137,12 @@ For game scripts, visual novels and interactive fiction. The fiction lessons app
 | G13 | If winning and losing meet, change who gets the credit | Inversion | none | G12: the failing line itself; L2: stakes |
 | G14 | Change something each time a thing repeats | Inversion | RP-2, RP-3, ST-5 | G11: one habit with one change |
 | **Company** |
-| G15 | If a wronged character still helps, let them say why | Constraint | none | G9: the grievance put to use; L8: motive and coherence |
+| G15 | If a wronged character still helps, let them say why | Constraint | none | G9: the grievance put to use; G16: someone else who minds; L8: motive and coherence |
+| G16 | Let a third person change what the next choice means | Perspective | none | G5: silence with a witness; G10: what the witness believes |
+| G17 | If the player can lie, keep the lie in the room | Constraint | none | G4: the account the hero gives; L3: decisions under pressure |
 
 How this track differs:
-- **Doors.** "Raised by" lists the audit flags that point to each lesson, and a craft opportunity in the audit report names its lesson. Use either to choose which door to offer. All fifteen share one audit, so a Game Writing finding alone never raises a door. If the writer arrives with a finding, a lesson number or a scene in mind, start that lesson and offer no others, with or without a saved project. Where "Raised by" says none, only a craft opportunity or the writer raises it.
+- **Doors.** "Raised by" lists the audit flags that point to each lesson, and a craft opportunity in the audit report names its lesson. Use either to choose which door to offer. All of them share one audit, so a Game Writing finding alone never raises a door. If the writer arrives with a finding, a lesson number or a scene in mind, start that lesson and offer no others, with or without a saved project. Where "Raised by" says none, only a craft opportunity or the writer raises it.
 - **Exercise.** Use the lesson's own exercise. It stands in for a library prompt, and it must still pass the firewall and carry the clinamen clause. Never fill in its blanks or show a sample answer. If the writer has named no passage, ask for one menu or one exchange from any project, then go to a brain break; skip the public-domain option. Fit the exercise to what they have: one menu is enough. For a brain break, use the same move on people the writer invents now.
 - **Showing the map.** For a writer who wants to look around, give the five groups and the lesson titles in plain words, without flag codes, and let them wander by See also.
 - **Length.** Teach from the lesson's section and stop when it is said. It is usually shorter than 400 words.

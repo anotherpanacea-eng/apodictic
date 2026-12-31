@@ -10,7 +10,7 @@
 4. **Close reading.** Eight fresh readers took one question each (options, consequence, information, repetition, voice, scene shape, failure and refusal, the player's hero). Each read long connected passages from at least four games by at least three studios. The readings drew on 17 games, not counting the four kept back, and gave 31 draft lessons.
 5. **Test.** Four more readers tried to break the drafts in the games kept back.
 
-No draft came through exactly as first worded. Two were rejected outright and the rest were narrowed. Fifteen became full lessons.
+No draft came through exactly as first worded. Two were rejected outright and the rest were narrowed. Fifteen became full lessons (G1 to G15). Two more came later, described below.
 
 The scripts were read privately. This repository holds no text from them. Examples in the lessons are paraphrased.
 
@@ -46,6 +46,36 @@ These describe a handful of large commercial games. They are not targets, and th
 - Branches meet at once or within five lines in 29% to 75% of choices in the role-playing games, and in 86% to 93% in the episodic adventures.
 
 The last two were counted separately, so they don't show how often a quick join follows a distinct reply. Each is common by itself. Whether a reply is truly specific to its option was judged by reading.
+
+## What language models know, and what they do
+
+GPT 6.3 Astra, Gemini 4 Neon, Grok 4.7 and Claude Opus 5.6 each answered three prompts blind: give advice on game writing, predict 24 facts about real scripts, and write six short scenes, twice. That gave 48 scenes. No script text was sent to them.
+
+**They know most of this advice, and often don't follow it when they write.**
+
+| Lesson | In their advice or predictions | In their scenes |
+|---|---|---|
+| G12 The losing attempt has its own words | All four | Seen in none of 8 persuasion scenes, on the study's own reading |
+| G9 A reason to bring up the past | Two of four | None of 8 scenes built on a past deed |
+| G13 Who gets the credit | None of four | None, though the scenes gave it little chance |
+| G11 A name for the hero | Two of four, partly | None of 8 rival scenes |
+| G2 Shared reply, busy speaker | Right when asked, never volunteered | They never share a reply |
+| G1, G3, G5, G10 | All or nearly all | Common |
+
+**They expect tidier games than these are.** Predictions against counts:
+
+| | Models said | Scripts |
+|---|---|---|
+| Menus where options share a next line | 35% to 38% | 21% to 23% in three large role-playing games |
+| A player's conclusion is corrected | 30% to 55% | About 5% to 7% |
+| A remembered deed does a job in the scene | 25% to 32% | About 14%, in one game |
+| Final failures get more words than ones the player can retry | Two or more times as many | No steady difference |
+
+**Two more lessons came from the gap.** G16 and G17 were found by asking what the scripts do that the models' scenes don't, then tested on 80 unread passages from five games, with 32 model scenes mixed in and unlabeled. Some form of the third voice was in 23 of the 80 passages and none of the 32. A lie the player could tell was in 16 of the 80 and 2 of the 32. Eight other candidates failed.
+
+**Some habits ran the other way.** Exact numbers spoken for feeling (28 of 32 model scenes, none of 80 passages), anger with a kindness inside it (12, none), officials secretly on the hero's side (9, 1), a past disaster that justifies the rule (7, none), and lines that would fit on a card (21, 9). These are the "Stock moves" in the lessons file.
+
+Read these with care. The briefs were emotional set pieces with one other person each, which favors some of those habits and works against third voices. The passages were random cuts. There was one brief per kind of scene, one model did all the judging, and it could often name the real game. The wording of G16 and G17 was narrowed by the test and has had no fresh one.
 
 ## Rejected
 

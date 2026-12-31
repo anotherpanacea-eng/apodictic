@@ -1,4 +1,4 @@
-# Game Writing: Fifteen Craft Lessons
+# Game Writing: Seventeen Craft Lessons
 ## Version 0.1.0
 *Last Updated: December 2026*
 
@@ -12,7 +12,7 @@ What strong game scripts do, for three users of this framework:
 - **The development edit** asks the *Editor asks* questions (`../core-editor/references/genre-game.md`).
 - **The coach** teaches one lesson at a time and uses *Coach asks* and *Exercise* (`../revision-coach/references/syllabus.md`, Game writing track).
 
-**Where they come from.** Close reading of 17 commercial game scripts, then an attempt to break each lesson in four others that had been kept back. Every lesson was narrowed by that test. No players were tested, so "why" is reasoning. Method, evidence and limits: `docs/game-writing-corpus-study.md` in the repository.
+**Where they come from.** Close reading of 17 commercial game scripts, then an attempt to break each lesson in four others that had been kept back. Every lesson was narrowed by that test. G16 and G17 came from a later round, in which four language models gave blind advice and wrote scenes, and the scripts were searched for what the models lacked. Both held in five more games, but their final wording has not been tested, so offer them a little more lightly. No players were tested, so "why" is reasoning. Method, evidence and limits: `docs/game-writing-corpus-study.md` in the repository.
 
 **How to use them.** These are moves a writer can make. None is required, and a scene that ignores one is not at fault for that. Each lesson says where it fails. Read that part before applying it. They come from spoken-style scenes in large story games, so they say nothing about item text, quest logs or parser games.
 
@@ -307,6 +307,70 @@ What strong game scripts do, for three users of this framework:
 **Exercise (15 min).** Find an angry line from someone who goes on helping. Add one clause with a reason of their own. Then decide what, if anything, they would now refuse. *It worked if* the help now feels as if it could run out.
 
 **Example.** In *Pillars of Eternity II*, the player may have killed a ruler's brother. She still opens the council, because she believes the gods ask it of her, and says her halls are closed to the player from then on.
+
+### G16. Let a third person change what the next choice means
+
+**The move.** Put someone else in the talk who has business of their own. Let them answer for the hero, object, or argue with the other speaker, so the next choice takes a side.
+
+**Why.** Between two people, a question is only a question. With a witness who cares, asking it, dodging it or keeping quiet all say something to somebody.
+
+**Where it fails.** Scenes that need two people alone, where a third would let someone off the hook. Groups that speak as one voice.
+
+**Reviewer.** Delete the third person's lines. If the hero's options mean the same without them, those lines are color, which is fine. Note it only when scene after important scene holds nobody but the hero and one speaker.
+
+**Editor asks.** Who else is in this room, and what do they not want said?
+
+**Coach asks.** If someone with a stake were standing there, which of these answers could the player still give?
+
+**Exercise (20 min).** Take a two-person scene with a menu. Add one person who wants something from the other speaker. Give them two lines, one just before the menu. *It worked if* at least one option now costs something it didn't before, though its words are unchanged.
+
+**Example.** In *The Witcher 3*, the hero meets strangers at a campfire and can decline to say much about himself. A soldier defends his silence and a townsman takes it for spying. Keeping quiet has become taking a side.
+
+### G17. If the player can lie, keep the lie in the room
+
+**The move.** After the lie, let the other person believe it and act on it in front of the hero, or let something threaten to expose it.
+
+**Why.** A lie that is believed and forgotten is only a menu tag. A lie that someone builds on makes players watch what they did.
+
+**Where it fails.** Small bluffs to get past a guard, lies seen through at once, and scenes where plain honesty is what earns respect.
+
+**Reviewer.** Find each option that lies or hides something the listener cares about. Read the next few lines. Does anyone do or say something they would not have, had they known? If never, note it.
+
+**Editor asks.** Now that they believe it, what do they do next, in front of the hero?
+
+**Coach asks.** What is the worst thing he could thank her for right now?
+
+**Exercise (20 min).** Take one lie the player can tell. Write three more lines in which the listener acts on it. Then give the player one choice. *It worked if* confessing is now harder than it was before the lie.
+
+**Example.** In *Life is Strange: Double Exposure*, the hero can tell a worried mother on the phone that there is no news of her daughter. The daughter is sitting beside her, and the call goes on.
+
+---
+
+## Stock moves
+
+Habits that turned up often in scenes written by four language models and rarely or never in the game scripts. They read as good drama once and as formula by the fourth time. People write them too, so describe the habit and never guess at who or what wrote it. One instance is no fault. Note it when the same move comes back in scene after scene, and quote each place.
+
+- **The exact number spoken for its feeling:** nineteen days, four hundred steps. *Ask:* would anyone in the room count this? Would "weeks" do?
+- **Anger with a kindness hidden inside it.** *Ask:* can one angry person stay angry to the end of the scene?
+- **The official who is secretly on the hero's side.** *Ask:* does every gatekeeper bend? Could one simply mean it?
+- **The past disaster, told in a line or two, that justifies the rule.** *Ask:* without it, is the rule still believable?
+- **The saying that would fit on a card.** *Ask:* how many lines could be quoted with no scene around them? Which one earns its place?
+
+---
+
+## A caution for the reader of this file
+
+If you are a language model, your picture of good game writing is probably tidier than the games. When four models predicted how these scripts behave, they were wrong in the same directions. Correct for it before you advise.
+
+- **Shared replies are ordinary.** In three large role-playing games, more than a fifth of menus send two or more options to the same line.
+- **Most remembered deeds are simply mentioned.** About one in seven recalls sampled in one game did a job in the scene. G9 is a way to lift an important one.
+- **Wrong conclusions are rarely corrected.** G7 is a spice.
+- **Silence often gets the same reply as speech.** G5 matters at loaded moments.
+- **Repetition can be heavy and still stay fresh.** Judge what each use does.
+- **A failed attempt may be plainly silly.** It need not sound like a good idea, and a final failure needs no extra length.
+- **Pain may come before the business.** Do not advise settling the errand first.
+
+All four models knew G12 (the losing attempt), and none used it in the persuasion scenes they wrote. When a script does it well, say so under "What works."
 
 ---
 
