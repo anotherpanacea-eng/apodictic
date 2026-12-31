@@ -19,7 +19,7 @@ The Development Editor works like a human developmental editor: it reads a manus
 **It does:**
 - Diagnose structural problems in fiction and narrative nonfiction manuscripts
 - Identify where a manuscript succeeds or struggles relative to its own implied contract (genre, reader promise, controlling idea)
-- Provide genre-calibrated analysis across literary fiction, horror, mystery, thriller, science fiction, fantasy, romance, and cross-genre hybrids
+- Provide genre-calibrated analysis across literary fiction, horror, mystery, thriller, science fiction, fantasy, romance, video games, and cross-genre hybrids
 - Track continuity, pacing, character arcs, reveal economy, emotional dynamics, and thematic coherence across 11 systematic passes
 - Run specialized audits for specific craft concerns (scene function, shelf positioning, prose-pattern and voice calibration, worldbuilding integration, force delivery, and more)
 - Diagnose argument-shaped nonfiction with the **Nonfiction Argument Engine** — argument spine, support, and warrant, plus Red-Team, Persuasion, and Evidence companions
@@ -57,7 +57,7 @@ The plugin assumes its user is an adult working on a creative or argumentative p
 - **Development Edit** — The main workflow: intake protocol, 11 analysis passes, synthesis, revision rounds, genre calibration
 - **Pre-Writing Pathway** — Guides writers from idea to draftable structure (no manuscript required). Writer mode calibration, seed inventory, readiness gates, option architecture, complexity budget, prospective contract, re-entry diff protocol.
 - **Plot Coaching** — Plot structure diagnosis (50 spines across 12 families), selection coaching, fantasy & series architecture
-- **Specialized Audits** — 38 available audits (3 universal, 20 craft, 10 genre, 5 tag), including 3 primary tags (cozy, philosophical, erotic content) and 2 companion intimacy audits; plus 6 internet-enabled research modes. A small catalog dispatches to five owning skills: narrative craft, genre/reader expectations, argument analysis, research/verification, and prose measurements
+- **Specialized Audits** — 39 available audits (3 universal, 20 craft, 11 genre, 5 tag), including 3 primary tags (cozy, philosophical, erotic content) and 2 companion intimacy audits; plus 6 internet-enabled research modes. A small catalog dispatches to five owning skills: narrative craft, genre/reader expectations, argument analysis, research/verification, and prose measurements
 
 **Nonfiction & argument pillar:**
 - **Nonfiction Argument Engine** — Diagnoses argument-shaped nonfiction (op-eds, policy briefs, testimony, essays): infers the argument contract (claim, audience, burden, stakes), then flags missing warrants, scope drift, and unmet strongest objections. Produces an argument editorial letter and marked-up piece. Companions: Dialectical Clarity, Red-Team, Persuasion, Evidence.
@@ -158,7 +158,7 @@ Helps choose or fix a plot structure. Works for pre-drafting planning, stuck dra
 /audit shelf
 /audit
 ```
-Run a named audit or list all 38 available audits.
+Run a named audit or list all 39 available audits.
 
 ### Research Mode
 ```
@@ -202,7 +202,7 @@ APODICTIC is designed for and tested on **Claude Opus**. It will run on smaller 
 
 ## Framework Version
 
-Current version is in `.claude-plugin/plugin.json`. Capabilities: 50 plot spines across 12 families, 38 available audits (3 universal, 20 craft, 10 genre, 5 tag), 6 research modes, 11 core passes, the evaluative Pass 11 gate, the pre-writing pathway, and the intake router. Includes contract-driven and finding-driven audit integration pipeline.
+Current version is in `.claude-plugin/plugin.json`. Capabilities: 50 plot spines across 12 families, 39 available audits (3 universal, 20 craft, 11 genre, 5 tag), 6 research modes, 11 core passes, the evaluative Pass 11 gate, the pre-writing pathway, and the intake router. Includes contract-driven and finding-driven audit integration pipeline.
 
 ## License
 
