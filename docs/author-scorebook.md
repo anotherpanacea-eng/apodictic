@@ -1,6 +1,6 @@
 # Author scorebook: which kinds of finding later held up for this writer (spec)
 
-**Status:** built 2026-12-22, plugin side; awaiting outside review. Fleet card AP-SCORE (goal AP-G1), admitted 2026-12-17. Source: deep question p52 (2026-12-17), Fable 5.2 High's "best new idea": the tool keeps score on itself, in the writer's own folder.
+**Status:** built 2026-12-22, repaired 2027-01-01 after an outside review, plugin side; awaiting a second read. Fleet card AP-SCORE (goal AP-G1), admitted 2026-12-17. Source: deep question p52 (2026-12-17), Fable 5.2 High's "best new idea": the tool keeps score on itself, in the writer's own folder.
 <!-- built-when: plugins/apodictic/scripts/scorebook.py exists (location hint; acceptance below decides) -->
 
 **Owner rulings:**
@@ -48,8 +48,10 @@ A writer reading a letter is asking "should I spend three months on this?" The t
 - **Consent** is a marker per project in `Diagnostic_State.md`, so a writer can leave one book out.
 - **Known origins** are P0 to P11 and DP, the codes the ledger format documents. "Other" mixes kinds, so it is never cited.
 - **When revision memory can't be used.** Outcomes still count without it. `fold` names each line it left out, and says when a project's declines are missing.
-- **Two ledgers in one run folder** make its finding numbers unclear (`finding-dispositions.md` §Amendment), so nothing is recorded or counted for that run.
-- **Failed writes** change nothing. A `Reader_Outcomes.json` that is a link is never written through or replaced.
+- **Two ledgers in one run folder** make its finding numbers unclear (`finding-dispositions.md` §Amendment), so nothing is recorded, counted or cited for that run.
+- **Failed or interrupted writes** change nothing. A `Reader_Outcomes.json` that is a link, or a hard link, is refused, because its old contents would stay under the other name.
+- **Two commands at once.** `record` and `forget` take a lock on the project before they read and write, so the second waits for the first. The lock is an empty file, `.author-scorebook.lock`, that stays in the project. An editor or a sync tool doesn't know about the lock.
+- **Damaged records** aren't counted, and a backup can't stand in for one: its project id is read from the raw bytes. If even the id can't be read, nothing under the author-root is counted until the writer repairs the file or moves it out.
 - **Late answers.** `record` writes nothing if the record or the consent changed while it was asking.
 - **Hand edits.** A record edited into another valid shape is counted as it stands, and one whose project id was removed can no longer be told from its backup.
 

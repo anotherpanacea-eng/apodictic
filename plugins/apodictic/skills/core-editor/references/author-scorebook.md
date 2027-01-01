@@ -23,8 +23,9 @@ The line never changes a severity, a confidence, the order of findings or whethe
 ## Seeing and clearing it
 
 - `author-scorebook fold <author_root>` writes `Author_Scorebook.md` there. Show it when the writer asks.
-- `author-scorebook clear <author_root>` deletes that file only; the next fold or citation rebuilds it.
+- `author-scorebook clear <author_root>` deletes that file only; the next fold rebuilds it.
 - `author-scorebook view <project_root>` lists what is recorded. To drop one entry for good, the writer uses `author-scorebook forget <project_root> OC-NN` (or `--all`). Revision memory is separate: this drops what readers said, and no command removes a decision there (`revision-memory-protocol.md`).
+- If the command says a record is a link or a hard link, or can't be read, tell the writer what it said. Do not repair or delete the file yourself.
 - If the command says a project is in two folders, tell the writer and let them choose which one to keep under the author-root.
 
 ## What it cannot see
