@@ -192,14 +192,6 @@ def contract_field_map(contract_text):
     return dict(parse_contract_fields(contract_text))
 
 
-def _split_promise_substrings(value):
-    """The model splits READER PROMISE prose into clauses; a validator cannot semantically segment
-    prose (§4a). This helper is used ONLY by the fixture/self-test author's convenience, NOT by any
-    gate: it splits on `;` for a canonical multi-clause promise. Gates never call it — they read the
-    Map's clause_text substrings and check verbatim-substring + non-overlap (R7)."""
-    return [s.strip() for s in (value or "").split(";") if s.strip()]
-
-
 # ---------------------------------------------------------------- Pass 0 parsing (scene spine)
 
 # A Pass 0 scene entry (the format these fixtures establish — the repo's first Pass 0 examples). Each

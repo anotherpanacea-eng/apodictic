@@ -41,8 +41,8 @@ The producer does not emit byte offsets, files, hashes, IDs, or timestamps.
 
 ## Closed result
 
-The top-level keys are exactly `schema_version` (integer `1`),
-`grammar` (`m1-local-v1`), `status`, `coverage` (`admitted_syntax_only`),
+The top-level keys are exactly `schema_version` (integer `2`),
+`grammar` (`m1-local-v2`), `status`, `coverage` (`admitted_syntax_only`),
 and `citations` (list). `status` is `recognized_surfaces` if records
 exist, `no_matches` for supported text with none, and `unsupported_format`
 for another string media type. `no_matches` means no surface matched this
@@ -51,9 +51,10 @@ limited grammar; it is not a zero-citation or full-coverage assertion.
 Each record has exactly `kind`, `status`, `reason`, `span`,
 `raw_citation_text`, `normalized_citation`, `definition_span`,
 `quote_span`, `claim_corridor_span`, and `attachment_method`.
-`kind` is `footnote | author_year | markdown_link | url | doi`.
+`kind` is `footnote | author_year | markdown_link | url | doi`, or, in the
+[list of unread surfaces](#unread-surfaces) only, `numeric | citekey | reference`.
 Record `status` is `extracted | ambiguous`; an ambiguous `reason` is
-`missing_definition | multiple_definitions | unsupported_definition`,
+`missing_definition | multiple_definitions | unsupported_definition | unsupported_syntax`,
 and an extracted record has null reason. `normalized_citation` always has
 `doi,url,title,author,year`, each string or null. Unknown values remain null:
 a Markdown label is not a title. Non-null spans have only integer `start,end`
@@ -132,7 +133,7 @@ exact key has at least one candidate. One supported candidate is extracted;
 duplicates or one unsupported candidate are ambiguous. Ambiguous author-year
 records keep only literal surname/year, with null DOI/URL/title and spans
 other than the occurrence. Unmatched parenthetical prose remains outside
-the grammar, although it can block unique quote association.
+the grammar, although it can block unique quote association, and is listed as unread.
 
 A one-line `[LABEL](URL)` admits a nonempty, at most 200-character label
 without square/round brackets, backslash, backtick, LF, or leading/trailing
@@ -151,6 +152,44 @@ an image `![...](...)`, an escaped link, or a reference-style
 `[LABEL][ID]` likewise yields no citation or interior fallback. Two adjacent
 exact footnotes `[^a][^b]` remain two occurrences. The scanner advances
 past each entire consumed range.
+
+## Unread surfaces
+
+The grammar above decides what is read, and it is the same as in `m1-local-v1`. Version 2
+adds one thing: what looks like a citation and was not read is listed, as an `ambiguous`
+record with every normalized field null, no definition span and no attachment. Listing never
+reads an author, a title or a locator, and never ties a citation to a reference. It
+does not change any record the grammar produced. Only what the grammar extracted may be looked up.
+
+The scan works on the raw text and shares no parsing with the grammar, so it also covers
+quotations, notes, unclosed brackets and lines with a stray backtick. It lists, with reason
+`unsupported_syntax` unless stated:
+
+- a bracket holding a year (`1000` to `2999`, a decade, `n.d.`, `in press`,
+  `forthcoming`) as `author_year`: `Smith (2020)`, `(Smith & Jones, 2020)`,
+  `(Lee et al., 2019; Doe, 2001)` in two parts. Capitalized words just before `(2020)` are
+  included to help the reader find the place, and mean nothing more;
+- `[4]`, `[2, 5]`, `[4, p. 12]` and letter keys such as `[RWC+19]` as `numeric`;
+- `[@key]`, `@key2020` and `\cite{key}` as `citekey`;
+- a footnote mark, URL or DOI that the grammar passed over, as `footnote`, `url` or `doi`;
+- lines of a reference list as `reference`, with reason `unsupported_definition`. The list
+  may be headed `References`, `Works Cited`, `Bibliography` and the like, in any heading
+  style. A line needs at least one letter, so a line holding only `2020.` is passed over. A
+  line in which the grammar already produced a record, such as an address or an unresolved
+  `[^a]`, is not listed again as a line. Other surfaces in it still are, with one
+  exception: if it holds exactly one round bracket that opens with a year, such as `(2020)`,
+  that bracket is held back. `See (Smith, 2020). https://example.org/a` gives both records.
+
+It leaves out fenced code, closed inline code, picture addresses, link addresses without
+spaces that are local files, and brackets that are plainly dates (`(March 2020)`, `(1939-1945)`, `in (2020)`).
+
+The list errs toward too much. An aside such as `(the halcyon 1950s)` is listed. A reference
+wrapped over several lines gives a record for each line that is listed, since joining lines
+could merge two references. It can
+still miss a year outside any bracket (`Smith 2020`), page-only citations (`(Smith 45)`),
+superscript numbers, a bracket that never closes, legal citations, and a bare `@jones`
+without a year. In `[4][Smith,2020]` it lists only the first bracket. When only the address
+in a reference line was read, nothing says that its author and title match that address.
 
 ## Location and small quote association
 
@@ -193,6 +232,6 @@ extract_citations("“A result” [study](https://example.org/a).\n")
 No multi-author or `et al.` group, narrative `Smith (2020)`, page
 locator, numeric endnote, HTML anchor, reference-style Markdown link,
 multiline entry, arbitrary DOI suffix, or general direct-quote detection is
-supported. A no-match result never proves absence, and this API emits no
+read. A no-match result never proves absence, and this API emits no
 recall estimate, confidence, eligible-document denominator, claim judgment,
 source-health/access result, or citation-integrity rating.

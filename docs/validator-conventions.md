@@ -28,3 +28,7 @@ The **override-substring** class is now mechanized by **M5** and fixed fleet-wid
 
 The shell-only M5 scan was removed with the Bash dispatcher; M2 and M4–M8 continue scanning
 every applicable Python sibling.
+
+## Recording failures in editing runs
+
+`validator_log.py` can log each validator failure in an editing run as one local line, so that real catches and false alarms can be counted. The line holds the fixed wording of the message, never the values filled into it. It works by matching the printed message to string literals in the validator's script, so write messages as literals with `%s`, `{}` or f-string slots; a message assembled entirely at run time is logged as withheld. `validate.py` does not call the logger yet. See [validator-failure-log.md](validator-failure-log.md).

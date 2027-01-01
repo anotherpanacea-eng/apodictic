@@ -332,7 +332,7 @@ For all domains, CrossRef remains the DOI resolution authority. The domain-adapt
 
 ## Provenance Enforcement
 
-*Learned from PhilLit's anti-hallucination hooks*
+*Learned from PhilLit's metadata provenance check*
 
 Every API response used during resolution must be stored as a JSON intermediate. The verifier's verdicts and claims about sources must trace back to stored API responses. Specifically:
 

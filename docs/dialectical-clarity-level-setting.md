@@ -45,11 +45,11 @@ The Amsterdam School (Frans van Eemeren and Rob Grootendorst) defines argumentat
 
 **Implementation:** DI0 (starting-point smuggling) captures violations of the Freedom Rule and the Starting Point Rule. DI1 (unexpressed-premise evasion) captures violations of the Unexpressed Premise Rule. DI2 (pseudo-resolution) captures violations of the Closure Rule. DI3 (ambiguity doing argumentative work) captures violations of the Usage Rule. DI4 (Motte-and-Bailey drift) captures violations of the Standpoint Rule. These are not abstract logical classifications; they're editorial diagnoses of specific manuscript behaviors.
 
-**Key insight [INFERENCE]:** Pragma-dialectics was designed for interactive debate. Its application to monological texts (essays, briefs, testimony) requires adaptation. In dialogue, violations are visible because the interlocutor can challenge them. In monologue, violations are harder to detect because the text controls the conversational frame. The DI codes compensate by asking the reviewer to reconstruct what a skilled interlocutor would challenge.
+**Key insight [INFERENCE]:** Pragma-dialectics models argument as a critical discussion between two parties. Its application to monological texts (essays, briefs, testimony) requires adaptation. In dialogue, violations are visible because the interlocutor can challenge them. In monologue, violations are harder to detect because the text controls the conversational frame. The DI codes compensate by asking the reviewer to reconstruct what a skilled interlocutor would challenge.
 
 ### 4. Perelman/Olbrechts-Tyteca and Bitzer: Audience and Rhetorical Situation [DURABLE]
 
-Chaim Perelman and Lucie Olbrechts-Tyteca (*The New Rhetoric*, 1958) argue that all argumentation is fundamentally audience-directed. What counts as "reasonable" shifts depending on whether the arguer addresses a particular audience or a universal audience. Lloyd Bitzer (*The Rhetorical Situation*, 1968) defines the conditions for effective discourse through three components: exigence (an imperfection marked by urgency), audience (those capable of being influenced), and constraints (the factors limiting available strategies).
+Chaim Perelman and Lucie Olbrechts-Tyteca (*The New Rhetoric*, 1958; English translation 1969) argue that all argumentation is fundamentally audience-directed. What counts as "reasonable" shifts depending on whether the arguer addresses a particular audience or a universal audience. Lloyd Bitzer (*The Rhetorical Situation*, 1968) defines the conditions for effective discourse through three components: exigence (an imperfection marked by urgency), audience (those capable of being influenced), and constraints (the factors limiting available strategies).
 
 **What it solves for the audit:** The v1.0 audit analyzed argument structure in a vacuum. An argument lacking explicit objection-handling might be structurally sound for a sympathetic audience (where shared values provide implicit warrants) but structurally disastrous for a hostile audience (where every assumption needs backing). The AC (Audience Calibration) codes make this calibration explicit, preventing false positives (flagging audience-appropriate shortcuts as failures) and false negatives (allowing weak arguments to pass because they use correct formatting).
 
@@ -71,7 +71,7 @@ Miranda Fricker (*Epistemic Injustice*, 2007) identifies two forms of structural
 
 The v1.0 audit deliberately avoided the informal-logic tradition of cataloging named fallacies. This decision was correct: fallacy-naming frequently produces false precision, and many "fallacies" (ad hominem, appeal to authority, appeal to emotion) are context-dependent rather than inherently invalid.
 
-**What the enrichment changes:** The v2.0 selectively incorporates failures that have specific structural mechanisms, not just Latin names. CL4 (definitional smuggling) captures equivocation without requiring the reviewer to cite "the fallacy of equivocation." BP4 (false precision) captures false exactness without requiring "the fallacy of misplaced concreteness." FM-A13 (structural Motte-and-Bailey) names a specific oscillation pattern. FM-A15 (intermediate outcome fallacy) names a specific causal-chain break.
+**What the enrichment changes:** The v2.0 selectively incorporates failures that have specific structural mechanisms, not just Latin names. CL4 (definitional smuggling) captures equivocation without requiring the reviewer to cite "the fallacy of equivocation." BP4 (false precision) captures false exactness without requiring a named fallacy. FM-A13 (structural Motte-and-Bailey) names a specific oscillation pattern. FM-A15 (intermediate outcome fallacy) names a specific causal-chain break.
 
 **Design principle [INFERENCE]:** The audit uses fallacy theory's diagnostic insight (arguments fail in recurring structural patterns) without importing its taxonomic apparatus (named Latin fallacies with definitional boundary disputes). The focus is on the mechanism of failure, not the nomenclature.
 
@@ -133,7 +133,7 @@ Distinguish from: SM1 (irrelevant support), where the evidence doesn't bear on t
 Anchor line: The most common sophisticated failure in argument-shaped writing. Detected in every genre, at every skill level.
 
 **FM-A7: Definitional Smuggling**
-Grounding: Walton's fallacy of equivocation; pragma-dialectics Usage Rule.
+Grounding: The fallacy of equivocation (Aristotle; analyzed by Walton); pragma-dialectics Usage Rule.
 Mechanism: A key term silently changes meaning across the piece. The argument appears continuous because the same word persists, but the meaning has shifted between premise and conclusion.
 Detection: CL4 fires in Step 2; often co-occurs with DI3. Cross-section tracking (Step 8) catches it when the shift is gradual.
 Distinguish from: CL1 (claim unstable), which is overt drift. CL4 is covert: the claim *looks* stable because the words are the same.
@@ -152,7 +152,7 @@ Detection: DI4 + CL1. Distinguished from ordinary claim drift by intentionality:
 Distinguish from: CL1 (unintentional drift) and scope creep (BP2, which is gradual broadening). Motte-and-Bailey is oscillation between two distinct claims.
 
 **FM-A15: Intermediate Outcome Fallacy**
-Grounding: Blackwell (2013) on assumption smuggling in intermediate outcome tests of causal mechanisms.
+Grounding: Blackwell, Ma, and Opacic (2024) on assumption smuggling in intermediate outcome tests of causal mechanisms.
 Mechanism: The argument proves A causes B (the mediator), then assumes B causes C (the outcome) without proof. The causal chain has a missing link that the rigor of the A→B proof disguises.
 Detection: WR2 + BP1. Trace the full causal chain: if there's a gap between the proven mediator and the claimed outcome, the failure is present.
 Distinguish from: WR0 (warrant gap), which is broader. FM-A15 is specifically about causal chains where an intermediate variable is proven but the final link is assumed.
@@ -168,14 +168,14 @@ High-frequency in: Legislative testimony, advocacy journalism, personal essay wi
 ### Quality Failures (inadequate passes)
 
 **FM-A8: False Precision Theater**
-Grounding: The fallacy of misplaced concreteness (Whitehead); statistical literacy literature on precision vs. accuracy.
+Grounding: By loose analogy, the fallacy of misplaced concreteness (Whitehead, on mistaking the abstract for the concrete); statistical literacy literature on precision vs. accuracy.
 Mechanism: The text performs certainty that the evidence base cannot support. Decimal precision on ordinal data. Single-study conclusions stated as established findings. Percentage changes on small absolute numbers.
 Detection: BP4, often with WR3. Compare the precision of the language against the nature of the evidence.
 Distinguish from: Legitimate precision, where the data and methodology support the level of exactness claimed.
 High-frequency in: White papers, policy briefs, data journalism, academic manuscripts with small-n studies.
 
 **FM-A9: Concession Without Cost**
-Grounding: Pragma-dialectics Closure Rule (failed defenses must result in retraction or qualification).
+Grounding: Pragma-dialectics Closure Rule (a failed defense must result in retracting the standpoint; accepting qualification instead is this audit's extension).
 Mechanism: The text performs the *form* of concession but the concession changes nothing. The claim is not narrowed. The qualifier is not adjusted. No subclaim is modified. The concession exists to make the writer look fair.
 Detection: OB4. The structural test: read the argument with the concessive passage removed. If the argument is identical, the concession was costless.
 Distinguish from: Legitimate concession (which modifies the claim or its scope) and from OB2 (evasion, which doesn't even perform the form of engagement).
@@ -196,7 +196,7 @@ Distinguish from: Arguments where lived experience is genuinely irrelevant to th
 High-frequency in: Mental health policy (clinical authority without patient voice), criminal justice (recidivism data without reentry testimony), education (test scores without student experience).
 
 **FM-A19: Authority Overreach**
-Grounding: Walton's argument from expert opinion and its critical questions (especially: "Is the source an expert in the domain of the claim?").
+Grounding: Walton's argument from expert opinion and its critical questions (especially whether the source is an expert in the domain of the claim).
 Mechanism: An expert whose credentials are in domain X makes claims in domain Y. The text presents the authority as if expertise were fungible across domains.
 Detection: WR2 + SM1. Check whether the cited authority's domain matches the claim's domain.
 Distinguish from: Interdisciplinary expertise (where the authority genuinely has relevant knowledge across domains) and from SM1 (where the authority isn't cited for expertise at all).

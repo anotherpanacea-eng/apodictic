@@ -76,7 +76,7 @@ Patricia Stokes's *Creativity from Constraints* is the strongest anchor for why 
 
 ### 5. Low-Stakes Generative Practice and Productive Regimen
 
-Peter Elbow's freewriting model, Patricia Goodson's exercise-based writing practice, and Boice's productivity research all converge on one point: low-stakes production is often more useful than perfection-seeking deliberation when the writer is immobilized.
+Peter Elbow's freewriting model, Patricia Goodson's exercise-based writing practice, and Boice's productivity research all support regular, low-pressure production when the writer is immobilized, though Boice (1992) found that automaticity and regimen treatments did not keep professors unblocked over an academic year unless combined with self-control and social-skills training.
 
 **Durable literature-grounded finding:** Low-stakes generative practice can reduce inhibition and restore movement when immediate polish expectations are the real blocker.
 
@@ -96,9 +96,9 @@ Self-Determination Theory and later creativity research matter here because a pr
 
 ### 7. Revision, Feedback, and the Risk of Overcommenting
 
-Nancy Sommers's work on revision, Ballenger and Myers on the emotional work of revision, Kluger and DeNisi on feedback intervention risk, and recent scaffolding research all point in the same direction: support can backfire when it becomes too dense, too global, or too controlling.
+Nancy Sommers's work on revision and teacher comments, Ballenger and Myers on the emotional work of revision, Kluger and DeNisi on feedback intervention risk, and recent scaffolding research suggest from different angles that support can backfire when it pulls attention away from the task or the writer's own purposes; this brief extends that to support that is too dense, too global, or too controlling.
 
-**Durable literature-grounded finding:** More feedback is not automatically better feedback; some interventions reduce performance, confidence, or willingness to engage.
+**Durable literature-grounded finding:** More feedback is not automatically better feedback; feedback improved performance on average in Kluger and DeNisi's meta-analysis, but more than a third of the interventions reduced it.
 
 **Durable literature-grounded finding:** Overcommenting changes the writer's task from "revise the work" to "manage the commentary."
 
@@ -342,9 +342,9 @@ These are not reasons not to build. They are reasons not to overclaim.
 - Elbow, Peter. *Writing Without Teachers* (1998 rev. ed.). Book page: [Oxford Academic](https://academic.oup.com/book/53321) and chapter abstract: [Oxford Academic](https://academic.oup.com/book/53321/chapter/422035675)
 - Goodson, Patricia. *Becoming an Academic Writer* (3rd ed., 2023). Publisher page: [SAGE](https://collegepublishing.sagepub.com/products/becoming-an-academic-writer-3-266315)
 - Ryan, Richard M., and Edward L. Deci. "Self-determination theory and the facilitation of intrinsic motivation, social development, and well-being" (2000). Abstract: [PubMed](https://pubmed.ncbi.nlm.nih.gov/11392867/)
-- Sommers, Nancy. "Revision Strategies of Student Writers and Experienced Adult Writers" (1980). Journal page: [NCTE](https://publicationsncte.org/content/journals/10.58680/ccc198015930)
+- Sommers, Nancy. "Revision Strategies of Student Writers and Experienced Adult Writers" (1980). Journal page: [NCTE](https://publicationsncte.org/content/journals/10.58680/ccc198015930). Also "Responding to Student Writing" (1982), on how teachers' comments redirect students' attention
 - Ballenger, Bruce, and Kelly Myers. "The Emotional Work of Revision" (2019). Journal page: [NCTE](https://publicationsncte.org/content/journals/10.58680/ccc201930180)
 - Kluger, Avraham N., and Angelo DeNisi. "The Effects of Feedback Interventions on Performance" (1996). Abstract mirror with DOI: [OA.mg](https://oa.mg/work/10.1037/0033-2909.119.2.254)
 - Flaherty, Alice W. *The Midnight Disease: The Drive to Write, Writer's Block, and the Creative Brain*. Book page: [Apple Books](https://books.apple.com/us/book/the-midnight-disease/id1517947023)
 - Bane, Rosanne. *Around the Writer's Block* (2012). Publisher page: [Penguin Random House](https://www.penguinrandomhouse.com/books/309036/around-the-writers-block-by-rosanne-bane/)
-- Friedman, Bonnie. *Writing Past Dark*. Author page: [bonniefriedman.com](https://www.bonniefriedman.com/writing-past-dark.html)
+- Friedman, Bonnie. *Writing Past Dark*. Author page: [bonniefriedman.com](https://www.bonniefriedman.com/)

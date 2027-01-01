@@ -75,6 +75,8 @@ The Contract Statement names the promise in one sentence. For the Series & Compo
 
 *On an argument-shaped run, use the argument intake block in `nonfiction-argument-engine/SKILL.md` §1 instead of the fiction Contract Schema and subsections below; missing fiction fields are never a finding.*
 
+*A supplied answers file may add `GOAL:` and `EXECUTION MODE:` to either heading set; values are in `nonfiction-argument-engine/SKILL.md` §1. They set up the run and are not contract fields.*
+
 ### Protagonist and Engine
 - **Protagonist:** 
 - **Surface want:** 

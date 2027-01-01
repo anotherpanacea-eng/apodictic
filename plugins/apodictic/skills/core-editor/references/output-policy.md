@@ -18,6 +18,29 @@ All DE outputs are author-facing documents. Framework shorthand — pass numbers
 - ❌ "[HIGH CONFIDENCE]"
 - ✅ "All three evaluative lenses agree on this point, and the diagnosis survived a deliberate attempt to refute it against the text"
 
+### Output Language
+
+Write to the writer in the language they write to you in, unless they ask for another. Quote the manuscript in its own language and spelling.
+
+**Working files keep their template's English.** In the contract, pass files, Findings Ledger and any other file the validators read, copy the headings, `Label:` names, fixed values and pass-header questions exactly. Translate only the explanatory prose under them. A translated heading or label (`## Pasada 5`, `Gravedad:`) usually passes because the check no longer sees it. When an evidence reference names a chapter, give the English locator and the manuscript's own heading as separate entries (`Ch. 2`, `Capitolo 2`); the annotated copy needs the second to find the place.
+
+In a letter that is not in English:
+- **Keep in English what the validators match:** the required section headings, the severity tokens, the sentences and phrases pinned in `run-synthesis.md` and `synthesis-argument.md` (including `literature-counterevidence not surveyed` and `estimated context utilization NN% per preflight`), the `### Synthesis Coverage` heading and its whole table (header and values), the Results Guide's `###` question headings, and HTML-comment markers. Follow each `##` heading with its translation (`## Protected Elements — Elementi da proteggere`), put the translation of a `###` heading in the text below it, and explain each severity token and pinned sentence in the writer's language on first use. In a table, a severity cell holds the token alone (`| Must-Fix |`); explain it below the table, or the evidence check skips the row.
+- **Keep the terms that carry a severity rule in English, with the translation after them.** `severity-floor`, `audit-signal-propagation` and `decision-layer-check` find these by their English words, so a letter that only translates them can pass unchecked or fail wrongly. They are audit names (`Reception Risk audit (verifica del rischio di ricezione)`), audit signals (`hard gate`, `Must-Fix floor`, `HIGH signal`, `Alert finding`), verdict bands (`Strong Fit`, `Partial Fit`), axis ratings (`Weak at High`), `Systemic`, the labels `Severity:` and `Justification:`, and `**Declined Must-Fixes:**` / `**Deferred Must-Fixes:**`. Nothing may come between a label and its colon: write `**Severity:** Must-Fix (gravità: da correggere)`, not `**Severity (gravità):**`.
+- **Write locators in the English form:** `L120`, `Ch. 2`, `p. 14`. `decision-layer-check` does not count `riga 120` or `Capitolo 2` as evidence. `audit-signal-propagation` matches an audit to a finding only by a shared line number (`L120`) or the audit's English name. Put no article before an audit name (`La Reception Risk audit` is read as a different audit).
+- **Write decision entries as bullets or numbered items.** Translated paragraphs (`Proteggi …`) are not counted.
+- **Translate everything else, and drop the English:** other table headers, the stress test's labels and ratings (`The claim`, `How serious`, `Damaging`), effort levels (`Low`), the interpretation line under the Synthesis Coverage table, and appendix prose. No validator reads these. Translate the meaning. A literal "shelf", "pass", "gate" or "claim stands" reads as an error.
+- **Check by hand what the validators read only in English.** A pass from these says nothing about a letter in another language. Before delivery, check it against the ledger for:
+  - understated severity (`underdiagnosis-triggers`), when the letter has no Must-Fix: one mechanism raised in three places, character and structure findings that both point at the final third, or a concern that spans two of series, representation and reader trust
+  - hedging on a locked finding (`softness-check`), praise words (`tone-check`), replacement lines (`replacement-prose`) and counts that don't match the ledger (`specificity-floor`)
+  - a measurement presented as a verdict (`calibration-honesty`), when the run used one
+  - instructions addressed to the author (`editor-scaffolding`), in editor mode only
+  - pressure over earlier choices, in a "Decided earlier" section
+
+When the manuscript is not in English, whatever language the letter is in (an English manuscript with some foreign phrases counts as English; one with substantial passages in another language does not):
+- **Treat SETEC as unavailable.** Its scores are built for English. Where a pass calls for them (`run-full.md` Pass 3), record N/A and use the pass's own reading, as when SETEC is not installed.
+- **Parse before you correct.** Before a finding or copyedit query rests on grammar, punctuation or period usage, name the clause it depends on and check that the sentence is not already correct. Dialogue dashes, guillemets, long periods and older spellings are not faults in themselves.
+
 ### Skill slugs are internal — name the command or the workflow move
 
 Which skill the framework loads is an implementation detail the writer never needs. In **writer-rendered prose and all generated author-facing output**, name the **command** (`/coach`, `/audit`, `/plot-coach`) or the **workflow move** ("run an audit next," "plan revision next"), never the skill slug. A backtick code-span naming a *command* is fine; a backtick code-span naming a *skill slug* in writer-facing prose is the leak — and a backticked slug wrapped inside a workflow noun ("the `specialized-audits` workflow") is still a slug.
@@ -95,6 +118,17 @@ APODICTIC has exactly three severity tiers:
 Audit-internal scales (AIC Spot/Pattern/Systemic, Reception Note/Flag/Alert, Red Team Fatal/Major/Manageable, Timeline paradox/drift/ambiguity, etc.) are *local vocabularies* that propagate **onto** this canonical scale per §4e; they are not additional severity tiers.
 
 ---
+
+## Judge Narration by Its Own Mode
+
+Before logging a finding about how a story is told, name the kind of narration from the contract and the text: a witness remembering, a frame, a commenting or omniscient narrator, close third, an older or pastiche style. Showing before telling, holding back what is coming and hiding the narrator's opinion are the habits of one kind of modern fiction. They are not general rules.
+
+- **A habit of the mode is not a fault.** A remembering or commenting narrator may judge, sum up, or give the outcome before the scene. "The reader learns it early" or "the verdict comes before the image" is not enough for a finding. Log one when evidence in the text shows what the telling costs the reader, such as lost suspense, discovery or feeling. Explanatory endings get the same test, in every audit: commentary that adds meaning is part of the voice; commentary that only repeats or flattens the scene is a fault.
+- **Judge knowledge by the established point of view.** Ask what the narrator can know at that point in the telling. A narrator who looks back may plausibly have learned things later. A narrator in the moment may not.
+- **Ask who the ending is about.** A secondary figure may stay a sketch. Flag thinness when it weakens what the figure does in the story or the effect the ending is meant to have.
+- **The mode does not excuse a failure on its own terms.** A summary that empties the scene after it, a comment that contradicts what is shown, or a narrator who knows what no one could know keeps its full severity. So does any fault that would remain in the best work of that kind.
+
+Before logging, discard an objection the mode explains, and put an open question about the author's intent under Author Decisions. Where there is evidence of harm, log the finding and set severity and confidence separately. Once a finding is logged, the usual rules apply to it: Deficit Lock, refutation and the underdiagnosis triggers.
 
 ## Severity Honesty Protocol (v0.4.14.3)
 

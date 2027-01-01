@@ -167,7 +167,7 @@ Unit [X]: [Title/location]
 | **U1** | Montage/listing | Time-skips and summaries; may need different handling |
 | **U2** | POV drift | Multiple focal characters; can't assign goal/reaction cleanly |
 
-**Non-unit routing:** Flag as form and route to voice/meaning diagnostics rather than forcing goal-conflict-outcome. Vignettes and interludes may be intentional craft — classify, don't condemn.
+**Non-unit routing:** Flag as form and route to voice/meaning diagnostics rather than forcing goal-conflict-outcome. Vignettes and interludes may be intentional craft — classify, don't condemn. Classifying a unit does not excuse it from the Consequence Check in Step 4.
 
 ### Step 2: Scene Goal Audit
 
@@ -249,6 +249,12 @@ between the beginning and end of this unit?
 IF yes → unit turns
 IF no → O8
 ```
+
+**Consequence Check (every unit, including U0 and vignettes):** Name what is different at the end of the unit, then quote the later line that uses it: a fact, object, decision, changed relationship or new limit. For the final unit, name what the ending settles or changes. Restating a known position, repeating a refusal already given, letting time pass, or carrying out a plan the unit did not alter is not a change. A later line that only echoes the unit (the same object, image or joke seen again) is not a use; ask whether that later event would go differently if the unit were cut. Sitting between two tense units does not exempt it.
+
+**Look past the sample.** The later line can be anywhere in the manuscript, so search the rest of it before saying nothing uses the unit. If you cannot, write "not checked beyond the sample" and raise no finding about later use.
+
+**Results.** If the unit changes nothing and nothing later uses it, list it as a finding at Should-Fix or higher: O8, or U0 for a vignette. If it may be a deliberate interlude, say so inside the finding and ask the writer; do not lower the severity or drop it unless the writer has already said so. If a unit other than the manuscript's last changes something but, after that search, nothing later uses it, list it at Could-Fix as "unused change", with no code, and name the change. The H-codes do not fit here: H1 is for a link that exists but is hard to see. The last unit passes when its ending settles or changes something. A quiet unit whose small change is used later passes.
 
 **Disaster Pressure Test (high-signal):** Does the outcome create a new problem or sharper constraint? If the ending increases urgency, risk, cost, or uncertainty, it's generating disaster pressure. If not, track: consecutive units without disaster pressure almost always produce momentum stalls.
 
@@ -463,7 +469,7 @@ The full audit produces:
 1. **Unit Classification** (Step 1: scene vs. sequel vs. hybrid vs. non-unit for each selected unit, with U-codes)
 2. **Goal Audit** (Step 2: per scene unit — goal clarity, specificity, connection to spine, with G-codes)
 3. **Conflict Collision Audit** (Step 3: per scene unit — opposition type, collision quality, with C-codes)
-4. **Outcome Audit** (Step 4: per scene unit — outcome type O1–O7, situation change, disaster pressure, with O-codes)
+4. **Outcome Audit** (Step 4: per scene unit — outcome type O1–O7, situation change, Consequence Check with the quoted later use, disaster pressure, with O-codes)
 5. **Sequel Diagnostics** (Step 5: per sequel/hybrid unit — reaction, dilemma, decision, with Sq-codes)
 6. **Handoff Audit** (Step 6: causal connections between units — linked, weak, or broken, with H-codes)
 7. **Pattern Map** (Step 7: aggregate picture across sampled units — scene:sequel ratio, outcome distribution, P-codes)
