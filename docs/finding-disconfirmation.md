@@ -275,8 +275,8 @@ diagnosis survived a deliberate attempt to refute it against the text."
 
 - **Survived:** no body change beyond the honest HIGH language; the finding now carries earned
   confidence.
-- **Weakened:** delivered at locked severity, MEDIUM confidence, with the strongest counter-evidence
-  quoted inline near the finding (≤25 words per excerpt — the standing quote budget,
+- **Weakened:** delivered at locked severity, MEDIUM confidence, stated as the narrower finding when
+  the record's rationale gives one, with the strongest counter-evidence quoted inline near the finding (≤25 words per excerpt — the standing quote budget,
   `output-policy.md` §Output Constraints) so the author sees *why* it was weakened.
 - **Refuted:** **withdrawn, not silently dropped** (the Deficit Lock forbids silent loss, and
   rightly). By default the synthesis agent writes the ID-scoped
