@@ -131,11 +131,10 @@ For game scripts, visual novels and interactive fiction. The fiction lessons app
 | **Memory and witnesses** |
 | G9 | When someone brings up the past, give them a reason to | Constraint | ST-6 | G10: how much they really know; L10: when a memory should move us |
 | G10 | Let the witness have a slant | Perspective | none | G9: what they want from it; G4: what the hero told them |
-| G11 | Give a character a fixed name for the hero, then change it once | Scale-Shift | FV-5 | G14: repetition that builds; G15: relationships under strain |
 | **Tests and repeats** |
 | G12 | Write the losing attempt as its own line | Isolation | none | G13: what follows the failure |
 | G13 | If winning and losing meet, change who gets the credit | Inversion | none | G12: the failing line itself; L2: stakes |
-| G14 | Change something each time a thing repeats | Inversion | RP-2, RP-3, ST-5 | G11: one habit with one change |
+| G14 | Change something each time a thing repeats | Inversion | RP-2, RP-3, ST-5 | G22: a fixed stance with changing news |
 | **Company** |
 | G15 | If a wronged character still helps, let them say why | Constraint | none | G9: the grievance put to use; G16: someone else who minds; L8: motive and coherence |
 | G16 | Let a third person change what the next choice means | Perspective | none | G5: silence with a witness; G10: what the witness believes |

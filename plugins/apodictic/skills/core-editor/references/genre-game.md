@@ -127,7 +127,7 @@ Ask these where they fit, and use the answers in the letter ("The letter for a g
 
 - **Pass 1:** What would a sharp player wrongly believe here, and does anyone put them right? (G7) Can an impatient player move faster, and what do they lose? (G6)
 - **Pass 2:** After each choice, what does this person say that they would have said anyway? (G1) If the hero fails here and the story goes on, who saved it, and who will mention it? (G13) What did the hero take a risk to learn, and what can't be refused now? (G18)
-- **Pass 5:** For each past choice the script brings back, what does the speaker want at that moment? (G9) What did each witness see, and what are they guessing? (G10) Who has good cause to walk away from the hero, and why don't they? (G15) Who else is in this room, and what do they not want said? (G16) When someone believes the hero's lie, what do they do next? (G17) When the hero speaks for someone present, how does that person feel about it? (G19) What is the hero not saying, and how often could they? (G21) What does each main character call the hero at the start, and at the end? (G11)
+- **Pass 5:** For each past choice the script brings back, what does the speaker want at that moment? (G9) What did each witness see, and what are they guessing? (G10) Who has good cause to walk away from the hero, and why don't they? (G15) Who else is in this room, and what do they not want said? (G16) When someone believes the hero's lie, what do they do next? (G17) When the hero speaks for someone present, how does that person feel about it? (G19) What is the hero not saying, and how often could they? (G21)
 - **Pass 8:** Before the player learns there is a job here, what was this person already talking about? (G8)
 
 ### The letter for a game

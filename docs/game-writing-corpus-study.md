@@ -137,6 +137,43 @@ T8 won the picks and not the ratings. T9 won neither, though 42 of its 48 pages 
 
 The *Dragon Age* files hold no item descriptions, so those games say nothing about T1 to T3.
 
+## Fresh games
+
+Every lesson was then counted in games no one had read for it: *Planescape: Torment*, *Baldur's Gate*, *Siege of Dragonspear*, *Mass Effect 2* and, for logs, *Ni no Kuni*. A random third was set aside, the bars were written first, and two counters worked apart on 110 conversations.
+
+| Lesson | Cases | Made the move | Bar | Result |
+|---|---|---|---|---|
+| G1 | 315, 356 | 68%, 62% | 50% | Holds |
+| G2 | 135, 134 | 69%, 57% | 33% | Holds |
+| G3 | 56, 59 | 79%, 76% | 80% | Fails narrowly. Kept: most breaches cost the player something |
+| G4 | 101, 153 | 83%, 64% | 50% | Holds |
+| G5 | 3, 3 | | 40% | Too few |
+| G6 | 66, 60 | 85%, 85% | 60% | Holds |
+| G7 | 147, 140 | 88%, 86% | 50% | Holds |
+| G8 | 61, 53 | 41%, 45% | 40% | Holds narrowly |
+| G9 | 129, 131 | 67%, 65% | 30% | Holds |
+| G10 | 187, 167 | 73%, 66% | 40% | Holds |
+| G11 | 35 characters | 14%, 9% | 25% | Fails. Now a smaller move |
+| G12 | 213, 216 | 64%, 60% | 50% | Holds |
+| G13 | 19, 19 | 68%, 53% | 33% | Holds, few cases |
+| G14 | 23, 23 | 65%, 48% | 50% | Unsettled |
+| G15 | 44, 32 | 66%, 69% | 50% | Holds |
+| G16 | 110, 110 | 42%, 47% | 10% | Holds |
+| G17 | 43, 50 | 40%, 54% | 40% | Holds, at the bar for one counter |
+| G18 | 4, 4 | | 80% | Too few |
+| G19 | 96, 49 | 74%, 63% | 50% | Holds |
+| G20 | 59, 67 | 75%, 79% | 75% | Holds narrowly, and not in *Planescape* |
+| G21 | 42, 42 | 69%, 62% | 50% | Holds |
+| G22 | 17 pairs | Readers named 92%, 97% of speakers | 65% | Holds, *Mass Effect 2* only |
+
+T1 to T6 and T8 held. Pages that end on a new fact rated 0.88 and 0.82 higher. T9 was 0.59 and 0.46 higher, and the second count just missed. T7 failed: 8 of 699 pages have a second hand, and it overturned the page in one or three of them.
+
+**Common is not the same as better.** Two readers who knew nothing of the lessons rated 903 moments cut from these talks. Those with a lesson's move scored about the same as those without. G12 gained in this comparison and lost in a closer one. For every lesson with enough cases except G3, at least half of the places without the move were judged fine, usually nearly all. A moment cut from a long talk can't show a payoff that builds, so this is weak evidence against the lessons. It is a good reason to claim no more for them than that good games make these moves.
+
+**New drafts.** Two of six passed: let the first goodbye bring out what someone wants, and let a log sneer only at the victim of a player who cheated. The first is rare in the game it came from, and both were nearly always fine when absent, so they are smaller moves.
+
+Three of the four talk games share a studio or an engine, the models probably met all of them in training, and Claude did all the counting.
+
 ## Rejected
 
 The first two were refuted in the test. The other three were dropped before it, for thin or contrary evidence.

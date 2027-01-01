@@ -1,4 +1,4 @@
-# Game Writing: Twenty-Two Craft Lessons
+# Game Writing: Twenty-One Craft Lessons
 ## Version 0.1.0
 *Last Updated: December 2026*
 
@@ -12,7 +12,9 @@ What strong game scripts do, for three users of this framework:
 - **The development edit** asks the *Editor asks* questions (`../core-editor/references/genre-game.md`).
 - **The coach** teaches one lesson at a time and uses *Coach asks* and *Exercise* (`../revision-coach/references/syllabus.md`, Game writing track).
 
-**Where they come from.** Close reading of 17 commercial game scripts, then an attempt to break each lesson in four others that had been kept back. Every lesson was narrowed by that test. G16 and G17 came from comparing the scripts with scenes four language models wrote. G18 to G22 came from whole conversations in *Baldur's Gate 3*, with a third of the game kept back for testing. That study also tested the first seventeen: G16 and G17 held up, and several others were corrected. G19 rests mostly on three other games, and part of G20 and all of G22 on one, so offer those lightly. No players were tested, so "why" is reasoning. Method, evidence and limits: `docs/game-writing-corpus-study.md` in the repository.
+**Where they come from.** Close reading of 17 commercial game scripts, then an attempt to break each lesson in four others that had been kept back. Every lesson was narrowed by that test. G16 and G17 came from comparing the scripts with scenes four language models wrote. G18 to G22 came from whole conversations in *Baldur's Gate 3*, with a third of the game kept back for testing. That study also tested the first seventeen: G16 and G17 held up, and several others were corrected. G19 rests mostly on three other games, and part of G20 and all of G22 on one, so offer those lightly. All of them were then counted in four fresh games, *Planescape: Torment*, *Baldur's Gate*, *Siege of Dragonspear* and *Mass Effect 2*. Seventeen held, G22 in one game only. G11 failed and is now a smaller move, so that number is unused. G3 narrowly failed and stays, because breaking it usually cost the player something. G14 split the counters, and G5 and G18 came up too rarely to judge. No players were tested, so "why" is reasoning. Method, evidence and limits: `docs/game-writing-corpus-study.md` in the repository.
+
+**What they don't promise.** Claude readers who didn't know the lessons rated single moments from those games. Moments with a lesson's move scored about the same as moments without it. So these describe what good games do. Offer them as ideas and never count them as a score.
 
 **How to use them.** Use them to revise. Draft first with the file closed. These are moves a writer can make. None is required, and a scene that ignores one is not at fault for that. Each lesson says where it fails. Read that part before applying it. They come from spoken-style scenes in large story games, so they say nothing about parser games. For item text, quest logs, documents and places, use `game-text-lessons.md`.
 
@@ -28,7 +30,7 @@ What strong game scripts do, for three users of this framework:
 
 **Why.** The first reply is where players check whether they were heard. After that, someone returning to their own concern reads as character, and the join hides itself.
 
-**Where it fails.** Small practical exchanges, real forks, and scenes where the hero's own line is the payoff.
+**Where it fails.** Small practical exchanges, real forks, and scenes where the hero's own line is the payoff. Options with the same words that differ only in hidden intent, since the listener can't hear the difference.
 
 **Reviewer.** Swap the first replies of two options. If nothing breaks in a scene about character, note it. A joining line that contradicts one of the answers is ST-1. One that merely fits a single answer is a craft note. Leave the join itself alone.
 
@@ -46,7 +48,7 @@ What strong game scripts do, for three users of this framework:
 
 **Why.** A neutral shared reply tells players their choice was decoration. A preoccupied speaker explains why the answer didn't land.
 
-**Where it fails.** Options that commit the hero to different things, or that hurt someone. Used often by one speaker, it turns into deafness, which is right only when deafness is who they are.
+**Where it fails.** Options that commit the hero to different things, or that hurt someone. Above all, a menu offered to someone the hero has just harmed, where an apology and a cold line each need an answer. Used often by one speaker, it turns into deafness, which is right only when deafness is who they are.
 
 **Reviewer.** Note a shared reply only when it is neutral and the options differ in stance or commitment. Sharing is common and is no fault by itself.
 
@@ -62,7 +64,7 @@ What strong game scripts do, for three users of this framework:
 
 **The move.** With short labels, let the spoken line surprise with humor, detail or tactics. Put any insult, threat, promise, or act done to someone on the label.
 
-**Why.** The label is the player's decision and the line is the performance. Repeating the label wastes the performance. Changing the act cancels the decision.
+**Why.** The label is the player's decision and the line is the performance. Repeating the label wastes the performance. Changing the act cancels the decision. In one game studied, about one harmful label in five hid the harm, and that usually cost the player something.
 
 **Where it fails.** Games that show the full line, and harmless pranks. An action in italics, or a word to a companion, is a label too. Whether the hero may add a reason of their own depends on the contract (HERO'S OWN REASONS).
 
@@ -118,7 +120,7 @@ What strong game scripts do, for three users of this framework:
 
 **Why.** The option admits that the scene may drag. If the same speech then plays, the player's impatience was noticed and ignored.
 
-**Where it fails.** When the short route would hide a fact the player needs. State that fact on both.
+**Where it fails.** When the short route would hide a fact the player needs. State that fact on both. Skipping a briefing without comment is harmless.
 
 **Reviewer.** Trace each impatient option to its next line. The same speech with no acknowledgment is worth a note. A refusal that shows who holds the power is fine, and so is a speaker whose deafness is the joke.
 
@@ -210,24 +212,6 @@ What strong game scripts do, for three users of this framework:
 
 **Example.** In *Dragon Age: Inquisition*, the player can share a private talk over bad homemade cookies. Later the barkeep knows only that his dough is missing, and he blames thieves.
 
-### G11. Give a character a fixed name for the hero, then change it once
-
-**The move.** Set one form of address early. Replace it when the character's view changes, and let nobody comment.
-
-**Why.** The habit builds an expectation cheaply over hours. Players hear the new word as a change of heart. Simply dropping the habit is easy to miss, so replace it.
-
-**Where it fails.** Short games, where the habit has no time to set. Characters who never change.
-
-**Reviewer.** If a character has a fixed name for the hero, check where it changes. An unmarked change at an ordinary moment may be a slip in voice (FV-5, as a question). Never require a change.
-
-**Editor asks.** What does each main character call the hero at the start, and at the end?
-
-**Coach asks.** What does he call her when he has stopped pretending?
-
-**Exercise (20 min).** Pick one character. Choose their name for the hero and the one scene where it changes. Write the line. *It worked if* someone who has read three earlier scenes notices without being told.
-
-**Example.** In *Hades*, the father calls his son by the same belittling word all through the game. After the ending he begins to say it, stops, and uses his name.
-
 ---
 
 ## Tests and repeats
@@ -238,7 +222,7 @@ What strong game scripts do, for three users of this framework:
 
 **Why.** Players see why it failed. A hidden number becomes a mistake a person made, and the listener seems to be listening.
 
-**Where it fails.** Physical tests, games that show the full line (aim the refusal, and leave the hero's words alone), and free choice of evidence, where some fallback text is unavoidable.
+**Where it fails.** Physical tests, games that show the full line (aim the refusal; different losing words are optional), a stock refusal when trying again is free, and free choice of evidence, where some fallback text is unavoidable.
 
 **Reviewer.** Cover the winning branch. Could this refusal be pasted under any other failed line? Note it on tests that matter. Short failures are fine.
 
@@ -314,7 +298,7 @@ What strong game scripts do, for three users of this framework:
 
 **Why.** Between two people, a question is only a question. With a witness who cares, asking it, dodging it or keeping quiet all say something to somebody.
 
-**Where it fails.** Scenes that need two people alone, where a third would let someone off the hook. A crowd that agrees, which is one voice.
+**Where it fails.** Scenes that need two people alone, where a third would let someone off the hook. A crowd that agrees, which is one voice, unless its mood turns.
 
 **Reviewer.** Take the third person out of the scene. If the hero's options mean the same without them, they are color, which is fine. Note it only when scene after important scene holds nobody but the hero and one speaker.
 
@@ -332,7 +316,7 @@ What strong game scripts do, for three users of this framework:
 
 **Why.** A lie that is believed and forgotten is only a menu tag. A lie that someone builds on makes players watch what they did.
 
-**Where it fails.** Lies seen through at once, and scenes where plain honesty is what earns respect. Small bluffs don't need this, but can use it. The consequence may come in a later conversation, or the believer may turn the lie to their own use.
+**Where it fails.** Lies seen through at once, and scenes where plain honesty is what earns respect. Small bluffs don't need this, but can use it. A kind lie that only the player knows about can stand. The consequence may come in a later conversation, or the believer may turn the lie to their own use.
 
 **Reviewer.** Find each option that lies or hides something the listener cares about. Skip small bluffs. Read the next few lines. Does anyone do or say something they would not have, had they known? If never, note it.
 
@@ -382,7 +366,7 @@ What strong game scripts do, for three users of this framework:
 
 ### G20. Make the first refusal something the hero says
 
-**The move.** When someone first asks the hero for something that matters, leave the silent exit off that menu and write the refusal as a line. On a return visit, a quiet exit may come back.
+**The move.** Once someone has asked the hero for something that matters, leave the silent exit off that menu and write the refusal as a line, or have them stop the hero and ask again. Before they ask, a plain exit does no harm. On a return visit, a quiet exit may come back.
 
 **Why.** A silent exit tells players that nothing is at stake. Without one, they have to say no to someone's face, and the person gets to answer.
 
@@ -468,6 +452,9 @@ All four models knew G12 (the losing attempt), and none used it in the persuasio
 
 Thinner evidence. Offer them as ideas, never as findings.
 
+- Give a character a fixed name for the hero, and change it once when their view changes. Few games do this. In *Hades*, a father uses one belittling word for his son all through the game, and after the ending starts to say it, stops, and uses his name.
+- When someone has only been answering questions, let the hero's first goodbye bring out what they wanted to ask. Used on everyone, it teaches players that goodbye never works.
+- When the player has chosen to believe something, ask them to live by it now.
 - When a lie is caught, let it land on someone: they are hurt, or draw a conclusion about the hero, or admire it.
 - If the hero reveals something the listener was hiding, let them ask how the hero knew.
 - Before the hero hurts someone harmless or dear, let a person present object while there is still time to stop.
