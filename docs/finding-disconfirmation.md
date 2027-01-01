@@ -228,10 +228,12 @@ prose (and the subagent dispatch packet in hybrid/swarm):
      (Step 1) and author verification; the record may say *survived* with an intent note.
    - `weakened` = the mechanism operates but the counter-evidence materially narrows its scope or
      force.
-   - **When part of the complaint is still true, the outcome is `weakened`, never `refuted`.** Before
-     recording `refuted`, the pass finishes the sentence "what remains true is …"; if that names a
-     gap a reader would still feel, it records `weakened` and states the narrower finding in the
-     rationale. An over-worded finding over a real gap is narrowed, not withdrawn.
+   - **When only part of the complaint is still true, the outcome is `weakened`, never `refuted`.**
+     Before recording `refuted`, the pass finishes the sentence "what remains true is …"; if that
+     names a narrower form of the same problem that a reader would still feel, it records `weakened`
+     and states the narrower finding in the rationale. An over-worded finding over a real gap is
+     narrowed, not withdrawn. A different problem does not rescue a disproved finding (`refuted`),
+     and a complaint the counter-evidence leaves whole is `survived`.
    - The `rationale` must name **what evidence would have refuted the finding and whether it was
      found** — a rubber stamp cannot answer that question honestly.
 7. **Firewall** (`references/firewall.md`): the record contains quotes (manuscript bytes) and
@@ -275,9 +277,10 @@ diagnosis survived a deliberate attempt to refute it against the text."
 
 - **Survived:** no body change beyond the honest HIGH language; the finding now carries earned
   confidence.
-- **Weakened:** delivered at locked severity, MEDIUM confidence, stated as the narrower finding when
-  the record's rationale gives one, with the strongest counter-evidence quoted inline near the finding (≤25 words per excerpt — the standing quote budget,
-  `output-policy.md` §Output Constraints) so the author sees *why* it was weakened.
+- **Weakened:** delivered at locked severity, confidence capped at MEDIUM, stated as the narrower
+  finding when the record's rationale gives one, with the strongest counter-evidence quoted inline
+  near the finding (≤25 words per excerpt — the standing quote budget, `output-policy.md` §Output
+  Constraints) so the author sees *why* it was weakened.
 - **Refuted:** **withdrawn, not silently dropped** (the Deficit Lock forbids silent loss, and
   rightly). By default the synthesis agent writes the ID-scoped
   `<!-- override: softness-downgrade F-… — refuted: <one-clause reason> -->` + Appendix B line
