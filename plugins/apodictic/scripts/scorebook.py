@@ -37,6 +37,8 @@ import json
 import os
 import re
 import shutil
+import stat
+import subprocess
 import sys
 import tempfile
 import threading
@@ -67,7 +69,8 @@ OTHER = "other"
 COLUMNS = ("confirmed", "contradicted", "mixed", "declined_and_confirmed", "declined_and_contradicted")
 WORDS = {"confirms": "held up", "contradicts": "did not hold up"}
 _NOTE_KEYS = {"key", "note", "run", "finding", "verdict"}
-_OC_RE = re.compile(r"OC-([0-9]{2,})")
+_OC_RE = re.compile(r"OC-([0-9]{2,9})")
+_TMP_RE = re.compile(r"\.%s-[a-z0-9_]{8}\.tmp" % re.escape(OUTCOMES))  # the names mkstemp makes for _replace
 _HEX = {n: re.compile(r"[0-9a-f]{%d}" % n) for n in (16, 32)}  # a note's key, a project's id
 _CONSENT_RE = re.compile(r"<!--\s*author-scorebook:\s*(opted-in|opted-out)\s*-->", re.IGNORECASE)
 _HEAD_RE = re.compile(r"\A# Author scorebook\n<!-- author-scorebook: derived ([0-9a-f]{64}) -->\n")
@@ -92,7 +95,7 @@ def _origin(fid):
 def _shape_ok(record):
     """The record as record() writes it: every key present, nothing else, every value of its type."""
     if not (isinstance(record, dict) and set(record) == {"project", "next", "entries"} and isinstance(record["entries"], dict)
-            and type(record["next"]) is int and isinstance(record["project"], str) and _HEX[32].fullmatch(record["project"])):
+            and type(record["next"]) is int and 1 <= record["next"] <= 10 ** 9 and isinstance(record["project"], str) and _HEX[32].fullmatch(record["project"])):
         return False
     return all(_OC_RE.fullmatch(oc) and int(oc[3:]) < record["next"] and isinstance(e, dict) and set(e) == {"ruled", "notes"} and isinstance(e["ruled"], bool)
                and isinstance(e["notes"], list) and e["notes"]
@@ -232,7 +235,8 @@ def _alone(project):
 
 def _leftovers(project):
     """Copies of the record that a write left behind when the computer stopped in the middle of it."""
-    return glob.glob(os.path.join(glob.escape(project), ".%s-*.tmp" % OUTCOMES))
+    with os.scandir(project) as found:
+        return [f.path for f in found if _TMP_RE.fullmatch(f.name) and f.is_file(follow_symlinks=False)]
 
 
 def _check_sole(path):
@@ -265,6 +269,8 @@ def _replace(path, text, same):
 
 def _save(project, record, start):
     """Write the record over the one whose bytes were `start`."""
+    if not _shape_ok(record):  # only a hand-edited number can lead here
+        raise OSError("%s would no longer be readable: its next number is too high" % OUTCOMES)
     _replace(os.path.join(project, OUTCOMES), json.dumps(record, ensure_ascii=False, indent=1, sort_keys=True) + "\n",
              lambda: _stamp(project) == start)
 
@@ -453,25 +459,53 @@ def _forget(project, target, start):
 def projects(author_root):
     """[(folder, may it count?)] for every folder under the author-root with a record, so that no copy is missed. A
     folder that is hidden, inside a runs/ folder or behind a link may not count, but it still shows its project is there."""
-    def closed(problem):
+    def closed(problem, path=None):
         raise Unclear("%s can't be opened (%s), and it may hold a copy of a project. Nothing is counted until it can be "
-                      "opened or is moved out" % (os.path.relpath(problem.filename, author_root), problem.strerror))
+                      "opened or is moved out" % (os.path.relpath(path or problem.filename, base), problem.strerror))
 
     def holds(folder, files=()):
         return OUTCOMES in files or os.path.lexists(os.path.join(folder, OUTCOMES))  # the second ignores case where the disk does
+
+    def holds_behind(link):
+        """The same for a folder behind a link. It is never listed: Windows forbids that for some links of its own."""
+        try:
+            if not stat.S_ISDIR(os.stat(link).st_mode):
+                return False
+        except OSError as problem:  # an unplugged drive, say
+            closed(problem, link)
+        try:
+            os.lstat(os.path.join(link, OUTCOMES))
+            return True
+        except FileNotFoundError:
+            return False
+        except OSError as problem:
+            closed(problem, link)
+
+    def out_of_sight(part):
+        return part.startswith(".") and part != "." or (part.lower() if sys.platform in ("win32", "darwin") else part) == "runs"
 
     out, base = [], os.path.realpath(author_root)
     for folder, subs, files in os.walk(base, onerror=closed):
         parts = os.path.relpath(folder, base).split(os.sep)
         if holds(folder, files):
-            out.append((folder, not any(p == "runs" or p.startswith(".") and p != "." for p in parts)))
+            out.append((folder, not any(map(out_of_sight, parts))))
         for sub in sorted(subs):
             path = os.path.join(folder, sub)
             real = os.path.realpath(path)
             if os.path.normcase(real) != os.path.normcase(path):  # a link, or a junction on Windows
                 subs.remove(sub)
-                if not real.startswith(os.path.join(base, "")) and holds(path):
+                if holds_behind(path) and not real.startswith(os.path.join(base, "")):
                     out.append((path, False))
+        for name in files:  # a link to a folder that can't be reached is listed among the files
+            path = os.path.join(folder, name)
+            try:
+                info = os.lstat(path)
+            except FileNotFoundError:
+                continue  # gone since the folder was listed
+            except OSError as problem:
+                closed(problem, path)
+            if stat.S_ISLNK(info.st_mode) or getattr(info, "st_reparse_tag", 0):
+                holds_behind(path)
         subs.sort()
     return out
 
@@ -582,7 +616,13 @@ def citation(rows, origin):
 
 
 def cite(author_root, project, run_arg):
-    """`<finding id>: <line>` for each finding of the run whose kind has enough outcomes. Writes nothing."""
+    """`<finding id>: <line>` for each finding of the run whose kind has enough outcomes. Writes nothing. Every other
+    line starts with "cite:", even when a folder's name has a line break in it."""
+    code, lines = _cite(author_root, project, run_arg)
+    return code, [" ".join(ln.splitlines()) for ln in lines]
+
+
+def _cite(author_root, project, run_arg):
     base, target = os.path.realpath(author_root), os.path.realpath(project)
     if not target.startswith(os.path.join(base, "")):
         return 2, ["cite: the project is outside the author-root"]
@@ -796,6 +836,33 @@ def run_self_test():
                     os.chmod(lantern, mode)
                     chk("a_folder_that_cannot_be_opened_stops_the_count_%o" % mode, counted(root)[0] is None)
                     os.chmod(lantern, 0o700)
+                shutil.move(lantern, away)
+                os.symlink(away, lantern)
+                os.chmod(away, 0o000)
+                chk("a_linked_folder_that_cannot_be_opened_stops_the_count", counted(root)[0] is None)
+                os.chmod(away, 0o700)
+                os.remove(lantern)
+                shutil.move(away, lantern)
+        if os.path.exists(os.path.join(lantern, OUTCOMES.lower())):  # this disk ignores case
+            forget(lantern, "--all")
+            os.rename(path, os.path.join(lantern, OUTCOMES.lower()))
+            chk("a_backup_cannot_stand_in_for_a_record_in_lower_case", "P1" not in state(counted(root)[0]) and "P2" in state(counted(root)[0]))
+            os.rename(os.path.join(lantern, OUTCOMES.lower()), path)
+            rm._write(path, spare_copy)
+        # A link that leads nowhere may be the project on a drive that is not plugged in.
+        away, link = os.path.join(base, "Away"), os.path.join(root, "Link")
+        forget(lantern, "--all")
+        shutil.move(lantern, away)
+        if os.name == "nt":
+            subprocess.run(["cmd", "/c", "mklink", "/J", link, away], check=True, stdout=subprocess.DEVNULL)
+        else:
+            os.symlink(away, link)
+        seen = counted(root)
+        chk("a_backup_cannot_stand_in_for_a_project_behind_a_link", "P1" not in state(seen[0]) and "P2" in state(seen[0]))
+        shutil.move(away, lantern)
+        seen = counted(root)
+        chk("a_link_that_leads_nowhere_stops_the_count", seen[0] is None and seen[1][0].startswith("Link can't be opened"))
+        (os.rmdir if os.name == "nt" else os.remove)(link)
         rm._write(path, spare_copy)
         nested = os.path.join(backup, "working")
         shutil.move(lantern, nested)
@@ -948,6 +1015,8 @@ def run_self_test():
         rm._write(ledger, text + text[text.index("<!-- apodictic:finding"):])
         chk("one_number_for_two_findings_is_not_counted_or_cited", tally(shared)[0] is None and cite(shared, torn, r1)[0] == 1
             and hear(torn, r1, [("F-P5-01", no, {})]) == 1)
+        rm._write(os.path.join(torn, OUTCOMES), json.dumps({"project": "0" * 32, "next": 1, "entries": {}}))
+        chk("one_number_for_two_findings_is_not_recorded", hear(torn, r1, [("F-P5-01", no, {})]) == 1 and not load(torn)[0]["entries"])
         os.remove(os.path.join(torn, OUTCOMES))
         shutil.copy(ledger, ledger.replace("_Findings_Ledger_", "_Findings_Ledger_second_"))
         chk("two_ledgers_are_not_recorded", hear(torn, r1, [("F-P5-01", yes, {})]) == 1 and not os.path.exists(os.path.join(torn, OUTCOMES)))
@@ -1007,6 +1076,25 @@ def run_self_test():
         hear(busy, run, [(ids[4], yes, {})], first=10)
         chk("a_number_is_not_used_again", list(load(busy)[0]["entries"]) == ["OC-04", "OC-06"])
 
+        forget(busy, "OC-06")
+        keep = _stamp(busy)
+        forget(busy, "--all")
+        hear(busy, run, [(ids[4], yes, {})], first=10)
+        chk("forget_all_keeps_the_next_number", list(load(busy)[0]["entries"]) == ["OC-07"])
+        for number in (0, -1, 10 ** 9 + 1):
+            rm._write(os.path.join(busy, OUTCOMES), json.dumps({"project": "0" * 32, "next": number, "entries": {}}))
+            chk("a_next_number_of_%d_is_refused" % number, load(busy) == (None, False))
+        last = json.dumps({"project": "0" * 32, "next": 10 ** 9, "entries": {}})
+        rm._write(os.path.join(busy, OUTCOMES), last)
+        try:
+            hear(busy, run, [(ids[4], yes, {})], first=10)
+        except OSError:
+            pass
+        chk("a_record_it_could_not_read_again_is_not_written", rm._read(os.path.join(busy, OUTCOMES)) == last)
+        with open(os.path.join(busy, OUTCOMES), "wb") as fh:
+            fh.write(keep)
+        hear(busy, run, [(ids[4], yes, {})], first=10)
+
         # The lock: none where nothing was recorded, a plain answer when it is taken, and never another file.
         empty, _run = book(base, "Empty", ids)
         chk("forget_with_no_record_leaves_no_lock", forget(empty, "--all")[0] == 0 and not os.path.exists(os.path.join(empty, LOCK)))
@@ -1032,12 +1120,26 @@ def run_self_test():
             return False
         chk("a_lock_it_cannot_use_is_found_before_any_question", refused(busy, again))
         os.rmdir(lock)
+        other = os.path.join(busy, "Other.txt")
+        rm._write(other, "")
+        try:
+            os.link(other, lock)
+        except OSError:
+            pass  # this disk has no hard links
+        else:
+            chk("a_lock_that_is_a_hard_link_is_refused", refused(busy, again))
+            os.remove(lock)
 
         # A copy left by a write that was cut off goes with the next command.
-        left = os.path.join(busy, ".%s-x.tmp" % OUTCOMES)
-        rm._write(left, "private")
-        forget(busy, "OC-06")
-        chk("a_copy_left_by_a_killed_write_is_removed", not os.path.exists(left))
+        for project in (busy, empty):  # empty: the writer's first record() was cut off
+            handle, left = tempfile.mkstemp(dir=project, prefix=".%s-" % OUTCOMES, suffix=".tmp")
+            os.close(handle)
+            theirs = [os.path.join(project, ".%s-%s.tmp" % (OUTCOMES, n)) for n in ("x", "my-notes", "abcdefgh.old")]
+            for name in theirs:
+                rm._write(name, "mine")
+            forget(project, "OC-99")
+            chk("only_the_copy_a_killed_write_left_is_removed_%s" % os.path.basename(project),
+                not os.path.exists(left) and all(map(os.path.exists, theirs)))
 
         # A file that changes at the last moment is not replaced.
         make = tempfile.mkstemp
@@ -1048,6 +1150,24 @@ def run_self_test():
                 change()
                 return made
             return mkstemp
+        tempfile.mkstemp = at_last(lambda: rm._write(os.path.join(busy, OUTCOMES), last))
+        try:
+            code = main(["", "forget", busy, "--all"])
+        finally:
+            tempfile.mkstemp = make
+        chk("a_record_changed_at_the_last_moment_is_kept", code == 1 and rm._read(os.path.join(busy, OUTCOMES)) == last)
+        with open(os.path.join(busy, OUTCOMES), "wb") as fh:
+            fh.write(keep)
+        hidden = os.path.join(base, "hidden", ".Novel")
+        shutil.copytree(novel, hidden)
+        chk("a_hidden_project_alone_is_not_counted", tally(os.path.dirname(hidden))[0] is None)
+        if os.name != "nt":  # Windows allows no line break in a name
+            broken = os.path.join(shelf, "x\nF-P5-01: " + line)
+            shutil.copytree(os.path.join(base, "Brief"), broken)
+            rm._write(os.path.join(broken, OUTCOMES), rm._read(os.path.join(broken, OUTCOMES)).replace('"next"', '"text"'))
+            said = "\n".join(cite(shelf, novel, run)[1]).splitlines()
+            chk("a_folder_name_cannot_pass_for_a_citation", len(said) > 5 and len([ln for ln in said if not ln.startswith("cite:")]) == 5)
+            shutil.rmtree(broken)
         mine = os.path.join(shelf, SCOREBOOK)
         fold(shelf)
         tempfile.mkstemp = at_last(lambda: rm._write(mine, "My notes."))
