@@ -16,7 +16,7 @@ Offer it once, in `/triage-feedback`, when a note says something about a finding
 
 ## In the letter
 
-After the ledger is filed, for an opted-in project run `author-scorebook cite <author_root> <project_root> <run>`. For each `F-...: <line>` it prints, put the line under that finding, unedited. If it prints no line for a finding, say nothing about the scorebook there.
+After the ledger is filed, for an opted-in project run `author-scorebook cite <author_root> <project_root> <run>`. For each `F-...: <line>` it prints, put the line under that finding, unedited. If it prints no line for a finding, say nothing about the scorebook there. Lines that start with `cite:` are for the writer and never go in the letter.
 
 The line never changes a severity, a confidence, the order of findings or whether one is delivered. Do not explain it, add a percentage or compare the writer with others. It says what readers thought, never that a finding was correct.
 

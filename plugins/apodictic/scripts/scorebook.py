@@ -40,6 +40,7 @@ import shutil
 import sys
 import tempfile
 import threading
+import time
 import uuid
 
 import apodictic_artifacts as art
@@ -50,7 +51,7 @@ import revision_memory as rm
 OUTCOMES = "Reader_Outcomes.json"
 SCOREBOOK = "Author_Scorebook.md"
 LOCK = ".author-scorebook.lock"  # always empty, and stays in the project
-TWO_LEDGERS = "runs/%s holds more than one Findings Ledger, so its finding numbers are not clear"
+LOCK_WAIT = 10  # seconds
 THRESHOLD = 5
 CITATION = "For your past work, findings of this kind held up %d of %d times when readers weighed in."
 # Origin codes the framework documents (findings-ledger-format.md). The namespace is open, so any other
@@ -72,6 +73,10 @@ _CONSENT_RE = re.compile(r"<!--\s*author-scorebook:\s*(opted-in|opted-out)\s*-->
 _HEAD_RE = re.compile(r"\A# Author scorebook\n<!-- author-scorebook: derived ([0-9a-f]{64}) -->\n")
 
 
+class Unclear(Exception):
+    """A copy of a project may be out of sight, so nothing under the author-root can be counted."""
+
+
 # ---------------------------------------------------------------- one project's record
 
 def opted_in(project):
@@ -86,10 +91,10 @@ def _origin(fid):
 
 def _shape_ok(record):
     """The record as record() writes it: every key present, nothing else, every value of its type."""
-    if not (isinstance(record, dict) and set(record) == {"project", "entries"} and isinstance(record["entries"], dict)
-            and isinstance(record["project"], str) and _HEX[32].fullmatch(record["project"])):
+    if not (isinstance(record, dict) and set(record) == {"project", "next", "entries"} and isinstance(record["entries"], dict)
+            and type(record["next"]) is int and isinstance(record["project"], str) and _HEX[32].fullmatch(record["project"])):
         return False
-    return all(_OC_RE.fullmatch(oc) and isinstance(e, dict) and set(e) == {"ruled", "notes"} and isinstance(e["ruled"], bool)
+    return all(_OC_RE.fullmatch(oc) and int(oc[3:]) < record["next"] and isinstance(e, dict) and set(e) == {"ruled", "notes"} and isinstance(e["ruled"], bool)
                and isinstance(e["notes"], list) and e["notes"]
                and all(isinstance(n, dict) and set(n) == _NOTE_KEYS and all(isinstance(v, str) for v in n.values())
                        and n["verdict"] in WORDS and _HEX[16].fullmatch(n["key"]) for n in e["notes"])
@@ -103,42 +108,61 @@ def _once(pairs):
     return dict(pairs)
 
 
-def _ids_in(project):
-    """The project ids in a record that can't be read, from its bytes. (Without NULs, UTF-16 reads as plain text.)"""
+def _id_in_broken(project):
+    """The project's id from a record that breaks the rules, or None when it can't be told for sure."""
     try:
         data = _stamp(project) or b""
+        top = json.loads(data, object_pairs_hook=tuple)  # an object is a tuple of its members, a list stays a list
     except OSError:
-        return set()
-    return {i.decode() for i in re.findall(rb'"project"\s*:\s*"([0-9a-f]{32})"', data.replace(b"\0", b""))}
+        return None
+    except (ValueError, RecursionError):  # not JSON: trust only the line that _save writes, if it is the only one
+        ids = re.findall(rb'^ "project": "([0-9a-f]{32})"\r?$', data, re.MULTILINE) if data.count(b'"project"') == 1 else []
+        return ids[0].decode() if ids else None
+    ids = [v for k, v in top if k == "project"] if isinstance(top, tuple) else []
+    return ids[0] if len(ids) == 1 and isinstance(ids[0], str) and _HEX[32].fullmatch(ids[0]) else None
 
 
 def _stamp(project):
-    """The record's bytes, to tell whether it changed while the writer was answering."""
+    """The record's bytes, or None if there is no record. OSError if it is there but can't be read."""
     path = os.path.join(project, OUTCOMES)
-    if not os.path.lexists(path):
+    try:
+        with open(path, "rb") as fh:
+            return fh.read()
+    except FileNotFoundError:
+        if os.path.lexists(path):  # a link that leads nowhere
+            raise
         return None
-    with open(path, "rb") as fh:
-        return fh.read()
+
+
+def _parse(data):
+    """(record or None, readable?) from a record's bytes. None is an empty record with no project id yet."""
+    if data is None:
+        return {"project": "", "next": 1, "entries": {}}, True
+    try:
+        record = json.loads(data.decode("utf-8"), object_pairs_hook=_once)
+    except (ValueError, RecursionError):
+        return None, False
+    return (record, True) if _shape_ok(record) else (None, False)
 
 
 def load(project):
-    """(record or None, readable?). No file is an empty record with no project id yet."""
-    path = os.path.join(project, OUTCOMES)
-    if not os.path.lexists(path):
-        return {"project": "", "entries": {}}, True
     try:
-        record = json.loads(rm._read(path) or "", object_pairs_hook=_once)
-    except ValueError:
+        return _parse(_stamp(project))
+    except OSError:
         return None, False
-    return (record, True) if _shape_ok(record) else (None, False)
 
 
 def disagree(entry):
     return len({n["verdict"] for n in entry["notes"]}) > 1
 
 
-def _two_ledgers(project, run):
-    return len(art.draft_ledgers(os.path.join(project, "runs", run))) > 1
+def _numbers_unclear(project, run):
+    """Why a finding number in this run can mean two findings, or None."""
+    if len(art.draft_ledgers(os.path.join(project, "runs", run))) > 1:
+        return "runs/%s holds more than one Findings Ledger, so its finding numbers are not clear" % run
+    ids = [f["id"] for f in rm.load_run(project, run)["findings"]]
+    twice = sorted({i for i in ids if ids.count(i) > 1})
+    return "the ledger of runs/%s uses %s for more than one finding" % (run, ", ".join(twice)) if twice else None
 
 
 def problems(project, record):
@@ -151,8 +175,8 @@ def problems(project, record):
             if run not in ledgers:
                 known = run in rm.run_names(project)
                 ledgers[run] = {f["id"] for f in rm.load_run(project, run)["findings"]} if known else set()
-                if _two_ledgers(project, run):
-                    out.append("%s: %s" % (oc, TWO_LEDGERS % run))
+                if known and _numbers_unclear(project, run):
+                    out.append("%s: %s" % (oc, _numbers_unclear(project, run)))
             if fid not in ledgers[run]:
                 out.append("%s: no finding %s in the ledger of runs/%s" % (oc, fid, run))
             if owner.setdefault((run, fid), oc) != oc:
@@ -171,48 +195,78 @@ def problems(project, record):
 
 @contextlib.contextmanager
 def _alone(project):
-    """Hold the project's lock, so that no other command here changes its record meanwhile. It waits its turn, and
-    the system lets go of the lock if the command dies."""
-    with open(os.path.join(project, LOCK), "ab") as fh:
+    """Hold the project's lock, so that no other command here changes its record meanwhile. It waits its turn for
+    LOCK_WAIT seconds, and the system lets go of the lock if the command dies."""
+    path = os.path.join(project, LOCK)
+    _check_sole(path)
+    with open(path, "ab") as fh:
         if os.name == "nt":
             import msvcrt
-            fh.seek(0)
-            msvcrt.locking(fh.fileno(), msvcrt.LK_LOCK, 1)  # OSError after ten seconds
-            try:
-                yield
-            finally:
+
+            def turn(mode):
                 fh.seek(0)
-                msvcrt.locking(fh.fileno(), msvcrt.LK_UNLCK, 1)
+                msvcrt.locking(fh.fileno(), mode, 1)
+            take, leave = msvcrt.LK_NBLCK, msvcrt.LK_UNLCK
         else:
             import fcntl
-            fcntl.flock(fh, fcntl.LOCK_EX)
+
+            def turn(mode):
+                fcntl.flock(fh, mode)
+            take, leave = fcntl.LOCK_EX | fcntl.LOCK_NB, fcntl.LOCK_UN
+        until = time.monotonic() + LOCK_WAIT
+        while True:
+            try:
+                turn(take)
+                break
+            except (BlockingIOError, PermissionError):  # what Linux and macOS, and Windows, say when it is taken
+                if time.monotonic() > until:
+                    raise OSError("Another scorebook command is still using this project. Try again when it is done")
+                time.sleep(0.05)
+        try:
+            for left in _leftovers(project):
+                os.remove(left)
             yield
+        finally:
+            turn(leave)
+
+
+def _leftovers(project):
+    """Copies of the record that a write left behind when the computer stopped in the middle of it."""
+    return glob.glob(os.path.join(glob.escape(project), ".%s-*.tmp" % OUTCOMES))
 
 
 def _check_sole(path):
-    """OSError if the file is shared with another name: replacing it would leave the old answers there."""
+    """OSError unless path is free or a plain file of its own. Replacing a file that has another name would leave
+    the old answers there."""
     if os.path.islink(path):
         raise OSError("%s is a link to another file. Put the file itself here" % os.path.basename(path))
+    if os.path.lexists(path) and not os.path.isfile(path):
+        raise OSError("%s is not a file" % os.path.basename(path))
     if os.path.lexists(path) and os.stat(path).st_nlink > 1:
         raise OSError("%s shares its contents with another file (a hard link). Replace it with a copy, and delete the "
                       "other file if it should be forgotten too" % os.path.basename(path))
 
 
-def _replace(path, text):
-    """Write path whole or not at all. OSError, in words for the writer, when it can't be."""
-    _check_sole(path)
-    handle, tmp = tempfile.mkstemp(dir=os.path.dirname(os.path.abspath(path)))
+def _replace(path, text, same):
+    """Write path whole or not at all, if same() says it is still the file the caller read. Else OSError, in words
+    for the writer."""
+    handle, tmp = tempfile.mkstemp(dir=os.path.dirname(os.path.abspath(path)), prefix=".%s-" % os.path.basename(path), suffix=".tmp")
     try:
         with os.fdopen(handle, "w", encoding="utf-8", newline="\n") as fh:
             fh.write(text)
+        _check_sole(path)
+        if not same():
+            raise OSError("%s changed while this command was writing. Run it again" % os.path.basename(path))
         os.replace(tmp, path)
     finally:
         if os.path.lexists(tmp):  # the write failed or was interrupted
             os.remove(tmp)
 
 
-def _save(project, record):
-    _replace(os.path.join(project, OUTCOMES), json.dumps(record, ensure_ascii=False, indent=1, sort_keys=True) + "\n")
+def _save(project, record, start):
+    """Write the record over the one whose bytes were `start`."""
+    _replace(os.path.join(project, OUTCOMES), json.dumps(record, ensure_ascii=False, indent=1, sort_keys=True) + "\n",
+             lambda: _stamp(project) == start)
 
 
 def note_key(item):
@@ -251,12 +305,13 @@ def record_outcomes(project, run_arg, triage_path, ask=input, out=print):
     if not opted_in(project):
         out("record: this project has not opted in; nothing was written.")
         return 1
-    if _two_ledgers(project, run):
-        out("record: %s. Nothing was written." % (TWO_LEDGERS % run))
+    if _numbers_unclear(project, run):
+        out("record: %s. Nothing was written." % _numbers_unclear(project, run))
         return 1
-    _check_sole(os.path.join(project, OUTCOMES))
-    start = _stamp(project)
-    before, readable = load(project)
+    with _alone(project):  # before any question, so that a lock or a record it can't use is found first
+        _check_sole(os.path.join(project, OUTCOMES))
+        start = _stamp(project)
+    before, readable = _parse(start)
     broken = problems(project, before) if readable else ["%s cannot be read" % OUTCOMES]
     if broken:
         out("\n".join(["record: nothing was written. Fix or forget these first:"] + broken))
@@ -299,6 +354,9 @@ def record_outcomes(project, run_arg, triage_path, ask=input, out=print):
         oc = next((o for o, e in entries.items() if any((n["run"], n["finding"]) == (run, fid) for n in e["notes"])), None)
         if oc is None:
             oc = _same_problem(project, entries, run, fid, prompt, out)
+        if oc is None:  # a number is never used again, so an old `forget OC-NN` can't drop a newer finding
+            oc = "OC-%02d" % record["next"]
+            record["next"] += 1
         entry = entries.setdefault(oc, {"ruled": False, "notes": []})
         entry["notes"].append(note)
         entry["ruled"] = False
@@ -323,13 +381,13 @@ def record_outcomes(project, run_arg, triage_path, ask=input, out=print):
         if _stamp(project) != start or not opted_in(project):
             out("record: the record or your consent changed while you were answering, so nothing was written. Run it again.")
             return 1
-        _save(project, record)
+        _save(project, record, start)
     out("record: wrote %s" % OUTCOMES)
     return 0
 
 
 def _same_problem(project, entries, run, fid, prompt, out):
-    """The entry for a finding readers were not heard on before: one from another draft if the writer says so, else new."""
+    """The entry for a finding readers were not heard on before: one from another draft if the writer says so, else None."""
     others = sorted(o for o, e in entries.items() if _origin(e["notes"][0]["finding"]) == _origin(fid)
                     and all(n["run"] != run for n in e["notes"]))
     if others:
@@ -341,7 +399,7 @@ def _same_problem(project, entries, run, fid, prompt, out):
         answer = prompt("  Is %s the same problem as one of them? Its number / Enter for no: " % fid)
         if answer.isdecimal() and 1 <= int(answer) <= len(others):
             return others[int(answer) - 1]
-    return "OC-%02d" % (max([int(_OC_RE.fullmatch(o).group(1)) for o in entries] + [0]) + 1)
+    return None
 
 
 def result(entry):
@@ -369,34 +427,52 @@ def view(project):
 
 
 def forget(project, target):
+    nothing = 0, ["forget: nothing recorded here"]
+    if _stamp(project) is None and not _leftovers(project):
+        return nothing  # and no lock file where there was nothing
     with _alone(project):
-        return _forget(project, target)
+        start = _stamp(project)
+        return nothing if start is None else _forget(project, target, start)
 
 
-def _forget(project, target):
-    if not os.path.lexists(os.path.join(project, OUTCOMES)):
-        return 0, ["forget: nothing recorded here"]
-    record, readable = load(project)
+def _forget(project, target, start):
+    record, readable = _parse(start)
     if target == "--all" and readable:
         # The project's id stays, so a backup of what was forgotten is still seen as a copy and not counted.
-        _save(project, {"project": record["project"], "entries": {}})
-        return 0, ["forget: every entry removed; %s keeps only the project's random id" % OUTCOMES]
+        _save(project, dict(record, entries={}), start)
+        return 0, ["forget: every entry removed; %s keeps only the project's random id and the next number" % OUTCOMES]
     if not readable or target not in record["entries"]:
         return 1, ["forget: %s; nothing was changed" % ("no %s here" % target if readable else "%s cannot be read" % OUTCOMES)]
     del record["entries"][target]
-    _save(project, record)
+    _save(project, record, start)
     return 0, ["forget: %s removed" % target]
 
 
 # ---------------------------------------------------------------- the tally
 
 def projects(author_root):
-    """Every folder under the author-root with a record, one inside another included, so that no copy is missed."""
-    out = []
-    for folder, subs, files in os.walk(author_root):
-        subs[:] = sorted(d for d in subs if d != "runs" and not d.startswith("."))
-        if OUTCOMES in files:
-            out.append(folder)
+    """[(folder, may it count?)] for every folder under the author-root with a record, so that no copy is missed. A
+    folder that is hidden, inside a runs/ folder or behind a link may not count, but it still shows its project is there."""
+    def closed(problem):
+        raise Unclear("%s can't be opened (%s), and it may hold a copy of a project. Nothing is counted until it can be "
+                      "opened or is moved out" % (os.path.relpath(problem.filename, author_root), problem.strerror))
+
+    def holds(folder, files=()):
+        return OUTCOMES in files or os.path.lexists(os.path.join(folder, OUTCOMES))  # the second ignores case where the disk does
+
+    out, base = [], os.path.realpath(author_root)
+    for folder, subs, files in os.walk(base, onerror=closed):
+        parts = os.path.relpath(folder, base).split(os.sep)
+        if holds(folder, files):
+            out.append((folder, not any(p == "runs" or p.startswith(".") and p != "." for p in parts)))
+        for sub in sorted(subs):
+            path = os.path.join(folder, sub)
+            real = os.path.realpath(path)
+            if os.path.normcase(real) != os.path.normcase(path):  # a link, or a junction on Windows
+                subs.remove(sub)
+                if not real.startswith(os.path.join(base, "")) and holds(path):
+                    out.append((path, False))
+        subs.sort()
     return out
 
 
@@ -418,22 +494,24 @@ def declined(project, record):
 
 
 def tally(author_root):
-    """({kind: {column: count}}, [notes]) over the opted-in projects, or (None, notes) if there are none."""
+    """({kind: {column: count}}, [notes]) over the opted-in projects, or (None, notes) if there are none. Unclear when a
+    backup could be counted in place of a project that can't be seen."""
     rows, notes, found, holders = {}, [], [], {}
-    for project in projects(author_root):
-        name = os.path.relpath(project, author_root)
+    for project, may_count in projects(author_root):
+        name = os.path.relpath(project, os.path.realpath(author_root))
         record, readable = load(project)
         # before anything else can rule the project out, or its backup would stand in for it
-        ids = {record["project"]} if readable else _ids_in(project)
-        for project_id in ids:
-            holders.setdefault(project_id, []).append(name)
-        if readable:
-            found.append((name, project, record))
-        elif ids:
+        project_id = record["project"] if readable else _id_in_broken(project)
+        if not project_id:
+            raise Unclear("%s: %s can't be read, and neither can the project id in it, so a backup of it could be counted "
+                          "in its place. Nothing is counted until you repair it or move it out" % (name, OUTCOMES))
+        holders.setdefault(project_id, []).append(name)
+        if not readable:
             notes.append("%s: %s cannot be read, not counted" % (name, OUTCOMES))
+        elif not may_count:
+            notes.append("%s: hidden, inside a runs folder or behind a link, not counted" % name)
         else:
-            return None, ["%s: %s cannot be read, and neither can the project id in it, so a backup of it could be "
-                          "counted in its place. Nothing is counted until you repair it or move it out" % (name, OUTCOMES)]
+            found.append((name, project, record))
     counted = False
     for name, project, record in found:
         if not opted_in(project):
@@ -485,11 +563,14 @@ def fold(author_root):
     path = os.path.join(author_root, SCOREBOOK)
     if not _ours(path):
         return 1, None, ["author-scorebook: %s is not as this command wrote it; left alone" % SCOREBOOK]
-    rows, notes = tally(author_root)
+    try:
+        rows, notes = tally(author_root)
+    except Unclear as problem:
+        rows, notes = None, [str(problem)]
     if rows is None:
-        clear(author_root)
-        return 1, None, notes + ["author-scorebook: nothing to count here; nothing written"]
-    _replace(path, render(rows))
+        removed = clear(author_root)[1] if os.path.lexists(path) else []
+        return 1, None, notes + removed + ["author-scorebook: nothing was counted or written"]
+    _replace(path, render(rows), lambda: _ours(path))
     return 0, rows, notes + ["author-scorebook: wrote %s" % SCOREBOOK]
 
 
@@ -510,11 +591,15 @@ def cite(author_root, project, run_arg):
         return 2, ["cite: %r is not a run folder under %s/runs" % (run_arg, project)]
     if not opted_in(project):
         return 0, ["cite: this project has not opted in; no line"]
-    if _two_ledgers(project, run):
-        return 1, ["cite: %s. No line" % (TWO_LEDGERS % run)]
-    rows, _notes = tally(author_root)
+    if _numbers_unclear(project, run):
+        return 1, ["cite: %s. No line" % _numbers_unclear(project, run)]
+    try:
+        rows, notes = tally(author_root)
+    except Unclear as problem:
+        return 1, ["cite: no line. %s" % problem]
     cited = [(f["id"], citation(rows or {}, f["origin"])) for f in rm.load_run(project, run)["findings"]]
-    return 0, ["%s: %s" % c for c in cited if c[1]] or ["cite: no kind of finding in this run has %d outcomes yet" % THRESHOLD]
+    lines = ["%s: %s" % c for c in cited if c[1]] or ["cite: no kind of finding in this run has %d outcomes yet" % THRESHOLD]
+    return 0, lines + ["cite: %s" % n for n in notes]
 
 
 def clear(author_root):
@@ -530,7 +615,7 @@ def clear(author_root):
 # ---------------------------------------------------------------- self-test (spec acceptance arms)
 
 def run_self_test():
-    global _replace
+    global LOCK_WAIT, _replace, _stamp
     failed = []
     consent = "<!-- author-scorebook: opted-in -->\n"
     yes, no = "confirms", "contradicts"
@@ -572,6 +657,15 @@ def run_self_test():
                           for i, f in enumerate(findings)], project=name)
         rm._write(os.path.join(project, "Diagnostic_State.md"), consent)
         return project, runs[0]
+
+    def counted(where):
+        try:
+            return tally(where)
+        except Unclear as problem:
+            return None, [str(problem)]
+
+    def no_question(*_a):
+        raise AssertionError("asked")
 
     def state(rows):
         return {k: tuple(v[c] for c in COLUMNS) for k, v in (rows or {}).items()}
@@ -633,7 +727,7 @@ def run_self_test():
         for name, change in (
                 ("unknown_run", lambda es: first(es, "P5")["notes"][0].update(run="missing")),
                 ("unknown_finding", lambda es: first(es, "P5")["notes"][0].update(finding="F-P5-77")),
-                ("same_finding_in_two_entries", lambda es: es.update({"OC-50": copy.deepcopy(first(es, "P5"))})),
+                ("same_finding_in_two_entries", lambda es: es.update({"OC-00": copy.deepcopy(first(es, "P5"))})),
                 ("two_findings_of_one_run", lambda es: first(es, "P5")["notes"].append(
                     dict(first(es, "P5")["notes"][0], key="0" * 16, finding="F-ZZ-01"))),
                 ("ruling_without_a_disagreement", lambda es: first(es, "P5").update(ruled=True)),
@@ -663,15 +757,46 @@ def run_self_test():
         rm._write(os.path.join(lantern, OUTCOMES), spare_copy.replace('"entries"', '"entries": 1, "entries"', 1))
         chk("a_backup_cannot_stand_in_for_a_broken_record", "P1" not in state(tally(root)[0]))
         raw = spare_copy.encode("utf-8")
-        for name, damaged in (("record_with_a_bad_byte", raw.replace(b"Reader", b"\xff", 1).replace(b"Triage", b"\xff", 1)),
-                              ("record_saved_as_utf_16", spare_copy.encode("utf-16")),
-                              ("record_with_a_damaged_id", raw.replace(b'"project": "', b'"project": "\xff', 1))):
+        real = json.loads(raw)["project"].encode()
+        other = b'"extra": {"project": "' + b"0" * 32 + b'"}'
+        # When the id can be told for sure, only this project is left out, and Ferry still counts.
+        for name, damaged, rest in (
+                ("record_with_a_bad_byte", raw.replace(b"Triage", b"\xff", 1), True),
+                ("record_saved_as_utf_16", spare_copy.encode("utf-16"), True),
+                ("record_that_spells_its_id_another_way", b'{"\\u0070roject": "' + real + b'", "entries": {}, ' + other + b"}", True),
+                ("broken_record_with_two_ids", raw + other, False),
+                ("record_with_a_damaged_id", raw.replace(b'"project": "', b'"project": "\xff', 1), False),
+                ("record_nested_too_deep", b"[" * 200000, False)):
             with open(path, "wb") as fh:
                 fh.write(damaged)
-            rows, notes = tally(root)
-            chk("a_backup_cannot_stand_in_for_a_" + name, damaged != raw and load(lantern) == (None, False)
-                and "P1" not in state(rows) and any(n.startswith("Lantern: ") for n in notes))
-        rm._write(os.path.join(lantern, OUTCOMES), spare_copy)
+            rows, notes = counted(root)
+            chk("a_backup_cannot_stand_in_for_a_" + name, damaged != raw and load(lantern) == (None, False) and "P1" not in state(rows)
+                and ("P2" in state(rows)) == rest and any(n.startswith("Lantern: ") for n in notes))
+        stale = fold(root)
+        chk("what_stops_the_count_is_said", cite(root, ferry, r1)[0] == 1 and "Lantern" in cite(root, ferry, r1)[1][0]
+            and stale[0] == 1 and not os.path.exists(os.path.join(root, SCOREBOOK)) and any("removed" in ln for ln in stale[2]))
+        rm._write(path, spare_copy)
+
+        # A project that is out of sight still shows that its backup is a copy.
+        forget(lantern, "--all")
+        places = [("hidden", os.path.join(root, ".Lantern")), ("inside_runs", os.path.join(ferry, "runs", "Lantern"))]
+        for name, place in places:
+            shutil.move(lantern, place)
+            chk("a_backup_cannot_stand_in_for_a_project_" + name, "P1" not in state(counted(root)[0]) and "P2" in state(counted(root)[0]))
+            shutil.move(place, lantern)
+        if os.name != "nt":
+            away = os.path.join(base, "Away")
+            shutil.move(lantern, away)
+            os.symlink(away, lantern)
+            chk("a_backup_cannot_stand_in_for_a_linked_project", "P1" not in state(counted(root)[0]) and "P2" in state(counted(root)[0]))
+            os.remove(lantern)
+            shutil.move(away, lantern)
+            if os.geteuid():  # root can open anything
+                for mode in (0o000, 0o400):
+                    os.chmod(lantern, mode)
+                    chk("a_folder_that_cannot_be_opened_stops_the_count_%o" % mode, counted(root)[0] is None)
+                    os.chmod(lantern, 0o700)
+        rm._write(path, spare_copy)
         nested = os.path.join(backup, "working")
         shutil.move(lantern, nested)
         chk("a_copy_inside_a_copy_is_seen", "P1" not in state(tally(root)[0]))
@@ -751,6 +876,36 @@ def run_self_test():
         chk("record_refuses_after_an_opt_out", late(lambda: rm._write(os.path.join(kept, "Diagnostic_State.md"),
             consent + "<!-- author-scorebook: opted-out -->\n")) == 1 and load(kept)[0]["entries"] == {})
 
+        # What record() compares at the end is what it read at the start, even if another record came and went between.
+        brief, _run = book(base, "Brief", ids)
+        hear(brief, run, [(ids[0], yes, {})])
+        first_bytes, passing = _stamp(brief), os.path.join(base, "passing")
+        shutil.copytree(brief, passing)
+        hear(passing, run, [(ids[1], yes, {})], first=2)
+        stamp = _stamp
+
+        def come(project):
+            global _stamp
+            _stamp = stamp
+            data = stamp(project)
+            shutil.copy(os.path.join(passing, OUTCOMES), os.path.join(brief, OUTCOMES))
+            return data
+
+        def go(text):
+            if text.startswith("Type yes"):
+                with open(os.path.join(brief, OUTCOMES), "wb") as fh:
+                    fh.write(first_bytes)
+                return "yes"
+            return "y" if "was in the letter" in text else ""
+        rm._write(triage, rm._read(os.path.join(brief, "Notes_Feedback_Triage_1.md")).replace("FB-01", "FB-07").replace(ids[0], ids[2]))
+        _stamp = come
+        try:
+            record_outcomes(brief, run, triage, ask=go, out=lambda *_a: None)
+        finally:
+            _stamp = stamp
+        chk("a_record_that_came_and_went_is_not_written_back",
+            [e["notes"][0]["finding"] for e in load(brief)[0]["entries"].values()] == [ids[0], ids[2]])
+
         # A decline the letter has suspended (its paragraph changed) is not counted as a decline.
         edited = os.path.join(base, "Edited")
         rm.build_ferry(edited)
@@ -788,7 +943,13 @@ def run_self_test():
         chk("two_ledgers_are_not_counted", tally(shared)[0] is None and any("more than one Findings Ledger" in n for n in tally(shared)[1]))
         code, lines = cite(shared, torn, r1)
         chk("two_ledgers_are_not_cited", code == 1 and "more than one Findings Ledger" in lines[0])
+        os.remove(ledger.replace("_Findings_Ledger_", "_Findings_Ledger_second_"))
+        text = rm._read(ledger)
+        rm._write(ledger, text + text[text.index("<!-- apodictic:finding"):])
+        chk("one_number_for_two_findings_is_not_counted_or_cited", tally(shared)[0] is None and cite(shared, torn, r1)[0] == 1
+            and hear(torn, r1, [("F-P5-01", no, {})]) == 1)
         os.remove(os.path.join(torn, OUTCOMES))
+        shutil.copy(ledger, ledger.replace("_Findings_Ledger_", "_Findings_Ledger_second_"))
         chk("two_ledgers_are_not_recorded", hear(torn, r1, [("F-P5-01", yes, {})]) == 1 and not os.path.exists(os.path.join(torn, OUTCOMES)))
 
         # A write that fails changes nothing and leaves no copy of the notes behind.
@@ -822,12 +983,12 @@ def run_self_test():
             global _replace
             other = threading.Thread(target=second)
 
-            def meanwhile(path, text):
+            def meanwhile(*args):
                 global _replace
                 _replace = write
                 other.start()
                 other.join(0.5)
-                write(path, text)
+                write(*args)
             _replace = meanwhile
             try:
                 first()
@@ -841,6 +1002,62 @@ def run_self_test():
         at_once(lambda: hear(busy, run, [(ids[3], yes, {})], first=9), lambda: forget(busy, "OC-03"))
         chk("a_forget_during_a_record_holds", list(load(busy)[0]["entries"]) == ["OC-04"])
 
+        hear(busy, run, [(ids[4], yes, {})], first=10)
+        forget(busy, "OC-05")
+        hear(busy, run, [(ids[4], yes, {})], first=10)
+        chk("a_number_is_not_used_again", list(load(busy)[0]["entries"]) == ["OC-04", "OC-06"])
+
+        # The lock: none where nothing was recorded, a plain answer when it is taken, and never another file.
+        empty, _run = book(base, "Empty", ids)
+        chk("forget_with_no_record_leaves_no_lock", forget(empty, "--all")[0] == 0 and not os.path.exists(os.path.join(empty, LOCK)))
+        wait, LOCK_WAIT = LOCK_WAIT, 0.1
+        try:
+            with _alone(busy):
+                forget(busy, "OC-04")
+            said = ""
+        except OSError as problem:
+            said = str(problem)
+        LOCK_WAIT = wait
+        chk("a_busy_project_says_so", "Another scorebook command" in said and len(load(busy)[0]["entries"]) == 2)
+        lock = os.path.join(busy, LOCK)
+        os.remove(lock)
+        os.mkdir(lock)
+        again = os.path.join(busy, "Notes_Feedback_Triage_1.md")
+
+        def refused(project, notes):
+            try:
+                record_outcomes(project, run, notes, ask=no_question, out=lambda *_a: None)
+            except OSError:
+                return True
+            return False
+        chk("a_lock_it_cannot_use_is_found_before_any_question", refused(busy, again))
+        os.rmdir(lock)
+
+        # A copy left by a write that was cut off goes with the next command.
+        left = os.path.join(busy, ".%s-x.tmp" % OUTCOMES)
+        rm._write(left, "private")
+        forget(busy, "OC-06")
+        chk("a_copy_left_by_a_killed_write_is_removed", not os.path.exists(left))
+
+        # A file that changes at the last moment is not replaced.
+        make = tempfile.mkstemp
+
+        def at_last(change):
+            def mkstemp(*args, **more):
+                made = make(*args, **more)
+                change()
+                return made
+            return mkstemp
+        mine = os.path.join(shelf, SCOREBOOK)
+        fold(shelf)
+        tempfile.mkstemp = at_last(lambda: rm._write(mine, "My notes."))
+        try:
+            code = main(["", "fold", shelf])
+        finally:
+            tempfile.mkstemp = make
+        chk("a_note_added_at_the_last_moment_is_kept", code == 1 and rm._read(mine) == "My notes.")
+        os.remove(mine)
+
         twin = os.path.join(base, "Twin.json")
         try:
             os.link(os.path.join(busy, OUTCOMES), twin)
@@ -850,9 +1067,13 @@ def run_self_test():
             whole = rm._read(twin)
             chk("a_hard_linked_record_is_not_replaced", main(["", "forget", busy, "--all"]) == 1
                 and rm._read(twin) == rm._read(os.path.join(busy, OUTCOMES)) == whole)
+            chk("a_hard_linked_record_is_found_before_any_question", refused(busy, again))
         if os.name != "nt":  # links need a right there that a test can't count on
             linked, _run = book(base, "Linked", ids)
             os.symlink(os.path.join(novel, OUTCOMES), os.path.join(linked, OUTCOMES))
+            os.symlink(os.path.join(linked, "nothing"), os.path.join(linked, LOCK))
+            chk("a_linked_lock_is_refused", refused(linked, again) and not os.path.exists(os.path.join(linked, "nothing")))
+            os.remove(os.path.join(linked, LOCK))
             chk("a_linked_record_is_not_replaced", main(["", "forget", linked, "--all"]) == 1
                 and os.path.islink(os.path.join(linked, OUTCOMES)) and load(novel)[0]["entries"])
 

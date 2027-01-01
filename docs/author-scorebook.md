@@ -48,10 +48,12 @@ A writer reading a letter is asking "should I spend three months on this?" The t
 - **Consent** is a marker per project in `Diagnostic_State.md`, so a writer can leave one book out.
 - **Known origins** are P0 to P11 and DP, the codes the ledger format documents. "Other" mixes kinds, so it is never cited.
 - **When revision memory can't be used.** Outcomes still count without it. `fold` names each line it left out, and says when a project's declines are missing.
-- **Two ledgers in one run folder** make its finding numbers unclear (`finding-dispositions.md` §Amendment), so nothing is recorded, counted or cited for that run.
-- **Failed or interrupted writes** change nothing. A `Reader_Outcomes.json` that is a link, or a hard link, is refused, because its old contents would stay under the other name.
-- **Two commands at once.** `record` and `forget` take a lock on the project before they read and write, so the second waits for the first. The lock is an empty file, `.author-scorebook.lock`, that stays in the project. An editor or a sync tool doesn't know about the lock.
-- **Damaged records** aren't counted, and a backup can't stand in for one: its project id is read from the raw bytes. If even the id can't be read, nothing under the author-root is counted until the writer repairs the file or moves it out.
+- **Two ledgers in one run folder**, or one ledger that uses a number twice, make its finding numbers unclear (`finding-dispositions.md` §Amendment), so nothing is recorded, counted or cited for that run.
+- **Failed or interrupted writes** change nothing. A `Reader_Outcomes.json` that is a link, or a hard link, is refused, because its old contents would stay under the other name. Each write checks once more, just before it replaces the file, that nothing else changed it. A copy left by a crash in the middle of a write is removed by the next `record` or `forget`.
+- **Two commands at once.** `record` and `forget` take a lock on the project before they read and write, so the second waits for the first, and gives up after ten seconds without changing anything. The lock is an empty file, `.author-scorebook.lock`, that stays in the project. An editor or a sync tool doesn't know about the lock.
+- **Damaged records** aren't counted, and a backup can't stand in for one as long as its project id can be told for sure. If it can't, nothing under the author-root is counted until the writer repairs the file or moves it out. `fold` and `cite` say so, and `fold` removes the old scorebook.
+- **Projects out of sight.** A project in a hidden folder, inside a `runs` folder or behind a link isn't counted, but its backup is still seen as a copy. A folder that can't be opened stops the count. Behind a link that leads outside the author-root, only the linked folder itself is checked.
+- **Entry numbers** are never used again, so an old `forget OC-NN` can't drop a newer finding.
 - **Late answers.** `record` writes nothing if the record or the consent changed while it was asking.
 - **Hand edits.** A record edited into another valid shape is counted as it stands, and one whose project id was removed can no longer be told from its backup.
 
