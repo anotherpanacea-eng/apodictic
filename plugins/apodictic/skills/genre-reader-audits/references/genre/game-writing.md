@@ -267,7 +267,7 @@ Genuine quotes can still mislead. For each finding, reopen the script at its lin
 
 ## Have a fresh reader check the serious findings
 
-More than half of serious findings turn out to be taste, or smaller than claimed. Before you hand in the report, have the Must-Fix and Should-Fix findings checked by a fresh reader who has not seen your reasoning. Give them the script, the context and the report, and ask them to read the whole script first. This roughly doubles the cost, so tell the author when that matters, and skip it if they decline. If you can't start a fresh reader, check the findings yourself and say so in the report. That works less well.
+More than half of serious findings turn out to be taste, or smaller than claimed. Before you hand in the report, have the Must-Fix and Should-Fix findings checked by a fresh reader who has not seen your reasoning. Give them the script, the context and the report, and ask them to read the whole script first. This roughly doubles the cost, so tell the author when that matters, and skip it if they decline. If you can't start a fresh reader, check the findings yourself and say so in the report. That works less well. A confirmed finding is one a second reader agreed with. It is more likely to be right, and it isn't proven. Readers often confirm a vague direction that a quest log or map marker would settle, so ask the author about those.
 
 For each finding, the checker:
 

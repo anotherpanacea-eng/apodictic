@@ -243,10 +243,37 @@ blind judges both said so. The rule for each round was written before it.
 All nine reports improved. The doubtful list still needs reading: about 40% of the planted faults the audit caught were in it.
 Among findings that were not planted, the share judged true rose from 8 of 76 to 6 of 19.
 
+**The 74% came from a stricter prompt than the audit's wording.** With the audit's own words, the confirmed list was 48% true on
+these same reports. The next section has the test of those words on new scripts.
+
 **Limits.** Round 2 reused round 1's scripts, and the sorting idea came from round 1's failure. Claude did all the reading and
 judging, and shares the habit of excusing a muted reaction. Percentages depend on the judges: a third called 65% of all
 serious findings true. With any of the three, the confirmed list was at least 31 points better. The audit still found only 2
-to 4 of 15 flat menus and at most 1 of 3 vague directions.
+to 4 of 15 flat menus.
+
+## The same check on new scripts, 2027-01-01
+
+Kept, as a modest help. Two unused arcs, from *Disco Elysium* and *Mass Effect: Andromeda*, held 32 planted faults and 10
+traps. Twelve audits were each checked twice, with the audit's own words. The rule asked for a rise of at least 10 points on
+both scripts.
+
+| Judged true by both judges | All serious findings | Confirmed | Rise |
+|---|---|---|---|
+| First batch, *Disco Elysium* | 12 of 31 (39%) | 12 of 25 (48%) | 9.3, short |
+| First batch, *Andromeda* | 14 of 44 (32%) | 14 of 32 (44%) | 11.9 |
+| Second batch, *Disco Elysium* | 14 of 30 (47%) | 57% | 10.5 |
+| Second batch, *Andromeda* | 7 of 40 (18%) | 30% | 12.9 |
+
+The instructions for the first batch could have led auditors to skip a step, so they were corrected and six new audits run,
+after the first result was known. Treat the pass as borderline. All twelve reports improved, and only 1 of 94 true findings was
+marked doubtful. The stricter prompt reached 56% and 51% here, against 53% and 39%, and marked 13 of 94 true findings doubtful,
+so the wording stays. If a finding also counts as sound when it points at a planted fault, the whole list is 77% sound and the
+confirmed list 80%, so by that measure the check adds almost nothing.
+
+**What the audit misses.** Flat menus: 13 of 54 found. Each option reads well and has its own reply, but all take the same side.
+Three rewordings were tried on practice scripts and none helped. Vague directions were mostly found, 47 of 54.
+
+**Limits.** Two scripts, one model family, judges who differ, and single runs of a check that varied by up to 20 points.
 
 ## The development edit again, 2026-12-31
 
