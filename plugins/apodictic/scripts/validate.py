@@ -60,6 +60,7 @@ AGG_VALIDATORS = (
     'content-advisory',
     'coaching-history',
     'revision-memory',
+    'author-scorebook',
     'style-explanation',
     'persona-divergence',
     'argument-spine',
@@ -211,6 +212,12 @@ _INTAKE_VOICE = {
         "<project_root> [--strict] | revision-memory match|render <project_root> <run> [--write] "
         "| revision-memory --record <project_root> <run> [RM-NN] "
         "| --self-test",
+    ),
+    "author-scorebook": (
+        "scorebook.py",
+        "record <project_root> <run> <triage.md> | author-scorebook view <project_root> "
+        "| author-scorebook forget <project_root> OC-NN|--all | author-scorebook fold <author_root> "
+        "| author-scorebook cite <author_root> <project_root> <run> | author-scorebook clear <author_root> | --self-test",
     ),
 }
 _READER_MANUSCRIPT = {
@@ -555,7 +562,7 @@ def _intake_voice(command, args):
         return _run_helper(script, ["--self-test"])
     if not args:
         return _usage(command, usage)
-    if command == "revision-memory" and "--record" in args:
+    if (command, args[0]) == ("author-scorebook", "record") or command == "revision-memory" and "--record" in args:
         # The author answers at their own terminal: inherit it (no capture, even on Windows).
         child = subprocess.Popen([sys.executable, str(Path(__file__).resolve().parent / script), *args],
                                  env=dict(os.environ, PYTHONUTF8="1", PYTHONIOENCODING="utf-8"))
