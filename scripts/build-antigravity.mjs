@@ -29,6 +29,25 @@ if (!antigravity) {
   process.exit(1);
 }
 
+const ALLOWED_PLUGIN_JSON_KEYS = new Set([
+  "name",
+  "displayName",
+  "version",
+  "description",
+  "logo",
+  "author",
+  "homepage",
+  "repository",
+  "suggestedPrompts",
+  "disabled"
+]);
+
+// Antigravity truncates SKILL.md bodies beyond 24,000 bytes (and `agy plugin
+// validate --strict` fails on any SKILL.md exceeding it). Oversized canonical
+// skills are packaged as a concise SKILL.md index + verbatim SKILL_FULL.md in
+// the same directory so all relative links stay identical and nothing truncates.
+const MAX_SKILL_BODY_BYTES = 24000;
+
 function isPythonCache(filePath) {
   return filePath.split(/[\\/]/).includes("__pycache__") || /\.py[co]$/.test(filePath);
 }
@@ -53,6 +72,22 @@ function validateNativeArchive(archivePath, prefix = "plugins/apodictic/") {
 
 function abs(relPath) {
   return path.resolve(repoRoot, relPath);
+}
+
+function assertContainedPath(rootDir, relPath, label) {
+  if (typeof relPath !== "string" || relPath.trim().length === 0) {
+    throw new Error(`Invalid ${label} path: expected a non-empty relative path.`);
+  }
+  if (path.isAbsolute(relPath)) {
+    throw new Error(`Invalid ${label} path '${relPath}': absolute paths are not allowed.`);
+  }
+  const resolvedRoot = path.resolve(rootDir);
+  const resolvedTarget = path.resolve(resolvedRoot, relPath);
+  const rel = path.relative(resolvedRoot, resolvedTarget);
+  if (rel === "" || rel.startsWith("..") || path.isAbsolute(rel)) {
+    throw new Error(`Path escapes ${label} root: '${relPath}'`);
+  }
+  return resolvedTarget;
 }
 
 function ensureDir(dirPath) {
@@ -83,6 +118,225 @@ function removePath(targetPath) {
   fs.rmSync(targetPath, { recursive: true, force: true });
 }
 
+function titleCaseSlug(slug) {
+  return slug
+    .split("-")
+    .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
+    .join(" ");
+}
+
+function splitFrontmatter(markdown) {
+  const normalized = markdown.startsWith("\uFEFF") ? markdown.slice(1) : markdown;
+  // Match empty frontmatter (`---\n---`) or non-empty frontmatter (`---\n...\n---`),
+  // allowing optional trailing horizontal whitespace on delimiter lines.
+  const emptyMatch = normalized.match(/^---[ \t]*\r?\n---[ \t]*(?:\r?\n|$)([\s\S]*)$/);
+  if (emptyMatch) {
+    return { frontmatter: "", body: emptyMatch[1] };
+  }
+  const match = normalized.match(/^---[ \t]*\r?\n([\s\S]*?)\r?\n---[ \t]*(?:\r?\n|$)([\s\S]*)$/);
+  if (!match) {
+    return { frontmatter: null, body: normalized };
+  }
+  return { frontmatter: match[1], body: match[2] };
+}
+
+function extractTopLevelHeadings(body) {
+  const lines = body.split(/\r?\n/);
+  const headings = [];
+  let fenceChar = null;
+  let fenceLen = 0;
+  let title = null;
+
+  for (let i = 0; i < lines.length; i += 1) {
+    const line = lines[i];
+    if (fenceChar !== null) {
+      const closeMatch = line.match(new RegExp(`^ {0,3}${fenceChar}{${fenceLen},}[ \\t]*$`));
+      if (closeMatch) {
+        fenceChar = null;
+        fenceLen = 0;
+      }
+      continue;
+    }
+
+    const openMatch = line.match(/^ {0,3}(`{3,}|~{3,})(.*)$/);
+    if (openMatch) {
+      const marker = openMatch[1];
+      const infoString = openMatch[2];
+      // Per CommonMark, backtick info strings cannot contain backticks; this
+      // also avoids misparsing line-start inline code spans like ```code```.
+      if (marker[0] === "~" || !infoString.includes("`")) {
+        fenceChar = marker[0];
+        fenceLen = marker.length;
+        continue;
+      }
+    }
+
+    if (!title && /^#\s+/.test(line)) {
+      title = line.replace(/^#\s+/, "").trim();
+      continue;
+    }
+    if (/^##\s+/.test(line)) {
+      headings.push({ line: i + 1, text: line.replace(/^##\s+/, "").trim() });
+    }
+  }
+
+  return { title, headings };
+}
+
+function splitOversizedSkills(pluginDir) {
+  const skillsRoot = path.join(pluginDir, "skills");
+  const splitSkills = [];
+  if (!fs.existsSync(skillsRoot)) return splitSkills;
+
+  for (const entry of fs.readdirSync(skillsRoot, { withFileTypes: true }).sort((a, b) => a.name.localeCompare(b.name))) {
+    if (!entry.isDirectory()) continue;
+    const skillPath = path.join(skillsRoot, entry.name, "SKILL.md");
+    if (!fs.existsSync(skillPath)) continue;
+
+    const raw = fs.readFileSync(skillPath, "utf8");
+    const { frontmatter, body } = splitFrontmatter(raw);
+    if (frontmatter === null) {
+      throw new Error(`Canonical skills/${entry.name}/SKILL.md is missing valid YAML frontmatter.`);
+    }
+    const bodyBytes = Buffer.byteLength(body, "utf8");
+    if (bodyBytes <= MAX_SKILL_BODY_BYTES) continue;
+
+    const cleanedBody = body.replace(/^(?:\r?\n)+/, "");
+    const fullPath = path.join(skillsRoot, entry.name, "SKILL_FULL.md");
+    writeFile(fullPath, cleanedBody);
+
+    const { title, headings } = extractTopLevelHeadings(cleanedBody);
+    const displayTitle = title || titleCaseSlug(entry.name);
+    const sectionList = headings.length
+      ? headings.map((h) => `- L${h.line}: ${h.text}`).join("\n")
+      : "- See [SKILL_FULL.md](./SKILL_FULL.md) for all sections.";
+
+    const shimBody = `<!-- Generated by scripts/build-antigravity.mjs from canonical SKILL.md (${bodyBytes} bytes > ${MAX_SKILL_BODY_BYTES}-byte Antigravity SKILL.md cap). Do not edit by hand. -->
+
+# ${displayTitle}
+
+> **Read the full specification before proceeding:** Antigravity caps \`SKILL.md\` bodies at ${MAX_SKILL_BODY_BYTES.toLocaleString("en-US")} bytes, so the complete canonical instructions for this skill are bundled verbatim in [SKILL_FULL.md](./SKILL_FULL.md) in this same directory. Load [SKILL_FULL.md](./SKILL_FULL.md) now (all relative links such as \`references/...\` and \`../core-editor/...\` resolve identically from it).
+
+## Section Map (\`SKILL_FULL.md\`)
+
+${sectionList}
+`;
+
+    const rebuilt = `---\n${frontmatter}\n---\n${shimBody}`;
+    const rebuiltBodyBytes = Buffer.byteLength(splitFrontmatter(rebuilt).body, "utf8");
+    if (rebuiltBodyBytes > MAX_SKILL_BODY_BYTES) {
+      throw new Error(`Generated SKILL.md shim for '${entry.name}' is ${rebuiltBodyBytes} bytes (limit ${MAX_SKILL_BODY_BYTES}).`);
+    }
+    writeFile(skillPath, rebuilt);
+    splitSkills.push(entry.name);
+  }
+
+  return splitSkills;
+}
+
+function relocateCommandsToCommandDocs(pluginDir) {
+  const legacyCommandsDir = path.join(pluginDir, "commands");
+  const commandDocsDir = path.join(pluginDir, "command-docs");
+  if (!fs.existsSync(legacyCommandsDir)) {
+    throw new Error("Canonical plugins/apodictic/commands directory is missing.");
+  }
+
+  // Native Antigravity plugins do not load top-level `commands/` (and
+  // `agy plugin validate --strict` warns if `commands/` is present). Keeping
+  // canonical command docs at the same depth under `command-docs/` preserves
+  // every internal `../skills/...` and `../scripts/...` relative link.
+  fs.renameSync(legacyCommandsDir, commandDocsDir);
+
+  // Rewrite every stale `commands/` and `.claude-plugin/plugin.json` reference
+  // across all packaged Markdown files, then fail closed if any survive.
+  let rewrittenCommandsRefs = 0;
+  for (const filePath of walkFiles(pluginDir)) {
+    if (!filePath.endsWith(".md")) continue;
+    const original = fs.readFileSync(filePath, "utf8");
+    let updated = original
+      .replace(/(^|[\s`("'(])(\.\.\/\.\.\/|\.\.\/)?commands\//gm, "$1$2command-docs/")
+      .replace(/\bin commands\//g, "in command-docs/")
+      .replace(/\.claude-plugin\/plugin\.json/g, "plugin.json");
+    if (updated !== original) {
+      rewrittenCommandsRefs += 1;
+      writeFile(filePath, updated);
+    }
+  }
+
+  if (rewrittenCommandsRefs === 0) {
+    throw new Error("Expected packaged Markdown rewrites for commands/ -> command-docs/, but none matched.");
+  }
+}
+
+function validatePackagedMarkdownRefs(pluginDir) {
+  const strayCommands = [];
+  const strayClaudeManifest = [];
+
+  for (const filePath of walkFiles(pluginDir)) {
+    if (!filePath.endsWith(".md")) continue;
+    const rel = path.relative(pluginDir, filePath).split(path.sep).join("/");
+    const content = fs.readFileSync(filePath, "utf8");
+    if (/(?<![\w-])commands\//.test(content)) {
+      strayCommands.push(rel);
+    }
+    if (content.includes(".claude-plugin/plugin.json")) {
+      strayClaudeManifest.push(rel);
+    }
+  }
+
+  if (strayCommands.length > 0) {
+    throw new Error(`Packaged Markdown still references deleted commands/: ${strayCommands.join(", ")}`);
+  }
+  if (strayClaudeManifest.length > 0) {
+    throw new Error(`Packaged Markdown still references stripped .claude-plugin/plugin.json: ${strayClaudeManifest.join(", ")}`);
+  }
+}
+
+function buildCommandMappings() {
+  const registrySlugs = new Set();
+  const mappings = commands.map((command) => {
+    const slug = command.command.replace(/^\//, "");
+    if (registrySlugs.has(slug)) {
+      throw new Error(`Duplicate command slug in release-registry.json: ${slug}`);
+    }
+    registrySlugs.add(slug);
+
+    const baseSkill = antigravity.commandBaseSkills?.[slug];
+    if (!baseSkill) {
+      throw new Error(`Missing antigravity.commandBaseSkills mapping for command slug: ${slug}`);
+    }
+
+    mustExist(abs(`plugins/apodictic/commands/${slug}.md`));
+    mustExist(abs(`plugins/apodictic/skills/${baseSkill}/SKILL.md`));
+
+    return {
+      command,
+      slashCommand: command.command,
+      slug,
+      baseSkill
+    };
+  });
+
+  // Inverse membership checks: catch unregistered command files or stale mappings.
+  const commandsDir = abs("plugins/apodictic/commands");
+  const diskCommandSlugs = fs
+    .readdirSync(commandsDir, { withFileTypes: true })
+    .filter((entry) => entry.isFile() && entry.name.endsWith(".md"))
+    .map((entry) => entry.name.replace(/\.md$/, ""))
+    .sort();
+  const unregistered = diskCommandSlugs.filter((slug) => !registrySlugs.has(slug));
+  if (unregistered.length > 0) {
+    throw new Error(`Unregistered canonical command file(s) missing from release-registry.json: ${unregistered.join(", ")}`);
+  }
+
+  const staleMappings = Object.keys(antigravity.commandBaseSkills || {}).filter((slug) => !registrySlugs.has(slug));
+  if (staleMappings.length > 0) {
+    throw new Error(`Stale antigravity.commandBaseSkills key(s) not in release-registry.json commands: ${staleMappings.join(", ")}`);
+  }
+
+  return mappings;
+}
+
 function createArchive(workspaceRoot, archivePath) {
   const archiveSources = walkFiles(workspaceRoot)
     .filter((source) => !isPythonCache(source))
@@ -103,9 +357,10 @@ function createArchive(workspaceRoot, archivePath) {
   createZipArchive(archivePath, archiveSources);
 }
 
-function validateArchive(archivePath) {
+function validateArchive(archivePath, commandMappings) {
   validateNativeArchive(archivePath);
   const archiveEntries = listZipEntries(archivePath);
+  const archiveEntrySet = new Set(archiveEntries);
   const archiveModes = new Map(
     listZipEntryMetadata(archivePath).map(({ name, mode }) => [name, mode])
   );
@@ -117,23 +372,50 @@ function validateArchive(archivePath) {
   const requiredEntries = [
     "README.md",
     "NON_PARITY_NOTES.md",
-    ".agents/workflows/start.md",
+    ".agents/plugins.json",
     "plugins/apodictic/plugin.json",
-    "plugins/apodictic/scripts/validate.sh"
+    "plugins/apodictic/assets/icon.svg",
+    "plugins/apodictic/scripts/validate.sh",
+    ...commandMappings.map(({ slug }) => `plugins/apodictic/command-docs/${slug}.md`),
+    ...commandMappings.map(({ slug }) => `plugins/apodictic/skills/${slug}/SKILL.md`)
   ];
   for (const entry of requiredEntries) {
-    if (!archiveEntries.includes(entry)) {
+    if (!archiveEntrySet.has(entry)) {
       throw new Error(`Missing required archive entry: ${entry}`);
     }
   }
-  if (
-    archiveEntries.some((entry) =>
-      entry.startsWith("plugins/apodictic/.claude-plugin/") ||
-      entry.startsWith("plugins/apodictic/.codex-plugin/") ||
-      entry.endsWith("/.DS_Store")
-    )
-  ) {
-    throw new Error("Antigravity archive contains host-specific or ignored content.");
+  const forbidden = archiveEntries.filter((entry) => {
+    const padded = `/${entry}`;
+    return (
+      padded.includes("/.claude-plugin/") ||
+      padded.includes("/.codex-plugin/") ||
+      path.posix.basename(entry).includes(".codex.") ||
+      padded.includes("/commands/") ||
+      entry.startsWith(".agents/workflows/") ||
+      padded.includes("/agents/core-orchestrator/") ||
+      entry.endsWith("/.DS_Store") ||
+      entry === ".DS_Store"
+    );
+  });
+  if (forbidden.length > 0) {
+    throw new Error(`Antigravity archive contains host-specific, deprecated, or ignored content: ${forbidden.slice(0, 10).join(", ")}`);
+  }
+}
+
+function validateSkillBodyBudgets(pluginDir) {
+  const skillsRoot = path.join(pluginDir, "skills");
+  for (const entry of fs.readdirSync(skillsRoot, { withFileTypes: true })) {
+    if (!entry.isDirectory()) continue;
+    const skillPath = path.join(skillsRoot, entry.name, "SKILL.md");
+    if (!fs.existsSync(skillPath)) continue;
+    const { frontmatter, body } = splitFrontmatter(fs.readFileSync(skillPath, "utf8"));
+    if (frontmatter === null || !/^name:\s*\S+/m.test(frontmatter) || !/^description:\s*\S+/m.test(frontmatter)) {
+      throw new Error(`Generated skills/${entry.name}/SKILL.md is missing valid name/description YAML frontmatter.`);
+    }
+    const bytes = Buffer.byteLength(body, "utf8");
+    if (bytes > MAX_SKILL_BODY_BYTES) {
+      throw new Error(`Generated skills/${entry.name}/SKILL.md body is ${bytes} bytes (limit ${MAX_SKILL_BODY_BYTES}).`);
+    }
   }
 }
 
@@ -182,55 +464,80 @@ function compareTrees(expectedDir, actualDir) {
   return diffs;
 }
 
-function extractFrontmatterVersion(filePath) {
-  const match = mustRead(filePath).match(/^version:\s*(.+)$/m);
-  return match ? match[1].trim() : null;
-}
-
-function buildAntigravityWorkspaceReadme() {
+function buildAntigravityWorkspaceReadme({ canonicalSkillCount, commandCount }) {
   return `# Antigravity APODICTIC Workspace
 
-<!-- Generated by scripts/build-antigravity.mjs. Do not edit files in antigravity/ by hand. -->
+<!-- Generated by scripts/build-antigravity.mjs. Do not edit generated files by hand. -->
 
 This workspace is generated from the canonical APODICTIC source in this repo for native Antigravity execution.
 
+## Install
+
+- **Global (all workspaces):** remove any previous \`~/.gemini/config/plugins/apodictic\` folder or symlink first, then copy or symlink \`plugins/apodictic/\` from this folder into \`~/.gemini/config/plugins/apodictic\` (macOS/Linux) or \`%USERPROFILE%\\.gemini\\config\\plugins\\apodictic\` (Windows).
+- **Workspace-isolated:** open this folder (the unzipped release folder or the repo's generated \`antigravity/\` folder) as your workspace root. \`.agents/plugins.json\` registers \`plugins/apodictic/\` automatically.
+
+Start a fresh session and type \`/start\`.
+
 ## Layout
 
-- \`plugins/apodictic/\` — generated plugin workspace
-- \`.agents/workflows/\` — native command entrypoints
+- \`plugins/apodictic/\` — self-contained Antigravity plugin bundle (\`plugin.json\`, ${canonicalSkillCount} canonical skills + ${commandCount} slash-command skills, canonical command docs, schemas, scripts, and logo)
+- \`.agents/plugins.json\` — registers \`plugins/\` when this folder is opened as a workspace
 `;
 }
 
-function buildNativeWorkflow(commandMeta) {
-  const slug = commandMeta.command.replace(/^\//, "");
-  
+function buildCommandSkill({ slug, slashCommand, baseSkill, command, version }) {
+  const title = slug === "apodictic" ? "Index" : titleCaseSlug(slug);
+  const descParts = [];
+  if (command.description) {
+    descParts.push(command.description.trim());
+  }
+  if (command.writerQuestion) {
+    const prompt = command.writerQuestion.trim();
+    const verb = prompt.endsWith("?") ? "asks" : "says";
+    descParts.push(`Use when the user invokes ${slashCommand} or ${verb} "${prompt}"`);
+  } else {
+    descParts.push(`Use when the user invokes ${slashCommand}.`);
+  }
+  const description = descParts.join(" ");
+
   return `---
-description: ${commandMeta.description || "APODICTIC native command"}
+name: ${slug}
+description: ${JSON.stringify(description)}
+version: ${version}
 ---
 
-<!-- Generated by scripts/build-antigravity.mjs. Do not edit. -->
-# ${commandMeta.command}
+<!-- Generated by scripts/build-antigravity.mjs. Do not edit by hand. -->
 
-This command loads the canonical APODICTIC ${commandMeta.command} workflow.
+# ${slashCommand} — APODICTIC ${title}
+
+This skill exposes APODICTIC's canonical \`${slashCommand}\` workflow as a native Antigravity slash command and discoverable skill.
+
+## Load Order
+
+1. Read [command-docs/${slug}.md](../../command-docs/${slug}.md) for the canonical command procedure, routing, and resume gate.
+2. Read [skills/${baseSkill}/SKILL.md](../${baseSkill}/SKILL.md) as the owning base skill.
+3. Load only the references, companion skills, and output rules those files call for.
 
 ## Execution Rules
-1. DO NOT duplicate state-gardening or resume mechanics here.
-2. Read the canonical command doc: \`plugins/apodictic/commands/${slug}.md\`.
-3. Follow all routing, resume gate (if applicable), and execution mode semantics specified there exactly.
-4. Explicitly invoke the \`@core-orchestrator\` subagent to execute the passes required by the command, using the canonical execution model as instructed by the canonical doc.
-5. Follow the folder architecture: rolling state at the project root, run artifacts in \`runs/\`. See \`plugins/apodictic/skills/core-editor/references/output-structure.md\` §Folder Architecture.
+
+- Treat any text following \`${slashCommand}\` in the user's message as \`$ARGUMENTS\`, and its first whitespace-delimited token as \`$1\`; if none was provided, treat them as empty.
+- Preserve all routing, resume-gate, firewall, and execution-mode semantics specified in \`../../command-docs/${slug}.md\`. Do not invent or duplicate pass lifecycles.
+- Any \`scripts/…\` or \`../scripts/…\` helper path named in the command doc resolves to \`<plugin root>/scripts/…\`, where \`<plugin root>\` is two directories above this \`SKILL.md\` (i.e., \`../../scripts/…\` from this file). Never resolve it against the manuscript workspace.
+- Follow [output-structure.md](../core-editor/references/output-structure.md) §Folder Architecture: keep rolling state (\`Diagnostic_State.md\`, \`SYNTHESIS.md\`, \`README.md\`) at the active manuscript project root and run artifacts in \`runs/YYYY-MM-DD_{model}_{type}/\`. Never write project state into the plugin directory.
 `;
 }
 
 function stripHostSpecificFiles(pluginDir) {
   for (const filePath of walkFiles(pluginDir)) {
+    const relNormalized = path.relative(pluginDir, filePath).split(path.sep).join("/");
+    const padded = `/${relNormalized}`;
     const baseName = path.basename(filePath);
     if (
       baseName === ".DS_Store" ||
       baseName.includes(".codex.") ||
       baseName.includes(".claude-plugin") ||
-      filePath.includes("/.codex-plugin") ||
-      filePath.includes("/.claude-plugin")
+      padded.includes("/.codex-plugin/") ||
+      padded.includes("/.claude-plugin/")
     ) {
       fs.rmSync(filePath, { force: true, recursive: true });
     }
@@ -238,71 +545,76 @@ function stripHostSpecificFiles(pluginDir) {
 
   const codexDir = path.join(pluginDir, ".codex-plugin");
   if (fs.existsSync(codexDir)) removePath(codexDir);
-  
+
   const claudeDir = path.join(pluginDir, ".claude-plugin");
   if (fs.existsSync(claudeDir)) removePath(claudeDir);
 }
 
-function buildPluginJson(canonicalManifest, version) {
-  return {
+function buildPluginJson(canonicalManifest, canonicalPluginManifest, version, hasLogo) {
+  const manifest = {
     name: canonicalManifest.name,
-    version: version,
+    displayName: antigravity.displayName || canonicalManifest.name,
+    version,
     description: canonicalManifest.description,
-    author: canonicalManifest.author,
-    keywords: canonicalManifest.keywords,
-    interface: {
-      displayName: antigravity.displayName,
-      category: antigravity.category,
-      defaultPrompt: antigravity.defaultPrompts
-    }
+    author: canonicalManifest.author
   };
+
+  if (hasLogo) {
+    manifest.logo = "assets/icon.svg";
+  }
+  if (canonicalPluginManifest.homepage) {
+    manifest.homepage = canonicalPluginManifest.homepage;
+  }
+  if (canonicalPluginManifest.repository) {
+    manifest.repository = canonicalPluginManifest.repository;
+  }
+  if (Array.isArray(antigravity.defaultPrompts)) {
+    const prompts = antigravity.defaultPrompts
+      .filter((prompt) => typeof prompt === "string" && prompt.trim().length > 0)
+      .slice(0, 3);
+    if (prompts.length > 0) {
+      manifest.suggestedPrompts = prompts;
+    }
+  }
+
+  return manifest;
 }
 
-function buildSubagent(tempPluginDir) {
-  const orchestratorDir = path.join(tempPluginDir, "agents", "core-orchestrator");
-  ensureDir(orchestratorDir);
-  
-  writeFile(
-    path.join(orchestratorDir, "agent.json"),
-    JSON.stringify({
-      name: "core-orchestrator",
-      description: "Thin Antigravity agent orchestrator handling APODICTIC execution modes.",
-      tools: ["read_file", "write_to_file", "search_web", "run_command"]
-    }, null, 2)
-  );
+function validateGeneratedPluginJson(pluginDir, pluginJsonPath) {
+  let parsed;
+  try {
+    parsed = readJson(pluginJsonPath);
+  } catch (err) {
+    throw new Error(`Generated antigravity plugin.json is not valid JSON: ${err.message}`);
+  }
 
-  writeFile(
-    path.join(orchestratorDir, "instructions.md"),
-    `You are the APODICTIC Core Orchestrator Subagent.
-
-Your role is to act as a thin dispatcher executing APODICTIC's canonical lifecycle.
-
-## Execution Rules
-1. Load \`plugins/apodictic/skills/core-editor/references/run-core.md\` and \`state-lifecycle.md\`.
-2. Follow canonical execution mode logic exactly as described in the canonical references:
-   - Choose execution mode (e.g., \`single-agent\`, \`sequential\`) based on context-window and manuscript-load checks.
-   - If user explicitly overrides, respect \`hybrid\` or \`swarm\`.
-3. Handle state gardening autonomously if state lines > 500, and consult the user if 300-500.
-4. Do NOT invent new pass lifecycles.
-5. All diagnosis, mechanism, and intervention must strictly respect the APODICTIC firewall rules.
-
-## Folder Architecture
-Follow \`plugins/apodictic/skills/core-editor/references/output-structure.md\` §Folder Architecture:
-- Rolling state (\`Diagnostic_State.md\`, \`SYNTHESIS.md\`, \`README.md\`) lives at the **project root**.
-- Run artifacts (pass reports, contracts, findings ledgers, audit reports) go into \`runs/YYYY-MM-DD_{model}_{type}/\` inside the project root.
-- Create the run folder at the start of each run; update rolling state at the project root after synthesis.
-- Never write project state into the plugin directory.`
-  );
+  const unknownKeys = Object.keys(parsed).filter((key) => !ALLOWED_PLUGIN_JSON_KEYS.has(key));
+  if (unknownKeys.length > 0) {
+    throw new Error(`Generated antigravity plugin.json has unsupported top-level keys: ${unknownKeys.join(", ")}`);
+  }
+  if (typeof parsed.name !== "string" || parsed.name.trim().length === 0) {
+    throw new Error("Generated antigravity plugin.json must define a non-empty string 'name'.");
+  }
+  if (typeof parsed.description !== "string" || parsed.description.trim().length === 0) {
+    throw new Error("Generated antigravity plugin.json must define a non-empty string 'description'.");
+  }
+  if (parsed.logo !== undefined) {
+    if (typeof parsed.logo !== "string" || parsed.logo.trim().length === 0) {
+      throw new Error("Generated antigravity plugin.json 'logo' must be a non-empty relative path string.");
+    }
+    const logoPath = assertContainedPath(pluginDir, parsed.logo, "plugin logo");
+    mustExist(logoPath);
+  }
 }
-
-
 
 function main() {
   validateCanonicalSource();
   const canonicalManifestPath = abs(paths.rootPluginJson);
   const canonicalManifest = readJson(canonicalManifestPath);
+  const canonicalPluginManifest = readJson(abs(paths.pluginJson));
   const canonicalVersion = canonicalManifest.version;
-  
+  const commandMappings = buildCommandMappings();
+
   const workspaceDir = abs(antigravity.workspaceDir);
   const archivePath = antigravity.distArchive ? abs(antigravity.distArchive) : null;
   const tempRoot = fs.mkdtempSync(path.join(repoRoot, ".antigravity-build-tmp-"));
@@ -311,62 +623,94 @@ function main() {
 
   try {
     ensureDir(path.join(tempWorkspace, "plugins"));
-    
+
     // Copy canonical plugin
     fs.cpSync(abs("plugins/apodictic"), tempPluginDir, { recursive: true, filter: (source) => !isPythonCache(source) });
+
+    // Preserve canonical SVG icon inside assets/ before stripping .claude-plugin/
+    const canonicalIcon = path.join(tempPluginDir, ".claude-plugin", "icon.svg");
+    let hasLogo = false;
+    if (fs.existsSync(canonicalIcon)) {
+      const destIcon = path.join(tempPluginDir, "assets", "icon.svg");
+      ensureDir(path.dirname(destIcon));
+      fs.copyFileSync(canonicalIcon, destIcon);
+      hasLogo = true;
+    }
 
     // Strip host specific files
     stripHostSpecificFiles(tempPluginDir);
 
-    // Apply Overrides (if any)
+    // Move top-level commands/ -> command-docs/ and rewrite references across
+    // all packaged Markdown so native Antigravity strict validation sees zero
+    // ignored `commands/` directories while preserving internal relative links.
+    relocateCommandsToCommandDocs(tempPluginDir);
+
+    // Apply Overrides (if any), keeping both source and destination contained.
     for (const [sourceRelPath, destRelPath] of Object.entries(antigravity.overrides || {})) {
-      const sourcePath = abs(sourceRelPath);
+      const sourcePath = assertContainedPath(repoRoot, sourceRelPath, "override source");
       mustExist(sourcePath);
-      const destPath = path.join(tempWorkspace, destRelPath);
+      const destPath = assertContainedPath(tempWorkspace, destRelPath, "override destination");
       ensureDir(path.dirname(destPath));
       fs.copyFileSync(sourcePath, destPath);
     }
 
-    // Write plugin.json
+    // Write native Antigravity plugin.json
+    const generatedPluginJsonPath = path.join(tempPluginDir, "plugin.json");
     writeFile(
-      path.join(tempPluginDir, "plugin.json"),
-      JSON.stringify(buildPluginJson(canonicalManifest, canonicalVersion), null, 2) + "\n"
+      generatedPluginJsonPath,
+      JSON.stringify(buildPluginJson(canonicalManifest, canonicalPluginManifest, canonicalVersion, hasLogo), null, 2) + "\n"
     );
 
-    // Build Orchestrator Tooling
-    buildSubagent(tempPluginDir);
+    const canonicalSkillCount = fs
+      .readdirSync(path.join(tempPluginDir, "skills"), { withFileTypes: true })
+      .filter((entry) => entry.isDirectory() && fs.existsSync(path.join(tempPluginDir, "skills", entry.name, "SKILL.md")))
+      .length;
 
-    // Write Native Workflows
-    for (const commandMeta of commands) {
-      const slug = commandMeta.command.replace(/^\//, "");
+    // Keep every SKILL.md body within Antigravity's 24,000-byte load cap
+    const splitSkills = splitOversizedSkills(tempPluginDir);
+
+    // Generate native slash-command skills inside the plugin bundle
+    for (const mapping of commandMappings) {
+      const skillDir = path.join(tempPluginDir, "skills", mapping.slug);
+      if (fs.existsSync(skillDir)) {
+        throw new Error(`Command skill slug '${mapping.slug}' collides with an existing canonical skill directory.`);
+      }
       writeFile(
-        path.join(tempWorkspace, ".agents", "workflows", `${slug}.md`),
-        buildNativeWorkflow(commandMeta)
+        path.join(skillDir, "SKILL.md"),
+        buildCommandSkill({ ...mapping, version: canonicalVersion })
       );
     }
 
-    // Defensive: re-parse generated plugin.json to catch JSON-corruption bugs
-    // (e.g., literal "\\n" sneaking into the trailing-newline append). The
-    // mechanical compareTrees check would otherwise silently approve a broken
-    // file as long as both temp and persisted copies are corrupted identically.
-    try {
-      readJson(path.join(tempPluginDir, "plugin.json"));
-    } catch (err) {
-      throw new Error(`Generated antigravity plugin.json is not valid JSON: ${err.message}`);
-    }
+    // Register plugins/ for workspace-isolated usage
+    writeFile(
+      path.join(tempWorkspace, ".agents", "plugins.json"),
+      JSON.stringify({ entries: [{ path: "plugins" }] }, null, 2) + "\n"
+    );
 
-    // Write Workspace README and Parity Notes
-    writeFile(path.join(tempWorkspace, "README.md"), buildAntigravityWorkspaceReadme());
-    
+    // Validate generated plugin.json schema, packaged refs, and SKILL.md budgets
+    validateGeneratedPluginJson(tempPluginDir, generatedPluginJsonPath);
+    validatePackagedMarkdownRefs(tempPluginDir);
+    validateSkillBodyBudgets(tempPluginDir);
+
+    // Write Workspace README and Parity Notes using derived counts & split list
+    writeFile(
+      path.join(tempWorkspace, "README.md"),
+      buildAntigravityWorkspaceReadme({ canonicalSkillCount, commandCount: commandMappings.length })
+    );
+
+    const splitSkillsNote = splitSkills.length > 0
+      ? ` (currently ${splitSkills.map((s) => `\`${s}\``).join(", ")})`
+      : "";
     const parityNotes = `# Antigravity Parity Notes
 
 This file tracks the architectural alignment between the original APODICTIC framework and the native Antigravity packaging.
 
 ## Current Alignments
-1. **Slash Command Routing**: Native Antigravity \`.agents/workflows/\` intercept commands (e.g. \`/start\`, \`/audit\`) directly from the user chat.
-2. **Execute Delegation**: Antigravity's \`core-orchestrator\` Subagent autonomously reads state triggers and executes the canonical \`run-core.md\` execution logic without requiring proxy wrappers.
-3. **Canonical Truth**: All files strictly reference the single authoritative APODICTIC runtime.
-4. **Folder Architecture**: Output follows the v0.5.0 folder architecture — rolling state at the project root, run artifacts in \`runs/YYYY-MM-DD_{model}_{type}/\`. See \`output-structure.md\` §Folder Architecture.
+1. **Self-Contained Plugin Bundle**: \`plugins/apodictic/\` ships \`plugin.json\`, \`assets/icon.svg\`, all ${canonicalSkillCount} canonical skills, all ${commandMappings.length} slash-command skills, canonical command docs (\`command-docs/\`), schemas, and validator scripts together — no separate \`.agents/workflows/\` copy is required.
+2. **Native Slash Commands**: Each canonical command (\`/start\`, \`/audit\`, \`/coach\`, etc.) is exposed as a skill at \`skills/<slug>/SKILL.md\`, providing both \`/<slug>\` slash-command invocation and semantic discovery with relative paths back to \`../../command-docs/<slug>.md\`.
+3. **24 KB Skill Budget Compliance**: Any canonical \`SKILL.md\` whose body exceeds Antigravity's ${MAX_SKILL_BODY_BYTES.toLocaleString("en-US")}-byte load limit${splitSkillsNote} is split into a concise \`SKILL.md\` section map plus verbatim \`SKILL_FULL.md\` in the same directory so nothing truncates at runtime and \`agy plugin validate --strict\` passes on \`plugins/apodictic/\` with zero warnings.
+4. **Workspace + Global Discovery**: Opening this workspace registers \`plugins/apodictic/\` via \`.agents/plugins.json\`; copying or symlinking \`plugins/apodictic/\` into \`~/.gemini/config/plugins/apodictic\` enables it globally across all workspaces.
+5. **Folder Architecture**: Output follows the v0.5.0 folder architecture — rolling state at the project root, run artifacts in \`runs/YYYY-MM-DD_{model}_{type}/\`. See \`output-structure.md\` §Folder Architecture.
 `;
     writeFile(path.join(tempWorkspace, "NON_PARITY_NOTES.md"), parityNotes);
 
@@ -377,7 +721,7 @@ This file tracks the architectural alignment between the original APODICTIC fram
         const tempArchive = path.join(tempRoot, path.basename(archivePath));
         createArchive(tempWorkspace, tempArchive);
         mustExist(tempArchive);
-        validateArchive(tempArchive);
+        validateArchive(tempArchive, commandMappings);
       }
       console.log("build-antigravity self-check passed.");
       return;
@@ -405,7 +749,7 @@ This file tracks the architectural alignment between the original APODICTIC fram
 
     if (archivePath) {
       createArchive(workspaceDir, archivePath);
-      validateArchive(archivePath);
+      validateArchive(archivePath, commandMappings);
       console.log(`Created archive: ${path.relative(repoRoot, archivePath)}`);
     }
 

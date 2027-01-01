@@ -107,7 +107,7 @@ Pick the row for the app you'll actually run APODICTIC in — that's the only th
 | You're using… | Go to | Fastest path |
 |---|---|---|
 | **Claude (Cowork, claude.ai)** | [Claude plugin directory](#claude-plugin-directory) | Find APODICTIC in the plugin directory and install it |
-| **Antigravity** | [Antigravity (Native)](#antigravity-native) | Workspace Isolation — download the zip, open the folder, `/start` |
+| **Antigravity** | [Antigravity (Native)](#antigravity-native) | Global plugin (`~/.gemini/config/plugins/apodictic`) or isolated workspace, then `/start` |
 | **Codex** | [Codex](#codex) | Download the zip, open the `codex/` folder, install from the local marketplace |
 | **ChatGPT** | [ChatGPT](#chatgpt) | Open the [APODICTIC plugin listing](https://chatgpt.com/plugins/plugins_6abdca92a1908191b989544ed495ca16) and add it |
 | **Claude Code (CLI / terminal)** | [Claude Code (CLI)](#claude-code-cli) | Two `/plugin` commands |
@@ -121,35 +121,43 @@ APODICTIC is listed in the Claude plugin directory. In Claude, open **Customize*
 
 ### Antigravity (Native)
 
-APODICTIC supports two modes of execution in Antigravity: Workspace Isolation (recommended) and Global Installation.
+APODICTIC ships as a self-contained Antigravity plugin bundle (`plugins/apodictic/`) with its `plugin.json` manifest, icon, canonical skills, and `/command` skills (`/start`, `/audit`, `/coach`, etc.) — no separate `.agents/workflows/` files are needed. *(Requires the release after `v2.20.0`, or building from `main` with `node scripts/build-antigravity.mjs`.)*
 
-#### Method 1: Workspace Isolation (Recommended)
-This method keeps APODICTIC isolated to its own project context, safely containing manuscript analysis.
+#### Method 1: Global Installation (Recommended)
+Makes APODICTIC available across all of your Antigravity workspaces (including separate manuscript folders).
 
-1. Download **`apodictic-antigravity.zip`** from the [latest release](https://github.com/anotherpanacea-eng/apodictic/releases/latest) and unzip it. (No clone or build step — the workspace is prebuilt.)
-2. Open the unzipped `antigravity/` folder as your **workspace root**.
+1. **Get the built plugin folder:**
+   - **From a release zip:** download **`apodictic-antigravity.zip`** from the [latest release](https://github.com/anotherpanacea-eng/apodictic/releases/latest) and unzip it into a folder (e.g., `apodictic-antigravity/`). The plugin is at `./plugins/apodictic` inside that unzipped folder.
+   - **From source:** clone the repo and run `node scripts/build-antigravity.mjs`. The plugin is at `./antigravity/plugins/apodictic`.
+2. **Install (or replace an existing version)** into Antigravity's global plugins directory (always remove an existing `apodictic` folder or symlink first so copy/link commands don't nest `apodictic/apodictic`):
+
+**macOS / Linux (from the unzipped release folder — use `$(pwd)/antigravity/plugins/apodictic` if built from source):**
+```bash
+mkdir -p ~/.gemini/config/plugins
+rm -rf ~/.gemini/config/plugins/apodictic
+ln -s "$(pwd)/plugins/apodictic" ~/.gemini/config/plugins/apodictic
+```
+
+**Windows PowerShell (from the unzipped release folder — use `.\antigravity\plugins\apodictic` if built from source):**
+```powershell
+$dest = "$env:USERPROFILE\.gemini\config\plugins\apodictic"
+if ((Test-Path $dest) -and ((Get-Item $dest -Force).Attributes -band [IO.FileAttributes]::ReparsePoint)) { (Get-Item $dest -Force).Delete() }
+robocopy ".\plugins\apodictic" $dest /MIR
+```
+*(In PowerShell, `robocopy` exit codes `0`–`7` indicate success; removing any existing symlink/junction first prevents `/MIR` from writing into a link target, and `/MIR` updates in place without nesting `apodictic\apodictic`.)*
+
+3. Start a fresh session and type `/start`. (Refresh or restart the Antigravity UI if the new plugin doesn't appear in Customizations yet.)
+
+**Upgrading from an older Antigravity install (`<= v2.20.0`):** delete the old plugin link at `~/.gemini/antigravity/plugins/apodictic` and remove any APODICTIC `.md` workflow files you previously copied into `<workspace>/.agents/workflows/` so they don't shadow the new plugin skills.
+
+#### Method 2: Workspace Isolation
+Keeps APODICTIC scoped to a single workspace folder.
+
+1. Download **`apodictic-antigravity.zip`** from the [latest release](https://github.com/anotherpanacea-eng/apodictic/releases/latest) and unzip it into a folder (e.g., `apodictic-antigravity/`). The workspace is prebuilt and `.agents/plugins.json` registers `plugins/apodictic` automatically.
+2. Open that unzipped folder as your **workspace root**.
 3. Start a fresh thread and type `/start`.
 
 Prefer to build from source? Clone the repo, run `node scripts/build-antigravity.mjs`, and open the generated `antigravity/` folder instead.
-
-#### Method 2: Global Installation
-If you want APODICTIC available globally across all of your Antigravity workspaces.
-
-1. Download and unzip **`apodictic-antigravity.zip`** from the [latest release](https://github.com/anotherpanacea-eng/apodictic/releases/latest) (or clone the repo and run `node scripts/build-antigravity.mjs`).
-
-2. Symlink the generated plugin into your global Antigravity data directory:
-
-```bash
-mkdir -p ~/.gemini/antigravity/plugins
-ln -s "$(pwd)/antigravity/plugins/apodictic" ~/.gemini/antigravity/plugins/apodictic
-```
-
-3. Copy the workflow definitions into the `.agents/workflows` directory of whatever active workspace you want to run APODICTIC from:
-
-```bash
-cp -r antigravity/.agents/workflows/* /path/to/your/workspace/.agents/workflows/
-```
-4. Start a fresh thread and type `/start`.
 
 ### Codex
 
