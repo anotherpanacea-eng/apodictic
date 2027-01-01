@@ -261,7 +261,23 @@ Genuine quotes can still mislead. For each finding, reopen the script at its lin
 2. **What comes next?** Read the lines after your quote. A reply you missed may answer the complaint.
 3. **What must the player have done, and be carrying, to see it?** Say so, and say how narrow that is.
 
-**A second reading finds more.** One pass over a long script misses faults, and a fresh pass misses different ones. When the author wants a thorough check, offer to repeat the whole audit in one or two fresh sessions that haven't seen the first report, then merge the findings. Say that this multiplies the cost. Splitting the script scene by scene among several readers costs more and hasn't been shown to do better.
+**A second reading finds more.** One pass over a long script misses faults, and a fresh pass misses different ones. When the author wants a thorough check, offer to repeat the whole audit in one or two fresh sessions that haven't seen the first report, then merge the findings. Say that this multiplies the cost. Splitting the script scene by scene among several readers costs more and hasn't been shown to do better. Check the merged list once, after merging.
+
+---
+
+## Have a fresh reader check the serious findings
+
+More than half of serious findings turn out to be taste, or smaller than claimed. Before you hand in the report, have the Must-Fix and Should-Fix findings checked by a fresh reader who has not seen your reasoning. Give them the script, the context and the report, and ask them to read the whole script first. This roughly doubles the cost, so tell the author when that matters, and skip it if they decline. If you can't start a fresh reader, check the findings yourself and say so in the report. That works less well.
+
+For each finding, the checker:
+
+1. Opens the script again at the lines cited, and thirty lines either side.
+2. Tries to prove the finding wrong. Who says it? What comes next? Which conditions lead there? Is the "missing" thing elsewhere? Does the character have a reason? Does the script do this on purpose?
+3. If the facts stand, asks what a player on that route would lose, and whether it should change before release.
+
+Then they mark it **Confirmed** (the facts hold, the player loses something they can name, and it should be changed) or **Doubtful** (anything else), with one sentence of reason and a line number. They add no findings, and change no wording or severity.
+
+**Never delete a doubtful finding.** Checkers who were allowed to delete threw out real faults. The commonest was a reaction too small for its moment, because a script usually offers some excuse for one.
 
 ---
 
@@ -340,7 +356,7 @@ Write `[Project]_Audit_Game_Writing_[runlabel].md`:
 2. **The two promises,** as the script makes them.
 3. **Structure,** named and described in a short paragraph.
 4. **What works.** Specific strengths to protect, with quotes. Include choices and small texts.
-5. **Findings,** ordered by severity then reach. Each has: flag and name; location (file, node or string ID); quote (25 words or fewer per passage); the route that shows it; evidence level; why it matters to the player; class of repair; and a lesson number, if one in the lessons file fits.
+5. **Findings,** in two lists, *Confirmed* and *Doubtful*, each ordered by severity then reach. Could-Fix findings are not checked and go in a third list. Open the Doubtful list with: "A second reader argued against these. Some are still real faults. Look hardest at the ones about a flat choice or a muted reaction." Give the checker's reason with each. If nothing was checked, use one list and say so. Each finding has: flag and name; location (file, node or string ID); quote (25 words or fewer per passage); the route that shows it; evidence level; why it matters to the player; class of repair; and a lesson number, if one in the lessons file fits.
 6. **Craft opportunities,** up to five (Step 6), each with its lesson number, so the author can take it up with `/coach learn`. A stock move has no number; name the habit instead.
 7. **Questions for the author,** where missing material decides the answer.
 8. **Questions for a playtest.** Up to five, specific enough to observe.
@@ -356,6 +372,7 @@ In the report, use the plain names. Put codes in parentheses.
 
 - Runs after Pass 8 in a full run and uses Passes 0, 1, 2, 5 and 8. The first-time read is done before Pass 0, so use those notes here. Can run alone.
 - Merge findings the passes already raised. Do not count them twice.
+- In the editorial letter, lead with confirmed findings. Put a doubtful one as something for the author to look at, with the checker's reason.
 - Severity reaches the letter through `pass-dependencies.md` §4e.
 
 ---

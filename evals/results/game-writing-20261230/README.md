@@ -217,6 +217,37 @@ The "Owed" list accounts for 5 of the 71 finds, 4 of them weakened setups. It st
 **Limits.** Three scripts. The judges differ widely: one calls 43% of serious findings true, the other 73%. These faults were
 chosen to be harder than those above, so the two tables can't be compared.
 
+## Having a fresh reader check the findings, 2026-12-31
+
+Adopted, in a form that sorts findings and deletes none. Three arcs from *Planescape: Torment*, *Siege of Dragonspear* and
+*Mass Effect 2* held 29 planted faults and 11 traps. Each round used nine audit reports, three per script. "True" means two
+blind judges both said so. The rule for each round was written before it.
+
+**Round 1, a check that may drop or soften findings: rejected.** It could lose no more than 4 points of faults found.
+
+| | Audit | Fresh reader checks | Same reader checks |
+|---|---|---|---|
+| Planted faults found (of 87 chances) | 62 (71%) | 48 (55%) | 53 (61%) |
+| Serious findings judged true | 38% | 72% | 68% |
+
+**Round 2, a check that only marks them confirmed or doubtful: passed,** on nine new reports.
+
+| | All serious findings | Confirmed by a fresh reader | Confirmed by the same reader |
+|---|---|---|---|
+| Findings | 134 | 54 | 74 |
+| Judged true | 43 (32%) | 40 (74%) | 39 (53%) |
+| Called wrong by a judge | 19 | 1 | 8 |
+| True findings marked doubtful | | 3 of 43 | 4 of 43 |
+| New tokens per report | 106,000 | +99,000 | +166,000 |
+
+All nine reports improved. The doubtful list still needs reading: about 40% of the planted faults the audit caught were in it.
+Among findings that were not planted, the share judged true rose from 8 of 76 to 6 of 19.
+
+**Limits.** Round 2 reused round 1's scripts, and the sorting idea came from round 1's failure. Claude did all the reading and
+judging, and shares the habit of excusing a muted reaction. Percentages depend on the judges: a third called 65% of all
+serious findings true. With any of the three, the confirmed list was at least 31 points better. The audit still found only 2
+to 4 of 15 flat menus and at most 1 of 3 vague directions.
+
 ## The development edit again, 2026-12-31
 
 A fresh Opus 5.6 ran the same edit with the changes above and the new Step 5. Both letter gates cleared, after three
