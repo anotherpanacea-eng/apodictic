@@ -228,6 +228,10 @@ prose (and the subagent dispatch packet in hybrid/swarm):
      (Step 1) and author verification; the record may say *survived* with an intent note.
    - `weakened` = the mechanism operates but the counter-evidence materially narrows its scope or
      force.
+   - **When part of the complaint is still true, the outcome is `weakened`, never `refuted`.** Before
+     recording `refuted`, the pass finishes the sentence "what remains true is …"; if that names a
+     gap a reader would still feel, it records `weakened` and states the narrower finding in the
+     rationale. An over-worded finding over a real gap is narrowed, not withdrawn.
    - The `rationale` must name **what evidence would have refuted the finding and whether it was
      found** — a rubber stamp cannot answer that question honestly.
 7. **Firewall** (`references/firewall.md`): the record contains quotes (manuscript bytes) and
