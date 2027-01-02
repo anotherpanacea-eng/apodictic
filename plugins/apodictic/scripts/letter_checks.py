@@ -1025,6 +1025,7 @@ def author_facing_lint(text):
     for i, line in enumerate(body.split("\n"), start=1):
         if line.lstrip().startswith("<!--"):
             continue  # HTML-comment / marker lines are not author-facing prose
+        line = re.sub(r"<!--.*?-->", "", line)  # nor are inline finding markers
         for m in _AFL_CODE_RE.finditer(line):
             code = m.group(0)
             key = code.upper()
@@ -1119,7 +1120,8 @@ def synthesis_sections(text):
     titles = _heading_titles(text)
     errors = []
     for name in _SYNTHESIS_SECTIONS:
-        if not any(_title_opens_with(t, name) for t in titles):
+        names = (name, "Adversarial Reader Stress Test") if name == "Stress Test" else (name,)
+        if not any(_title_opens_with(t, n) for t in titles for n in names):
             errors.append("ERROR: Missing required heading: '%s'" % name)
     ok = "OK: All 14 required section headings present in editorial letter."
     failed = ("FAILED: %d missing required heading(s) in editorial letter.\n"
@@ -1603,6 +1605,8 @@ def run_self_test(which=None):
         emdash = ("# Development Edit\n## What Needs Work\n"
                   "Prose Tier: P1 — strong foundation, weak spine.\n")
         warns("afl_emdash_gloss_quiet", author_facing_lint(emdash)[1], False)  # dash-led gloss -> quiet
+        inline = ("# Development Edit\n## What Needs Work\nHe forgets. <!-- finding: F-P1-01 -->\n")
+        warns("afl_inline_marker_quiet", author_facing_lint(inline)[1], False)
         bare_paren = ("# Development Edit\n## What Needs Work\n(Pass 11F) is unresolved.\n")
         warns("afl_bare_paren_warns", author_facing_lint(bare_paren)[1], True)  # bare "(CODE)" not a gloss -> warns
         uncertain = ("# Development Edit\n## What Needs Work\nThe genre signal is [UNCERTAIN].\n")
@@ -1614,6 +1618,8 @@ def run_self_test(which=None):
         _ss_full = "".join("## %s\n\nbody\n\n" % h for h in _SYNTHESIS_SECTIONS)
         check("ss_all_headings", synthesis_sections(_ss_full)[0], True)
         _ss_missing = _ss_full.replace("## Stress Test\n\nbody\n\n", "")
+        check("ss_long_stress_test_heading", synthesis_sections(
+            _ss_full.replace("Stress Test", "Adversarial Reader Stress Test"))[0], True)
         check("ss_missing_heading", synthesis_sections(_ss_missing)[0], False)
         # Subtitled / emphasized canonical forms still satisfy the requirement.
         _ss_subtitled = (_ss_full

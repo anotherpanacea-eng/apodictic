@@ -182,6 +182,7 @@ During intake, identify the manuscript's genre and load the corresponding module
 | Romance | `references/genre-romance.md` | Relationship engine; trust-rupture-repair cycle; 15 named flags |
 | Mystery | `references/genre-mystery.md` | Information pressure; clue economy; fair play tests |
 | Thriller | `references/genre-thriller.md` | Threat escalation; clock pressure; protagonist competence |
+| Video Game (scripts, visual novels, interactive fiction) | `references/genre-game.md` | Stacks with a story genre; choices, state across routes, repeated lines. Load it at intake: excerpts of a finished game count as a full draft, and a first-time read comes before the contract |
 
 **If manuscript includes erotic/intimate content:** Activate the **Erotic Content tag** via specialized-audits. Adds heat level, consent calculus, escalation vs. repetition audit, erotic-specific flags.
 
@@ -195,7 +196,7 @@ Compact routing map below. Full index — templates, deprecated files, and per-f
 
 **Execution:** `run-core.md` (every run: intake, pass execution, ledger protocol) · `run-synthesis.md` (after passes: audit integration, synthesis, deliverables, evidence spot-check) · `pass-dependencies.md` (concern → scoped pass set + order) · `run-full.md` (advanced passes 3/4/6/7/9/10) · `output-policy.md` (before writing output) · `output-structure.md` (folders, naming, lifecycle, sidecar — at write time) · `adversarial-stress-test.md` (letter §7) · `state-lifecycle.md` (revision rounds, state gardening) · situational: `partial-manuscript.md`, `editor-scaffolding.md` (`operator:editor`), `diagnostic-vocabulary.md` (`operator:facilitator`), `fragment-synthesis.md`, `handoff-protocol.md`, `character-architecture.md`, `pass-11.md`.
 
-**Genre modules** (load by detected genre, primary or secondary): `genre-literary.md` · `genre-horror.md` · `genre-sff.md` · `genre-romance.md` · `genre-mystery.md` · `genre-thriller.md`.
+**Genre modules** (load by detected genre, primary or secondary): `genre-literary.md` · `genre-horror.md` · `genre-sff.md` · `genre-romance.md` · `genre-mystery.md` · `genre-thriller.md` · `genre-game.md` (alongside a story genre).
 
 **Templates, other references, and deprecated files:** see `references/reference-index.md`.
 

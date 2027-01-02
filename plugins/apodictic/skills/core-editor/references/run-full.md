@@ -355,6 +355,7 @@ These audits activate based on contract signals. Load the full module from the o
 |---|---|---|
 | Mystery/Thriller Architecture | `genre-reader-audits/references/genre/mystery-thriller-architecture.md` | Mystery or thriller in contract |
 | Horror Craft Integration | `genre-reader-audits/references/genre/horror-craft.md` | Horror or horror-hybrid in contract |
+| Game Writing | `genre-reader-audits/references/genre/game-writing.md` | Video game, visual novel or interactive fiction in contract |
 | SFF Worldbuilding Integration | `genre-reader-audits/references/genre/sff-worldbuilding.md` | SF/F in contract |
 | Memoir/Creative Nonfiction | `genre-reader-audits/references/genre/memoir-creative-nonfiction.md` | Memoir or personal narrative in contract |
 | Narrative Nonfiction Craft | `genre-reader-audits/references/genre/narrative-nonfiction.md` | Nonfiction with narrative ambitions |
@@ -648,7 +649,7 @@ Ch 12  | Protag vs Antag | Interpersonal  | Protag wins        | ✗ reset   | F
 
 5. **Genre module additions.** Genre modules may specify additional columns, rows, or components (e.g., Horror adds a "dread trajectory" row to the Pacing Heat Map; Mystery adds a "clue economy" component). These insert into the relevant component, not as separate sections.
 
-6. **Conditional components.** Components sourced from supplementary audits only appear when those audits ran. Component 8 (Stakes Ladder) and Component 9 (Decision Pressure Map) appear for every Full DE (since those audits are universally recommended). Component 10 (Force/Action Tracking) appears only when Force Architecture audit was activated. Genre audits that produce dashboard-compatible data (Mystery/Thriller clue economy, Horror dread trajectory) integrate into existing components per Rule 5 rather than creating new components.
+6. **Conditional components.** Components sourced from supplementary audits only appear when those audits ran. Component 8 (Stakes Ladder) and Component 9 (Decision Pressure Map) appear for every Full DE except a game's, where they appear only if those audits ran (since those audits are universally recommended). Component 10 (Force/Action Tracking) appears only when Force Architecture audit was activated. Genre audits that produce dashboard-compatible data (Mystery/Thriller clue economy, Horror dread trajectory) integrate into existing components per Rule 5 rather than creating new components.
 
 7. **Confidence markers.** Dashboard findings don't carry individual confidence tags (the visualizations speak for themselves), but the top of the file should note: "This dashboard reflects findings from Passes 1-10 and supplementary audits. Confidence levels for individual diagnoses appear in the editorial letter."
 

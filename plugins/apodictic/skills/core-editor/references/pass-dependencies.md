@@ -157,6 +157,7 @@ Activated by intake answers before passes run. When a router-triggered audit is 
 | Genre = Grimdark / Dark Fantasy | Grimdark / Dark Fantasy | Auto-recommend after Pass 1 | `genre/grimdark.md` |
 | Genre = Mystery | Mystery/Thriller Architecture | Auto-recommend after Pass 8 | `genre/mystery-thriller-architecture.md` |
 | Genre = Thriller | Mystery/Thriller Architecture | Auto-recommend after Pass 8 | `genre/mystery-thriller-architecture.md` |
+| Form = video game, visual novel or interactive fiction (any story genre) | Game Writing | Auto-recommend after Pass 8 | `genre/game-writing.md` |
 | Genre = SF/Fantasy | SFF Worldbuilding Integration | Auto-recommend after Pass 10 | `genre/sff-worldbuilding.md` |
 | Genre = Literary | Literary Craft Deep Dive | Auto-recommend after Pass 9 | `craft/literary-craft.md` |
 | Constraint = ai | AI-Prose Calibration | Auto-run (bundled with workflow) | `craft/ai-prose-calibration.md` |
@@ -371,6 +372,9 @@ Keep each `#### Default mapping` bullet in the shape `- Audit-internal <signal> 
 | Grimdark / Dark Fantasy | Pattern flag (MA/VE/PA/CC/IB/CP/HD family) | Should-Fix | Pattern-level | `genre/grimdark.md` §Named flags | — |
 | Mystery / Thriller Architecture | Any of 10 hard gates fires (fair-play violation, clue-economy collapse) | Must-Fix | Mystery / thriller contract | `genre/mystery-thriller-architecture.md` §10 Hard Gates | — |
 | Mystery / Thriller Architecture | Pattern flag (informational drift) | Should-Fix | Pattern-level | `genre/mystery-thriller-architecture.md` §Named flags | — |
+| Game Writing | Any of 3 hard gates fires (blocked player, broken world, broken contract) | Must-Fix | On-the-page or named-conditional evidence only | `genre/game-writing.md` §Hard Gates | — |
+| Game Writing | Named flag recurring, or one instance that costs the player meaning, trust or direction on a required route or major choice | Should-Fix | Evidence level stated | `genre/game-writing.md` §Severity | — |
+| Game Writing | Isolated, local or optional flag, except a plain contradiction of what the player did or saw (Should-Fix at least) | Could-Fix | Isolated | `genre/game-writing.md` §Severity | — |
 
 #### Tag audits
 

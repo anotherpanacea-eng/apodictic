@@ -25,6 +25,13 @@ report or record the canonical blind spot ("literature-counterevidence not
 surveyed") per `run-synthesis.md`; silent omission at the Hard Prerequisite tier
 is forbidden. The `argument-recon-prerequisite` validator remains authoritative.
 
+## Partial material and cleared concerns
+
+These apply to every focused audit, on a few chapters as much as on a whole book.
+
+- **Absence is a question when the material is partial.** Say what was supplied. If something seems missing (a motive, a setup, a consequence) and pages you were not given could hold it, ask about it under questions for the author and give it no severity. What the supplied pages do say can still be a finding. For an unfinished draft, `partial-manuscript.md` also applies.
+- **Don't drop a concern silently.** When you notice a possible problem and decide it is deliberate, say what in the text suggests so. If you can't tell, ask the author. A plain contradiction of the manuscript's own facts stays in the report even when the passage is minor.
+
 ## Outputs and severity
 
 Follow `output-structure.md` and `output-policy.md`. A focused `/audit` run
